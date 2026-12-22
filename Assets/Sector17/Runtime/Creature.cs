@@ -5,15 +5,16 @@ namespace Sector17
     internal sealed partial class Creature : MonoBehaviour
     {
         internal string Code { get; private set; }
-        internal Vector3 Eyes => transform.position + Vector3.up * (height * .84f);
-        internal Vector3 Face => transform.position + Vector3.up * (height * .925f) + transform.forward * .15f;
-        internal bool FaceVisible(SectorGame game) => game.CanSee(Face,.985f) &&
+        internal Vector3 Eyes => rig096&&rig096.Eyes?rig096.Eyes.position:transform.position + Vector3.up * (height * .84f);
+        internal Vector3 Face => rig096&&rig096.Face?rig096.Face.position:transform.position + Vector3.up * (height * .925f) + transform.forward * .15f;
+        internal bool FaceVisible(SectorGame game) => Code=="096"?game.Direct096Face(this):game.CanSee(Face,.985f) &&
             Vector3.Dot(transform.forward, (game.EyePosition-Face).normalized) > .27f;
         internal Vector3 Home { get; private set; }
         internal Vector3 Position => transform.position;
         internal bool TestSpawn;
-        internal float Stun;
-        internal float HitPoints;
+        float stun,hitPoints;
+        internal float Stun {get=>stun;set=>stun=Code=="096"?0:value;}
+        internal float HitPoints {get=>hitPoints;set{if(Code!="096"||value>=hitPoints)hitPoints=value;}}
         internal SpecimenProfile Profile { get; private set; }
         bool phaseHidden;
         float maxHealth, specialAt;
@@ -29,6 +30,7 @@ namespace Sector17
 
         internal void Knockback(Vector3 origin)
         {
+            if(Code=="096")return;
             Vector3 impulse = Position-origin;
             impulse.y=0;
             recoil = impulse.normalized*7;
@@ -41,9 +43,9 @@ namespace Sector17
             entity.Code = code;
             entity.Profile = profile;
             entity.Home = node.position;
-            entity.height = code == "096" ? 2.64f : code == "173" ? 1.74f : code == "243" ? .69f : 2.05f;
+            entity.height = code == "096" ? 2.38f : code == "173" ? 1.74f : code == "243" ? .69f : 2.05f;
             entity.HitPoints = code == "173" || code == "096" ? 175 : 65;
-            if (profile != null)
+            if (profile != null && code!="096")
             {
                 entity.height = Mathf.Clamp(profile.height, .4f, 2.71f);
                 entity.HitPoints = Mathf.Clamp(profile.health, 7, 620);
@@ -51,14 +53,15 @@ namespace Sector17
             entity.maxHealth = entity.HitPoints;
             entity.body = node.gameObject.AddComponent<CharacterController>();
             entity.body.height = entity.height;
-            entity.body.radius = Mathf.Min(entity.height * .44f, profile == null ? .31f : Mathf.Clamp(profile.width * .45f, .14f, .48f));
+            entity.body.radius = Mathf.Min(entity.height * .44f, profile == null || code=="096" ? .31f : Mathf.Clamp(profile.width * .45f, .14f, .48f));
             entity.body.center = Vector3.up * (entity.height * .5f);
             entity.body.skinWidth=Mathf.Min(.035f,entity.body.radius*.12f);
             entity.body.slopeLimit = 51;
             entity.body.stepOffset = Mathf.Min(entity.height * .39f, .27f);
             entity.body.minMoveDistance = 0;
             entity.shell = IndustrialArt.Group(node, "Каркас", Vector3.zero);
-            if (profile == null || profile.form == "walker" || profile.form == "armour") entity.Draw(art);
+            if(code=="096")entity.BuildShy096();
+            else if (profile == null || profile.form == "walker" || profile.form == "armour") entity.Draw(art);
             else entity.DrawSpecimen(art);
             return entity;
         }
@@ -174,6 +177,7 @@ namespace Sector17
 
         internal void Raise()
         {
+            if(Code=="096")return;
             life = 30;
             HitPoints = maxHealth = 20;
         }
@@ -209,6 +213,7 @@ namespace Sector17
         internal void Tick(SectorGame game, Interior interior, bool night, float dt)
         {
             if (!gameObject.activeInHierarchy) return;
+            if(Code=="096"){TickShy096(game,interior,dt);return;}
             if (Minion) { TickMinion(game,interior,dt); return; }
             if (fallen > 0)
             {
@@ -247,13 +252,6 @@ namespace Sector17
                 observed = true;
             }
 
-            if (echo && windup < 0 && FaceVisible(game) && distance < 17 && !game.Hidden)
-            {
-                windup = 11;
-                game.Spatial("cry", Eyes, .84f, 19);
-                game.Notice("SCP-096 · слышен плач");
-            }
-            if (windup > 0) windup = Mathf.Max(0, windup - dt);
             bool illuminated = shade && game.LitByFlashlight(Eyes);
             if (illuminated) HitPoints -= dt * 30;
             bool frozen = Stun > 0 || (statue && visible) || illuminated || (Profile != null && Profile.speed <= 0);

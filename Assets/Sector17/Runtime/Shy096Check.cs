@@ -1,0 +1,153 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+
+namespace Sector17
+{
+    internal sealed partial class SectorGame
+    {
+        const string ShyCheckTag="SCP-096: ";
+        void ShyAssert(bool ok,string what)=>Check(ok,ShyCheckTag+what);
+        void ShyAim(Vector3 at)=>eye.transform.rotation=Quaternion.LookRotation(at-eye.transform.position,Vector3.up);
+
+        IEnumerator VerifyShy096(){
+            if(!verifying||!SaveDisk.TestMode){ShyAssert(false,"disposable verification mode required");yield break;}
+            string oldDir=SaveDisk.SlotTestDirectory;
+            SaveDisk.SlotTestDirectory=Path.Combine(Path.GetTempPath(),"Sector17-Shy096-"+Guid.NewGuid().ToString("N"));
+            var host=new LanSession();var guest=new LanSession();
+            try{
+                verifySketchWorld=true;verifyTerrainVersion=4;verifyShopVersion=verifyBridgeStyleVersion=1;verifyUrbanStyleVersion=2;verifyWorldLayoutVersion=3;
+                if(!OpenWildFixture(1,781433)){ShyAssert(false,"could not open disposable expedition");yield break;}
+                // Borrow an actual accepted loopback seat inside the synchronous AI test, not a made-up target ID.
+                // Never assign the borrowed session to the running world while yielding frames.
+                Vector3 stage=world.Base+Vector3.up*74;
+                int port=TestFreeLanPort();bool connected=host.Host(new LanWorldData{Seed=781433,Start=stage+Vector3.forward*3.1f},5,port,true)
+                    &&guest.Join("127.0.0.1",port);
+                if(connected){float limit=Time.realtimeSinceStartup+8;
+                    while(Time.realtimeSinceStartup<limit){host.Tick();guest.Tick();if(host.Roster.Count==2&&guest.Active&&guest.Roster.Count==2)break;yield return null;}}
+                bool joined=host.Roster.Count==2&&guest.Active&&guest.Roster.Count==2;
+                ShyAssert(joined,"real loopback guest is available for viewer-identity checks");
+
+                try{VerifyShy096Portraits();}catch(Exception e){ShyAssert(false,"portrait exception: "+e);}
+                yield return VerifyShy096LiveSkin();
+                try{VerifyShyActor(stage,joined?host:null,guest.Self);}catch(Exception e){ShyAssert(false,"controller exception: "+e);}
+                try{VerifyShyCctv();}catch(Exception e){ShyAssert(false,"CCTV exception: "+e);}
+            }finally{
+                lan=null;host.Dispose();guest.Dispose();
+                if(started)BackToTitle();SaveDisk.SlotTestDirectory=oldDir;
+            }
+        }
+
+        void VerifyShyActor(Vector3 stage,LanSession host,int guestId){
+            var original=PlayerPosition;float oldYaw=yaw;float initialHealth=health;GameObject floor=null,screen=null;Creature shy=null,control=null;
+            void DisposeObj(GameObject obj){if(obj){obj.SetActive(false);Destroy(obj);}}
+            try{
+                // Above streamed objects: real CharacterController and world collision, no other unpredictable walls.
+                floor=art.Box(generated,"096 test deck",stage+new Vector3(0,-.15f,-18),new Vector3(24,.30f,116),art.Concrete,true);
+                Teleport(stage+Vector3.up*.03f,0);damageGrace=0;blinkClock=0;Physics.SyncTransforms();
+                var room=Encounter;
+                shy=room.SpawnAt(stage+Vector3.forward*4.4f,"096",Array.Find(Profiles,s=>s.code=="096"));shy.TestSpawn=true;
+                var rig=shy.GetComponentInChildren<Shy096Rig>(true);
+                ShyAssert(rig&&rig.Face&&rig.Eyes&&rig.Jaw&&rig.LeftHand&&rig.RightHand,"spawn entry instantiates its articulated face, jaw and both hands");
+                if(!rig)return;
+                rig.Pose(Shy096Rig.Motion.Seated,.3f);
+                Vector3 seatedEyes=rig.Eyes.position,hand=rig.LeftHand.position;
+                float seated=seatedEyes.y-shy.Position.y,leftNear=Vector3.Distance(hand,rig.Face.position),rightNear=Vector3.Distance(rig.RightHand.position,rig.Face.position);
+                rig.Pose(Shy096Rig.Motion.Pursuit,.33f);
+                ShyAssert(Shy096Rig.StandingHeight>=2.30f&&Shy096Rig.StandingHeight<=2.45f&&seated<1.46f&&
+                    rig.Eyes.position.y>seatedEyes.y+.3f&&leftNear<.55f&&rightNear<.55f&&(rig.LeftHand.position-hand).sqrMagnitude>.045f,
+                    "2.38 m figure changes from seated hands-at-face to an upright, independently articulated pursuit silhouette");
+                rig.Pose(Shy096Rig.Motion.Seated,0);
+                void Step(float dt,bool sync=true){shy.Tick(this,room,false,dt);if(sync)Physics.SyncTransforms();}
+                void FaceAway()=>eye.transform.rotation=Quaternion.LookRotation(Vector3.back,Vector3.up);
+
+                shy.transform.rotation=Quaternion.identity;ShyAim(shy.Face);Physics.SyncTransforms();Step(.03f);
+                ShyAssert(shy.ShyPhase==Shy096Phase.Calm&&!shy.FaceVisible(this),"looking directly at the back of the head leaves it calm");
+                shy.transform.rotation=Quaternion.Euler(0,180,0);Physics.SyncTransforms();
+                Vector3 maskAt=Vector3.Lerp(EyePosition,shy.Face,.67f);
+                screen=art.Box(generated,"096 opaque facial screen",maskAt,new Vector3(.84f,.44f,.14f),art.Concrete,true);Physics.SyncTransforms();
+                Vector3 body=shy.Position+Vector3.up*.09f;
+                bool bodyClear=!Physics.Linecast(EyePosition,body,1<<8,QueryTriggerInteraction.Ignore);
+                ShyAim(body);Step(.05f);ShyAim(shy.Face);Step(.05f);
+                ShyAssert(bodyClear&&!shy.FaceVisible(this)&&shy.ShyPhase==Shy096Phase.Calm,"body in view is insufficient and aiming through a real opaque barrier cannot trigger its face");
+                DisposeObj(screen);screen=null;Physics.SyncTransforms();
+                ShyAim(shy.Face);Blink();Step(.04f);
+                ShyAssert(shy.ShyPhase==Shy096Phase.Calm&&!shy.FaceVisible(this),"blinking suppresses a direct view");
+                blinkClock=0;
+
+                if(host!=null){
+                    lan=host;UpdateLanBodies();FaceAway();Step(.06f);
+                    ShyAssert(lanBodies.TryGetValue(guestId,out var nearPeer)&&nearPeer&&
+                        Vector3.Distance(nearPeer.transform.position,shy.Position)<3f&&shy.ShyTarget==null&&shy.ShyPhase==Shy096Phase.Calm,
+                        "a real nearby network avatar is not treated as a camera or a viewer on this locally simulated client");
+                }
+
+                ShyAim(shy.Face);Physics.SyncTransforms();bool direct=shy.FaceVisible(this);Step(.02f);
+                float delay=shy.ShyRemaining;
+                ShyAssert(direct&&shy.ShyPhase==Shy096Phase.Distress&&shy.ShyTarget==this&&delay>=59.95f&&delay<=120.01f,
+                    "actual local first-person face sight pins only the real viewer; distress lasts 60–120 simulated seconds");
+                if(shy.ShyPhase!=Shy096Phase.Distress)return;
+                shy.ObserveShyViewer(this);
+                ShyAssert(shy.ShyPhase==Shy096Phase.Distress&&shy.ShyTarget==this&&Mathf.Abs(shy.ShyRemaining-delay)<.001f,
+                    "seeing the same face twice does not restart the distress timer or replace its viewer");
+                var at=shy.Position;float hp=shy.HitPoints;
+                RangedHurt(shy,hp+600,PlayerPosition);shy.Knockback(PlayerPosition);Step(.05f);
+                ShyAssert(shy.HitPoints==hp&&shy.Stun<=0&&shy.ShyPhase==Shy096Phase.Distress&&
+                    Vector3.ProjectOnPlane(shy.Position-at,Vector3.up).sqrMagnitude<.015f,
+                    "ordinary game damage and knockback cannot kill, stun or displace 096 during distress");
+                control=room.SpawnAt(stage+new Vector3(4,0,4),"049-2");control.TestSpawn=true;float controlHp=control.HitPoints;
+                RangedHurt(control,3,PlayerPosition);
+                ShyAssert(control.HitPoints<controlHp,"the same hit still applies to an ordinary creature");
+                FaceAway();Teleport(stage+new Vector3(0,.04f,-42),180);damageGrace=0;FaceAway();
+                int ticks=0;
+                while(shy.ShyPhase==Shy096Phase.Distress&&shy.ShyRemaining>.20f&&ticks++<2600)Step(.05f,false);
+                ShyAssert(shy.ShyPhase==Shy096Phase.Distress&&shy.ShyTarget==this&&
+                    Vector3.ProjectOnPlane(shy.Position-at,Vector3.up).sqrMagnitude<.025f&&health>0,
+                    "losing sight or going beyond the generic 35 m AI cutoff does not cancel distress or attack early");
+                for(int i=0;i<8&&shy.ShyPhase==Shy096Phase.Distress;i++)Step(.05f);
+                RangedHurt(shy,hp+600,PlayerPosition);
+                ShyAssert(shy.ShyPhase==Shy096Phase.Chase&&shy.HitPoints==hp&&shy.Stun<=0,
+                    "the same damage immunity holds during active pursuit");
+                float before=Vector3.Distance(shy.Position,PlayerPosition);var routeStart=shy.Position;
+                for(int i=0;i<8;i++)Step(.035f);
+                float after=Vector3.Distance(shy.Position,PlayerPosition);
+                ShyAssert(shy.ShyPhase==Shy096Phase.Chase&&shy.ShyTarget==this&&before-after>1f&&
+                    Vector3.Distance(routeStart,shy.Position)<before*.8f&&health>0,
+                    "out of sight the actual controller closes the gap without teleportation, harming no nearby bystander");
+                ShyAssert(Creature.ShyChaseSpeed(8)>=35f/3.6f-.01f&&Creature.ShyChaseSpeed(65)>=Creature.ShyChaseSpeed(8),
+                    "pursuit speed has a running floor and never slows because the target is farther away");
+
+                // A solid wall hides the face before activation; it cannot protect an already designated viewer.
+                var toward=(PlayerPosition-shy.Position).normalized;
+                screen=art.Box(generated,"096 solid pursuit barrier",shy.Position+toward*2.7f+Vector3.up*1.6f,
+                    new Vector3(24,3.8f,.55f),art.Concrete,true);
+                Physics.SyncTransforms();for(int i=0;i<14;i++)Step(.04f);
+                ShyAssert(shy.ShyPhase==Shy096Phase.Chase&&shy.ShyTarget==this&&health>0&&
+                    shy.Position.z<screen.transform.position.z-.28f&&screen.activeInHierarchy&&screen.GetComponent<Collider>().enabled,
+                    "only active pursuit passes the intact barrier without dropping its target, damaging geometry, or causing a distant contact");
+                DisposeObj(screen);screen=null;Physics.SyncTransforms();
+                if(shy.ShyPhase!=Shy096Phase.Chase)return;
+                Teleport(shy.Position+(PlayerPosition-shy.Position).normalized*.7f+Vector3.up*.025f,180);
+                damageGrace=0;Physics.SyncTransforms();for(int i=0;i<5&&shy.ShyPhase==Shy096Phase.Chase;i++)Step(.04f);
+                ShyAssert(health<=0&&panel==Panel.Lost&&shy.ShyPhase==Shy096Phase.Recover&&shy.ShyTarget==null&&shy.ShyRemaining>=120,
+                    "reaching the designated viewer invokes normal player loss, clears only that target and starts a multi-minute cooldown");
+                if(shy.ShyPhase!=Shy096Phase.Recover)return;
+                health=initialHealth;Open(null);Teleport(stage+Vector3.right*6,0);shy.transform.rotation=Quaternion.LookRotation(
+                    Vector3.ProjectOnPlane(PlayerPosition-shy.Position,Vector3.up).normalized);
+                ShyAim(shy.Face);float left=shy.ShyRemaining;
+                bool accepted=shy.ObserveShyViewer(this);Step(.05f);
+                ShyAssert(!accepted&&shy.ShyTarget==null&&shy.ShyPhase==Shy096Phase.Recover&&shy.ShyRemaining<left,
+                    "even a confirmed fresh sighting cannot restart pursuit while recovering");
+                FaceAway();ticks=0;
+                while(shy.ShyPhase==Shy096Phase.Recover&&ticks++<8000)Step(.05f,false);
+                ShyAssert(shy.ShyPhase==Shy096Phase.Calm&&shy.ShyTarget==null&&shy.HitPoints==hp,
+                    "full cooldown returns to calm without resurrecting a target or losing immunity");
+            }finally{
+                lan=null;foreach(var b in lanBodies.Values)DisposeObj(b);lanBodies.Clear();lanBodyLooks.Clear();
+                if(shy){Encounter?.Creatures.Remove(shy);DisposeObj(shy.gameObject);}if(control){Encounter?.Creatures.Remove(control);DisposeObj(control.gameObject);}
+                DisposeObj(screen);DisposeObj(floor);health=initialHealth;blinkClock=0;Open(null);Teleport(original,oldYaw);
+            }
+        }
+    }
+}

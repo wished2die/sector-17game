@@ -27,17 +27,10 @@ namespace Sector17
                 e.Use();
                 return;
             }
-            if(!ConsumeConsoleToggleEvent(e) && e.type==EventType.KeyDown)
+            var editor=FocusedConsoleEditor();
+            if(!ConsumeConsoleToggleEvent(e) && !HandleConsoleTabEditor(e,editor,Time.frameCount) && e.type==EventType.KeyDown)
             {
-                var editor=FocusedConsoleEditor();
-                bool currentEditor=editor!=null && editor.text==consoleInput;
-                int cursor=currentEditor?editor.cursorIndex:consoleInput.Length;
-                int selection=currentEditor?editor.selectIndex:cursor;
-                if(RouteConsoleCompletionEvent(e,cursor,selection,Time.frameCount,out int caret))
-                {
-                    if(editor!=null && (caret!=cursor || editor.text!=consoleInput))SetConsoleCaret(editor,caret);
-                }
-                else if(e.keyCode==KeyCode.Return||e.keyCode==KeyCode.KeypadEnter)
+                if(e.keyCode==KeyCode.Return||e.keyCode==KeyCode.KeypadEnter)
                 {
                     SubmitConsoleCommand();
                     SetConsoleCaret(editor,consoleInput.Length);
@@ -57,6 +50,7 @@ namespace Sector17
             consoleInput=GUI.TextField(new Rect(155,340,996,40),consoleInput,ConsoleFieldLimit,field);
             if(previous!=consoleInput)ResetConsoleCompletion();
             if(GUI.GetNameOfFocusedControl()!=ConsoleFieldName)GUI.FocusControl(ConsoleFieldName);
+            if(consoleTabCaret>=0)FinishConsoleTabCaret(FocusedConsoleEditor(),e.type==EventType.Repaint);
             var hint=ConsoleCompletionHint();
             if(hint.Length>0)Label(155,383,1011,24,hint,small);
         }

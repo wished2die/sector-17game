@@ -125,9 +125,24 @@ namespace Sector17
                 using(var p=System.Diagnostics.Process.Start(info)){
                     string log=p.StandardOutput.ReadToEnd();p.WaitForExit();if(p.ExitCode!=0||!File.Exists(tmp))throw new InvalidOperationException("Windows setup compile failed: "+log);
                 }
-                if(File.Exists(final))File.Replace(tmp,final,null);else File.Move(tmp,final);
+                PublishSetup(tmp,final);
                 Debug.Log("Sector 17 standalone setup: "+final);
             }finally{if(File.Exists(tmp))File.Delete(tmp);if(File.Exists(hash))File.Delete(hash);if(File.Exists(icon))File.Delete(icon);}
+        }
+
+        // Windows may briefly withhold delete sharing on the old or freshly compiled EXE.
+        // Never delete/truncate a working installer to get around that lock.
+        static void PublishSetup(string staged,string target)
+        {
+            if(!File.Exists(target)){File.Move(staged,target);return;}
+            for(int attempt=0;;attempt++){
+                try{File.Replace(staged,target,null);return;}
+                catch(IOException ex){
+                    if(attempt>=10 || !File.Exists(staged) || !File.Exists(target))
+                        throw new IOException("Could not atomically replace installer at "+target+". Close any open installer and retry.",ex);
+                    System.Threading.Thread.Sleep(Math.Min(1000,125 << Math.Min(attempt,3)));
+                }
+            }
         }
 
         static void SetBadge()

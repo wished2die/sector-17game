@@ -102,6 +102,18 @@ namespace Sector17
             var lens = IndustrialArt.Group(root,"Камера 04",new Vector3(2.1f,2.8f,16.33f));
             lens.LookAt(root.TransformPoint(new Vector3(0,.91f,19)));
             Feeds.Add(new SecurityFeed("Камера 04",lens));
+            // 04 still opens on the freight door. After the breach the operator can
+            // select the corridor camera; its sight line crosses a gap in the bars.
+            var shy=Creatures.Find(c=>c && c.Code=="096");
+            if(shy){
+                Vector3 face=root.InverseTransformPoint(shy.Face);
+                var cellCamera=IndustrialArt.Group(root,"Камера изолятора 02",
+                    new Vector3(1.82f,Mathf.Clamp(face.y-.15f,1.34f,2.12f),6.44f));
+                cellCamera.LookAt(shy.Face);
+                art.Box(cellCamera,"Корпус",new Vector3(0,0,-.06f),new Vector3(.21f,.16f,.19f),art.Beam);
+                var cellLens=IndustrialArt.Group(cellCamera,"Объектив",new Vector3(0,0,.065f));
+                Feeds.Add(new SecurityFeed("Галерея · изолятор 02",cellLens));
+            }
         }
 
         internal void UnlockVault(bool accepted)

@@ -24,10 +24,12 @@ namespace Sector17
         string completionOriginal,completionApplied;
         int completionStart,completionEnd,completionCaret,completionIndex=-1,completionTabFrame=-2;
         bool completionNoMatch;
+        int consoleTabCaret=-1;
         readonly List<string> completionEarlier=new List<string>(3);
 
         void ResetConsoleCompletion()
         {
+            consoleTabCaret=-1;
             consoleCompletion.Clear();completionEarlier.Clear();
             completionOriginal=completionApplied=null;completionIndex=-1;completionNoMatch=false;
         }
@@ -170,6 +172,36 @@ namespace Sector17
             }
             if(end<consoleCompletion.Count)hint.Append(" · …");
             return hint.ToString();
+        }
+
+        // Unity may re-focus a single-line field on Tab and select all during its next
+        // text-field pass. Consume both edges, then confirm the caret after that field draws.
+        bool HandleConsoleTabEditor(Event e,TextEditor editor,int frame)
+        {
+            bool isDown=e.type==EventType.KeyDown;
+            bool current=editor!=null&&editor.text==consoleInput;
+            int cursor=current?editor.cursorIndex:consoleInput.Length;
+            int anchor=current?editor.selectIndex:cursor;
+            bool tab=(e.keyCode==KeyCode.Tab||e.character=='\t')&&(isDown||e.type==EventType.KeyUp);
+            if(!tab){
+                if(isDown||e.type==EventType.MouseDown||e.type==EventType.MouseDrag)consoleTabCaret=-1;
+                return false;
+            }
+            // Only Tab interprets an IMGUI select-all as the caret at the end of the draft.
+            // Ctrl+A followed by typing or an intentional mouse/keyboard selection stays native.
+            if(cursor!=anchor&&Math.Min(cursor,anchor)==0&&Math.Max(cursor,anchor)==consoleInput.Length)
+                cursor=anchor=consoleInput.Length;
+            if(consoleTabCaret>=0&&completionTabFrame==frame)cursor=anchor=consoleTabCaret;
+            if(!RouteConsoleCompletionEvent(e,cursor,anchor,frame,out int caret))return false;
+            if(isDown){consoleTabCaret=caret;SetConsoleCaret(editor,caret);}
+            return true;
+        }
+
+        void FinishConsoleTabCaret(TextEditor editor,bool repainted)
+        {
+            if(consoleTabCaret<0||editor==null)return;
+            SetConsoleCaret(editor,consoleTabCaret);
+            if(repainted)consoleTabCaret=-1;
         }
 
         TextEditor FocusedConsoleEditor()

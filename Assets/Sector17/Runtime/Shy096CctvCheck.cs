@@ -1,0 +1,60 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Sector17
+{
+    internal sealed partial class SectorGame
+    {
+        // Exercises the same B3 inmate, real lenses, render target and live tablet
+        // used by a player. No screenshot is substituted for a delivered frame.
+        void VerifyShyCctv()
+        {
+            const string tag="SCP-096 CCTV: ";
+            if(!verifying || !SaveDisk.TestMode || !started){Check(false,tag+"disposable expedition required");return;}
+            if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null){
+                Debug.Log("SCP-096 CCTV: no graphics device, real camera render not tested.");return;
+            }
+            bool oldPower=relayDown;float oldBlackout=blackout;
+            int oldIndex=feedIndex;bool moved=false;
+            try{
+                MoveTo(Location.Vault,"096-cctv-check/vault");moved=true;
+                var room=interior;var inmate=room.Creatures.Find(c=>c && c.Code=="096");
+                int selected=room.Feeds.FindIndex(f=>f.Label=="Галерея · изолятор 02");
+                Check(inmate && selected>0,tag+"freight vault contains a live SCP-096 and an optional corridor channel");
+                if(!inmate || selected<=0)return;
+                relayDown=false;blackout=0;
+                void FrameNow(){nextFeed=0;Physics.SyncTransforms();RefreshSecurity();}
+                bool Calm()=>inmate.ShyPhase==Shy096Phase.Calm && inmate.ShyTarget==null;
+
+                Open(Panel.Tablet);feedIndex=selected;FrameNow();
+                Check(Calm(),tag+"a camera connected to a closed display does not register a viewer");
+                OpenResearchFeeds();FrameNow();
+                Check(panel==Panel.Security && feedIndex==0 && feedTexture && feedTexture.IsCreated() &&
+                    feedCamera && !inmate.ShownShyFace(feedCamera) && Calm(),
+                    tag+"the default cargo channel renders without observing an inmate outside its frame");
+                feedIndex=selected;relayDown=true;FrameNow();
+                Check(Calm(),tag+"relay off suppresses capture");relayDown=false;
+                blackout=2;FrameNow();
+                Check(Calm(),tag+"blackout suppresses capture");blackout=0;
+
+                var lens=room.Feeds[selected].Lens;
+                Vector3 mid=Vector3.Lerp(lens.position,inmate.Face,.54f);
+                var screen=art.Box(room.Structure,"Непрозрачная тестовая ширма",room.Structure.InverseTransformPoint(mid),
+                    new Vector3(.42f,1.35f,1.17f),art.Concrete,true);
+                FrameNow();
+                Check(feedCamera && !inmate.ShownShyFace(feedCamera) && Calm(),
+                    tag+"opaque material between the actual security lens and the face blocks observation");
+                screen.SetActive(false);Destroy(screen);Physics.SyncTransforms();
+                Quaternion oldRotation=inmate.transform.rotation;
+                inmate.transform.rotation*=Quaternion.Euler(0,180,0);FrameNow();
+                Check(!inmate.ShownShyFace(feedCamera) && Calm(),tag+"the back of the head on live CCTV is harmless");
+                inmate.transform.rotation=oldRotation;FrameNow();
+                Check(inmate.ShyPhase==Shy096Phase.Distress && inmate.ShyTarget==this,
+                    tag+"the real corridor channel sees the face through the bars and claims only its operator during solo pause");
+            }finally{
+                if(moved){Open(null);Leave();}feedIndex=oldIndex;nextFeed=0;
+                relayDown=oldPower;blackout=oldBlackout;
+            }
+        }
+    }
+}

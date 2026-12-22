@@ -22,8 +22,50 @@ namespace Sector17
             return used && consoleInput.TrimEnd()==expected && caret==consoleInput.Length;
         }
 
+        IEnumerator VerifyConsoleStandalone()
+        {
+            if(!verifying||!SaveDisk.TestMode){Check(false,CompletionProof+"isolated runner required");yield break;}
+            string oldDir=SaveDisk.SlotTestDirectory;
+            SaveDisk.SlotTestDirectory=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"Sector17-Console-"+Guid.NewGuid().ToString("N"));
+            try{
+                verifySketchWorld=true;verifyTerrainVersion=4;verifyShopVersion=verifyBridgeStyleVersion=1;verifyUrbanStyleVersion=2;verifyWorldLayoutVersion=3;
+                if(!OpenWildFixture(1,781433)){Check(false,CompletionProof+"failed to open disposable world");yield break;}
+                yield return VerifyConsoleCompletion();
+            }finally{if(started)BackToTitle();SaveDisk.SlotTestDirectory=oldDir;}
+        }
+
+        void VerifyConsoleTabSelection()
+        {
+            var was=panel;string draft=consoleInput;int oldFrame=completionTabFrame,frame=Time.frameCount+40;
+            try{
+                Open(Panel.Console);ResetConsoleCompletion();var editor=new TextEditor();
+                Event Key(EventType t,KeyCode k,char c)=>new Event{type=t,keyCode=k,character=c};
+                bool Tab(EventType t){
+                    var e=Key(t,KeyCode.Tab,'\t');return HandleConsoleTabEditor(e,editor,frame)&&e.type==EventType.Used;
+                }
+                consoleInput="su";editor.text=consoleInput;editor.SelectAll();
+                bool fill=Tab(EventType.KeyDown)&&consoleInput=="summon "&&editor.cursorIndex==7&&editor.selectIndex==7;
+                // Reproduce the focus-select-all that occurs inside the real IMGUI TextField.
+                editor.SelectAll();FinishConsoleTabCaret(editor,true);bool release=Tab(EventType.KeyUp);
+                editor.ReplaceSelection("c");
+                Check(fill&&release&&editor.text=="summon c",CompletionProof+"Tab completes a previously selected line, keeps the caret after IMGUI refocus, and the next typed character appends");
+                ResetConsoleCompletion();frame++;consoleInput="nonesuch typed suffix";editor.text=consoleInput;editor.SelectAll();
+                bool unknown=Tab(EventType.KeyDown);editor.SelectAll();FinishConsoleTabCaret(editor,true);
+                Check(unknown&&editor.text==consoleInput&&editor.selectIndex==consoleInput.Length&&editor.cursorIndex==editor.selectIndex,
+                    CompletionProof+"a no-match Tab collapses selection even when the command text did not change");
+                ResetConsoleCompletion();frame++;consoleInput="summon c pickup";editor.text=consoleInput;editor.selectIndex=editor.cursorIndex=8;
+                bool mid=Tab(EventType.KeyDown);FinishConsoleTabCaret(editor,true);editor.ReplaceSelection("!");
+                Check(mid&&editor.text=="summon car! pickup",CompletionProof+"Tab inside a line leaves the caret after the completed token and preserves its suffix");
+                editor.SelectAll();var ctrlA=Key(EventType.KeyDown,KeyCode.A,(char)0);ctrlA.modifiers=EventModifiers.Control;
+                bool native=!HandleConsoleTabEditor(ctrlA,editor,++frame)&&ctrlA.type==EventType.KeyDown;
+                FinishConsoleTabCaret(editor,true);editor.ReplaceSelection("new");
+                Check(native&&editor.text=="new",CompletionProof+"explicit Ctrl+A and replacing a selection still work outside Tab");
+            }finally{Open(was);ResetConsoleCompletion();completionTabFrame=oldFrame;consoleInput=draft;}
+        }
+
         IEnumerator VerifyConsoleCompletion()
         {
+            VerifyConsoleTabSelection();
             const string tag=CompletionProof;
             var oldPanel=panel;string oldDraft=consoleInput,oldResult=consoleResult,oldHistory=lastCommand;
             bool oldCreative=creativeMode;
@@ -116,7 +158,7 @@ namespace Sector17
                 ConsoleCompletionTab(caret,caret,++frame,out caret);
                 bool pending=consoleInput.Trim()=="summon car pickup" && world.SummonedCarCount==oldCars;
                 noticeUntil=0;
-                yield return CaptureFrame("console-completion");
+                if(!(Application.isBatchMode&&Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-console-only")>=0))yield return CaptureFrame("console-completion");
                 SubmitConsoleCommand();
                 Check(pending && lastCommand=="summon car pickup" && consoleInput=="" &&
                     (world.SummonedCarCount==oldCars+1 || consoleResult.Contains("нет сухой")) &&

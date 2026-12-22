@@ -62,6 +62,7 @@ namespace Sector17
 
         void Open(Panel? choice)
         {
+            if(choice==Panel.Security && panel!=choice){feedIndex=0;nextFeed=0;}
             if(choice!=panel)lanOtherTextFocus=false;
             if(choice.HasValue && lanChatOpen)CloseLanEditor();
             if(choice!=panel&&(choice==Panel.Console||panel==Panel.Console))ResetConsoleCompletion();
@@ -432,7 +433,8 @@ namespace Sector17
 
         void RefreshSecurity()
         {
-            if (interior == null || interior.Feeds.Count == 0 || relayDown || blackout > 0 || Time.unscaledTime < nextFeed) return;
+            if (!started || panel!=Panel.Security || interior == null || interior.Feeds.Count == 0 ||
+                relayDown || blackout > 0 || Time.unscaledTime < nextFeed) return;
             nextFeed = Time.unscaledTime + .12f;
             if (feedCamera == null)
             {
@@ -448,8 +450,14 @@ namespace Sector17
             }
             feedIndex = Mathf.Clamp(feedIndex, 0, interior.Feeds.Count - 1);
             Transform lens = interior.Feeds[feedIndex].Lens;
+            if(!lens || !lens.gameObject.activeInHierarchy)return;
             feedCamera.transform.SetPositionAndRotation(lens.position, lens.rotation);
             feedCamera.Render();
+            // The local operator has just received this live frame. Text logs, static art,
+            // unselected cameras and a powered-down display never report observations.
+            if(feedTexture.IsCreated())
+                foreach(var mob in interior.Creatures)
+                    if(mob && mob.Code=="096" && mob.ShownShyFace(feedCamera))mob.ObserveShyViewer(this);
         }
 
         void SecurityScreen()

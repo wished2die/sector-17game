@@ -6,7 +6,7 @@
 
 - [SCP-049](https://scp-wiki.wikidot.com/scp-049) · Чумной доктор
 - [SCP-063](https://scp-wiki.wikidot.com/scp-063) · Голубая щётка
-- [SCP-096](https://scp-wiki.wikidot.com/scp-096) · Скромник
+- [SCP-096](https://scp-wiki.wikidot.com/scp-096) · «Скромник». Автор исходной статьи: **Dr Dan**, SCP Wiki. Для «Сектора 17» созданы собственные модель, анимации и синтезированные звуки; реакция на просмотр лица и преследование адаптированы для игры. Эта адаптация, как и статья, распространяется по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - [SCP-077](https://scp-wiki.wikidot.com/scp-077) · Рунный фрагмент
 - [SCP-090](https://scp-wiki.wikidot.com/scp-090) · Чёрный куб
 - [SCP-094](https://scp-wiki.wikidot.com/scp-094) · Горизонт

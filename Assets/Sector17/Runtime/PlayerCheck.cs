@@ -21,6 +21,16 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-console-only")>=0){
+                yield return VerifyConsoleStandalone();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 console check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-096-only")>=0){
+                yield return VerifyShy096();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 SCP-096 check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-quality-only")>=0){
                 yield return VerifyVoiceQuality();Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("Sector 17 voice quality check complete. Errors: "+checkErrors);
@@ -696,8 +706,11 @@ namespace Sector17
             p.y=interior.Structure.position.y;
             var mannequin=Creature.Create(art,generated,p,"096",Array.Find(Profiles,s=>s.code=="096"));
             Physics.SyncTransforms();
+            var previousView=eye.transform.rotation;
+            ShyAim(mannequin.Face);
             Check(!mannequin.FaceVisible(this),"SCP-096 back of head");
             mannequin.transform.rotation=Quaternion.Euler(0,180,0);
+            Physics.SyncTransforms();ShyAim(mannequin.Face);
             Check(mannequin.FaceVisible(this),"SCP-096 face");
             Check(CanSee(mannequin.Eyes,.8f),"SCP-173 observation");
             Blink();
@@ -711,6 +724,7 @@ namespace Sector17
             mannequin.gameObject.SetActive(false);
             Destroy(wall);
             Destroy(mannequin.gameObject);
+            eye.transform.rotation=previousView;
             CheckRoles();
         }
 
