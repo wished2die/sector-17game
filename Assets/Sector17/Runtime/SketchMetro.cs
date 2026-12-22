@@ -1,0 +1,357 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Sector17
+{
+    internal static class SketchMetro
+    {
+        internal const string Prefix="metro/";
+        internal static readonly int[] SiteIndices={2,8,14,16,1,9,3};
+        internal static bool Serves(int site)=>Array.IndexOf(SiteIndices,site)>=0;
+        internal const float BayLength=8;
+    }
+
+    internal sealed class MetroNetwork
+    {
+        internal readonly Vector2[] Line;
+        internal readonly Vector3[] Nodes;
+        internal readonly bool[] OpenHall;
+        internal readonly int[] Stops;
+        readonly float[] chain,list;
+        readonly float length;
+        internal MetroNetwork(ZoneWorld w)
+        {
+            var valid=new List<int>();
+            foreach(int id in SketchMetro.SiteIndices)if(w.TryMetroEntry(id,out _))valid.Add(id);
+            Stops=valid.ToArray();list=new float[Stops.Length];
+            var pts=new List<Vector3>();var hall=new List<bool>();var stopIdx=new int[Stops.Length];
+            Vector3 At(int n)=>w.MetroRailCentre(Stops[(n+Stops.Length)%Stops.Length]);
+            Vector3 Dir(int n){
+                Vector3 t=-w.MetroEntryForward(Stops[n]);Vector3 aim=At(n+1)-At(n-1);
+                return Vector3.Dot(t,aim)>=0?t:-t;
+            }
+            void Add(Vector3 p,bool open){if(pts.Count>0 && (p-pts[pts.Count-1]).sqrMagnitude<.001f)return;pts.Add(p);hall.Add(open);}
+            for(int i=0;i<Stops.Length;i++){
+                int next=(i+1)%Stops.Length;var a=At(i);var b=At(next);var f=Dir(i);var g=Dir(next);
+                if(i==0)Add(a,true);stopIdx[i]=pts.Count-1;
+                Vector3 h=a+f*14,k=b-g*14;Add(h,true);
+                // The first and last 54 metres from each portal are unobstructed, tangent approaches.
+                // All other tracks must skirt the whole station rather than just its marker.
+                const float lead=54f;
+                Vector3 first=h+f*lead,last=k-g*lead;
+                var outer=new List<Vector3>{first};
+                Vector3 h0=first+f*85f,h1=last-g*85f;
+                int count=Mathf.Max(8,Mathf.CeilToInt((last-first).magnitude/17f));
+                for(int j=1;j<count;j++){
+                    float t=(float)j/count,u=1-t;
+                    outer.Add(u*u*u*first+3*u*u*t*h0+3*u*t*t*h1+t*t*t*last);
+                }
+                outer.Add(last);
+                for(int n=0;n<Stops.Length;n++)outer=MetroApproachRouting.Around(outer,At(n));
+                void TubePoint(Vector3 p){p.y=Mathf.Min(p.y,w.Height(p.x,p.z)-13f);Add(p,false);}
+                for(int j=1;j<5;j++)TubePoint(Vector3.Lerp(h,first,j/5f));
+                foreach(var p in outer)TubePoint(p);
+                for(int j=1;j<5;j++)TubePoint(Vector3.Lerp(last,k,j/5f));
+
+                Add(k,false);Add(b,true);
+            }
+            Nodes=pts.ToArray();OpenHall=hall.ToArray();Line=new Vector2[Nodes.Length];chain=new float[Nodes.Length];
+            // OpenHall[i] describes the span i-1 -> i. Keep stations level; limit grades outside them.
+            for(int pass=0;pass<2;pass++)for(int k=0;k<Nodes.Length;k++){
+                int i=pass==0?k:Nodes.Length-1-k,n=pass==0?i-1:i+1;
+                if(n<0||n>=Nodes.Length||OpenHall[i]||(i+1<Nodes.Length&&OpenHall[i+1]))continue;
+                float run=Vector2.Distance(new Vector2(Nodes[n].x,Nodes[n].z),new Vector2(Nodes[i].x,Nodes[i].z));
+                Nodes[i].y=Mathf.Min(Nodes[i].y,Nodes[n].y+run*.12f);
+            }
+            // The densely sampled first curve cannot drop two metres in a single stride at a platform lip.
+            // A station-fixed grade envelope prevents such intentional radius/spacing changes from becoming steps.
+            for(int n=0;n<Stops.Length;n++){
+                int a=stopIdx[n]+1,b=(n+1==Stops.Length?Nodes.Length-1:stopIdx[n+1])-1;
+                float run=0;for(int i=a+1;i<b;i++){
+                    Vector3 d=Nodes[i]-Nodes[i-1];run+=new Vector2(d.x,d.z).magnitude;
+                    Nodes[i].y=Mathf.Max(Nodes[i].y,Nodes[a].y-.13f*run);}
+                run=0;for(int i=b-1;i>a;i--){
+                    Vector3 d=Nodes[i]-Nodes[i+1];run+=new Vector2(d.x,d.z).magnitude;
+                    Nodes[i].y=Mathf.Max(Nodes[i].y,Nodes[b].y-.13f*run);}
+            }
+            for(int i=0;i<Nodes.Length;i++){Line[i]=new Vector2(Nodes[i].x,Nodes[i].z);
+                if(i>0)chain[i]=chain[i-1]+Vector3.Distance(Nodes[i-1],Nodes[i]);}
+            for(int i=0;i<Stops.Length;i++)list[i]=chain[stopIdx[i]];
+            length=chain.Length>0?chain[chain.Length-1]:0;
+        }
+        internal bool HasStop(int site)=>Array.IndexOf(Stops,site)>=0;
+        float Arc(int site)=>list[Mathf.Max(0,Array.IndexOf(Stops,site))];
+        internal float Distance(int from,int to,out int direction){
+            if(length<1 || !HasStop(from)||!HasStop(to)){direction=1;return 0;}
+            float c=Mathf.Repeat(Arc(to)-Arc(from),length);direction=c<=length*.5f?1:-1;return direction==1?c:length-c;
+        }
+        internal Vector3 Point3(int from,float metres,int direction){
+            if(length<1||!HasStop(from))return Vector3.zero;
+            float s=Mathf.Repeat(Arc(from)+direction*metres,length);
+            int a=0,b=chain.Length-1;while(b-a>1){int m=(a+b)/2;if(chain[m]<=s)a=m;else b=m;}
+            return Vector3.Lerp(Nodes[a],Nodes[b],(s-chain[a])/Mathf.Max(.001f,chain[b]-chain[a]));
+        }
+        internal Vector3 Heading(int from,float metres,int direction)=>(Point3(from,metres+1,direction)-Point3(from,metres-1,direction)).normalized;
+        internal Vector3 TrackAt(int site)=>Point3(site,0,1);
+        internal Vector2 Position(int from,float metres,int direction){var p=Point3(from,metres,direction);return new Vector2(p.x,p.z);}
+        internal static float Seconds(float distance)=>Mathf.Clamp(12f+distance/85f,18,150);
+    }
+
+    internal sealed partial class ZoneWorld
+    {
+        MetroNetwork metro;
+        internal bool MetroAvailable=>WorldLayoutVersion>=1;
+        internal MetroNetwork Metro=>MetroAvailable?(metro ??= new MetroNetwork(this)):null;
+        internal Vector2[] MetroLine=>Metro?.Line ?? Array.Empty<Vector2>();
+    }
+
+    internal sealed partial class Interior
+    {
+        void BuildMetroStation(int stop)
+        {
+            MetroStationArt.BuildStation(art,root,game.MetroTitle(stop));
+            game.Attach(root,new Vector3(-2.35f,1.30f,-4),"Выход на поверхность",ActionKind.MetroExit,SketchMetro.Prefix+stop,variant:stop);
+            game.Attach(root,new Vector3(2.25f,1.25f,1.6f),"Схема метро и выбор станции",ActionKind.MetroSchedule,SketchMetro.Prefix+stop,variant:stop);
+            var board=game.Attach(root,new Vector3(3.60f,1.2f,4.7f),"Выберите станцию у схемы",ActionKind.MetroBoard,SketchMetro.Prefix+stop,variant:stop);
+            board.GetComponent<SphereCollider>().radius=.59f;
+            var coach=IndustrialArt.Group(root,"Состав на платформе",new Vector3(6.3f,-.16f,29.4f));
+            MetroArt.BuildCoach(art,coach);
+            coach.gameObject.SetActive(false);
+            game.RegisterMetroPlatform(board,coach);
+        }
+    }
+
+    internal sealed partial class SectorGame
+    {
+        int metroAt=-1,metroDestination=-1,metroDirection=1;
+        float metroBoardAt,metroPulloutAt,metroElapsed,metroDuration,metroDistance,metroTrackTravel,metroLook,metroLabelAt;
+        bool metroRiding,metroStopped;
+        Transform metroScene,metroCoach;
+        Interaction metroDoor;
+        AudioSource metroSound;
+        AudioClip metroLoop;
+        internal bool MetroTripActive=>metroRiding;
+        internal int MetroStationId=>metroAt;
+        internal int MetroTargetId=>metroDestination;
+
+        internal string MetroTitle(int site)=>world!=null && site>=0 && site<world.Sites.Points.Length?world.Sites.Points[site].Name:"Служебная линия";
+        internal Vector3 MetroMapPosition=>metroCoach!=null && metroRiding?metroCoach.position:pawn.position;
+
+        // Only retained for loading a legacy diagnostic interior, never used by a playable route.
+        internal void RegisterMetroPlatform(Interaction board,Transform dock){}
+
+        bool MetroControlInReach(Interaction action)
+        {
+            return action!=null && world!=null && world.MetroWalkable && !Indoor && !Frozen && !driving &&
+                !passengerRiding && !noclipActive && !metroRiding && SketchMetro.Serves(action.Variant) &&
+                Vector3.SqrMagnitude(EyePosition-action.transform.position)<4.3f*4.3f;
+        }
+        void EnterMetro(Interaction action)
+        {
+            if(MetroControlInReach(action))Notice("Спуститесь по лестнице к платформе. Схема у колонны [E].");
+        }
+        void ExitMetro(){if(!Indoor)Notice("Выход в город по лестнице.");}
+        void OpenMetroKiosk(Interaction action)
+        {
+            if(!MetroControlInReach(action) || !world.Metro.HasStop(action.Variant))return;
+            if(metroAt!=action.Variant){ResetMetroSession();metroAt=action.Variant;}
+            metroDoor=action.Kind==ActionKind.MetroBoard?action:
+                Array.Find(action.transform.parent.GetComponentsInChildren<Interaction>(),i=>i.Kind==ActionKind.MetroBoard && i.Variant==metroAt);
+            Open(Panel.Metro);
+        }
+        internal bool SelectMetroDestination(int targetSite)
+        {
+            if(Indoor || metroRiding || metroAt<0 || world?.Metro==null || !world.Metro.HasStop(targetSite) ||
+                metroAt==targetSite || Vector3.Distance(pawn.position,world.MetroPlatformSpawn(metroAt))>22)return false;
+            metroDistance=world.Metro.Distance(metroAt,targetSite,out metroDirection);
+            if(metroDistance<2)return false;
+            ReleaseMetroCoach();
+            metroDestination=targetSite;metroPulloutAt=0;metroBoardAt=Time.time+3.25f;metroLabelAt=0;
+            CreateMetroCoach();
+            PositionMetroCoach(metroAt,-22,metroDirection);
+            Open(null);
+            Notice("Поезд подходит. Дождитесь остановки и нажмите [E] у края платформы.");
+            return true;
+        }
+
+        string MetroPlatformText()
+        {
+            if(metroDestination<0)return "Схема метро и выбор станции";
+            float wait=metroBoardAt-Time.time;
+            return wait>.01f?"До посадки: "+Mathf.CeilToInt(wait)+" с · "+MetroTitle(metroDestination):
+                "В вагон до станции «"+MetroTitle(metroDestination)+"» [E]";
+        }
+        void CreateMetroCoach()
+        {
+            metroScene=IndustrialArt.Group(generated,"Состав на подземной линии",Vector3.zero);
+            metroCoach=IndustrialArt.Group(metroScene,"Электровагон",Vector3.zero);
+            MetroArt.BuildCoach(art,metroCoach);
+        }
+        void PositionMetroCoach(int from,float metres,int direction)
+        {
+            var line=world.Metro;
+            var at=line.Point3(from,metres,direction);
+            var heading=line.Heading(from,metres,direction);
+            if(heading.sqrMagnitude<.1f)heading=Vector3.forward;
+            metroCoach.SetPositionAndRotation(at+Vector3.up*.90f,Quaternion.LookRotation(heading,Vector3.up));
+        }
+        void MetroPlatformTick()
+        {
+            if(metroAt<0 || metroRiding)return;
+            if(Indoor || world==null || Vector3.SqrMagnitude(pawn.position-world.MetroPlatformSpawn(metroAt))>75*75){
+                ResetMetroSession();return;
+            }
+            if(metroDoor!=null && Time.time>=metroLabelAt){metroDoor.Label=MetroPlatformText();metroLabelAt=Time.time+.22f;}
+            if(metroCoach==null)return;
+            if(metroDestination>=0){
+                float phase=Mathf.Clamp01(1-(metroBoardAt-Time.time)/3.25f);
+                PositionMetroCoach(metroAt,-22*(1-phase)*(1-phase),metroDirection);
+            }else if(metroPulloutAt>0){
+                float phase=Mathf.Clamp01((Time.time-metroPulloutAt)/3.4f);
+                PositionMetroCoach(metroAt,32*phase*phase,metroDirection);
+                if(phase>=1){ReleaseMetroCoach();metroPulloutAt=0;}
+            }
+        }
+        void BoardMetro(Interaction action)
+        {
+            if(!MetroControlInReach(action))return;
+            if(metroAt!=action.Variant || metroDestination<0){OpenMetroKiosk(action);return;}
+            if(Time.time<metroBoardAt){Notice("Дождитесь остановки поезда");return;}
+            if(metroCoach==null)return;
+            metroDoor=action;
+            metroDuration=MetroNetwork.Seconds(metroDistance);metroElapsed=metroTrackTravel=metroLook=0;
+            metroStopped=false;metroRiding=true;
+            ResetSprintCamera();ClearMetroHands();
+            controller.enabled=false;vertical=rollClock=dashClock=phaseDelay=0;
+            metroSound=metroCoach.gameObject.AddComponent<AudioSource>();metroSound.clip=MetroSoundLoop();
+            metroSound.loop=true;metroSound.spatialBlend=0;metroSound.volume=.16f*volume;metroSound.Play();
+            PositionMetroCoach(metroAt,0,metroDirection);pitch=-1;SeatInMetro(0);
+            Notice("Следующая остановка: «"+MetroTitle(metroDestination)+"»");
+        }
+        void ClearMetroHands()
+        {
+            target=holding=null;interactionTime=0;
+            ResetStrike();ClearTreeMark();HideWorkbenchPreview();
+            viewArms.gameObject.SetActive(false);
+        }
+        void SeatInMetro(float sway)
+        {
+            var seat=metroCoach.TransformPoint(MetroArt.SeatEye+Vector3.up*sway);
+            pawn.position=seat-Vector3.up*1.58f;
+            yaw=metroCoach.eulerAngles.y+17+metroLook;
+            pawn.rotation=Quaternion.Euler(0,yaw,0);
+            eye.transform.localPosition=Vector3.up*1.58f;
+            eye.transform.localRotation=Quaternion.Euler(pitch,0,sway*22);
+        }
+        static float MetroTripFraction(float t)
+        {
+            // Integrated trapezoidal speed profile, continuous velocity at both ends.
+            const float edge=.13f;
+            if(t<edge)return t*t/(2*edge*(1-edge));
+            if(t>1-edge){float f=1-t;return 1-f*f/(2*edge*(1-edge));}
+            return (t-.5f*edge)/(1-edge);
+        }
+        internal void StepMetroRide(float dt)
+        {
+            if(!metroRiding || metroCoach==null || world==null)return;
+            if(!verifying){
+                metroLook=Mathf.Clamp(metroLook+Input.GetAxisRaw("Mouse X")*sensitivity,-110,110);
+                pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sensitivity,-45,42);
+            }
+            if(metroStopped){
+                SeatInMetro(0);
+                if(!verifying && Input.GetKeyDown(KeyCode.E))LeaveMetroCoach();
+                else if(!verifying && Time.time>=metroLabelAt){Notice("[E] Выйти на платформу: "+MetroTitle(metroDestination));metroLabelAt=Time.time+4;}
+                return;
+            }
+            metroElapsed=Mathf.Min(metroElapsed+Mathf.Clamp(dt,0,.2f),metroDuration);
+            float progress=metroElapsed/metroDuration;
+            float throttle=Mathf.Clamp01(Mathf.Min(progress,1-progress)/.13f);
+            metroTrackTravel=metroDistance*MetroTripFraction(progress);
+            PositionMetroCoach(metroAt,metroTrackTravel,metroDirection);
+            // Real tunnel sections are streamed at their permanent map coordinates,
+            // never cycled past a stationary carriage or parented to the passenger.
+            world.RefreshMetroTube(metroCoach.position);
+            SeatInMetro(Mathf.Sin(metroTrackTravel*.63f)*.012f*throttle);
+            if(metroSound!=null){
+                metroSound.pitch=.76f+.36f*throttle;metroSound.volume=(.072f+.13f*throttle)*volume;
+            }
+            if(progress>=1){
+                metroStopped=true;world.LoadAround(world.MetroPlatformSpawn(metroDestination),true);
+                world.RefreshMetroTube(metroCoach.position);Physics.SyncTransforms();
+                Notice("«"+MetroTitle(metroDestination)+"». Поезд остановился. [E] Выйти на платформу.");metroLabelAt=Time.time+4;
+            }
+        }
+        bool LeaveMetroCoach()
+        {
+            if(!metroRiding || !metroStopped || world==null || !metroCoach)return false;
+            var intended=world.MetroPlatformSpawn(metroDestination);
+            // Step only onto the adjacent physical platform at the stopped carriage.
+            if(Vector3.Distance(metroCoach.position,intended)>11)return false;
+            Vector3 axis=Vector3.ProjectOnPlane(metroCoach.forward,Vector3.up).normalized;
+            foreach(float offset in new[]{0f,1.3f,-1.3f,2.4f,-2.4f}){
+                var p=intended+axis*offset;
+                foreach(var hit in Physics.RaycastAll(p+Vector3.up,Vector3.down,2.15f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)){
+                    if(hit.normal.y<.8f || Mathf.Abs(hit.point.y-intended.y)>.37f)continue;
+                    var land=hit.point+Vector3.up*.08f;float r=controller.radius+.016f;
+                    if(Physics.CheckCapsule(land+Vector3.up*r,land+Vector3.up*(1.76f-r),r,
+                        Physics.DefaultRaycastLayers & ~(1<<HoldLayer) & ~(1<<11),QueryTriggerInteraction.Ignore))continue;
+                    metroRiding=metroStopped=false;metroAt=metroDestination;metroDestination=-1;
+                    metroPulloutAt=Time.time+5;metroDoor=null;metroLabelAt=0;
+                    if(metroSound!=null)metroSound.Stop();
+                    var outward=Vector3.ProjectOnPlane(land-metroCoach.position,Vector3.up);
+                    Teleport(land,Mathf.Atan2(outward.x,outward.z)*Mathf.Rad2Deg);
+                    viewArms.gameObject.SetActive(true);RefreshHeldItem();Sound("relay",.42f);
+                    Notice("Выход в город по лестнице.");return true;
+                }
+            }
+            Notice("У двери платформы нет свободного места.");return false;
+        }
+        void ReleaseMetroCoach()
+        {
+            if(metroSound!=null)metroSound.Stop();
+            if(metroScene!=null){metroScene.gameObject.SetActive(false);Destroy(metroScene.gameObject);}
+            metroScene=metroCoach=null;metroSound=null;
+        }
+        void ResetMetroSession()
+        {
+            if(metroRiding && controller!=null)controller.enabled=true;
+            if(metroDoor!=null)metroDoor.Label="Схема метро и выбор станции [E]";
+            ReleaseMetroCoach();metroDoor=null;metroRiding=metroStopped=false;
+            metroAt=metroDestination=-1;metroBoardAt=metroPulloutAt=metroElapsed=0;
+        }
+
+        AudioClip MetroSoundLoop()
+        {
+            if(metroLoop!=null)return metroLoop;
+            const int hz=16000,n=16000;
+            var data=new float[n];
+            for(int i=0;i<n;i++){
+                float t=(float)i/n;
+                float low=.30f*Mathf.Sin(2*Mathf.PI*44*t)+.18f*Mathf.Sin(2*Mathf.PI*73*t);
+                float ripple=.16f*Mathf.Sin(2*Mathf.PI*136*t)*(.61f+.39f*Mathf.Sin(2*Mathf.PI*6*t));
+                data[i]=low+ripple+.08f*Mathf.Sin(2*Mathf.PI*211*t);
+            }
+            metroLoop=AudioClip.Create("Ход вагона метро",n,1,hz,false);
+            metroLoop.SetData(data,0);return metroLoop;
+        }
+
+        void MetroScheduleScreen()
+        {
+            Frame("Метро · кольцевая линия","СТАНЦИЯ: "+MetroTitle(metroAt));
+            if(world?.Metro==null){Label(150,205,900,32,"Метро недоступно в этой экспедиции.");return;}
+            int row=0;
+            foreach(int id in world.Metro.Stops){
+                float y=170+row++*52;
+                string title=MetroTitle(id);
+                if(id==metroAt){Label(130,y+4,850,33,title+"  ·  ВЫ ЗДЕСЬ",text,Moss);continue;}
+                float distance=world.Metro.Distance(metroAt,id,out _);
+                string info=Mathf.RoundToInt(MetroNetwork.Seconds(distance))+" с  ·  "+(distance*.001f).ToString("0.0")+" км";
+                if(Button(126,y,512,43,title)) { SelectMetroDestination(id);return; }
+                Label(665,y+4,390,34,info,small,Muted);
+            }
+            Label(130,553,835,33,"Выберите станцию, дождитесь вагона справа и нажмите E.",small,Muted);
+        }
+    }
+}

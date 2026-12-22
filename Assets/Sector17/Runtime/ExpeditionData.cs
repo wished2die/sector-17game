@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace Sector17
+{
+    internal enum ActionKind { Enter, Exit, Door, Camera, Station, Relay, Workbench, Dispatch, Exhibit, Supply, Sample, ArchiveRecord, LowerLevel, Note, Freight, Keypad, Release, Gather, Vehicle, HouseCrate, DungeonEnter, DungeonDoor, TrainDoor, MetroEntrance, MetroSchedule, MetroBoard, MetroExit, DroppedItem, MetroLift }
+    internal enum Panel { Main, Dossier, Pause, Tablet, Archive, Inventory, Talents, Workbench, Settings, Vitals, Lost, Security, Journal, Keypad, Debrief, Map, Console, Intake, Metro, WorldSlots, WorldSlotArchive, RangedWorkbench }
+
+    internal sealed class Interaction : MonoBehaviour
+    {
+        internal ActionKind Kind;
+        internal string Label, Key, Code, Item;
+        internal int Variant;
+        internal float Hold;
+        internal Door Door;
+    }
+
+    internal sealed class HazardArea : MonoBehaviour
+    {
+        internal float Radius, Damage;
+        internal bool CanCrouch;
+    }
+
+    [Serializable]
+    internal sealed class ArchiveEntry
+    {
+        public string id = "", title = "", body = "";
+        public bool field = false;
+    }
+
+    [Serializable]
+    internal sealed class Catalog
+    {
+        public ArchiveEntry[] entries = Array.Empty<ArchiveEntry>();
+        public string[] rooms = Array.Empty<string>();
+        public string[] notes = Array.Empty<string>();
+        public string[] logs = Array.Empty<string>();
+    }
+
+    [Serializable]
+    internal sealed class SpecimenLibrary
+    {
+        public SpecimenProfile[] profiles = Array.Empty<SpecimenProfile>();
+    }
+
+    [Serializable]
+    internal sealed class SpecimenProfile
+    {
+        public string code = "", name = "", key = "", form = "";
+        public float height = 1.8f, width = .6f, speed = .28f, health = 40, damage = 8, range = 16;
+        public bool passive = false;
+    }
+
+    [Serializable]
+    internal sealed class FieldDevice
+    {
+        public Vector3 position;
+        public int department;
+        public bool workbench;
+        public float yaw;
+    }
+
+    [Serializable]
+    internal sealed class ExpeditionSave
+    {
+        public int version = 1;
+        public int shopVersion; // Absent in older checkpoints: keep their original city and entrance.
+        public int worldLayoutVersion; // Zero preserves authored anchor positions and legacy routes.
+        public int urbanStyleVersion; // Zero preserves the original lot addresses and chest keys.
+        public int bridgeStyleVersion; // New ruined spans are generated only for newly started worlds.
+        public int terrainVersion; // Missing/0 retains the exact earlier sketch terrain.
+        public int mapVersion; // Absence in saves predating the regional generator means legacy terrain.
+        public int seed;
+        public int role;
+        // Zero is the original/default intake look for checkpoints predating the character creator.
+        public int dFace, dSkin, dHair;
+        public float roleCooldown;
+        public int points = 3;
+        public bool[] skills;
+        public int secured;
+        public int shifts;
+        public int experience;
+        public bool submittedTape;
+        public int operations;
+        public int[] ranks = new int[3];
+        public bool[] clearance = new bool[4];
+        public int[] pack = { 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 };
+        public int[] rangedLoaded; // Indexed by item ID; absent in saves predating the arsenal.
+        public int activeBeltSlot;
+        public int[] packLayout, packBelt; // item ID + 1; zero denotes an empty cell.
+        public int[] locker = new int[5];
+        public int[] storage;
+        public List<string> known = new List<string>();
+        public List<string> found = new List<string>();
+        public List<string> encounters = new List<string>();
+        public List<int> notes = new List<int>();
+        public List<long> doses = new List<long>();
+        public string lastArchive = "";
+        public List<FieldDevice> devices = new List<FieldDevice>();
+        public List<HouseCrateRecord> houseCrates = new List<HouseCrateRecord>();
+        public List<DroppedItemRecord> droppedItems = new List<DroppedItemRecord>();
+        public List<VehicleRecord> vehicles = new List<VehicleRecord>();
+    }
+
+    internal static partial class SaveDisk
+    {
+        internal static bool TestMode;
+        static string PathFor(int seed) => Path.Combine(StorageRoot, "expedition-" + seed + ".json");
+
+        internal static int? LatestSeed()
+        {
+            var directory = new DirectoryInfo(Path.GetDirectoryName(PathFor(0)));
+            if (!directory.Exists) return null;
+            try
+            {
+                var files = directory.GetFiles("expedition-*.json*");
+                Array.Sort(files,(a,b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+                foreach (var file in files)
+                {
+                    var name = file.Name.Substring("expedition-".Length);
+                    if (!name.EndsWith(".json") && !name.EndsWith(".json.bak")) continue;
+                    if (int.TryParse(name.Split('.')[0], out int seed) && Read(seed) != null) return seed;
+                }
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning(e.Message);
+            }
+            return null;
+        }
+
+        internal static ExpeditionSave Read(int seed)
+        {
+            string path = PathFor(seed);
+            return TryRead(path, seed) ?? TryRead(path + ".bak", seed);
+        }
+
+        static ExpeditionSave TryRead(string path, int? seed)
+        {
+            if (!File.Exists(path)) return null;
+            try
+            {
+                var value = JsonUtility.FromJson<ExpeditionSave>(File.ReadAllText(path));
+                if (value == null || (seed.HasValue && value.seed != seed.Value) || value.version != 1 || value.pack == null || value.pack.Length < Supplies.LegacyCount ||
+                    value.ranks == null || value.ranks.Length != 3 || value.clearance == null || value.clearance.Length != 4 ||
+                    value.locker == null || value.locker.Length != 5 || value.known == null || value.found == null ||
+                    value.doses == null) return null;
+                if(value.pack.Length<Supplies.Id.Length)
+                {
+                    int oldLength=value.pack.Length;
+                    Array.Resize(ref value.pack,Supplies.Id.Length);
+                    if(oldLength==Supplies.LegacyCount) value.pack[Supplies.Flashlight]=1; // One-time starter; a modern empty pack stays empty.
+                }
+                if(value.storage!=null && value.storage.Length%5==0 && value.storage.Length>=5*Supplies.LegacyCount && value.storage.Length<5*Supplies.Id.Length)
+                {
+                    int[] oldStorage=value.storage; int stride=oldStorage.Length/5;
+                    value.storage=new int[5*Supplies.Id.Length];
+                    for(int i=0;i<5;i++)
+                        Array.Copy(oldStorage,i*stride,value.storage,i*Supplies.Id.Length,stride);
+                }
+                RangedCatalog.Restore(value);
+                return value;
+            }
+            catch (Exception error) when (error is IOException || error is ArgumentException || error is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("Sector 17 save: " + error.Message);
+                return null;
+            }
+        }
+
+        internal static bool Write(ExpeditionSave state)
+        {
+            string path = PathFor(state.seed);
+            string staging = path + ".tmp";
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(staging, JsonUtility.ToJson(state, true));
+                if (File.Exists(path)) File.Replace(staging, path, path + ".bak");
+                else File.Move(staging, path);
+                return true;
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("Sector 17 save: " + error.Message);
+                return false;
+            }
+        }
+    }
+
+    internal static class Supplies
+    {
+        internal const int LegacyCount=12, Flashlight=12, Stone=13, Stick=14, Hatchet=15, Wood=16, Workbench=17;
+        internal static readonly string[] Id = RangedCatalog.AppendNames(new string[]
+        {
+            "kit", "cell", "bandage", "serum", "adrenaline", "food", "scrap", "sample",
+            "soul", "glue", "cap", "multitool", "flashlight", "stone", "stick", "hatchet", "wood", "workbench1"
+        },true);
+
+        internal static readonly string[] Name = RangedCatalog.AppendNames(new string[]
+        {
+            "Аптечка", "Батарея", "Бинт", "Сыворотка", "Адреналин", "Рацион", "Детали", "Образец",
+            "Душа", "Молекулярный клей", "Кепка SCP-268", "Мультитул", "Полевой фонарь", "Камень", "Палка", "Каменный топор", "Древесина", "Верстак I уровня"
+        },false);
+
+        internal static int Slot(string id) => Array.IndexOf(Id, id);
+    }
+}

@@ -1,0 +1,194 @@
+using UnityEngine;
+
+namespace Sector17
+{
+    internal sealed partial class SectorGame
+    {
+        Texture2D visorFrame, visorFluid, visorRibbon, visorWing, compassRose;
+        GUIStyle gaugeTitle, gaugeValue, visorText, visorHint, visorAlert;
+        static readonly Color Parchment = new Color32(252,237,204,255);
+        static readonly Color Critical = new Color32(255,123,80,255);
+        static readonly Color Readout = new Color32(185,221,214,255);
+
+        void LoadVisor()
+        {
+            if (gaugeTitle != null) return;
+            const string path = "Sector17/Instruments/";
+            visorFrame = Resources.Load<Texture2D>(path + "Harness");
+            visorFluid = Resources.Load<Texture2D>(path + "Fluid");
+            visorRibbon = Resources.Load<Texture2D>(path + "Ribbon");
+            visorWing = Resources.Load<Texture2D>(path + "Wing");
+            compassRose = Resources.Load<Texture2D>(path + "Compass");
+            visorText = new GUIStyle(small) {
+                fontSize = 14, alignment = TextAnchor.MiddleLeft, wordWrap = false, padding = new RectOffset()
+            };
+            visorText.normal.textColor = Color.white;
+            visorHint = new GUIStyle(visorText) { fontSize = 13 };
+            gaugeTitle = new GUIStyle(visorText) { fontSize = 12, fontStyle = FontStyle.Bold };
+            gaugeValue = new GUIStyle(gaugeTitle) { alignment = TextAnchor.MiddleRight };
+            visorAlert = new GUIStyle(centered) { fontSize = 16, padding = new RectOffset() };
+            visorAlert.normal.textColor = Color.white;
+        }
+
+        // The metal frame has three transparent apertures, measured in its 340 x 112 design space.
+        // Leave the left edge under the portrait so that the glass follows its curved silhouette.
+        void Gauge(float x, float y, int row, float current, float maximum)
+        {
+            float end = 313 - row * 25;
+            float w = end - 73;
+            float level = Mathf.Clamp01(current / maximum);
+            var glass = new Rect(x + 73, y + 21 + row * 27, w, 16);
+            Fill(glass, new Color(.03f, .035f, .04f));
+            if (level <= 0) return;
+
+            // Crop the liquid rather than scaling its grain as the reading changes.
+            float hidden = row == 1 ? 26 : 17;
+            float filled = hidden + (w - hidden) * level;
+            glass.width = filled;
+            GUI.DrawTextureWithTexCoords(glass, visorFluid,
+                new Rect(0, (2-row)/3f, filled / w, 1f/3f));
+            if (level < .995f)
+                Fill(new Rect(glass.xMax - 1,glass.y + 1,1,14),new Color(1,.93f,.74f,.74f));
+        }
+
+        void GaugeText(float x, float y, int row, string caption, float current, float maximum)
+        {
+            float top = y + 17 + row * 27;
+            float w = 192 - row * 25;
+            int cap = Mathf.CeilToInt(maximum);
+            int value = Mathf.Clamp(Mathf.CeilToInt(current),0,cap);
+            string reading = value + "/" + cap;
+            Label(x + 112,top + 1,w,24,caption,gaugeTitle,Color.black);
+            Label(x + 112,top + 1,w,24,reading,gaugeValue,Color.black);
+            Label(x + 111,top,w,24,caption,gaugeTitle,Parchment);
+            Label(x + 111,top,w,24,reading,gaugeValue,Color.white);
+        }
+
+        void VitalInstruments(float x,float y)
+        {
+            float hp = MaxHealth, endurance = MaxStamina, power = MaxEnergy;
+            Gauge(x,y,0,health,hp);
+            Gauge(x,y,1,stamina,endurance);
+            Gauge(x,y,2,energy,power);
+            GUI.DrawTexture(new Rect(x,y,340,112),visorFrame);
+            GaugeText(x,y,0,"Здоровье",health,hp);
+            GaugeText(x,y,1,"Выносливость",stamina,endurance);
+            GaugeText(x,y,2,"Энергия",energy,power);
+            if (Infected || cardiacAt >= 0)
+            {
+                string warning = cardiacAt >= 0 ? "Сердечная недостаточность  [M]" : "Чума  ·  требуется сыворотка  [M]";
+                ReadoutStrip(x + 172,y + 111,warning,Critical);
+            }
+        }
+
+        void ReadoutStrip(float centerX,float y,string message,Color color)
+        {
+            float w = Mathf.Max(248,visorAlert.CalcSize(new GUIContent(message)).x + 80);
+            GUI.DrawTexture(new Rect(centerX - w/2,y,w,38),visorRibbon);
+            Label(centerX - w/2,y,w,38,message,visorAlert,color);
+        }
+
+        void Navigation(float top)
+        {
+            if (!Indoor)
+            {
+                Vector3 point = NavigationPoint;
+                Vector3 direction = point - PlayerPosition;
+                direction.y = 0;
+                float degrees = Mathf.DeltaAngle(yaw, Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg);
+                string arrow = Mathf.Abs(degrees) < 23 ? "▲" : degrees < 0 ? "◀" : "▶";
+                string track = NavigationText;
+                ReadoutStrip(640,top,arrow + "   " + track + "   " + Mathf.RoundToInt(direction.magnitude) + " м",Signal);
+            }
+            else if (relayDown || blackout > 0)
+                ReadoutStrip(640,top,"СБОЙ ПИТАНИЯ",Signal);
+            else if (location == Location.Vault && (interior.Alarm || interior.DoorSeconds > 0))
+                ReadoutStrip(640,top,interior.Alarm ? "ТРЕВОГА" : "Шлюз открыт   " + Mathf.CeilToInt(interior.DoorSeconds) + " с",Signal);
+        }
+
+        void FieldReadouts(float left, float right, float bottom)
+        {
+            string region = location == Location.Zone ? world.Biome(PlayerPosition) : location == Location.Store ? "SCP-3008 · магазин" :
+                location == Location.Maze ? "SCP-167 · лабиринт" : location == Location.Pocket ? "SCP-106 · карман" :
+                location == Location.Wing ? "B2 · Сектор содержания" : location == Location.Vault ? "B3 · Грузовой шлюз" :
+                location == Location.Factory ? "Химический цех" : location == Location.Retail ? "Городской магазин" :
+                location == Location.Dungeon ? "Подземные отсеки" : location==Location.Metro?"Метро · "+MetroTitle(metroAt): "B1 · Подземный комплекс";
+            GUI.DrawTexture(new Rect(left,bottom-90,364,68),visorWing);
+            DrawIcon(compassRose,new Vector2(left+47,bottom-56),52,Color.white);
+            Label(left+80,bottom-85,266,31,region,text,Parchment);
+            Label(left+83,bottom-58,238,25,ClockLabel()+"   /   Смена "+(state.shifts+1),visorHint,Readout);
+
+            GUI.DrawTextureWithTexCoords(new Rect(right-353,bottom-111,353,92),visorWing,new Rect(1,0,-1,1));
+            float x=right-287;
+            int carried=HeldSupply;
+            if(!driving && !passengerRiding && carried==Supplies.Flashlight)
+            {
+            Color charge = battery < 15 ? Critical : flashOn ? Signal : Muted;
+            Label(x,bottom-103,118,24,"[F] Фонарь",visorText,charge);
+            for (int i=0;i<10;i++)
+            {
+                float segment = Mathf.Clamp01(battery*.1f-i);
+                float start = x+110+i*10;
+                Fill(new Rect(start,bottom-94,8,7),new Color(.23f,.23f,.21f));
+                if (segment>0) Fill(new Rect(start,bottom-94,8*segment,7),charge);
+            }
+            Label(x+220,bottom-103,60,24,Mathf.CeilToInt(battery)+"%",visorText,charge);
+            }
+            if(RangedHudActive(out var weapon))
+            {
+                Label(x,bottom-103,272,24,Supplies.Name[weapon.Item],visorText,Parchment);
+                Label(x,bottom-78,272,24,RangedHudText(weapon),visorText,LoadedRanged(weapon.Item)>0?Signal:Critical);
+                string trigger=weapon.Mode==RangedMode.Charge?"[ЛКМ] Натянуть":"[ЛКМ] Огонь";
+                Label(x,bottom-53,280,24,trigger+"  [ПКМ] Прицел  [R] Зарядить",visorHint,Readout);
+            }
+            else
+            {
+                if(!driving && !passengerRiding) Label(x,bottom-78,280,24,carried<0 ? "[ЛКМ] Удар кулаком" : (UsableInPack(carried) ? "[X] " : "")+Supplies.Name[carried]+" ×"+state.pack[carried],visorText,Parchment);
+                Label(x,bottom-53,280,24,"[K] Планшет  [J] Навыки  [Tab] Рюкзак",visorHint,Readout);
+            }
+        }
+
+        void Hud()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            LoadVisor();
+            // The centre stays at (640,360). Pin the instruments to the real edges on wide and tall displays.
+            float left = -uiPadX/uiScale, top = -uiPadY/uiScale;
+            if(RangedHudActive(out var optic) && optic.Family==RangedFamily.Sniper && RangedAimBlend>.73f)DrawScope();
+            VitalInstruments(left+12,top+7);
+            Navigation(top+20);
+            FieldReadouts(left,1280-left,720-top);
+            DrawGameplayHotbar(720-top);
+            if (creativeMode) ReadoutStrip(640,top+63,"КРЕАТИВ",Moss);
+            if(driving) ReadoutStrip(640,top+(creativeMode?91:63),DrivingReadout(),Signal);
+            if(passengerRiding) ReadoutStrip(640,top+(creativeMode?91:63),PassengerReadout(),Signal);
+            if(metroRiding) ReadoutStrip(640,top+63,"МЕТРО · "+MetroTitle(metroDestination)+" · "+Mathf.Max(0,Mathf.CeilToInt(metroDuration-metroElapsed))+" с",Signal);
+            if(noclipActive) ReadoutStrip(640,top+(creativeMode?91:63),"NOCLIP · [ПРОБЕЛ] ВВЕРХ  [CTRL] ВНИЗ  [SHIFT] УСКОРЕНИЕ",Signal);
+
+            if(!DrawRangedCrosshair())
+            {
+                Color reticle = target != null ? Signal : new Color(.72f,.81f,.71f,.68f);
+                Fill(new Rect(636,359,9,2),reticle);
+                Fill(new Rect(640,355,2,10),reticle);
+            }
+            string status = RoleStatus();
+            Label(1009-left,top+5,270,24,status,visorText,Color.black);
+            Label(1008-left,top+4,270,24,status,visorText,Signal);
+            if (invisible > 0 || protection > 0 || nightVision > 0 || adrenaline>0)
+                Label(1008-left,top+28,255,140,ActiveEffects(),small,Moss);
+            if (target != null)
+            {
+                string verb=target.Kind==ActionKind.DroppedItem?"[F]  ·  ":target.Hold>0?"[E/G] удерживать  ·  ":"[E]  ·  ";
+                ReadoutStrip(640,389,verb + target.Label,Parchment);
+                if (holding != null) Meter(496,429,288,4,interactionTime/holding.Hold,Signal);
+            }
+            if (blinkLeft < 6.99f)
+            {
+                ReadoutStrip(640,456,"МОРГАНИЕ   [B]",Parchment);
+                Meter(548,495,184,4,blinkLeft/7f,Signal);
+            }
+            if (Time.unscaledTime <= noticeUntil) ReadoutStrip(640,553,notice,Signal);
+            if (scanUntil > Time.time && Encounter != null) ScanLabels();
+        }
+    }
+}

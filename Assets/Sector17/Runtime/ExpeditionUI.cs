@@ -1,0 +1,684 @@
+using UnityEngine;
+
+namespace Sector17
+{
+    internal sealed partial class SectorGame
+    {
+        static readonly Color Ink = new Color(.89f,.92f,.85f);
+        static readonly Color Muted = new Color(.61f,.69f,.63f);
+        static readonly Color Signal = new Color(.95f,.71f,.38f);
+        static readonly Color Moss = new Color(.61f,.83f,.68f);
+        static readonly Color Dark = new Color(.045f,.059f,.057f,.96f);
+        static readonly Color Edge = new Color(.18f,.24f,.22f,.93f);
+        static readonly string[] Anatomy = { "Голова", "Грудь", "Руки", "Ноги" };
+        GUIStyle text, centered, small, header, title, button, field, body, menuOption;
+        Texture2D titleShade;
+        Texture2D[] attributeIcons;
+        Texture2D visorDial, talentCrest;
+        Vector2 fileScroll, bodyScroll;
+        float uiScale, uiPadX, uiPadY, scanUntil;
+        int feedIndex;
+        float nextFeed;
+        Camera feedCamera;
+        RenderTexture feedTexture;
+        Panel settingsBack = Panel.Main;
+
+
+        void Windows()
+        {
+            if(metroRiding){
+                if(Input.GetKeyDown(KeyCode.Escape)){
+                    if(panel==Panel.Settings)SaveSettings();else Open(panel.HasValue?(Panel?)null:Panel.Pause);
+                }else if(Input.GetKeyDown(KeyCode.N) && (panel==null||panel==Panel.Map))Open(panel==Panel.Map?(Panel?)null:Panel.Map);
+                return;
+            }
+            if (PollConsoleShortcut()) return;
+            if (panel == Panel.Dossier)
+            {
+                if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
+                    Input.GetKeyDown(KeyCode.Escape)) Open(null);
+                return;
+            }
+            if (HandleConsoleEscape(Input.GetKeyDown(KeyCode.Escape)) || panel == Panel.Console) return;
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (panel == Panel.Lost) return;
+                if (panel == Panel.Settings) SaveSettings();
+                else Open(panel.HasValue ? (Panel?)null : Panel.Pause);
+            }
+            if (panel == Panel.Lost || panel == Panel.Pause || panel == Panel.Settings) return;
+            Toggle(KeyCode.K, Panel.Tablet);
+            if (Input.GetKeyDown(KeyCode.Tab)) ToggleInventory();
+            Toggle(KeyCode.J, Panel.Talents);
+            Toggle(KeyCode.M, Panel.Vitals);
+            Toggle(KeyCode.L, Panel.Journal);
+            Toggle(KeyCode.N, Panel.Map);
+        }
+
+        void Toggle(KeyCode key, Panel choice)
+        {
+            if (Input.GetKeyDown(key)) Open(panel == choice ? (Panel?)null : choice);
+        }
+
+        void Open(Panel? choice)
+        {
+            if(choice!=panel&&(choice==Panel.Console||panel==Panel.Console))ResetConsoleCompletion();
+            if (panel == Panel.Dossier && !choice.HasValue) ArrivalNotice();
+            if (choice.HasValue) { ResetSprintCamera(); ResetStrike(); ClearTreeMark(); HideWorkbenchPreview(); }
+            bool wasInventory = panel == Panel.Inventory;
+            if(choice!=Panel.Inventory){activeHouseCrate=null;dropKeyHeld=false;}
+            if(panel==Panel.Intake && choice!=Panel.Intake) DropIntakePreview();
+            panel = choice;
+            if(metroSound!=null)metroSound.mute=choice.HasValue;
+            if (monitor != null) monitor.PackFocus = choice == Panel.Inventory;
+            if (choice == Panel.Inventory) { PrepPack(); if (viewArms != null) viewArms.gameObject.SetActive(false); }
+            else if (wasInventory && viewArms != null) viewArms.gameObject.SetActive(started && !driving && !passengerRiding);
+            if (started && !choice.HasValue) RefreshHeldItem();
+            if (choice == Panel.Map) Chart();
+            Time.timeScale = choice.HasValue && started ? 0 : 1;
+            holding = null;
+            interactionTime = 0;
+            if (roomTone != null) roomTone.mute = choice.HasValue || !Indoor;
+            SetCursor();
+        }
+
+        void SetCursor()
+        {
+            bool free = verifying || !started || Frozen;
+            Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = free;
+        }
+
+        void Styles()
+        {
+            if (text != null) return;
+            var font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial" }, 18) ?? IndustrialArt.Font;
+            var compact = Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Arial" }, 72) ?? font;
+            var mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Courier New" }, 15) ?? font;
+            text = new GUIStyle(GUI.skin.label) { font = font, fontSize = 17, clipping = TextClipping.Clip };
+            text.normal.textColor = Ink;
+            centered = new GUIStyle(text) { alignment = TextAnchor.MiddleCenter };
+            small = new GUIStyle(text) { font = mono, fontSize = 15 };
+            small.normal.textColor = Muted;
+            header = new GUIStyle(text) { font = compact, fontSize = 32, fontStyle = FontStyle.Bold };
+            title = new GUIStyle(header) { fontSize = 86, richText = true };
+            title.normal.textColor = new Color(.96f,.91f,.78f);
+            body = new GUIStyle(text) { fontSize = 18, wordWrap = true, clipping = TextClipping.Overflow };
+            button = new GUIStyle(text) { padding = new RectOffset(14, 14, 4, 4), alignment = TextAnchor.MiddleLeft };
+            button.hover.textColor = Signal;
+            button.active.textColor = Color.white;
+            menuOption = new GUIStyle(button) { font = compact, fontSize = 23, padding = new RectOffset(22, 12, 4, 4) };
+            field = new GUIStyle(GUI.skin.textField) { font = font, fontSize = 18, padding = new RectOffset(8, 8, 5, 5) };
+            const string symbols = "Sector17/Attributes/";
+            attributeIcons = new[] {
+                Resources.Load<Texture2D>(symbols + "Strength"),
+                Resources.Load<Texture2D>(symbols + "Agility"),
+                Resources.Load<Texture2D>(symbols + "Intellect")
+            };
+            visorDial = Resources.Load<Texture2D>(symbols + "VisorDial");
+            talentCrest = Resources.Load<Texture2D>(symbols + "Crest");
+            titleShade = new Texture2D(128, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int x = 0; x < titleShade.width; x++)
+            {
+                float fade = Mathf.SmoothStep(1, 0, (x - 10) / 113f);
+                titleShade.SetPixel(x, 0, new Color(.014f,.026f,.027f, fade * .96f));
+            }
+            titleShade.Apply();
+        }
+
+        void OnGUI()
+        {
+            if(storePhotoMode && !storePhotoShowPrompt)return;
+            RouteConsoleGuiEvent(Event.current, Application.isFocused, Time.frameCount);
+            Styles();
+            uiScale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+            uiPadX = (Screen.width - 1280 * uiScale) * .5f;
+            uiPadY = (Screen.height - 720 * uiScale) * .5f;
+            GUI.matrix = Matrix4x4.TRS(new Vector3(uiPadX, uiPadY, 0), Quaternion.identity, new Vector3(uiScale, uiScale, 1));
+            if(storePhotoMode)
+            {
+                if(Event.current.type==EventType.Repaint && target!=null)
+                {
+                    LoadVisor();
+                    ReadoutStrip(640,490,"[E]  ·  "+target.Label,Parchment);
+                }
+                return;
+            }
+            if (!panel.HasValue)
+            {
+                Hud();
+                DrawFpsBadge();
+                return;
+            }
+            switch (panel.Value)
+            {
+                case Panel.Console: DrawConsole(); break;
+                case Panel.Main: TitleScreen(); break;
+                case Panel.WorldSlots: DrawWorldSlots(); break;
+                case Panel.WorldSlotArchive: DrawWorldSlotArchive(); break;
+                case Panel.Intake: DrawIntake(); DrawFpsBadge(); return;
+                case Panel.Dossier: DrawDossier(); DrawFpsBadge(); return;
+                case Panel.Pause: PauseScreen(); break;
+                case Panel.Tablet: TabletScreen(); break;
+                case Panel.Archive: ArchiveScreen(); break;
+                case Panel.Inventory: InventoryScreen(); break;
+                case Panel.Talents: TalentScreen(); break;
+                case Panel.Workbench: BenchScreen(); break;
+                case Panel.RangedWorkbench: DrawRangedWorkbench(); break;
+                case Panel.Settings: SettingsScreen(); break;
+                case Panel.Vitals: VitalsScreen(); break;
+                case Panel.Lost: LostScreen(); break;
+                case Panel.Security: SecurityScreen(); break;
+                case Panel.Journal: JournalScreen(); break;
+                case Panel.Keypad: KeypadScreen(); break;
+                case Panel.Debrief: DebriefScreen(); break;
+                case Panel.Map: MapScreen(); break;
+                case Panel.Metro: MetroScheduleScreen(); break;
+            }
+            if (panel != Panel.Talents) Toast(670);
+            DrawFpsBadge();
+        }
+
+        static void Fill(Rect area, Color color)
+        {
+            Color old = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(area, Texture2D.whiteTexture);
+            GUI.color = old;
+        }
+
+        static void DrawIcon(Texture2D icon, Vector2 center, float size, Color tint)
+        {
+            if (icon == null || Event.current.type != EventType.Repaint) return;
+            var old = GUI.color;
+            GUI.color = tint;
+            GUI.DrawTexture(new Rect(center.x - size / 2, center.y - size / 2, size, size), icon);
+            GUI.color = old;
+        }
+
+        void Label(float x, float y, float w, float h, string content, GUIStyle style = null, Color? color = null)
+        {
+            Color old = GUI.contentColor;
+            GUI.contentColor = color ?? Color.white;
+            GUI.Label(new Rect(x, y, w, h), content, style ?? text);
+            GUI.contentColor = old;
+        }
+
+        bool Button(float x, float y, float w, float h, string wording, bool selected = false)
+        {
+            var area = new Rect(x, y, w, h);
+            bool hover = area.Contains(Event.current.mousePosition) && GUI.enabled;
+            Fill(area, selected ? new Color(.31f,.29f,.19f,.99f) : hover ? new Color(.23f,.30f,.27f,.98f) : Edge);
+            Fill(new Rect(x, y, selected || hover ? 4 : 2, h), selected || hover ? Signal : Moss * .45f);
+            return GUI.Button(area, wording, button);
+        }
+
+        void Frame(string name, string locationLabel)
+        {
+            Fill(new Rect(-uiPadX / uiScale, -uiPadY / uiScale, Screen.width / uiScale, Screen.height / uiScale),
+                new Color(.012f,.02f,.017f,.65f));
+            Fill(new Rect(89, 58, 1102, 602), Dark);
+            Fill(new Rect(89, 58, 1102, 2), Moss);
+            Fill(new Rect(111, 143, 1058, 1), Edge);
+            Label(114, 75, 772, 55, name, header);
+            Label(890, 86, 260, 24, locationLabel, small);
+        }
+
+        void TitleScreen()
+        {
+            GUI.DrawTexture(new Rect(-uiPadX / uiScale, -uiPadY / uiScale, 847 + uiPadX / uiScale, Screen.height / uiScale), titleShade);
+            Label(79, 131, 452, 34, "АРХИВ ЗОНЫ ОТЧУЖДЕНИЯ", small, new Color(1,.92f,.74f));
+            Label(72, 165, 565, 122, "СЕКТОР <color=#FFAD46>17</color>", title);
+            Fill(new Rect(81, 286, 400, 1), new Color(.84f, .73f, .55f, .38f));
+            if (MenuChoice(337, "Миры", true))
+            {
+                OpenWorldSlots();
+                return;
+            }
+            if (MenuChoice(399, "Архив объектов"))
+            {
+                archiveFromTitle = true;
+                archiveSelected = "";
+                Open(Panel.Archive);
+            }
+            if (MenuChoice(452, "Настройки"))
+            {
+                settingsBack = Panel.Main;
+                Open(Panel.Settings);
+            }
+            if (MenuChoice(505, "Выйти")) Application.Quit();
+        }
+
+        bool MenuChoice(float y, string caption, bool primary = false)
+        {
+            var area = new Rect(81, y, 397, primary ? 54 : 46);
+            bool hover = area.Contains(Event.current.mousePosition);
+            Fill(area, primary ? new Color(.87f,.52f,.18f,hover ? 1 : .90f) :
+                hover ? new Color(.26f,.32f,.29f,.95f) : new Color(.046f,.071f,.066f,.52f));
+            Fill(new Rect(area.x, area.y, 3, area.height), primary || hover ? Signal : Edge);
+            var ink = primary ? new Color(.058f,.043f,.025f) : hover ? Signal : Ink;
+            menuOption.normal.textColor = menuOption.hover.textColor = ink;
+            return GUI.Button(area, caption, menuOption);
+        }
+
+        void PauseScreen()
+        {
+            Frame("Экспедиция приостановлена", "СЕКТОР 17");
+            Label(120, 171, 960, 34, "Контрольная точка записывается у зеленого терминала на посту.", body);
+            if (Button(119, 226, 342, 46, "Продолжить", true)) Open(null);
+            if (Button(119, 284, 342, 46, "Настройки"))
+            {
+                settingsBack = Panel.Pause;
+                Open(Panel.Settings);
+            }
+            if (Button(119, 342, 342, 46, "В меню без сохранения")) BackToTitle();
+        }
+
+        void BackToTitle()
+        {
+            ResetMetroSession();
+            ResetPassenger();
+            ResetDriving();
+            ResetNoclip();
+            started = false;
+            world?.Dispose();
+            world = null;
+            interior = null;
+            previous.Clear();
+            if (generated != null)
+            {
+                generated.gameObject.SetActive(false);
+                Destroy(generated.gameObject);
+            }
+            controller.enabled = false;
+            pawn.rotation = Quaternion.identity;
+            roomTone.Stop();
+            monitor.Blink = monitor.Stress = 0;
+            state = null;
+            activeWorldSlot=pendingWorldSlot=0;
+            activeWorldKey=null;
+            titleWorldSlots=null;
+            BuildTitle();
+            Open(Panel.Main);
+        }
+
+        void SettingsScreen()
+        {
+            Frame("Настройки", "ВИЗОР И УПРАВЛЕНИЕ");
+            Label(122, 175, 300, 32, "Чувствительность мыши");
+            sensitivity = GUI.HorizontalSlider(new Rect(426, 184, 487, 24), sensitivity, .45f, 5);
+            Label(949, 178, 136, 25, sensitivity.ToString("0.00"), small);
+
+            Label(122, 233, 300, 32, "Громкость");
+            volume = GUI.HorizontalSlider(new Rect(426, 242, 487, 24), volume, 0, 1);
+            AudioListener.volume = volume;
+            Label(949, 236, 136, 25, Mathf.RoundToInt(volume * 100) + "%", small);
+
+            Label(122, 291, 300, 32, "Зерно визора");
+            grain = GUI.HorizontalSlider(new Rect(426, 300, 487, 24), grain, 0, 1);
+            monitor.Grain = grain;
+            Label(949, 294, 136, 25, Mathf.RoundToInt(grain * 100) + "%", small);
+
+            Label(122, 349, 300, 32, "Разрешение визора по ширине");
+            monitor.Pixels = Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(426, 358, 487, 24), monitor.Pixels, 300, 920));
+            Label(949, 352, 136, 25, monitor.Pixels + " px", small);
+            Label(122, 413, 300, 32, "Трассировка лучей");
+            if(monitor.CanTrace)
+            {
+                if(Button(426,405,487,44,monitor.UseRays?"DXR  /  Тени и отражения":"Выкл.  /  Обычные тени",monitor.UseRays))
+                    monitor.UseRays=!monitor.UseRays;
+            }
+            else Label(426,413,620,32,"Обычные тени  ·  DXR недоступна",small);
+            DrawDisplayModeControls();
+            if (Button(120, 567, 212, 48, "Готово", true))
+                SaveSettings();
+        }
+
+        void SaveSettings()
+        {
+            PlayerPrefs.SetFloat("s17.sensitivity", sensitivity);
+            PlayerPrefs.SetFloat("s17.volume", volume);
+            PlayerPrefs.SetFloat("s17.grain", grain);
+            PlayerPrefs.SetInt("s17.pixels", monitor.Pixels);
+            if(monitor.CanTrace) PlayerPrefs.SetInt("s17.dxr",monitor.UseRays?1:0);
+            RememberDisplayPreferences();
+            PlayerPrefs.Save();
+            Open(settingsBack);
+        }
+
+        void TabletScreen()
+        {
+            Frame("Полевой планшет", "КЛАСС " + RoleName(state.role) + "   /   СМЕНА " + (state.shifts + 1));
+            Label(119, 163, 495, 34, "Маршрут", header);
+            Label(119, 207, 490, 56, Objective(), body);
+            if (Button(119, 269, 245, 40, "Лаборатория", tracked == SiteKind.Laboratory)) Track(SiteKind.Laboratory);
+            if (Button(374, 269, 245, 40, world.HasHiddenShops ? "Город 1" : "Магазин", tracked == SiteKind.Store)) Track(SiteKind.Store);
+            if (Button(119, 320, 245, 40, "Химический цех", tracked == SiteKind.Factory)) Track(SiteKind.Factory);
+            if (Button(374, 320, 245, 40, "Пост Сектора 17", tracked == SiteKind.None)) Track(SiteKind.None);
+            Label(119, 386, 500, 48, "Сдано образцов " + state.secured + "   /   В рюкзаке " + state.pack[7], text, Moss);
+            Label(119, 433, 498, 65, "WASD · ходьба    E/G · взаимодействие и запись\nF · фонарь в руке    Tab · снаряжение    X · применить", body);
+            if (Button(119,504,500,40,"Карта Зоны [N]")) Open(Panel.Map);
+
+            Label(669, 165, 490, 44, "Допуски", header);
+            for (int i = 0; i < Interior.Departments.Length; i++)
+            {
+                string locked = state.clearance[i] ? "Открыт" : tapes.Contains(i) ? "Есть запись" : "Закрыт";
+                Fill(new Rect(669, 218 + i * 47, 477, 33), Edge);
+                Label(681, 222 + i * 47, 290, 28, Interior.Departments[i]);
+                Label(1013, 224 + i * 47, 125, 22, locked, small, state.clearance[i] ? Moss : Signal);
+            }
+            if (Indoor && Button(669, 423, 477, 42, "Аварийный выход на предыдущий уровень"))
+            {
+                Leave();
+                Open(null);
+            }
+            if (interior != null && interior.Feeds.Count > 0 && Button(669, 478, 477, 43, "Камеры наблюдения"))
+                Open(Panel.Security);
+            if (Button(119, 567, 240, 49, "Закрыть планшет")) Open(null);
+            if (Button(374, 567, 245, 49, "Полевой журнал [L]")) Open(Panel.Journal);
+            if (Button(669, 567, 477, 49, "Архив объектов", true))
+            {
+                archiveFromTitle = false;
+                archiveSelected = state.lastArchive;
+                bodyScroll = Vector2.zero;
+                Open(Panel.Archive);
+            }
+        }
+
+        void RefreshSecurity()
+        {
+            if (interior == null || interior.Feeds.Count == 0 || relayDown || blackout > 0 || Time.unscaledTime < nextFeed) return;
+            nextFeed = Time.unscaledTime + .12f;
+            if (feedCamera == null)
+            {
+                feedCamera = IndustrialArt.Group(transform, "Контрольная камера", Vector3.zero).gameObject.AddComponent<Camera>();
+                feedCamera.enabled = false;
+                feedCamera.nearClipPlane = .09f;
+                feedCamera.farClipPlane = 32;
+                feedCamera.fieldOfView = 65;
+                feedCamera.clearFlags = CameraClearFlags.SolidColor;
+                feedCamera.backgroundColor = new Color(.07f, .09f, .08f);
+                feedTexture = new RenderTexture(384, 216, 16) { filterMode = FilterMode.Point, name = "CCTV" };
+                feedCamera.targetTexture = feedTexture;
+            }
+            feedIndex = Mathf.Clamp(feedIndex, 0, interior.Feeds.Count - 1);
+            Transform lens = interior.Feeds[feedIndex].Lens;
+            feedCamera.transform.SetPositionAndRotation(lens.position, lens.rotation);
+            feedCamera.Render();
+        }
+
+        void SecurityScreen()
+        {
+            Frame("Камеры наблюдения", "CCTV / ЛОКАЛЬНАЯ СЕТЬ");
+            if (interior != null)
+            {
+                for (int i = 0; i < interior.Feeds.Count; i++)
+                {
+                    if (Button(120, 167 + i * 57, 275, 46, interior.Feeds[i].Label, i == feedIndex))
+                    {
+                        feedIndex = i;
+                        nextFeed = 0;
+                    }
+                }
+            }
+            var image = new Rect(421, 163, 728, 410);
+            Fill(image, new Color(.07f,.09f,.082f));
+            if (relayDown || blackout > 0) Label(663, 340, 250, 40, "НЕТ СИГНАЛА", centered, Signal);
+            else if (feedTexture != null)
+            {
+                GUI.DrawTexture(image, feedTexture, ScaleMode.StretchToFill);
+                for (int y = 0; y < image.height; y += 6)
+                    Fill(new Rect(image.x, image.y + y, image.width, 1), new Color(0, .14f, .1f, .24f));
+                Label(436, 180, 161, 30, "КАНАЛ " + (feedIndex + 1).ToString("00"), small, Moss);
+            }
+            if (Button(120, 567, 275, 49, "Назад к планшету")) Open(Panel.Tablet);
+        }
+
+        void Track(SiteKind kind)
+        {
+            pinned = false;
+            tracked = kind;
+            landmark = world.Nearest(ExteriorPoint, kind);
+        }
+
+        void ArchiveScreen()
+        {
+            Frame("Архив объектов", catalog.entries.Length + " ДОСЬЕ");
+            string before = archiveSearch;
+            archiveSearch = GUI.TextField(new Rect(119, 163, 315, 33), archiveSearch, 45, field);
+            if (archiveSearch != before) fileScroll = Vector2.zero;
+            if (archiveSearch.Length == 0) Label(130, 168, 300, 22, "Поиск по номеру или названию", small);
+            var results = new System.Collections.Generic.List<ArchiveEntry>();
+            ArchiveEntry selected = null;
+            foreach (var entry in catalog.entries)
+            {
+                if (entry.id == archiveSelected) selected = entry;
+                if (archiveSearch.Length != 0 && !entry.id.Contains(archiveSearch) &&
+                    entry.title.IndexOf(archiveSearch, System.StringComparison.CurrentCultureIgnoreCase) < 0) continue;
+                results.Add(entry);
+            }
+            fileScroll = GUI.BeginScrollView(new Rect(119, 207, 333, 329), fileScroll, new Rect(0, 0, 311, results.Count * 32));
+            for (int i = 0; i < results.Count; i++)
+            {
+                ArchiveEntry entry = results[i];
+                bool available = archiveFromTitle || known.Contains(entry.id);
+                if (Button(0, i * 32, 306, 29, available ? "SCP-" + entry.id + " · " + entry.title : "SCP-" + entry.id + " · закрыто",
+                    entry.id == archiveSelected))
+                {
+                    archiveSelected = entry.id;
+                    selected = entry;
+                    bodyScroll = Vector2.zero;
+                }
+            }
+            GUI.EndScrollView();
+            Fill(new Rect(474, 163, 674, 374), Edge);
+            if (selected == null) Label(491, 183, 623, 50, "Выберите досье в списке.", body);
+            else
+            {
+                bool open = archiveFromTitle || known.Contains(selected.id);
+                Label(490, 174, 634, 43, "SCP-" + selected.id + (open ? " · " + selected.title : ""), header);
+                string description = open ? selected.body : "Изучите объект или найдите его протокол во время вылазки.";
+                float height = Mathf.Max(275, body.CalcHeight(new GUIContent(description), 617));
+                bodyScroll = GUI.BeginScrollView(new Rect(491, 230, 641, 292), bodyScroll, new Rect(0, 0, 617, height));
+                Label(0, 0, 615, height, description, body);
+                GUI.EndScrollView();
+            }
+            if (Button(119, 567, 202, 49, "Назад")) Open(archiveFromTitle ? Panel.Main : Panel.Tablet);
+            Label(474, 576, 669, 29, "Игровые протоколы и архивные материалы Lockdown", small);
+        }
+
+        void InventoryScreen() => FieldInventoryScreen();
+
+        static string ItemDescription(int slot)
+        {
+            if(RangedCatalog.TryGet(slot,out var weapon))return "ЛКМ · выстрел. R · зарядить.\n"+Supplies.Name[weapon.Ammo]+" · ёмкость "+weapon.Capacity+".";
+            if(RangedCatalog.IsAmmo(slot))return "Резерв для совместимого предмета. Запас: до "+RangedCatalog.AmmoCapacity(slot)+".";
+            switch (slot)
+            {
+                case 0: return "Восстанавливает здоровье и снимает все травмы.";
+                case 1: return "Восполняет 52% заряда фонаря.";
+                case 2: return "Лечит наиболее тяжёлую травму.";
+                case 3: return "Снимает чуму и сердечную недостаточность.";
+                case 4: return "Усиливает силу и ловкость. Третья доза за два часа вызывает передозировку.";
+                case 5: return "Быстро восстанавливает выносливость.";
+                case 6: return "Идёт на полевую сборку и питание установок.";
+                case 7: return "Сдаётся у терминала поста или расходуется на установке SCP-212.";
+                case 8: return "Редкий фазовый материал.";
+                case 9: return "Обездвиживает находящихся рядом существ.";
+                case 10: return "Скрывает исследователя на 20 секунд при наличии оптического допуска.";
+                case Supplies.Stone: return "Соберите камни на земле [E]. Два камня и две палки нужны для каменного топора.";
+                case Supplies.Stick: return "Подбирается с земли [E]. Вместе с камнями идёт на полевую сборку топора.";
+                case Supplies.Hatchet: return "Рубите по красной зарубке на стволе [ЛКМ].";
+                case Supplies.Workbench: return "На поясе: ЛКМ или Q — поставить в Зоне, ПКМ — повернуть. E — работать.";
+                case Supplies.Wood: return "Древесина с поваленного дерева. Хранится отдельной стопкой.";
+                case Supplies.Flashlight: return "Перетащите на хотбар и выберите слот. F включает свет. Батарея восполняет 52% заряда.";
+                default: return "Усиливает удар в ближнем бою.";
+            }
+        }
+
+
+        void BenchScreen()
+        {
+            string code = machine != null ? machine.Code : "";
+            Frame(code=="tier1" ? "Верстак I уровня" : code.Length == 0 ? "Полевой верстак" : "Установка SCP-" + code, "СЕКТОР 17");
+            if (code == "294")
+            {
+                for(int i=0;i<Drinks.Length;i++)
+                {
+                    if (Button(120, 173+i*58, 555, 45, Drinks[i])) Drink(i);
+                }
+                Label(707,241,419,109,"Стоимость порции — 2 детали. Между заказами требуется перезапуск подачи.",body);
+                if(drinkReady>Time.time) Label(707,355,424,65,"Вернитесь в игру на "+Mathf.CeilToInt(drinkReady-Time.time)+" с",body,Signal);
+            }
+            else if (code == "914")
+            {
+                Craft(173, "Очень грубо · разобрать батарею", "cell", 1, "scrap", 3);
+                Craft(421, "Грубо · разобрать аптечку", "kit", 1, "bandage", 2);
+                Craft(235, "Один к одному · обменять рацион", "food", 1, "bandage");
+                Craft(297, "Точно · собрать батарею", "scrap", 3, "cell");
+                Craft(359, "Очень точно · сжать фазовый образец", "sample", 2, "soul");
+            }
+            else if (code == "216")
+            {
+                LockerScreen();
+            }
+            else
+            {
+                Craft(173, "Бинт ×2", "scrap", 1, "bandage",2);
+                Craft(229, "Батарея", "scrap", 2, "cell");
+                ResearchRecipe(285,"Аптечка",0,2,2,6,"kit");
+                ResearchRecipe(341,"Сыворотка",0,2,1,7,"serum");
+                ResearchRecipe(397,"Адреналин",1,7,1,6,"adrenaline");
+                ResearchRecipe(453,"Молекулярный клей",2,7,1,8,"glue");
+                ResearchRecipe(509,"Мультитул",3,6,3,7,"multitool");
+                Label(708, 219, 428, 28, "Развернуть в Зоне [Q]", text, Moss);
+                for (int i = 0; i < Interior.Departments.Length; i++)
+                    if (Button(706, 252 + i * 44, 437, 39, "Камера · " + Interior.Departments[i], blueprint == i))
+                        SelectBlueprint(i);
+                if (Button(706, 437, 437, 39, "Полевой терминал", blueprint == -1)) SelectBlueprint(-1);
+                Label(708, 479, 430, 48, creativeMode ? "Креатив · приборы устанавливаются без затрат." : "Камера — 4 детали и батарея. Терминал — 6 деталей и батарея.", body);
+                if(Button(706,533,437,39,"Оружейные чертежи")){EnsurePackArt();rangedRecipesScroll=Vector2.zero;Open(Panel.RangedWorkbench);}
+            }
+            if(code != "216") Label(707, 175, 438, 32, "Детали " + state.pack[6] + "    Образцы " + state.pack[7] + "    Души " + state.pack[8]);
+            if (Button(119, 567, 224, 49, "Закрыть")) Open(null);
+        }
+
+        void SelectBlueprint(int index)
+        {
+            blueprint = index;
+            Notice("Выберите ровное место и нажмите [Q]");
+            Open(null);
+        }
+
+        void Craft(float y, string titleText, string cost, int amount, string reward, int count = 1)
+        {
+            string price = creativeMode ? "без затрат" : Supplies.Name[Supplies.Slot(cost)] + " ×" + amount;
+            if (Button(120, y, 571, 44, titleText + "  /  " + price)) Fabricate(cost, amount, reward, count);
+        }
+
+        bool Fabricate(string cost, int amount, string reward, int count=1)
+        {
+            int source=Supplies.Slot(cost);
+            if(source<0)return false;
+            int released=!creativeMode && state.pack[source]==amount?1:0;
+            if(PackAcceptable(Supplies.Slot(reward),released)<count){Notice("В рюкзаке нет места для результата.");return false;}
+            if (!creativeMode && !Require(cost, amount)) return false;
+            return Receive(reward,count)==count;
+        }
+
+        void VitalsScreen()
+        {
+            Frame("Состояние", RoleName(state.role).ToUpperInvariant());
+            for (int i = 0; i < trauma.Length; i++)
+            {
+                float y = 174 + i * 81;
+                Label(120, y, 380, 35, Anatomy[i]);
+                Meter(120, y + 37, 520, 9, 1 - trauma[i], trauma[i] > .48f ? Signal : Moss);
+            }
+            for (int b = 0; b < BranchNames.Length; b++)
+            {
+                float x = 120 + 177 * b;
+                var center = new Vector2(x + 20, 510);
+                DrawIcon(visorDial, center, 42, BranchColor[b]);
+                DrawIcon(attributeIcons[b], center, 29, Color.white);
+                Label(x + 46, 495, 130, 30, BranchNames[b] + "  " + Stat(b).ToString("0"), text, BranchColor[b]);
+            }
+            Label(703, 182, 420, 40, "Симптомы", header);
+            Label(705, 239, 417, 34, Infected ? "Чума · требуется сыворотка" : "Инфекция отсутствует", text, Infected ? Signal : Moss);
+            Label(705, 281, 417, 34, cardiacAt >= 0 ? "Сердечная недостаточность" : "Пульс стабилен", text, cardiacAt >= 0 ? Signal : Moss);
+            Label(705, 331, 417, 194, ActiveEffects(),body,Moss);
+            if (Button(119, 567, 224, 49, "Закрыть")) Open(null);
+        }
+
+        void LostScreen()
+        {
+            Frame("Связь с исследователем потеряна", "СЕКТОР 17");
+            Label(120, 174, 960, 59, "Следующая вылазка начнётся с последней контрольной точки на посту.", body);
+            if (Button(120, 260, 376, 51, "Вернуться на пост", true)) Begin(state.seed, state.role, respawn: true);
+            if (Button(120, 323, 376, 45, "В главное меню")) BackToTitle();
+        }
+
+        readonly System.Collections.Generic.List<Creature> sightings = new System.Collections.Generic.List<Creature>();
+        readonly Rect[] scanRects = new Rect[5];
+
+        void ScanLabels()
+        {
+            sightings.Clear();
+            foreach (var creature in Encounter.Creatures)
+            {
+                if (creature == null || (creature.Position - PlayerPosition).sqrMagnitude > 625 || !CanSee(creature.Eyes, .44f)) continue;
+                sightings.Add(creature);
+            }
+            sightings.Sort((a,b) => (a.Position-PlayerPosition).sqrMagnitude.CompareTo((b.Position-PlayerPosition).sqrMagnitude));
+            int drawn = 0;
+            foreach (Creature creature in sightings)
+            {
+                if (drawn == scanRects.Length) break;
+                Vector3 pixel = eye.WorldToScreenPoint(creature.Eyes);
+                float x = (pixel.x - uiPadX) / uiScale;
+                float y = (Screen.height - pixel.y - uiPadY) / uiScale;
+                if (pixel.z <= 0 || x < 12 || x > 1268 || y < 18 || y > 690) continue;
+                var specimen = creature.Profile;
+                string caption = (specimen != null ? specimen.name : "SCP-" + creature.Code) +
+                    "   " + Mathf.RoundToInt(Vector3.Distance(PlayerPosition,creature.Position)) + " м";
+                float width = Mathf.Min(415, small.CalcSize(new GUIContent(caption)).x + 26);
+                Color signal = specimen != null && specimen.passive ? Moss : Signal;
+                var box = new Rect(Mathf.Clamp(x + 33, 25, 1255 - width), Mathf.Clamp(y - 70, 116, 503), width, 29);
+                if (x > 1230 - width) box.x = x - width - 33;
+                float minY = box.x < 370 ? (Infected || cardiacAt >= 0 ? 162 : 120) : 89;
+                box.y = Mathf.Max(box.y, minY);
+                for (int i = 0; i < drawn; i++)
+                {
+                    if (!box.Overlaps(scanRects[i])) continue;
+                    box.y = scanRects[i].y - 33;
+                    i = -1;
+                }
+                if (box.y < minY) continue;
+                scanRects[drawn++] = box;
+                Fill(box, Dark);
+                Fill(new Rect(box.x,box.y,3,box.height),signal);
+                Label(box.x+10,box.y+3,width-14,24,caption,small,signal);
+            }
+        }
+
+        string ClockLabel()
+        {
+            int hour = Mathf.FloorToInt(clock / ShiftLength * 24);
+            int minute = Mathf.FloorToInt(clock / ShiftLength * 1440) % 60;
+            return hour.ToString("00") + ":" + minute.ToString("00");
+        }
+
+        static void Meter(float x, float y, float w, float h, float value, Color fill)
+        {
+            Fill(new Rect(x, y, w, h), Edge);
+            Fill(new Rect(x, y, w * Mathf.Clamp01(value), h), fill);
+        }
+
+        void Toast(float y)
+        {
+            if (Time.unscaledTime > noticeUntil) return;
+            Fill(new Rect(337, y, 606, 36), new Color(.054f,.075f,.062f,.94f));
+            Label(346, y + 3, 588, 30, notice, centered, Signal);
+        }
+    }
+}

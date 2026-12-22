@@ -1,0 +1,969 @@
+{
+  "rooms": [
+    "002",
+    "005",
+    "006",
+    "008",
+    "009",
+    "012",
+    "015",
+    "018",
+    "019",
+    "020",
+    "023",
+    "027",
+    "035",
+    "053",
+    "058",
+    "059-fr",
+    "066",
+    "073",
+    "076",
+    "079",
+    "080",
+    "087",
+    "093",
+    "098",
+    "100",
+    "109",
+    "111",
+    "122",
+    "124",
+    "127",
+    "131",
+    "143",
+    "143-fr",
+    "148",
+    "151",
+    "160",
+    "178",
+    "207",
+    "217",
+    "250",
+    "273",
+    "310",
+    "330",
+    "346",
+    "354",
+    "372",
+    "409",
+    "420-j",
+    "426",
+    "427",
+    "457",
+    "458",
+    "472",
+    "500",
+    "512",
+    "513",
+    "524",
+    "529",
+    "538",
+    "548",
+    "553",
+    "573",
+    "594",
+    "668",
+    "682",
+    "689",
+    "714",
+    "718",
+    "772",
+    "789-j",
+    "811",
+    "822",
+    "843",
+    "846",
+    "860",
+    "872",
+    "902",
+    "912",
+    "939",
+    "966",
+    "997",
+    "999",
+    "1000",
+    "1023-arc",
+    "1025",
+    "1032-ru",
+    "1048",
+    "1057",
+    "1074",
+    "1162",
+    "1437",
+    "1440",
+    "1471",
+    "1499",
+    "1507",
+    "1728",
+    "2295",
+    "2317",
+    "2521",
+    "2761",
+    "3199",
+    "3668",
+    "4307"
+  ],
+  "entries": [
+    {
+      "title": "The \"Living\" room",
+      "id": "002",
+      "field": false,
+      "body": "\nIt's a fleshy tumorous growth with a room inside. The room's furniture is composed from human\ntissues. Any human walking on flesh blocks will sink in them and be eaten. After that, a new piece of furniture, made of\nhis remains, might appear."
+    },
+    {
+      "title": "Skeleton Key",
+      "id": "005",
+      "field": false,
+      "body": "\n It's an item which is able to open any door."
+    },
+    {
+      "title": "Fountain of youth",
+      "id": "006",
+      "field": false,
+      "body": "\nThis liquid gives strong regeneration and absorption effects for an hour.\nIt cannot be taken by a bucket."
+    },
+    {
+      "title": "Zombie Plague - it's a lethal infectious disease. It can affect most animate creatures except SCPs.",
+      "id": "008",
+      "field": false,
+      "body": "Samples of 008 can be acquired from its chamber by using empty syringe on the block with the plague.\nThen it can be injected into most living mobs and players (unless they wear a Hazard suit).\n008 has 4 stages.\nUpon infection, the victim will instantly gain increase in armor, damage and health. Creatures without an attack\nwill gain one. This is stage 1.\nOn stage 2, victims will become aggressive to humans if they aren't already;\n\tplayers will gain weakness, mining fatigue and slowness; victims will look greenish.\nOn stage 3, players negative effects will worsen.\nOn stage 4, 008 will start killing its host. If the host is a player, he will turn into a Plague Zombie on death.\n\nThe victims are infectious on any stage of the plague, and will spread it on physical contact."
+    },
+    {
+      "title": "Red ice",
+      "id": "009",
+      "field": false,
+      "body": "\nthis block spreads in water by replacing it (every 10 minutes to random direction). Creatures who walk on it\nwill receive damage; if a creature dies from red ice, its corpse will be replaced by red ice blocks as well.\nNo creatures can spawn on it.\nIt can be harvested by a shovel.\nA player will also receive damage if he clicks on it, unless holding a sword or a tool."
+    },
+    {
+      "title": "A Bad Composition",
+      "id": "012",
+      "field": false,
+      "body": "\nParchment written in blood that lures players close to it, causing death in attempts to complete it.\nBlocked with full telekill armor."
+    },
+    {
+      "title": "Pipe Nightmare",
+      "id": "015",
+      "field": false,
+      "body": "\nA mess of pipes that defends itself upon being attacked."
+    },
+    {
+      "id": "018",
+      "title": "Сверхмяч",
+      "body": "При каждом отскоке мяч набирает скорость. В камере установлен многослойный поглотитель удара. Запускать мяч в коридоре запрещено.",
+      "field": false
+    },
+    {
+      "title": "Monster Pot",
+      "id": "019",
+      "field": false,
+      "body": "\n this is a vase which periodically spawns small hostile creatures, classified SCP-019-2. Spawn rate can be\ninhibited by Coolers.\nIf a player clicks the pot, it can cause a burst of SCP-019-2 instances."
+    },
+    {
+      "title": "Invisible Mold",
+      "id": "020",
+      "field": false,
+      "body": "\nAn invisible and flammable mold that latches on to living creatures and slowly spreads. Destroyed with fire."
+    },
+    {
+      "title": "Black Shuck",
+      "id": "023",
+      "field": false,
+      "body": "\nit's a hostile black dog. If a player looks at Black shuck, he will die after 10 minutes. All \"common\"\nitems present on the player will turn to ash, except SCP documents and enchanted items.\nAsh can be crafted into bonemeal."
+    },
+    {
+      "title": "Vermin god",
+      "id": "027",
+      "field": false,
+      "body": "\nAn unknown phenomenon that causes vermin to be drawn to its host, passed on by proximity to the previous host upon death."
+    },
+    {
+      "id": "035",
+      "title": "Маска",
+      "body": "На белой поверхности подтекает тёмная жидкость. Голос за стеклом принадлежит предыдущему носителю. Наблюдайте за маской только по видеосвязи.",
+      "field": false
+    },
+    {
+      "title": "Чумной доктор",
+      "id": "049",
+      "field": true,
+      "body": "Касание вызывает чуму. Отступите за шлюз и используйте сыворотку. В нижнем секторе встречаются реанимированные пациенты SCP-049-2."
+    },
+    {
+      "title": "Пациент",
+      "id": "049-2",
+      "field": true,
+      "body": "Реанимированный субъект SCP-049. Реагирует на движение и звук."
+    },
+    {
+      "title": "Young Girl",
+      "id": "053",
+      "field": false,
+      "body": "\nA small 3 years old girl. Some kind of power draws mobs to her in 8 block radius. They will attempt to\ndamage the girl, but the damage will be reflected back to attacker. Same applies for players; in addition, players\nmight start hitting things uncontrollably."
+    },
+    {
+      "id": "058",
+      "title": "Сердце тьмы",
+      "body": "Орган перемещается на нескольких отростках. Служба охраны отмечает одновременное движение и человеческую речь в пустой камере.",
+      "field": false
+    },
+    {
+      "title": "Blizzard's Claws",
+      "id": "059-fr",
+      "field": false,
+      "body": "\nIt is a small snow storm which spawns entities designated as SCP-059-FR-1. These entities hunt mobs that are taller\nthan 1 block - they will stalk their target for some time, then attack. Their damage bypasses armor, and they have\nresistance to sword damage. They will NOT attack entities that are in a group of at least 4 of the same class.\nThe blizzard spawns these mobs in its area every 30 seconds, up to 8 instances. Blizzard's width can be increased up\n to 100 blocks in the config."
+    },
+    {
+      "title": "Голубая щётка",
+      "id": "063",
+      "field": true,
+      "body": "При первой очистке поверхности вскрывает отсек с тремя деталями для полевого верстака."
+    },
+    {
+      "id": "066",
+      "title": "Игрушка Эрика",
+      "body": "Комок пряжи искажает звук в помещении. После инцидента акустические датчики перенесли за вторую дверь.",
+      "field": false
+    },
+    {
+      "id": "073",
+      "title": "Каин",
+      "body": "Повреждения возвращаются к тому, кто их нанёс. На дежурство допускается персонал без оружия.",
+      "field": false
+    },
+    {
+      "id": "076",
+      "title": "Авель",
+      "body": "Саркофаг внутри каменной оболочки служит точкой повторного появления субъекта. Разрушение внешней крышки нарушает изоляцию.",
+      "field": false
+    },
+    {
+      "title": "Рунный фрагмент",
+      "id": "077",
+      "field": true,
+      "body": "Прочтите руны у тумбы. Если при повторном обращении зажать Shift, из установки выйдет заражённый пар."
+    },
+    {
+      "title": "Old AI",
+      "id": "079",
+      "field": false,
+      "body": "\nThis is a computer which can mess with redstone-aware blocks - it can activate and deactivate them within a\nspecified range. The range can be set in its GUI; it can be between 1 and 50. When in \"on\" state, Old AI will pick a\nrandom position within that range, and if there is a suitable block at that position, it will toggle its state."
+    },
+    {
+      "id": "080",
+      "title": "Тёмная фигура",
+      "body": "Наблюдатели видят очертания детских страхов. В комнате поддерживают равномерное освещение и ведут запись дистанционно.",
+      "field": false
+    },
+    {
+      "title": "The Stairwell",
+      "id": "087",
+      "field": false,
+      "body": "\nThis is a platform staircase. Players inside the stairwell will become anxious and unable to place any\n blocks inside. Flashlight won't work there, as well as Night vision goggles. If a player reaches the bottom, he can\n find a chest with some loot, and might trigger spawning of SCP-087-1, which is hostile."
+    },
+    {
+      "title": "Чёрный куб",
+      "id": "090",
+      "field": true,
+      "body": "Каждый пятый сдвиг узора отключает свет на 23 секунды и выпускает тень. Питание возвращается у реле во входном коридоре."
+    },
+    {
+      "id": "093",
+      "title": "Объект Красного моря",
+      "body": "Оттенок диска меняется в руках разных людей. Контакт с зеркалом создаёт проход в опустевший мир.",
+      "field": false
+    },
+    {
+      "title": "Горизонт",
+      "id": "094",
+      "field": true,
+      "body": "При активации сфера поглощает одну деталь. Контакт с ядром опасен для исследователя."
+    },
+    {
+      "title": "Скромник",
+      "id": "096",
+      "field": true,
+      "body": "Не смотрите на лицо. Услышав плач, уходите из комплекса. После короткой задержки начинается погоня."
+    },
+    {
+      "title": "Surgeon Crabs",
+      "id": "098",
+      "field": false,
+      "body": "\nAggressive crustaceans that slice the ankles of their prey to incapacitate it and eat it alive."
+    },
+    {
+      "id": "100",
+      "title": "Свалка Джо",
+      "body": "В старых кузовах обнаружены автономные механизмы из металлолома. Списанные датчики в этой зоне иногда снова выходят на связь.",
+      "field": false
+    },
+    {
+      "title": "Старик",
+      "id": "106",
+      "field": true,
+      "body": "Атакует в химическом цехе. Раненого исследователя может утащить в карманное пространство. Зелёная арка ведёт обратно."
+    },
+    {
+      "title": "Infinite Canteen",
+      "id": "109",
+      "field": false,
+      "body": "\nThis item can be used for acceleration of plant growth - one stage per 10 ticks of usage."
+    },
+    {
+      "title": "Dragon Snails",
+      "id": "111",
+      "field": false,
+      "body": "\n They are artificial species of invertebrate, resembling snails. There are 6 variants of snails:\nBlobworm, Glowdrake, Goowyvern, Gunkwyvern, Oozedrake and Slimybelly. They lay eggs, and can be bred by beetroots,\ncarrots, or potatoes."
+    },
+    {
+      "title": "Мультитул",
+      "id": "117",
+      "field": true,
+      "body": "Усиливает ближний удар, пока лежит в рюкзаке. При подборе повреждает руку."
+    },
+    {
+      "id": "122",
+      "title": "Больше никаких монстров",
+      "body": "Дежурный ночник поддерживает спокойный сон в соседних помещениях. Его отключение сопровождается появлением теней.",
+      "field": false
+    },
+    {
+      "title": "Fertile Soil",
+      "id": "124",
+      "field": false,
+      "body": "\n A block that has an ability to fully grow any plant or organism in a relatively short amount\n of time (the length varies according to the complexity of the organism).\n Nothing growing in SCP-124 requires external nutrients or other resources.\n Pesticides aren't needed, too, because SCP-124 has a repellent effect on any insect or other invertebrates not\n growing in it."
+    },
+    {
+      "id": "127",
+      "title": "Живое оружие",
+      "body": "Биологический экземпляр хранится в изолированном контейнере. Отдел исследований учитывает его как живой организм.",
+      "field": false
+    },
+    {
+      "title": "Eyepod",
+      "id": "131",
+      "field": false,
+      "body": "\nIt is a friendly creature which resembles a teardrop.\nIts body can have either burnt orange or mustard yellow color.\nIt usually wanders around, and can climb.\nIt can be tamed by right-clicking with empty hand. Like wolves, it can be instructed to stay.\nA notable feature of Eyepod is that it blocks movement of SCP-173 in its sight."
+    },
+    {
+      "title": "Кодекс",
+      "id": "141",
+      "field": true,
+      "body": "Отмечает существо в радиусе десяти метров. На 18 секунд оно становится целью остальных существ."
+    },
+    {
+      "title": "The Bladewood Grove",
+      "id": "143",
+      "field": false,
+      "body": "\nIt is a specimen of a unique type of tree. The tree is similar in appearance to Japanese Sakura,\n or cherry blossoms. They bear no fruit, and the only known way of reproduction is\n by careful \"own root\" propagation using cut saplings from an older sample.\n\nThe petals are a light pinkish color, and with a texture of smooth glass. Care must be taken when handling the petals,\n as their edges are razor sharp, and can easily slice through flesh; same applies to leaves.\nThe wood and bark are a light grayish color, with a texture expected of wood.\nHowever, the petals and wood of these trees are much harder than most natural or man-made substances.\n Despite this hardness, the wood and petals are quite supple and are as pliable as most woods are.\n  Both are notoriously difficult to work due to their properties, but under high temperatures,\n  separate pieces are capable of being fused together. They make excellent armor, weapons and tools.\n  Due to the slow growth of the plants, the material is slow to harvest.\n\n 143-logs can be smelted into Processed Logs. These can be crafted with petals into Sturdy Material.\n Sturdy material can then be crafted into a set of sturdy armor or sturdy tools."
+    },
+    {
+      "title": "Mesozoic Chicken Coop",
+      "id": "143-fr",
+      "field": false,
+      "body": "\nThis is a block which transforms chickens into semi-avian, semi-reptiloid creatures similar to Pyroraptor olympius.\nTransformation takes place every minute inside a 15 block range from the coop; it will transform up to 15 chickens in\nthat area. The creatures are hostile to humans."
+    },
+    {
+      "title": "The 'Telekill' Alloy",
+      "id": "148",
+      "field": false,
+      "body": "\nCan be used for making good tools, sword, armor and better batteries.\nIt can be smelted from Telekill Ore generated in the world.\nWearing telekill armor gives protection from mind-affecting SCPs (Painting, Eyeball, Bloodstone); protection is proportional to\nits cumulative armor value.\nThere are side-effects from wearing this armor for a long time: the player will start experience dizziness, which worsens with time;\nwhen the severity of side-effects reaches a half of their maximum level, a player will start being unable to \"speak\" (send chat messages);\nwhen severity is at maximum level, the player becomes completely mute.\nApart from killing oneself, there is no way to get rid of these side-effects quickly - they will start to ease when the player stops\nwearing all telekill armor, and it will take a while until the side-effects disappear completely."
+    },
+    {
+      "title": "The Painting",
+      "id": "151",
+      "field": false,
+      "body": "\nThis is an oil painting, apparently from the perspective of someone underwater. Any human viewing it will start drowning."
+    },
+    {
+      "title": "Вычислитель",
+      "id": "155",
+      "field": true,
+      "body": "Потребляет одну деталь и ускоряет движение на 22 секунды."
+    },
+    {
+      "title": "Манипулятор",
+      "id": "158",
+      "field": true,
+      "body": "Извлекает душу из ближайшей цели, на время обездвиживая её. Пока цель оглушена, повторное извлечение невозможно."
+    },
+    {
+      "title": "OPEN",
+      "id": "159",
+      "field": true,
+      "body": "В закрытом режиме на 55 секунд останавливает преследование рядом с вывеской. Повторное нажатие отключает защиту."
+    },
+    {
+      "title": "Predator drone",
+      "id": "160",
+      "field": false,
+      "body": "\nIt's a mechanical drone which operates by itself and has behaviour similar to predatory birds. It\nactively hunts defenseless creatures."
+    },
+    {
+      "title": "Белый куб",
+      "id": "167",
+      "field": true,
+      "body": "Войдите в измерение повторяющихся комнат. Красные метки ведут к зелёной арке выхода."
+    },
+    {
+      "title": "Молекулярный клей",
+      "id": "170",
+      "field": true,
+      "body": "Примените клей из рюкзака, чтобы на шесть секунд обездвижить существ в радиусе четырёх с половиной метров."
+    },
+    {
+      "title": "Затвор",
+      "id": "173",
+      "field": true,
+      "body": "Движется, когда вы моргаете или отводите взгляд. Следите за шкалой на визоре. Клавиша B позволяет моргнуть заранее."
+    },
+    {
+      "title": "Химзавод",
+      "id": "176",
+      "field": true,
+      "body": "Архив химического цеха находится рядом со входом. Он на короткое время выводит местоположение существ на визор."
+    },
+    {
+      "title": "3-D Specs",
+      "id": "178",
+      "field": false,
+      "body": "\nIf a player puts these glasses on, he will start seeing large bipedal entities. Entities reportedly\nexhibit a docile behavior, with one exception. Any attempt by the wearer or any other\npersonnel to directly interact with the entities results in severe lacerations suddenly appearing on persons involved.\nIf a player attacks or collides with mentioned entities, they will attack him.\nThey despawn after 20 seconds."
+    },
+    {
+      "title": "Солнечный сигнал",
+      "id": "179",
+      "field": true,
+      "body": "После активации визор отмечает существ на расстоянии до 25 метров, в том числе за стенами."
+    },
+    {
+      "title": "Нити",
+      "id": "183",
+      "field": true,
+      "body": "Тонкие волокна повреждают ноги. Пригнитесь, удерживая Ctrl, и пройдите мимо."
+    },
+    {
+      "title": "Запечатанная проба",
+      "id": "195",
+      "field": true,
+      "body": "Первое исследование даёт образец. Сдайте его на посту или используйте для изготовления сыворотки."
+    },
+    {
+      "id": "207",
+      "title": "Газировка",
+      "body": "После глотка испытуемый двигается быстрее и перестаёт ощущать усталость. Тело продолжает расходовать собственные резервы.",
+      "field": false
+    },
+    {
+      "title": "Хирургическая машина",
+      "id": "212",
+      "field": true,
+      "body": "За два образца увеличивает предел здоровья на десять единиц. После операции требуются перевязки головы и рук. Допускаются две операции."
+    },
+    {
+      "title": "Сейф",
+      "id": "216",
+      "field": true,
+      "body": "Пять независимых ячеек для образцов доступны из любого сейфа. Код выбирается на панели."
+    },
+    {
+      "id": "217",
+      "title": "Механический вирус",
+      "body": "У заражённых органические ткани постепенно заменяются действующими механизмами. Отметьте металлический скрежет в изоляторе в журнале смены.",
+      "field": false
+    },
+    {
+      "title": "Многогранник",
+      "id": "233",
+      "field": true,
+      "body": "Округляет запас энергии вверх до следующего кратного 23. Предел энергии сохраняется."
+    },
+    {
+      "title": "Батареи",
+      "id": "243",
+      "field": true,
+      "body": "Пять деталей превращаются в подвижный рой, который нападает на исследователя."
+    },
+    {
+      "title": "Most of an Allosaurus",
+      "id": "250",
+      "field": false,
+      "body": "\nIt's an animate fossil skeleton of an allosaur (originally identified as Allosaurus Fragilis).\nHowever, an incomplete scientific article found in the personal effects of paleontologist\nindicates that this classification may have been erroneous.\nIt consists of 153 disarticulated bones, and 14 plaster-and-fiberglass replacements, held together and animated by an\nunknown force.\n Study of this force is hindered by SCP-250's aggressive behavior, which has been assessed by Foundation\n palaeozoologists as being well within theoretical norms for an allosaurus.\nSCP-250 emulates what are presumed to have been the standard daily activities of a living allosaurus:\n it wanders its enclosure by day, enters a state of dormancy by night, and will attempt to kill and devour anything\n which it perceives as suitable prey, including humans."
+    },
+    {
+      "title": "Спираль",
+      "id": "259",
+      "field": true,
+      "body": "Переносит в случайную свободную точку на том же уровне комплекса."
+    },
+    {
+      "title": "Торговый автомат",
+      "id": "261",
+      "field": true,
+      "body": "Одна деталь даёт предмет из текущего ассортимента. Автомат меняет содержимое каждые десять секунд."
+    },
+    {
+      "title": "Кепка",
+      "id": "268",
+      "field": true,
+      "body": "Примените из рюкзака при открытом допуске к оптике. На 20 секунд существа потеряют вас из виду."
+    },
+    {
+      "id": "273",
+      "title": "Человек-феникс",
+      "body": "Температура тела растёт перед воспламенением. На месте сгоревшей оболочки появляется новая фигура.",
+      "field": false
+    },
+    {
+      "title": "Тёмное пятно",
+      "id": "280",
+      "field": true,
+      "body": "Тень ослепляет при атаке. Направьте фонарь на тень с близкого расстояния, чтобы остановить и повредить её."
+    },
+    {
+      "title": "Ржавый меч",
+      "id": "287",
+      "field": true,
+      "body": "Одна деталь заряжает клинок на 30 секунд. Побеждённые в это время существа оставляют души."
+    },
+    {
+      "title": "Парные кольца",
+      "id": "288",
+      "field": true,
+      "body": "Второе кольцо закреплено на стенде. Синхронизация за 13 энергии уменьшает получаемый урон на 28 секунд."
+    },
+    {
+      "title": "Синтезатор",
+      "id": "294",
+      "field": true,
+      "body": "Панель выдаёт один из четырёх напитков за две детали. Энергетик вызывает заболевание и сердечную недостаточность."
+    },
+    {
+      "title": "Петля времени",
+      "id": "301",
+      "field": true,
+      "body": "Скрывает исследователя на девять секунд и смещает в свободную точку."
+    },
+    {
+      "id": "310",
+      "title": "Вечное пламя",
+      "body": "Пламя на фитиле не исчерпывает запас воска. Стенд хранится отдельно от вентиляционных каналов.",
+      "field": false
+    },
+    {
+      "title": "Take Only Two",
+      "id": "330",
+      "field": false,
+      "body": "\nIt's a small stainless steel bowl filled with a variable amount of individually wrapped pieces of candy.\nA player can take 2 candies from it; an attempt to take more will instantly kill him."
+    },
+    {
+      "title": "Пустая комната",
+      "id": "343",
+      "field": true,
+      "body": "Останавливает чуму и восстанавливает здоровье. При сердечной недостаточности сначала примените сыворотку."
+    },
+    {
+      "title": "\"Pterry\" the Pterodactyl",
+      "id": "346",
+      "field": false,
+      "body": "\nIt's a small member of an unidentified family of pterodactyls - ancient flying reptiles.\nSCP-346 is approximately the size of a small bat, and has very lightweight bone structure.\n Although its head, wings, and legs are bare, its main body is covered with a soft coat of fur-like, dark colored down."
+    },
+    {
+      "title": "The Red Pool",
+      "id": "354",
+      "field": false,
+      "body": "\nIt is a pool of red liquid. The liquid is of a consistency similar to that of human blood, but is not of a\n biological nature.\nPeriodically, entities emerge from the pool. Thus far, nearly all creatures emerging from SCP-354 have been extremely\nhostile and highly dangerous. Currently it can spawn entities 354-1, -3, -4, -14, -15, -16, -18.\nThe liquid can multiply the same way as water.\nThe mechanics of Red Pool are following:\n- for the pool to be able to spawn anything, it must consist of at least 64 connected red liquid blocks;\n- the pool with select a single block from which the creatures will spawn - it must have red liquid blocks on 4\n adjacent sides;\n- when the spawn position is determined, it will attempt to spawn random 354-X mob every 10 minutes;\n- it will check an area in 160 blocks range around for presence of 354-X creature and will spawn one if there isn't\n an identical instance already;"
+    },
+    {
+      "id": "372",
+      "title": "Прыгун в периферии",
+      "body": "Существо держится на краю поля зрения. Сравните записи камер с противоположных сторон помещения.",
+      "field": false
+    },
+    {
+      "title": "Contagious Crystal",
+      "id": "409",
+      "field": false,
+      "body": "\nIt's a block which spreads by replacing adjacent blocks. Only the granite is immune to conversion.\nAll living entities that walk on 409 will receive damage, and will turn into crystal statues on death;\n these statues are invulnerable to any damage, although they explodes after 20 minutes."
+    },
+    {
+      "id": "420-j",
+      "title": "Образец из комнаты отдыха",
+      "body": "На пакете оставлена маркировка шуточного отдела. Запись об изъятии подписали сразу три сотрудника одной смены.",
+      "field": false
+    },
+    {
+      "id": "426",
+      "title": "Тостер",
+      "body": "Все отчёты обо мне написаны от первого лица. Новые сотрудники замечают это на второй странице.",
+      "field": false
+    },
+    {
+      "id": "427",
+      "title": "Медальон",
+      "body": "Открытый медальон ускоряет заживление. При длительном воздействии ткани продолжают расти после восстановления.",
+      "field": false
+    },
+    {
+      "id": "457",
+      "title": "Горящий человек",
+      "body": "Субъект увеличивается рядом с источниками топлива. На тепловизоре видна фигура внутри огня.",
+      "field": false
+    },
+    {
+      "title": "The Never-Ending Pizza Box",
+      "id": "458",
+      "field": false,
+      "body": "\n It's an object which holds an infinite amount of pizza. A player can take as many pizza slices\nas he wants, provided he is hungry."
+    },
+    {
+      "title": "Кровавый камень",
+      "id": "472",
+      "field": false,
+      "body": "\nКонтакт временно усиливает человека и вызывает сильный голод. Перед опытом запаситесь едой."
+    },
+    {
+      "title": "Panacea pill",
+      "id": "500",
+      "field": false,
+      "body": "\nIt's an item which cures almost all negative potion effects, Sleep deprivation and Zombie Plague, and fully\nrestores player's health."
+    },
+    {
+      "id": "512",
+      "title": "Зонт",
+      "body": "Под раскрытым куполом меняется действие силы тяжести. Для испытаний используется вертикальная шахта.",
+      "field": false
+    },
+    {
+      "title": "A Cowbell",
+      "id": "513",
+      "field": false,
+      "body": "\nIt is an unremarkable, rusty cowbell. No marks or engravings are visible on its surface due to the large amount\nof corrosion.\nIf a player rings the cowbell, its anomalous properties manifest. It will spawn an entity SCP-513-1 at a random\n position nearby.\nThis entity will silently watch the player, while staying in place.\n Viewing the entity causes the player to feel anxious. If a player hits the entity, it will disappear.\nBut if the player tries to sleep, the entity will attempt to approach and attack the player."
+    },
+    {
+      "title": "Уолтер · Всеядный кролик",
+      "id": "524",
+      "field": false,
+      "body": "\nСодержите отдельно от запасов продовольствия. Уолтер поедает брошенную рядом еду."
+    },
+    {
+      "title": "Джози · Кошка, которой наполовину нет",
+      "id": "529",
+      "field": false,
+      "body": "\nДружелюбна. Следует за человеком, если он задерживается поблизости. Отсутствие задней половины тела не мешает ей передвигаться."
+    },
+    {
+      "title": "Shadow Spider",
+      "id": "538",
+      "field": false,
+      "body": "\nIt appears to be an animate shadow of an unknown species of spiders. It avoids illuminated areas, and\nusually wanders in dark places. If a player attacks a shadow spider, the spider will try to approach and bite the player.\nIf successful, the player will receive an unknown malign condition with 4 stages. All shadow spiders will avoid the\nplayer with this condition from then.\nSecond stage manifests after 3 minutes from the bite - the player gains strength, slowness and aggression effects.\nAggression makes player to hit things randomly.\nOn third stage player gains weakness and fatigue. He will also experience nausea when located in illuminated areas.\nOn fourth stage player dies, with an unknown type of liquid pouring out of his corpse, and few shadow spiders spawning\n from it."
+    },
+    {
+      "title": "Ice Spider",
+      "id": "548",
+      "field": false,
+      "body": "\nIt's a female cobalt tarantula whose bite causes slowness. It is capable of burrowing into sand, dirt,\ngrass and gravel when idling.\nWhen in web, it heals 1 health point every 10 seconds.\nHostile to humans."
+    },
+    {
+      "title": "Crystalline Butterflies",
+      "id": "553",
+      "field": false,
+      "body": "\n These creatures possess a silicon-based biochemistry and are composed primarily of\n calcium and silicate compounds.\n When any adult instance of SCP-553 suffers significant damage, it produces a unique sonar signature which alerts all\n  other nearby adults to the presence of danger. Adults will swarm the perceived source of danger and proceed to\n  attack it by attempting to slice it with their wings."
+    },
+    {
+      "title": "Дудочка крысолова",
+      "id": "573",
+      "field": false,
+      "body": "\nИгра на дудочке привлекает существ в радиусе 15 блоков. Проверьте двери соседних камер перед экспериментом."
+    },
+    {
+      "title": "Electric Sheep",
+      "id": "594",
+      "field": false,
+      "body": "\nIt's a creature of unknown sheep breed. Adult sheep are aggressive to humans, but can be\npacified by giving them candies or cookies.\nWhen they attack, there is a chance of a lightning hitting the target.\nAdult sheep can be sheared. Their wool provides strong redstone power; creatures walking on it will randomly levitate;\ntouching the wool with hand will randomly damage player with electricity.\nLambs are peaceful and will follow adult sheep nearby. They grow up after 20 minutes. Adults protect lambs if they are\nbeing hurt.\nAdults drop meat when killed."
+    },
+    {
+      "title": "13\" Chef's Knife",
+      "id": "668",
+      "field": false,
+      "body": "\nMost creatures will try to run away from a player holding this knife."
+    },
+    {
+      "title": "Hard-to-destroy Reptile",
+      "id": "682",
+      "field": false,
+      "body": "\nThis is another hostile mob that attacks almost all types of entities, driven by its hatred of life.\nIt has dynamic size; it increases when the reptile successfully damages a victim, and decreases when it receives damage;\nits maximum size is ~3 blocks high and ~4 blocks wide.\nIt destroys any leaves and non-significant blocks around for easier navigation.\nIt is immune to everything except \"out of world\" damage, while the Hydrochloric acid damages it until it has 33% of max health.\nIt doesn't attack flying SCPs.\nIt is able to climb in order to reach its victim."
+    },
+    {
+      "title": "Haunter in the Dark",
+      "id": "689",
+      "field": false,
+      "body": "\nIt's a small green soapstone statue, 30 cm in height. Any player that views the Haunter in 40 blocks\nradius becomes its target; approximately after 15-21 seconds Haunter will change its position to above\nthe victim and will crush it if the victim is NOT looking at it at this stage."
+    },
+    {
+      "id": "714",
+      "title": "Нефритовое кольцо",
+      "body": "Носитель меньше реагирует на внушение и быстро утомляется. Отдельно фиксируется продолжительность контакта.",
+      "field": false
+    },
+    {
+      "title": "Eyeball",
+      "id": "718",
+      "field": false,
+      "body": "\nIt's a creature consisting of an eyeball and supporting stalk made of blood vessels. It stares at nearby living\nentities. Eyeball will force a nearby player to look at it after 7 seconds of staring. This look lock can be removed\nby walking outside of the eyeball's detection range or by hiding behind an obstacle. Non-player targets will be forced\nto attack the eyeball (if they are able to).\nOn death an eyeball explodes into pieces, infecting all living entities in 8 block radius. After some time, a new\neyeball will emerge from infected entity, damaging it by half of max health amount. This seems like the only method of\nits reproduction.\nLook lock can be negated by a set of Telekill armor."
+    },
+    {
+      "id": "772",
+      "title": "Гигантские осы",
+      "body": "В пустых вентиляционных коробах находят сброшенные оболочки. Звук крыльев служит признаком активности гнезда.",
+      "field": false
+    },
+    {
+      "id": "789-j",
+      "title": "Сантехнический призрак",
+      "body": "Вызовы в служебный санузел переадресованы дежурной группе. Механики оставили в журнале запись о голосах в трубах.",
+      "field": false
+    },
+    {
+      "title": "Swamp Woman",
+      "id": "811",
+      "field": false,
+      "body": "\nIt's a female humanoid creature. Her natural habitat seems to be swamp. She is able to move very fast in\nliquids and breathe underwater.\nShe is neutral, but will defend by spitting a tar-like substance at aggressor."
+    },
+    {
+      "title": "Landmine Cactus",
+      "id": "822",
+      "field": false,
+      "body": "\nIt's a small plant which explodes violently if it detects a living entity within 3 block radius. Those who\ndidn't die in the explosion become poisoned by the released gas."
+    },
+    {
+      "title": "Cow Seeds",
+      "id": "843",
+      "field": false,
+      "body": "\nThese seeds produce a plant identical to lima bean. When fully grown, it will create an SCP-843-2 calf,\nwhich is a creature similar to Holstein cattle, but consists of unknown plant material.\nThe calf is harmless and unable to move. But upon growing into adult, it will gain ability to move and behave\n like normal cow, except it'll become hostile to humans."
+    },
+    {
+      "id": "846",
+      "title": "Робот",
+      "body": "Игрушечный робот отвечает на голосовые команды. На записи слышно, как он перечисляет функции, отсутствующие в инструкции.",
+      "field": false
+    },
+    {
+      "id": "860",
+      "title": "Синий ключ",
+      "body": "Открытая ключом дверь иногда ведёт в лес. Появление тропы отмечают по туману под порогом.",
+      "field": false
+    },
+    {
+      "id": "872",
+      "title": "Фермер в лохмотьях",
+      "body": "Фигура в изношенной одежде вернулась на заброшенное поле. Снимки передали группе наблюдения за периметром.",
+      "field": false
+    },
+    {
+      "title": "The Final Countdown",
+      "id": "902",
+      "field": false,
+      "body": "\nSTOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING, STOP TICKING."
+    },
+    {
+      "title": "Autonomous SWAT Armor",
+      "id": "912",
+      "field": false,
+      "body": "\nAn entity which consists of several items of police-issue body armour.\nIt attacks anyone who is holding an item capable of doing damage, unless they are wearing a full set of SWAT armor and\nnot attacking SCP-912 first."
+    },
+    {
+      "title": "Часовой механизм",
+      "id": "914",
+      "field": true,
+      "body": "Меняет свойства загруженных материалов. Выберите режим на панели. Высокая точность позволяет получить душу из двух образцов."
+    },
+    {
+      "title": "With Many Voices",
+      "id": "939",
+      "field": false,
+      "body": "\nIt's a dangerous predatory creature; can mimic sounds of several kinds of mobs."
+    },
+    {
+      "title": "Sleep Killer",
+      "id": "966",
+      "field": false,
+      "body": "\n It is a predatory creature that resembles hairless, digitigrade human, possessing an elongated face with\na mouth lined with needle-like teeth. On each hand, they have five claws. SCP-966 feed on medium-to-large-sized animals,\nincluding humans. They hunt either alone or in pairs. Their hunting methods consist of emitting a single burst of\nan unknown type of wave, which permanently inhibits the ability of the affected creature to enter any sleep stages.\nThe effective range of the waves is up to 6 meters; however, tests show that they can be blocked by\npost-transition metals.\nAfter depriving their victims of sleep, SCP-966 will stalk their prey until the lack of rest incapacitates it.\nSCP-966 have proved to be very agile and silent while stalking their victims.\nThey will attack the victim when it has reached final stage of sleep deprivation.\nThey can be seen via Night vision goggles."
+    },
+    {
+      "title": "Архив SCP-997",
+      "id": "997",
+      "field": false,
+      "body": "\nКамера доступна по жетону. Оригинальный файл досье не включён в архив версии 2.4.3."
+    },
+    {
+      "id": "999",
+      "title": "Щекоточный монстр",
+      "body": "Миролюбивая оранжевая масса охотно контактирует с людьми. Сотрудники отмечают улучшение настроения после контакта.",
+      "field": false
+    },
+    {
+      "title": "Снежный человек",
+      "id": "1000",
+      "field": false,
+      "body": "\nКрупный враждебный гуманоид. Не заходите в камеру без защитного снаряжения."
+    },
+    {
+      "title": "Broken Telekill Sword",
+      "id": "1023-arc",
+      "field": false,
+      "body": "\nIt's a creative-mode only item. Its only purpose is to kill any SCP creature or other mob with one hit:\n left click deals maximum possible damage, while right click instantly removes the mob from existence."
+    },
+    {
+      "title": "Encyclopedia of Diseases",
+      "id": "1025",
+      "field": false,
+      "body": "\nThis book applies a random negative potion effect to the player."
+    },
+    {
+      "title": "Vengeful Apple",
+      "id": "1032-ru",
+      "field": false,
+      "body": "\nSelf-regenerating apple that acts similar to a voodoo doll.\nEating it claims half of your health, but at a good refill of your hunger."
+    },
+    {
+      "title": "Builder Bear",
+      "id": "1048",
+      "field": false,
+      "body": "\nIt's a small teddy bear, approximately 33 cm in height. Through testing, composition of the subject revealed\nno unusual qualities that make it discernible from a non-sapient teddy bear. Subject is capable of moving on its own\naccord.\nIt is hypothesized that the subject is able to construct crude replicas of itself using various materials,\n by a process that has yet to be observed directly by Foundation staff. Currently it can construct two kinds or\n replicas:\n 1048-A (made of ears) and 1048-C (made of rusted metal scrap). It will start making them after 20 minutes since\n  spawning or if attacked.\n In order to make 1048-A instances, it collects ears from players and animals; 9 ears are required to make one instance.\n To make 1048-C instances, it collects iron ingots from chests and other containers; 9 ingots are required to make one\n  instance.\n Both types of replicas are hostile to humans; 1048-A attacks by emitting scream which deals continuous damage to all humans\n in 10 block radius; 1048-C has a melee attack, but additionally can leap at target. When there are no humans around, all\n instances follow the original builder bear."
+    },
+    {
+      "title": "Absence of Shark",
+      "id": "1057",
+      "field": false,
+      "body": "\n  It's an animate empty space, five (5) meters long, in the shape of an adult tiger shark.\n It does not appear to have any mass; however, it displaces water by an unknown mechanism.\n SCP-1057's refractive index is approximately that of air, which makes it partially visible when immersed in salt water.\n It is hostile to any creature except its kind."
+    },
+    {
+      "title": "Stendhal's Nightmare",
+      "id": "1074",
+      "field": false,
+      "body": "\nA guilt-inducing painting that traps and kills those who come into contact with it."
+    },
+    {
+      "title": "A Hole in the Wall",
+      "id": "1162",
+      "field": false,
+      "body": "\n It is a hole in the cinderblock wall. It measures approximately 14.5 centimeters across,\nand has a variable depth which changes based on the current user. A portion of cinderblock is currently visible through\n the hole; however, no light source has been able to illuminate any portion of the interior beyond that,\n the hole always appears to be dark.\n\n SCP-1162 is activated when a sentient being reaches into the hole to the depth that the girth of their arm allows,\n  at which point their fingers touch a solid surface similar in feel to the current location of SCP-1162,\n   and they discover an item small enough to fit through the hole below their fingertips.\n   These items have universally been recognized as something that the user has lost, or was searching for at some\n   point during their life. However, upon retrieval of the item, another item will vanish from the person of\n   the subject. In addition, any object placed into SCP-1162 will disappear as soon as it is no longer in contact with a person.\n   If a player attempts to reach inside while his inventory is empty, he will receive almost fatal damage, nausea,\n    blindness and slowness."
+    },
+    {
+      "title": "A Hole to Another Place",
+      "id": "1437",
+      "field": false,
+      "body": "\nIt's a deep hole measuring 3 x 3 meters; it appears to be an access point to an as-of-yet unknown number\n of parallel universes.\n Random items have been known to periodically emerge from SCP-1437 at great speeds every 30-40 seconds."
+    },
+    {
+      "id": "1440",
+      "title": "Старик из ниоткуда",
+      "body": "Субъект перемещается между поселениями. Долгое пребывание рядом с людьми приводит к разрушению вещей, сделанных человеком.",
+      "field": false
+    },
+    {
+      "id": "1471",
+      "title": "MalO",
+      "body": "Фотографии поступают с мест, которые недавно посещал владелец устройства. На последних снимках силуэт стоит за его спиной.",
+      "field": false
+    },
+    {
+      "id": "1499",
+      "title": "Противогаз",
+      "body": "При надевании маски оператор пропадает из комнаты. Снятие возвращает его в точку отправления.",
+      "field": false
+    },
+    {
+      "title": "Pink Flamingo",
+      "id": "1507",
+      "field": false,
+      "body": "\n  It's a pink plastic lawn flamingo. Instances of SCP-1507 have the same behavior patterns as a normal\n specimen of Phoenicopterus ruber, but do not require feeding. Instances of SCP-1507 are vulnerable to the same\n forces as ordinary plastic would be, such as heat and pressure.\n Flamingos are able to multiply over time; they are hostile to humans."
+    },
+    {
+      "id": "1728",
+      "title": "Всадник без головы",
+      "body": "Следы в камере остаются даже после исчезновения фигуры. Маршрут передвижения восстанавливают по журналам уборки.",
+      "field": false
+    },
+    {
+      "title": "The Bear with a Heart of Patchwork",
+      "id": "2295",
+      "field": false,
+      "body": "\nThis is a small patchwork stuffed bear who heals badly injured humans - that is, with less than 66% of health remaining.\nTo initiate a heal, the human must position himself within 2 blocks of range from the bear.\nThe bear has lower health than a player; it can heal itself by consuming dropped string, wool and lead within 2 block range."
+    },
+    {
+      "id": "2317",
+      "title": "Пожиратель миров",
+      "body": "За дверью находится равнина с цепями колоссального размера. Доступ к замкам имеет отдельная группа содержания.",
+      "field": false
+    },
+    {
+      "title": "●●|●●●●●|●●|●",
+      "id": "2521",
+      "field": false,
+      "body": "\nCount the amount of dots between the lines above, and that is the designation number.\nMentioning this number in chat causes it to kidnap you, causing instant death."
+    },
+    {
+      "title": "Bananazilla",
+      "id": "2761",
+      "field": false,
+      "body": "\nA generic experiment gone wrong, producing a raging fructose dinosaur with high aggressiveness. Called 'Zilla' by personnel."
+    },
+    {
+      "title": "Магазин",
+      "id": "3008",
+      "field": true,
+      "body": "Вход на нижнем этаже склада. Ищите еду на полках и зелёные арки. Свет ночью гаснет."
+    },
+    {
+      "title": "Дежурный",
+      "id": "3008-2",
+      "field": true,
+      "body": "Когда гаснет свет, дежурный прерывает обход и преследует посетителей."
+    },
+    {
+      "title": "Humans, Refuted",
+      "id": "3199",
+      "field": false,
+      "body": "\nA dangerous hostile entity which has long target detection range and tens of health. It has an unusual reproduction\nmethod - it lays an egg every 20 minutes in any open area; eggs turn into hatchlings after a minute; a hatchling becomes\nadult after one hour. SCP-3199 will NOT lay an egg if there is no clear space at its feet, or if the amount of eggs\nin a nearby area is bigger than 20, or if the count of its instances nearby is bigger than 20, or if the total amount of\n loaded entities is greater than 300. An adult will lay an egg also on death.\n These species can cause world end/corruption scenario if left unattended in a spacious area.\n The egg-related timings can be changed in the config."
+    },
+    {
+      "id": "3668",
+      "title": "Происхождение",
+      "body": "Исследователи прослеживают цепочку перемещений объекта по описи. Нарушение последовательности делает результаты эксперимента непригодными.",
+      "field": false
+    },
+    {
+      "title": "Electro-marine Praetorian",
+      "id": "4307",
+      "field": false,
+      "body": "\nIt's an amphibious mob. Although he is neutral, he will defend when attacked.\nPraetorian has 2 attacks - melee and ranged. He will use his melee attack if his target is near, and will\nuse a ranged attack if it is far.\nHe is also able to deactivate some redstone-aware blocks using electro-magnetic pulse in a 15 block range."
+    }
+  ],
+  "notes": [
+    "Протокол содержания",
+    "Записка разведчика",
+    "Отчёт биолаборатории",
+    "Приказ о зачистке",
+    "Допрос 04",
+    "Дело D-617",
+    "Стикер техника",
+    "Схема эвакуации",
+    "Памятка МОГ",
+    "Подшивка инцидентов",
+    "Аудиозапись"
+  ],
+  "logs": [
+    "Удерживать объект в непрозрачной камере. Убрать оптические приборы. Контроль вести датчиками давления. При звуках плача покинуть линию обзора.",
+    "День 14. Нашли спуск под старой насосной. На бетоне свежие следы. Дежурный утверждает, что последняя группа ушла неделю назад.",
+    "B1   /   Образец 08 ...\nНа внутренней стороне стекла снова появилась влага. Вытяжка ... персонал переведён в изолятор. Не касайтесь тёмных пятен.",
+    "Приказ O5-██   /   02:40\nОтозвать допуски смены. Запереть шлюз B3. При потере связи с наблюдателем не открыв...\n\n[Окончание утрачено]",
+    "[02:14] Д-р К.   Кто был внизу?\n[02:16] D-617   На лестнице никто.\n[02:18] Д-р К.   А на записи?\n[02:19] D-617   Там я. Но я ведь всё это время здесь.",
+    "D-617    /    ПРОПАЛ\nДопуск 0   •   Блок D\nРанее закреплён за группой д-ра Воронова. Последний сигнал у грузового шлюза.",
+    "4821\n\nКод B3.\nСменить после сдачи дежурства!",
+    "Если турникет заблокирован, вернитесь к лестнице в боковом коридоре. Эвакуация через B1.",
+    "Входите парами. Отмечайте маршрут мелом. При отказе камер проверяйте щит на B1. Вторая батарея у поста охраны.",
+    "02:14   Дежурная смена покинула КПП. На пульте осталась карта второго уровня.\n02:19   Камера 04 перестала отвечать.",
+    "[ПОМЕХИ] ...не открывайте шлюз... Слышите? Это идёт по вентиляции."
+  ]
+}

@@ -1,0 +1,144 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+
+namespace Sector17
+{
+    internal sealed partial class SectorGame
+    {
+        static ExpeditionSave SlotFixtureSave(int seed,int wood)
+        {
+            var save=new ExpeditionSave{seed=seed,role=AntiMemory,secured=wood+15,points=4,
+                mapVersion=0,terrainVersion=0,skills=new bool[Skills.Length],dFace=1,dSkin=2,dHair=3};
+            save.pack[Supplies.Wood]=wood;
+            return save;
+        }
+
+        bool SelectFixtureWorld(int id)
+        {
+            if(started)BackToTitle();
+            OpenWorldSlots();
+            return SelectWorldSlot(id);
+        }
+
+        IEnumerator VerifyWorldSlots()
+        {
+            const string tag="world slots: ";
+            const int legacySeed=7130861,sameSeed=7130862;
+            if(!SaveDisk.TestMode){Check(false,tag+"diagnostics never access the user's save directory");yield break;}
+            string beforeDirectory=SaveDisk.SlotTestDirectory;
+            var oldTitle=titleWorldSlots;
+            string oldStatus=worldSlotsStatus;
+            string directory=Path.Combine(Application.temporaryCachePath,"PlayerCheck","WorldSlots-"+Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            SaveDisk.SlotTestDirectory=directory;
+            try
+            {
+                if(started)BackToTitle();
+                string oldSingle=Path.Combine(directory,"expedition-"+legacySeed+".json");
+                string oldBytes=JsonUtility.ToJson(SlotFixtureSave(legacySeed,11),true);
+                File.WriteAllText(oldSingle,oldBytes);
+                OpenWorldSlots();
+                var table=SaveDisk.WorldSlots();
+                var imported=SaveDisk.ReadSlot(1);
+                Check(SaveDisk.SlotCount==5 && table.Length==5 && imported.Occupied && imported.Imported &&
+                    imported.State.seed==legacySeed && imported.State.pack[Supplies.Wood]==11 && imported.State.mapVersion==0 &&
+                    File.ReadAllText(oldSingle)==oldBytes,
+                    tag+"the old flat save is imported into slot one without writing or deleting the source file");
+                bool legacyOpened=SelectWorldSlot(1);
+                Check(legacyOpened && started && activeWorldSlot==1 && activeWorldKey==imported.Key &&
+                    state.seed==legacySeed && state.pack[Supplies.Wood]==11 && state.mapVersion==0,
+                    tag+"the world selector really loads the imported legacy level and its existing stock");
+
+                bool openedIntake=SelectFixtureWorld(2);
+                Check(openedIntake && panel==Panel.Intake && !started,tag+"choosing a free slot enters normal character intake before creating the world");
+                if(!openedIntake || panel!=Panel.Intake)yield break;
+                CreateWorldInSlot(2,sameSeed);
+                var two=SaveDisk.ReadSlot(2);
+                bool uiCreate=started && activeWorldSlot==2 && two.Occupied && two.Key==activeWorldKey &&
+                    two.State.seed==sameSeed;
+                Check(uiCreate,tag+"the selected empty slot gets a real world from the production intake flow");
+                if(!uiCreate)yield break;
+
+                bool third=SaveDisk.CreateSlot(3,SlotFixtureSave(sameSeed,73));
+                var three=SaveDisk.ReadSlot(3);
+                Check(third && three.Occupied && three.Key!=two.Key && three.State.seed==sameSeed &&
+                    three.State.pack[Supplies.Wood]==73,tag+"two worlds can share a seed without sharing a slot, key or inventory");
+
+                BackToTitle();
+                OpenWorldSlots();
+                noticeUntil=0;
+                yield return CaptureFrame("world-slots");
+
+                bool fourth=SaveDisk.CreateSlot(4,SlotFixtureSave(sameSeed+1,19));
+                bool fifth=SaveDisk.CreateSlot(5,SlotFixtureSave(sameSeed+2,29));
+                bool sixth=SaveDisk.CreateSlot(6,SlotFixtureSave(sameSeed+3,99));
+                bool occupied=SaveDisk.CreateSlot(3,SlotFixtureSave(sameSeed+9,99));
+                bool badKey=SaveDisk.WriteSlot(3,two.Key,SlotFixtureSave(sameSeed,99));
+                var full=SaveDisk.WorldSlots();
+                Check(fourth && fifth && !sixth && !occupied && !badKey && full.Length==5 &&
+                    Array.TrueForAll(full,row=>row.Occupied) && SaveDisk.ReadSlot(3).State.pack[Supplies.Wood]==73 &&
+                    SaveDisk.ReadSlot(6).State==null && !Directory.Exists(Path.Combine(directory,"world-slots-v1","slot-06")),
+                    tag+"five worlds are accepted; a sixth, an occupied slot and another slot's write key are all refused");
+
+                bool secondSelected=SelectFixtureWorld(2);
+                if(secondSelected && started && activeWorldSlot==2)
+                {
+                    state.pack[Supplies.Wood]=37;
+                    collected.Add("qa/slot-two-only");
+                    Dispatch();
+                }
+                var changed=SaveDisk.ReadSlot(2);
+                var bystander=SaveDisk.ReadSlot(3);
+                Check(secondSelected && changed.Occupied && bystander.Occupied &&
+                    changed.State.pack[Supplies.Wood]==37 && changed.State.found.Contains("qa/slot-two-only") &&
+                    bystander.State.pack[Supplies.Wood]==73 && !bystander.State.found.Contains("qa/slot-two-only"),
+                    tag+"saving progress through the real checkpoint updates only the selected same-seed world");
+                bool thirdSelected=SelectFixtureWorld(3);
+                Check(thirdSelected && started && activeWorldSlot==3 && state.seed==sameSeed &&
+                    state.pack[Supplies.Wood]==73 && !collected.Contains("qa/slot-two-only"),
+                    tag+"choosing the other same-seed world really swaps the running expedition and collection state");
+
+                if(started)BackToTitle();
+                yield return CaptureFrame("menu-with-saves");
+                bool reopened=SelectFixtureWorld(2);
+                Check(reopened && started && activeWorldSlot==2 && state.pack[Supplies.Wood]==37,
+                    tag+"the Worlds menu still opens the chosen valid checkpoint after returning to the main menu");
+                if(started)BackToTitle();
+                OpenWorldSlots();
+
+                var oldFive=SaveDisk.ReadSlot(5);
+                RequestWorldArchive(5);
+                Check(oldFive.Occupied && SaveDisk.ReadSlot(5).Occupied && SaveDisk.ReadSlot(4).Occupied,
+                    tag+"asking to remove a world does not alter any slot before explicit confirmation");
+                OpenWorldSlots();
+                bool afterCancel=ConfirmWorldArchive();
+                Check(!afterCancel && SaveDisk.ReadSlot(5).Occupied,
+                    tag+"cancelling removal cannot archive the selected world");
+                RequestWorldArchive(5);
+                bool archived=ConfirmWorldArchive();
+                bool isolated=archived && !SaveDisk.ReadSlot(5).Occupied && SaveDisk.ReadSlot(4).Occupied;
+                bool keptBackup=Array.Exists(Directory.GetFiles(directory,"*.json",SearchOption.AllDirectories),
+                    path=>File.ReadAllText(path).Contains("\"seed\": "+(sameSeed+2)) ||
+                          File.ReadAllText(path).Contains("\"seed\":"+(sameSeed+2)));
+                Check(isolated && keptBackup,tag+"explicit confirmation releases only that slot but keeps a recoverable archived copy");
+                bool reuse=SaveDisk.CreateSlot(5,SlotFixtureSave(sameSeed+5,57));
+                var reused=SaveDisk.ReadSlot(5);
+                Check(reuse && reused.Occupied && reused.Key!=oldFive.Key &&
+                    !SaveDisk.WriteSlot(5,oldFive.Key,SlotFixtureSave(sameSeed+5,99)) &&
+                    !SaveDisk.ArchiveSlot(5,oldFive.Key) && SaveDisk.ReadSlot(5).State.pack[Supplies.Wood]==57 &&
+                    File.ReadAllText(oldSingle)==oldBytes,
+                    tag+"a reused slot cannot be erased or overwritten via stale keys, and the original saved file is still intact");
+            }
+            finally
+            {
+                if(started)BackToTitle();
+                SaveDisk.SlotTestDirectory=beforeDirectory;
+                titleWorldSlots=oldTitle;
+                worldSlotsStatus=oldStatus;
+                Open(Panel.Main);
+            }
+        }
+    }
+}
