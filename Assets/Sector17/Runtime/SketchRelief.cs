@@ -166,14 +166,16 @@ namespace Sector17
 
         internal float Surface(Vector2 p)
         {
-            float sea=region.Island!=null?region.Island.Sea(p):-999;
+            float standing=region.Island!=null?region.Island.StandingWater(p):-999;
+            float sea=region.WorldLayoutVersion==2?standing:-999;
             if(sea>11.4f)return SketchRegion.WaterLevel-3.51f;
             float natural=HeightBeforeCut(p,out float range);
-            region.Sample(p,out float water,out float road,out float rail);
+            region.Sample(p,standing,out float water,out float road,out float rail);
             Distances(p,out float valley,out float corridor);
             var d=p-region.Lake;
             float lakeD=Vector2.Distance(d,Vector2.zero)-Mathf.Lerp(region.LakeRadii.y,region.LakeRadii.x,Mathf.Abs(d.x)/Mathf.Max(.01f,Mathf.Abs(d.x)+Mathf.Abs(d.y)));
             valley=Mathf.Max(0,Mathf.Min(valley,lakeD));
+            if(region.WorldLayoutVersion>=3)valley=Mathf.Min(valley,Mathf.Max(0,-standing));
             if(water>-32)valley=Mathf.Min(valley,Mathf.Max(-water,0)+5.0f);
             float wide=Mathf.Lerp(67,202,range);
             // Sinuous tributaries cut into the same mountains and do not become bowls at chunk edges.

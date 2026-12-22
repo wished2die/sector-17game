@@ -53,6 +53,39 @@ namespace Sector17
             }
         }
 
+        // Extra fern/bramble patches are appended after the old vegetation is complete.
+        // They share its single mesh and have no individual objects, colliders or LODs.
+        void AddMainlandUnderstory(Thicket batch, Vector3 origin, Vector2Int tile, List<Vector2> pickups)
+        {
+            const int side = 6, limit = 20;
+            int placed = 0, shift = (int)(WorldLayout.Hash(seed, tile.x, tile.y, 66501) % 36u);
+            for (int n = 0; n < side * side && placed < limit; n++)
+            {
+                int k = (shift + 5 * n) % (side * side), col = k % side, row = k / side;
+                float Roll(int salt) => (WorldLayout.Hash(seed, tile.x * side + col, tile.y * side + row, salt)
+                                         & 0x00ffffffu) / 16777216f;
+                float x = (col + .19f + .62f * Roll(66502)) * Size / side;
+                float z = (row + .19f + .62f * Roll(66503)) * Size / side;
+                var p = new Vector2(origin.x + x, origin.z + z);
+                float forest = Sketch.Forest(p), woods = Weights(x,z).x;
+                float stand = MainlandStand(forest, woods, Noise(p.x, p.y, .025f, 924));
+                if (Roll(66504) >= stand || ExcludeSketch(p.x, p.y, 2.4f)) continue;
+                int i = (int)(x / 1.5f) + (int)(z / 1.5f) * (Grid + 1);
+                if (Mathf.Abs(groundSamples[i + 1].y - groundSamples[i].y) +
+                    Mathf.Abs(groundSamples[i + Grid + 1].y - groundSamples[i].y) > .84f) continue;
+                bool clear = true;
+                var local = new Vector2(x, z);
+                foreach (var obstacle in pickups)
+                    if ((obstacle - local).sqrMagnitude < 3.24f) { clear = false; break; }
+                if (!clear) continue;
+                var foot = new Vector3(x, Ground(p.x, p.y) - .028f, z);
+                float size = Mathf.Lerp(.93f, 1.54f, Roll(66505));
+                if (Roll(66506) < .60f) batch.Fern(foot, size);
+                else batch.Shrub(foot, size, Mathf.Clamp01(woods + .25f * forest), Roll(66507));
+                placed++;
+            }
+        }
+
         void SetGrassVisibility()
         {
             foreach(var pair in chunks)
@@ -148,6 +181,8 @@ namespace Sector17
                 if(roll>.836f && vigor>.34f)
                     batch.Blooms(foot,size,Noise(px,pz,.075f,734),w.y>.54f);
             }
+
+            if (MainlandGroveTile(tile, site)) AddMainlandUnderstory(batch, origin, tile, pickups);
 
             // Tufts around the edge of the concrete pad leave the door and starter items open.
             if(home)for(int s=-1;s<=1;s+=2)for(int i=0;i<61;i++)

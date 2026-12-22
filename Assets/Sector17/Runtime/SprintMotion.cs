@@ -5,6 +5,24 @@ namespace Sector17
     internal sealed partial class SectorGame
     {
         internal const float SprintSpeedMultiplier=2f/1.5f;
+        const float SprintResumeReserve=4f, SprintDrainPerSecond=13f;
+        bool sprintRecovering;
+
+        // Hysteresis only at exhaustion: a held Shift must not spend each new fraction
+        // of a point immediately. Replenishment from any source re-enables running.
+        static bool StepSprintStamina(bool requested,float dt,float cap,float regen,ref float value,ref bool recovering)
+        {
+            if(value<=0)recovering=true;
+            else if(value>=System.Math.Min(cap,SprintResumeReserve))recovering=false;
+            bool sprinting=requested && !recovering;
+            if(sprinting)
+            {
+                value=System.Math.Max(0,value-dt*SprintDrainPerSecond);
+                if(value<=0)recovering=true;
+            }
+            else value=System.Math.Min(cap,value+dt*regen);
+            return sprinting;
+        }
         Vector3 sprintCameraOffset;
         float sprintCameraPhase, sprintCameraBlend;
         Vector3 footVelocity, sprintJumpVelocity;

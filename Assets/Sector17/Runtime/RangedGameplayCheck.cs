@@ -198,6 +198,60 @@ namespace Sector17
             Open(null);
         }
 
+        // Real on-foot contact, normal input, actual ammo, no live save edits.
+        void VerifyAirborneShots()
+        {
+            var list=new List<RangedItem>(RangedCatalog.All);
+            var burst=list.Find(w=>w.Mode==RangedMode.Burst);
+            var auto=list.Find(w=>w.Mode==RangedMode.Auto && FiresBrass(w));
+            var old=state;var oldPanel=panel;var pos=pawn.position;float oldYaw=yaw,oldPitch=pitch,oldGrace=damageGrace;
+            int oldShots=rangedShotsFired;bool oldSpent=airBulletSpent;GameObject floor=null;
+            try
+            {
+                state=JsonUtility.FromJson<ExpeditionSave>(JsonUtility.ToJson(old));
+                Open(null);
+                Vector3 center=pos+new Vector3(12,30,7);
+                floor=art.Box(generated,"Airborne shot fixture",center,new Vector3(12,.4f,12),art.Concrete,true);
+                Teleport(center+Vector3.up*.4f,0);Physics.SyncTransforms();
+                controller.Move(Vector3.down*.8f);RangedTestInput();
+                bool startGround=controller.isGrounded;controller.Move(Vector3.up*3);
+                RangedTestLook(eye.transform.position+Vector3.up*50+Vector3.forward);
+                RangedTestEquip(burst);SetLoadedRanged(burst.Item,0);
+                state.pack[burst.Ammo]=6;int shots=rangedShotsFired;
+                RangedTestInput(down:true,held:true);RangedTestWait(.35f);
+                RangedTestInput(reload:true);RangedTestWait(burst.Reload+.2f);
+                int ready=LoadedRanged(burst.Item);
+                Check(startGround && !controller.isGrounded && !airBulletSpent && ready>=3 && rangedShotsFired==shots,
+                    "air shots: leaving ground, dry fire and a real reload do not spend the allowance");
+                RangedTestInput(down:true,held:true);RangedTestWait(.65f,held:true);
+                RangedTestInput(down:true,held:true);
+                Check(airBulletSpent && rangedShotsFired==shots+1 && LoadedRanged(burst.Item)==ready-1,
+                    "air shots: burst, held click and repeated click spend exactly one round in flight");
+                RangedTestEquip(auto,1);SetLoadedRanged(auto.Item,5);
+                RangedTestInput(down:true,held:true);RangedTestWait(.65f,held:true);
+                Check(rangedShotsFired==shots+1 && LoadedRanged(auto.Item)==5,
+                    "air shots: switching weapons and holding automatic fire cannot create a second shot");
+                controller.Move(Vector3.down*5);RangedTestInput();
+                bool landed=controller.isGrounded && !airBulletSpent;
+                RangedTestInput(down:true,held:true);RangedTestWait(.27f,held:true);
+                Check(landed && rangedShotsFired>=shots+3 && !airBulletSpent,
+                    "air shots: landing immediately restores normal ground fire");
+                RangedTestWait(.8f);SetLoadedRanged(auto.Item,4);shots=rangedShotsFired;
+                controller.Move(Vector3.up*3);
+                RangedTestInput(down:true,held:true);RangedTestWait(.5f,held:true);
+                Check(!controller.isGrounded && rangedShotsFired==shots+1 && LoadedRanged(auto.Item)==3,
+                    "air shots: the next flight has its own single allowance");
+            }
+            finally
+            {
+                CancelRanged();rangedShotsFired=oldShots;airBulletSpent=oldSpent;
+                if(floor!=null){floor.SetActive(false);Destroy(floor);}
+                state=old;Teleport(pos,oldYaw);pitch=oldPitch;
+                eye.transform.localRotation=Quaternion.Euler(pitch,0,0);damageGrace=oldGrace;
+                RefreshHeldItem();Open(oldPanel);Physics.SyncTransforms();
+            }
+        }
+
         IEnumerator VerifyRangedWeapons()
         {
             var catalogue=new List<RangedItem>();
@@ -264,7 +318,7 @@ namespace Sector17
                 area=IndustrialArt.Group(generated,"Проверка игровых предметов",arenaAt);
                 art.Box(area,"Игровой тестовый пол",Vector3.zero,new Vector3(17,.44f,33),art.Concrete,true);
                 Vector3 feet=arenaAt+Vector3.up*.28f;
-                Teleport(feet,0);Physics.SyncTransforms();
+                Teleport(feet,0);Physics.SyncTransforms();controller.Move(Vector3.down*.24f);
                 dummy=Creature.Create(art,area,new Vector3(0,.24f,5.3f),"173");
                 dummy.Stun=30;dummy.HitPoints=800;Encounter.Creatures.Add(dummy);
                 var body=dummy.GetComponent<CharacterController>();

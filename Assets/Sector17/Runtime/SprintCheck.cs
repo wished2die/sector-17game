@@ -5,8 +5,44 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
+        void VerifySprintRecovery()
+        {
+            bool restart=true,steady=true,charged=true;
+            foreach(float dt in new[]{.05f,.025f,1f/120})
+            {
+                float value=.1f,walkTime=0;
+                bool recovering=false;
+                charged &= StepSprintStamina(true,dt,80,9,ref value,ref recovering) && value==0 && recovering;
+                int sprintTicks=0;
+                for(int i=0;i<130;i++)
+                {
+                    float before=value;
+                    if(StepSprintStamina(true,dt,80,9,ref value,ref recovering))
+                    {
+                        restart &= before>=SprintResumeReserve && walkTime<=SprintResumeReserve/9+dt+.001f;
+                        sprintTicks=1;
+                        break;
+                    }
+                    walkTime+=dt;
+                }
+                restart &= sprintTicks>0;
+                while(sprintTicks>0 && sprintTicks<130 && StepSprintStamina(true,dt,80,9,ref value,ref recovering))
+                    sprintTicks++;
+                steady &= sprintTicks*dt>=.29f && value>0 && value<=dt*9+.001f;
+            }
+            Check(charged,"sprint recovery: running spends the last points and stops at zero");
+            Check(restart,"sprint recovery: held Shift restarts at four restored points without a fixed delay at 20, 40 and 120 fps");
+            Check(steady,"sprint recovery: recharge produces a sustained run, not alternating one-frame bursts");
+            bool tired=true;float refilled=10;
+            bool instant=StepSprintStamina(true,.025f,80,9,ref refilled,ref tired);
+            refilled=79.95f;
+            bool walking=!StepSprintStamina(false,.025f,80,9,ref refilled,ref tired);
+            Check(instant && !tired && walking && refilled==80,"sprint recovery: item refill clears exhaustion immediately; walking still caps stamina");
+        }
+
         IEnumerator VerifySprint()
         {
+            VerifySprintRecovery();
             const float dt=.025f, baselineRun=1.54f, standing=1.58f;
             const float publishedRunBoost=2f, slowdown=1.5f, expectedFactor=publishedRunBoost/slowdown;
             Vector3 savedPosition=pawn.position;

@@ -52,12 +52,12 @@ namespace Sector17
             controller.height = crouched ? 1.14f : 1.76f;
             controller.center = Vector3.up * (controller.height * .5f);
             bool grounded = controller.isGrounded;
-            bool sprinting = !crouched && stamina > 1 && grounded && direction.sqrMagnitude > .2f && Input.GetKey(KeyCode.LeftShift)
+            bool wantsSprint = !crouched && grounded && direction.sqrMagnitude > .2f && Input.GetKey(KeyCode.LeftShift)
                 && !(armed && Input.GetMouseButton(1));
+            float regen=Mathf.Max(1,(7+Stat(1))*(1-trauma[1]*.59f));
+            bool sprinting=StepSprintStamina(wantsSprint,dt,MaxStamina,regen,ref stamina,ref sprintRecovering);
             Running=sprinting;
             float speed=FootMoveSpeed(sprinting);
-            if(sprinting)stamina=Mathf.Max(0,stamina-dt*13);
-            else stamina=Mathf.Min(MaxStamina,stamina+dt*Mathf.Max(1,(7+Stat(1))*(1-trauma[1]*.59f)));
             if (Input.GetKeyDown(KeyCode.B)) Blink();
             if (Input.GetKeyDown(KeyCode.T))
             {

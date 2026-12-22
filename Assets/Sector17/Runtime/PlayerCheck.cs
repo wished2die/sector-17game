@@ -20,11 +20,20 @@ namespace Sector17
             Application.logMessageReceived += CountCheckErrors;
             yield return null;
             yield return null;
-            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-island-only")>=0)
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-mainland-only")>=0 ||
+               Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-island-only")>=0)
             {
+                VerifySprintRecovery();
                 yield return VerifySeedIslands();
                 Application.logMessageReceived-=CountCheckErrors;
-                Debug.Log("Sector 17 island check complete. Errors: "+checkErrors);
+                Debug.Log("Sector 17 mainland and island check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-field-only")>=0)
+            {
+                yield return VerifyFieldUpdate();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 field and camp check complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
             // Bounded optional smoke for development; the full player check exercises the same fixture.
@@ -896,6 +905,8 @@ namespace Sector17
         static IEnumerator CaptureFrame(string name)
         {
             yield return null;
+            // Batch players do not dispatch end-of-render frames. Keep the ordinary full UI check unchanged.
+            if(Application.isBatchMode && Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-field-only")>=0)yield break;
             yield return new WaitForEndOfFrame();
             var frame = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
             frame.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);

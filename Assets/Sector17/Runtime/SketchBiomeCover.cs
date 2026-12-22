@@ -61,7 +61,59 @@ namespace Sector17
                 string key=TreeKey(coordinate,"canopy-v2",k);
                 if(!game.Harvested(key))plan.Add(new CanopyTree(p,scale,Roll(2376)*360f,variant,key));
             }
+            if (MainlandGroveTile(coordinate, site)) AppendMainlandGrove(plan, coordinate, origin);
             return canopyPlans[coordinate]=plan;
+        }
+
+        // Keep the 8x8 legacy tree pass and all harvest IDs intact. Only newly generated
+        // mainland worlds get a second, interleaved stand of younger trees. The plan is
+        // shared by physical trunks and far silhouettes; it never consults Unity.Random.
+        bool MainlandGroveTile(Vector2Int cell, bool site)
+        {
+            if (WorldLayoutVersion < 3 || site || cell == Vector2Int.zero || Sites.Parcel(cell) >= 0 || researchCells.Contains(cell)) return false;
+            var center = new Vector2((cell.x + .5f) * Size, (cell.y + .5f) * Size);
+            if (Sketch.Forest(center) < .12f && Sketch.BiomeWeights(center).x < .36f) return false;
+            // Do not fill a farmyard or camp even when its distant canopy is planned
+            // before the near-field landmark exists.
+            return !TryWildernessRuin(cell, out _);
+        }
+
+        static float MainlandStand(float forest, float woods, float noise)
+        {
+            float habitat = Mathf.Max(Mathf.InverseLerp(.16f, .74f, forest),
+                                      Mathf.InverseLerp(.45f, .81f, woods));
+            float pockets = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.29f, .63f, noise));
+            return habitat * pockets;
+        }
+
+        void AppendMainlandGrove(List<CanopyTree> plan, Vector2Int cell, Vector2 origin)
+        {
+            const int side = 4, limit = 14;  // 47 mature + at most 14 younger trunks per 48 m tile.
+            int accepted = 0, shift = (int)(WorldLayout.Hash(seed, cell.x, cell.y, 66341) & 15u);
+            for (int n = 0; n < side * side && accepted < limit; n++)
+            {
+                int k = (shift + 5 * n) & 15, col = k % side, row = k / side;
+                float Roll(int salt) => (WorldLayout.Hash(seed, cell.x * side + col, cell.y * side + row, salt)
+                                         & 0x00ffffffu) / 16777216f;
+                // The four-by-four junction lattice sits between legacy cells. Even
+                // with both jitters at their extremes, trunks are >2.3 m apart.
+                var p = origin + new Vector2((col + .5f) * (Size / (float)side) + (Roll(66342) - .5f) * .75f,
+                                             (row + .5f) * (Size / (float)side) + (Roll(66343) - .5f) * .75f);
+                float forest = Sketch.Forest(p);
+                var b = Sketch.BiomeWeights(p);
+                float stand = MainlandStand(forest, b.x, Noise(p.x, p.y, .025f, 924));
+                if (Roll(66344) >= .97f * stand || ExcludeSketch(p.x, p.y, 3.6f)) continue;
+                float grade = Mathf.Max(Mathf.Abs(Height(p.x + 1.5f, p.y) - Height(p.x - 1.5f, p.y)),
+                                        Mathf.Abs(Height(p.x, p.y + 1.5f) - Height(p.x, p.y - 1.5f))) / 3f;
+                if (grade > .60f) continue;
+                accepted++; // Felling one tree must never uncap a substitute somewhere else.
+                string key = TreeKey(cell, "mainland-grove", k);
+                if (game.Harvested(key)) continue;
+                int variant = Roll(66345) < Mathf.Clamp01(.26f + .62f * b.x + .17f * forest - .28f * b.y)
+                    ? Mathf.Min(3, (int)(Roll(66346) * 4)) : 4 + Mathf.Min(4, (int)(Roll(66346) * 5));
+                variant = IndustrialArt.Species(variant, b.y, forest, Roll(66347));
+                plan.Add(new CanopyTree(p, Mathf.Lerp(.76f, 1.08f, Roll(66348)), 360f * Roll(66349), variant, key));
+            }
         }
 
         void AddSketchCanopy(Transform holder,Vector3 origin,Vector2Int coordinate,bool site)

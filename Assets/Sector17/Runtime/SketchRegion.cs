@@ -51,8 +51,8 @@ namespace Sector17
             this.seed=seed;
             TerrainVersion=terrainVersion;
             BridgeStyleVersion=terrainVersion>=3?Mathf.Clamp(bridgeStyleVersion,0,1):0;
-            WorldLayoutVersion=terrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,2):0;
-            Island=WorldLayoutVersion==2?new IslandPlan(seed):null;
+            WorldLayoutVersion=terrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,3):0;
+            Island=WorldLayoutVersion>=2?new IslandPlan(seed,WorldLayoutVersion>=3):null;
             CentralMassif=Island!=null?Island.Massif:LayoutPoint(500,399)+(WorldLayoutVersion>0?new Vector2(RegionMix(8702)-.5f,RegionMix(8703)-.5f)*316:Vector2.zero);
             if(terrainVersion>=3)for(int i=0;i<RiverWidths.Length;i++)RiverWidths[i]*=4;
             sx=(WorldLayout.Hash(seed,0,0,671)%65521)*.013f;
@@ -189,11 +189,13 @@ namespace Sector17
                 }
             }
         }
-        public void Sample(Vector2 p,out float water,out float road,out float rail)
+        public void Sample(Vector2 p,out float water,out float road,out float rail)=>
+            Sample(p,Island!=null?Island.StandingWater(p):-999,out water,out road,out rail);
+        internal void Sample(Vector2 p,float standingWater,out float water,out float road,out float rail)
         {
             road=-999;rail=-999;float dx=(p.x-Lake.x)/LakeRadii.x,dz=(p.y-Lake.y)/LakeRadii.y;
             water=1-dx*dx-dz*dz> -6 ? (1-Mathf.Sqrt(dx*dx+dz*dz))*Mathf.Min(LakeRadii.x,LakeRadii.y):-999;
-            if(Island!=null)water=Mathf.Max(water,Island.Sea(p));
+            if(Island!=null)water=Mathf.Max(water,standingWater);
             else if(WorldLayoutVersion>0 ? p.x>coastLo.x-30 && p.x<coastHi.x+30 && p.y>coastLo.y-30 && p.y<coastHi.y+30 : p.x>FromPixel(750,0).x && p.y>FromPixel(0,291).y) {bool inside=false;float d2=float.MaxValue;
                 for(int i=1;i<Coast.Length;i++){var a=Coast[i-1];var b=Coast[i];var v=b-a;
                     if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;

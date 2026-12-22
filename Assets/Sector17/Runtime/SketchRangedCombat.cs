@@ -9,6 +9,7 @@ namespace Sector17
         const int RangedFxCount=32;
         int rangedItem=-1, rangedBurst, rangedShotsFired;
         bool rangedDrawing, rangedDry;
+        bool airBulletSpent; // Per continuous flight, not per weapon or trigger press.
         float rangedWait, rangedReloadLeft, rangedReloadTotal, rangedDrawTime, rangedHit;
         float rangedDrift, dispersion, cycleTime=10, travelPenalty;
         bool stringCycle, nocking;
@@ -57,6 +58,8 @@ namespace Sector17
         // Real on-foot input passes through this same step used by the standalone fixture.
         bool StepRanged(float dt,bool fireDown,bool fireHeld,bool fireUp,bool aimHeld,bool reloadDown)
         {
+            // Movement already updated the controller's contact. Observe landings even when unarmed.
+            if(controller!=null && controller.enabled && controller.isGrounded)airBulletSpent=false;
             dt=Mathf.Clamp(dt,0,.25f);
             float carry=Mathf.Clamp(dt-rangedWait,0,dt);
             bool continuous=rangedWait>0 && (rangedBurst>0 || (fireHeld && !fireDown));
@@ -200,11 +203,14 @@ namespace Sector17
                System.Array.TrueForAll(flyingRounds,f=>f.Remaining>0 && f.Room==Encounter))){
                 Notice("Сначала подберите оставленные стрелы.");return false;
             }
+            bool airborneBullet=FiresBrass(item) && controller!=null && controller.enabled && !controller.isGrounded;
+            if(airborneBullet && airBulletSpent)return false;
             int loaded=LoadedRanged(item.Item);
             if(loaded>0)SetLoadedRanged(item.Item,loaded-1);
             // The bow can nock directly from reserve. Nothing is removed until a real release.
             else if(item.Family!=RangedFamily.Bow || ConsumeRangedReserve(item.Ammo,1)!=1)
             {RangedDryClick();return false;}
+            if(airborneBullet)airBulletSpent=true; // Only a successful ammunition spend uses the allowance.
             rangedWait=Mathf.Max(.055f,item.Interval);
             rangedShotsFired++;
             cycleTime=0;

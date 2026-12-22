@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Sector17
 {
     // One immutable, bounded planning pass per world. No stream state, global RNG or scene objects.
-    // The logical island is an ellipse in normalized polar coordinates. Its shoreline, valleys,
-    // districts and transport all use the same domain; distance queries need no global mesh.
+    // V2 keeps its historical coast. V3 shares the same terrain seed and parcel envelope,
+    // but water ends at inland basins, and terrain stretches across the old shore.
     internal sealed class IslandPlan
     {
         const int Samples=512;
@@ -13,6 +13,27 @@ namespace Sector17
         readonly int seed;
         readonly float[] radius=new float[Samples+1];
         readonly Vector2 axes,wind;
+        internal readonly bool Mainland;
+        // Floodplain lakes at the three trunk ends, aligned to the final channel.
+        internal readonly Basin[] Outlets;
+        internal readonly struct Basin
+        {
+            internal readonly Vector2 Center,Axis;
+            internal readonly float Width;
+            readonly float length,bound;
+            internal Basin(Vector2 at,Vector2 axis,float length,float width){
+                Axis=axis;this.length=length;Width=width;
+                Center=at+axis*(length*.42f);bound=length+260;
+            }
+            internal float Shore(Vector2 p){
+                var d=p-Center;
+                if(Mathf.Abs(d.x)>bound || Mathf.Abs(d.y)>bound)return -999;
+                float u=Vector2.Dot(d,Axis)/length,v=(d.y*Axis.x-d.x*Axis.y)/Width;
+                // Gentle asymmetry without per-query noise or another sampled polygon.
+                v+=.16f*Mathf.Clamp(1-u*u,-1,1);
+                return (1-Mathf.Sqrt(u*u+v*v))*Width;
+            }
+        }
         internal readonly Vector2 Center,Massif,Lake,LakeRadii,Western,Northern,Eastern,WestForest,EastForest;
         internal readonly Vector2[] Coast,Rail;
         internal readonly Vector2[][] Rivers,Roads;
@@ -22,9 +43,9 @@ namespace Sector17
         Vector2 At(float a,float r)=>Center+new Vector2(axes.x*Mathf.Cos(a),axes.y*Mathf.Sin(a))*r;
         static Vector2 CellCenter(Vector2Int c)=>new Vector2((c.x+.5f)*WorldLayout.ChunkSize,(c.y+.5f)*WorldLayout.ChunkSize);
         static Vector2Int Cell(Vector2 v)=>new Vector2Int(Mathf.FloorToInt(v.x/48),Mathf.FloorToInt(v.y/48));
-        internal IslandPlan(int seed)
+        internal IslandPlan(int seed,bool mainland=false)
         {
-            this.seed=seed;
+            this.seed=seed;Mainland=mainland;
             Center=new Vector2(-1750+420*Roll(0),2180+380*Roll(1));
             axes=new Vector2(4640+430*Roll(2),4210+340*Roll(3));
             float p=Phase(5),q=Phase(6),s=Phase(7),h=Phase(8);
@@ -34,7 +55,7 @@ namespace Sector17
                     +.016f*Mathf.Cos(15*a+h)+.009f*Mathf.Sin(21*a+p+s);
             }
             radius[Samples]=radius[0];
-            Coast=Loop(Samples,a=>At(a,Rim(a)));
+            Coast=Mainland?Array.Empty<Vector2>():Loop(Samples,a=>At(a,Rim(a)));
             Massif=At(Phase(10),.12f+.10f*Roll(11));
             Western=At(p+.6f,.37f);Northern=At(p+2.7f,.44f);Eastern=At(p+4.8f,.42f);
             WestForest=At(q,.51f);EastForest=At(q+3.1f,.45f);
@@ -51,6 +72,12 @@ namespace Sector17
                     float a=angle+.13f*Mathf.Sin(5.1f*t+bend)+.051f*Mathf.Sin(11*t+wave)+.016f*Mathf.Sin(21*t+bend);
                     return At(a,r);
                 });
+            }
+            Outlets=Mainland?new Basin[3]:Array.Empty<Basin>();
+            for(int i=0;i<Outlets.Length;i++){
+                var trunk=Rivers[i];int end=trunk.Length-1;
+                Outlets[i]=new Basin(trunk[end],(trunk[end]-trunk[end-3]).normalized,
+                    172+96*Roll(2300+i),78+46*Roll(2310+i));
             }
             Lake=Rivers[0][0];LakeRadii=new Vector2(150+85*Roll(33),108+66*Roll(34));
             for(int i=0;i<2;i++){
@@ -136,7 +163,15 @@ namespace Sector17
             if(r2>1.24f*1.24f)return 160;
             return (Mathf.Sqrt(r2)-Rim(Mathf.Atan2(y,x)))*Mathf.Min(axes.x,axes.y);
         }
+        internal float StandingWater(Vector2 p){
+            if(!Mainland)return Sea(p);
+            float wet=-999;
+            for(int i=0;i<Outlets.Length;i++)wet=Mathf.Max(wet,Outlets[i].Shore(p));
+            return wet;
+        }
         float WaterClearance(Vector2 p){
+            // Preserve the v2 candidate envelope and the same landmarks and road grades
+            // in the interior. This limit only scores parcels; it never creates v3 water.
             var delta=p-Center;float x=delta.x/axes.x,y=delta.y/axes.y;
             float shore=(Rim(Mathf.Atan2(y,x))-Mathf.Sqrt(x*x+y*y))*Mathf.Min(axes.x,axes.y);
             float d=Mathf.Min(shore,Vector2.Distance(p,Lake)-Mathf.Max(LakeRadii.x,LakeRadii.y));
