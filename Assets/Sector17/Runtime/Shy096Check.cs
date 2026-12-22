@@ -31,6 +31,7 @@ namespace Sector17
 
                 try{VerifyShy096Portraits();}catch(Exception e){ShyAssert(false,"portrait exception: "+e);}
                 yield return VerifyShy096LiveSkin();
+                yield return VerifyShyRecordedVoice();
                 try{VerifyShyActor(stage,joined?host:null,guest.Self);}catch(Exception e){ShyAssert(false,"controller exception: "+e);}
                 try{VerifyShyCctv();}catch(Exception e){ShyAssert(false,"CCTV exception: "+e);}
             }finally{

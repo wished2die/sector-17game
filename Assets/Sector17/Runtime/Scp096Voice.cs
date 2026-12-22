@@ -4,15 +4,21 @@ namespace Sector17
 {
     internal enum Scp096VoiceState { Idle, Distress, Chase }
 
-    // Only procedural, project-authored Foley shipped in Resources/Sector17/Shy096.
+    // Human voice recordings: jacobmathiassen (sobs, CC BY 3.0) and the original Sector17 cry by FngerSounds (CC0).
     // State is fed by the creature AI; audio never opens the mic or sends audio over the network.
     [DisallowMultipleComponent]
     internal sealed class Scp096Voice : MonoBehaviour
     {
-        const string Path="Sector17/Shy096/";
-        static readonly string[] Names={"sobs-a","sobs-b","distress-a","distress-b","chase-a","chase-b","foot-l","foot-r"};
-        static readonly AudioClip[] Clips=new AudioClip[8];
-        static readonly bool[] Attempted=new bool[8];
+        const string Sobs="Sector17/Shy096/recorded-sobs",Scream="Sector17/cry";
+        static readonly string[] Paths={Sobs,Scream,"Sector17/Shy096/foot-l","Sector17/Shy096/foot-r"};
+        static readonly AudioClip[] Clips=new AudioClip[4];
+        static readonly bool[] Attempted=new bool[4];
+        // Real takes, not a resynthesis of the old vocal. A quiet breath between calls leaves the warning readable.
+        internal static string VoiceResource(Scp096VoiceState state,float age,int line){
+            if(state==Scp096VoiceState.Chase)return Scream;
+            if(state!=Scp096VoiceState.Distress||age<16f)return Sobs;
+            return (age<38f ? line%3==2 : line%4!=3) ? Scream : Sobs;
+        }
         AudioSource throat,feet;
         Transform mouth;
         Scp096VoiceState state;
@@ -26,7 +32,7 @@ namespace Sector17
             var v=actor.GetComponent<Scp096Voice>();return v?v:actor.AddComponent<Scp096Voice>();
         }
         static AudioClip Clip(int index){
-            if(!Attempted[index]){Attempted[index]=true;Clips[index]=Resources.Load<AudioClip>(Path+Names[index]);}
+            if(!Attempted[index]){Attempted[index]=true;Clips[index]=Resources.Load<AudioClip>(Paths[index]);}
             return Clips[index];
         }
         AudioSource Emitter(string label,float height,float radius,int priority){
@@ -70,22 +76,19 @@ namespace Sector17
                 // The AI warning lasts 60–120 s. Alternate breaths and moans rather than looping
                 // a full-volume scream for the whole warning. By ~55 s it has reached its peak.
                 float age=now-since,alarm=Mathf.Clamp01(age/55f);
-                int warningClip=age<16f ? ((line%3==0)?2:(line&1)) :
-                    age<38f ? ((line%4==3)?3:((line%4==1)?1:2)) :
-                    (line%4==2?2:line%4==3?0:3);
-                int clipIndex=chase?4+(line&1):distress?warningClip:(line&1);
-                var clip=Clip(clipIndex);
+                bool scream=VoiceResource(state,age,line)==Scream;
+                var clip=Clip(scream?1:0);
                 throat.priority=chase?80:distress?95:138;
                 throat.maxDistance=chase?74:distress?48:22;
                 throat.volume=chase?.70f:distress?Mathf.Lerp(.41f,.68f,alarm):.28f;
-                throat.pitch=.96f+Variation()*.08f;
+                throat.pitch=(scream?.94f:.97f)+Variation()*.06f;
                 if(distress)throat.pitch+=alarm*.07f;
                 if(clip){throat.clip=clip;throat.Play();}
                 float gap=chase?.35f+.55f*Variation():distress?Mathf.Lerp(1.7f,.45f,alarm)+.95f*Variation():1.20f+1.85f*Variation();
                 nextVoice=now+(clip?clip.length/throat.pitch:1f)+gap;line++;
             }
             if(chase && speed>.35f && now>=nextFoot){
-                var clip=Clip(6+(foot++&1));feet.pitch=.94f+.13f*Variation();
+                var clip=Clip(2+(foot++&1));feet.pitch=.94f+.13f*Variation();
                 feet.volume=Mathf.Lerp(.31f,.58f,Mathf.Clamp01(speed/9f));
                 if(clip)feet.PlayOneShot(clip);
                 // Pursuit rig's full stride is 2.35 Hz at speed; feet alternate on half-strides.

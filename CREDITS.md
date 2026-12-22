@@ -6,7 +6,7 @@
 
 - [SCP-049](https://scp-wiki.wikidot.com/scp-049) · Чумной доктор
 - [SCP-063](https://scp-wiki.wikidot.com/scp-063) · Голубая щётка
-- [SCP-096](https://scp-wiki.wikidot.com/scp-096) · «Скромник». Автор исходной статьи: **Dr Dan**, SCP Wiki. Для «Сектора 17» созданы собственные модель, анимации и синтезированные звуки; реакция на просмотр лица и преследование адаптированы для игры. Эта адаптация, как и статья, распространяется по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [SCP-096](https://scp-wiki.wikidot.com/scp-096) · «Скромник». Автор исходной статьи: **Dr Dan**, SCP Wiki. Для «Сектора 17» созданы собственные модель, анимации и синтезированные шаги; реакция на просмотр лица и преследование адаптированы для игры. Эта адаптация, как и статья, распространяется по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - [SCP-077](https://scp-wiki.wikidot.com/scp-077) · Рунный фрагмент
 - [SCP-090](https://scp-wiki.wikidot.com/scp-090) · Чёрный куб
 - [SCP-094](https://scp-wiki.wikidot.com/scp-094) · Горизонт
@@ -39,10 +39,11 @@
 
 ## Полевые звуки
 
-Пять исходников Freesound под CC0, нарезка и обработка для пространственного звука в Ogg Vorbis.
+Пять исходных полевых записей с Freesound использованы под CC0, с нарезкой и обработкой для пространственного звука в Ogg Vorbis. Дополнительная запись плача используется отдельно под CC BY 3.0.
 
 - [EchoCinematics • Kill Switch](https://freesound.org/s/131599/) — рубильник.
-- [FngerSounds • Scream](https://freesound.org/s/249791/) — отдалённый крик.
+- [FngerSounds • Scream.wav](https://freesound.org/people/FngerSounds/sounds/249791/) — запись мужского крика, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Её прежняя игровая версия `cry.ogg` также озвучивает испуг и погоню SCP-096; высота тона и громкость меняются при воспроизведении.
+- [jacobmathiassen • Male crying and weeping](https://freesound.org/people/jacobmathiassen/sounds/254869/) — плач SCP-096. [Копия записи в Ogg Vorbis на Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Male_crying_and_weeping.ogg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Для пространственного звука запись импортируется в моно; игра меняет высоту тона и громкость.
 - [ReiyaManor • Water Drops](https://freesound.org/s/351623/) — капли у протечек.
 - [shatner4 • PageFlip_01](https://freesound.org/s/366513/) — перелистывание.
 - [sodaderz • Walking on glass or metal floor](https://freesound.org/s/570192/) — шаг и металлический стук.
