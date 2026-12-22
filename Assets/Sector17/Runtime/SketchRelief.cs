@@ -25,7 +25,9 @@ namespace Sector17
                 float strike=6.283185f*Roll(seed,83379);
                 bedding=new Vector2(Mathf.Cos(strike),Mathf.Sin(strike));
             }
-            Western=region.LayoutPoint(334,519);Northern=region.LayoutPoint(312,101);EastHills=region.LayoutPoint(818,473);
+            Western=region.Island!=null?region.Island.Western:region.LayoutPoint(334,519);
+            Northern=region.Island!=null?region.Island.Northern:region.LayoutPoint(312,101);
+            EastHills=region.Island!=null?region.Island.Eastern:region.LayoutPoint(818,473);
             if(region.WorldLayoutVersion>0){
                 float centralYaw=Roll(seed,4792)*6.283185f;var side=new Vector2(Mathf.Sin(centralYaw),Mathf.Cos(centralYaw));var across=new Vector2(-side.y,side.x);
                 centralRidges=new[]{region.CentralMassif-side*(318+172*Roll(seed,4793))+across*120,
@@ -164,6 +166,8 @@ namespace Sector17
 
         internal float Surface(Vector2 p)
         {
+            float sea=region.Island!=null?region.Island.Sea(p):-999;
+            if(sea>11.4f)return SketchRegion.WaterLevel-3.51f;
             float natural=HeightBeforeCut(p,out float range);
             region.Sample(p,out float water,out float road,out float rail);
             Distances(p,out float valley,out float corridor);
@@ -190,6 +194,8 @@ namespace Sector17
                     Blend(72,215,Vector2.Distance(p,new Vector2(24,12)));
                 if(protect>0)natural+=protect*WeatheredRelief(p,range);
             }
+            if(region.Island!=null && sea>-140f)
+                natural=Mathf.Lerp(SketchRegion.WaterLevel+Mathf.Max(0,-sea)*.065f,natural,Blend(7,140,-sea));
             // The final fine bank and bed are cut from actual seeded channels, under the transport bridges.
             if(water>=0)return SketchRegion.WaterLevel-.11f-Mathf.Min(region.TerrainVersion>=3?3.4f:1.75f,.30f*water);
             if(water> -10f)return Mathf.Lerp(SketchRegion.WaterLevel-.11f,natural,Blend(0,10,-water));
@@ -201,6 +207,12 @@ namespace Sector17
             float h=HeightBeforeCut(p,out float mountain);
             float humidity=.49f+(Noise(p,.00086f,3)-.5f)*.62f+(Noise(p,.0039f,84)-.5f)*.26f;
             float thermal=.55f+(Noise(p,.00060f,59)-.5f)*.67f-h*.00135f;
+            if(region.Island!=null){
+                // The windward belt carries wetter woods and marshland; the lee lies in the rain shadow.
+                float exposure=region.Island.Exposure(p);
+                humidity=Mathf.Clamp01(humidity-.26f*exposure);
+                thermal=Mathf.Clamp01(thermal+.19f*exposure);
+            }
             float ash=(1-humidity)*thermal;
             // Each biome overlaps the other regimes: the thresholds only shape the relative weights.
             float woods=Blend(.29f,.72f,humidity+.29f*forestField)*(1.12f-.88f*Blend(112,252,h));

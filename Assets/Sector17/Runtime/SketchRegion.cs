@@ -15,6 +15,7 @@ namespace Sector17
         public readonly Vector2 Lake,LakeRadii,BrokenBridge;
         readonly Vector2 forestWest,forestEast;
         public readonly float[] RiverWidths={4.9f,3.8f,3.4f,3.6f,2.7f};
+        internal readonly IslandPlan Island;
         internal readonly int TerrainVersion;
         internal readonly int BridgeStyleVersion;
         public float TrackScale=>TerrainVersion>=3?1.5f:1;
@@ -50,11 +51,17 @@ namespace Sector17
             this.seed=seed;
             TerrainVersion=terrainVersion;
             BridgeStyleVersion=terrainVersion>=3?Mathf.Clamp(bridgeStyleVersion,0,1):0;
-            WorldLayoutVersion=terrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,1):0;
-            CentralMassif=LayoutPoint(500,399)+(WorldLayoutVersion>0?new Vector2(RegionMix(8702)-.5f,RegionMix(8703)-.5f)*316:Vector2.zero);
+            WorldLayoutVersion=terrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,2):0;
+            Island=WorldLayoutVersion==2?new IslandPlan(seed):null;
+            CentralMassif=Island!=null?Island.Massif:LayoutPoint(500,399)+(WorldLayoutVersion>0?new Vector2(RegionMix(8702)-.5f,RegionMix(8703)-.5f)*316:Vector2.zero);
             if(terrainVersion>=3)for(int i=0;i<RiverWidths.Length;i++)RiverWidths[i]*=4;
             sx=(WorldLayout.Hash(seed,0,0,671)%65521)*.013f;
             sz=(WorldLayout.Hash(seed,0,0,672)%65519)*.013f;
+            if(Island!=null){
+                forestWest=Island.WestForest;forestEast=Island.EastForest;
+                Lake=Island.Lake;LakeRadii=Island.LakeRadii;Rivers=Island.Rivers;
+                Roads=Island.Roads;Boundary=new[]{Island.Rail};Coast=Island.Coast;
+            }else{
             forestWest=LayoutPoint(646,494);forestEast=LayoutPoint(949,460);
             Lake=WarpWorld(FromPixel(553,352)+new Vector2(W(553,352,2),W(553,352,5))*MetersPerPixel*6);
             LakeRadii=new Vector2(16+4*W(550,350,18),10+2*W(550,350,1))*MetersPerPixel;
@@ -75,6 +82,7 @@ namespace Sector17
             if(WorldLayoutVersion>0)Roads=ConnectSeededSites(Roads);
             Boundary=new[]{Line(railRef,2)};
             Coast=Line(new float[]{820,-25,862,13,880,41,912,56,950,76,972,105,999,159,1054,208,1126,155,1126,-65,820,-25},0);
+            }
             coastLo=Vector2.one*float.PositiveInfinity;coastHi=Vector2.one*float.NegativeInfinity;
             foreach(var q in Coast){coastLo=Vector2.Min(coastLo,q);coastHi=Vector2.Max(coastHi,q);}
             for(int i=0;i<Rivers.Length;i++) Index(Rivers[i],0,RiverWidths[i]);
@@ -87,6 +95,11 @@ namespace Sector17
                 for(int i=0;i<Roads.Length;i++)Intersections(Roads[i],false,i);
                 Intersections(Boundary[0],true,-1);
             }
+            if(Island!=null){
+                // Keep all arterial and passenger connections intact. Derelict spans use their own spurs.
+                StyleExistingBridges();Roads=PlantAbandonedBridges();
+                foreach(var span in Crossings)if(span.broken){BrokenBridge=span.p;break;}
+            }else{
             // The northeasterly road is marked as a ruined bridge on the plan.
             Vector2 expected=LayoutPoint(662,153); float closest=48f*MetersPerPixel; int selected=-1;
             for(int i=0;i<Crossings.Count;i++){var c=Crossings[i]; if(c.rail)continue;float d=Vector2.Distance(c.p,expected);if(d<closest){closest=d;selected=i;}}
@@ -107,6 +120,7 @@ namespace Sector17
                 BrokenBridge=p;
             }
             if(BridgeStyleVersion>0){StyleExistingBridges();Roads=PlantAbandonedBridges();}
+            }
             var pts=new List<Vector2>();foreach(var c in Crossings)pts.Add(c.p);Bridges=pts.ToArray();
             if(terrainVersion>=2)relief=new SketchRelief(this,seed);
         }
@@ -179,7 +193,8 @@ namespace Sector17
         {
             road=-999;rail=-999;float dx=(p.x-Lake.x)/LakeRadii.x,dz=(p.y-Lake.y)/LakeRadii.y;
             water=1-dx*dx-dz*dz> -6 ? (1-Mathf.Sqrt(dx*dx+dz*dz))*Mathf.Min(LakeRadii.x,LakeRadii.y):-999;
-            if(WorldLayoutVersion>0 ? p.x>coastLo.x-30 && p.x<coastHi.x+30 && p.y>coastLo.y-30 && p.y<coastHi.y+30 : p.x>FromPixel(750,0).x && p.y>FromPixel(0,291).y) {bool inside=false;float d2=float.MaxValue;
+            if(Island!=null)water=Mathf.Max(water,Island.Sea(p));
+            else if(WorldLayoutVersion>0 ? p.x>coastLo.x-30 && p.x<coastHi.x+30 && p.y>coastLo.y-30 && p.y<coastHi.y+30 : p.x>FromPixel(750,0).x && p.y>FromPixel(0,291).y) {bool inside=false;float d2=float.MaxValue;
                 for(int i=1;i<Coast.Length;i++){var a=Coast[i-1];var b=Coast[i];var v=b-a;
                     if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
                     float t=Mathf.Clamp01(Vector2.Dot(p-a,v)/Mathf.Max(.001f,v.sqrMagnitude));d2=Mathf.Min(d2,(p-(a+t*v)).sqrMagnitude);}

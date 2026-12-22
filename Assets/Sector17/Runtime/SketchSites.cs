@@ -151,6 +151,7 @@ namespace Sector17
         {
             var c=SketchSites.Points[index].Cell;
             if(index==0||r==null||r.WorldLayoutVersion<1)return c;
+            if(r.Island!=null)return r.Island.Cells[index];
             float cell=WorldLayout.ChunkSize;
             var anchor=r.WarpWorld(new Vector2((c.x+.5f)*cell,(c.y+.5f)*cell));
             return new Vector2Int(Mathf.FloorToInt(anchor.x/cell),Mathf.FloorToInt(anchor.y/cell));

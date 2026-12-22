@@ -83,7 +83,7 @@ namespace Sector17
                 }
                 Check(n>=5 && start>=0 && door,tag+"a stopped scheduled train presents a real E interaction reachable from a station deck");
                 if(start<0 || !door || !carriage)yield break;
-                var building=Array.Find(generated.GetComponentsInChildren<Transform>(),t=>t.name=="Платформа · "+first.Name);
+                var building=Array.Find(generated.GetComponentsInChildren<Transform>(),t=>t.name==StructureNames.Prefix+"Платформа · "+first.Name);
                 Check(building && building.GetComponentsInChildren<SketchBoardingDeck>().Length>4 &&
                     building.GetComponentInChildren<MeshRenderer>()!=null && building.GetComponentInChildren<TextMesh>()!=null,
                     tag+"the actual station has a signed, rendered platform with walkable sections");

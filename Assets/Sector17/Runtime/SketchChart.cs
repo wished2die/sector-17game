@@ -13,7 +13,8 @@ namespace Sector17
         Vector2 atlasCenter, atlasTargetCenter, atlasImageCenter;
         float atlasScale,atlasTargetScale,atlasImageScale,atlasBakeAt,atlasAnimationAt;
         bool atlasManual,atlasDrag;
-        float AtlasInitialScale(int zoom)=>zoom==0?3.72f*SketchRegion.MetersPerPixel:zoom==1?3.64f:.86f;
+        Vector2 AtlasOverview=>world?.Sketch?.Island!=null?world.Sketch.Island.Center:SketchRegion.FromPixel(504,383);
+        float AtlasInitialScale(int zoom)=>zoom==0?(world?.Sketch?.Island!=null?52f:3.72f*SketchRegion.MetersPerPixel):zoom==1?3.64f:.86f;
         float AtlasMpp => atlasManual?atlasScale:AtlasInitialScale(atlasZoom);
         Vector3 NavigationPoint => world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinPosition : tracked==SiteKind.None ? world.Post:landmark;
         string NavigationText => world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinLabel:world.HasHiddenShops && tracked==SiteKind.Store ? world.Sites.Points[1].Name : SiteLabels[(int)tracked];
@@ -38,7 +39,7 @@ namespace Sector17
             if(atlasLast!=sc){atlasLast=sc;atlasZoom=0;atlasPinLabel=null;atlasManual=false;atlasDrag=false;}
             if(mapImage==null)mapImage=new Texture2D(340,226,TextureFormat.RGBA32,false){name="Полевой атлас",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
             var me=FlatPoint(ExteriorPoint);
-            if(!atlasManual)atlasCenter=atlasZoom==0?SketchRegion.FromPixel(504,383):me;
+            if(!atlasManual)atlasCenter=atlasZoom==0?AtlasOverview:me;
             int width=mapImage.width,height=mapImage.height;
             var px=new Color32[width*height];float mpp=AtlasMpp;
             atlasImageCenter=atlasCenter;atlasImageScale=mpp;
@@ -47,6 +48,10 @@ namespace Sector17
             for(int j=0;j<height;j+=2)for(int i=0;i<width;i+=2){
                 var pos=atlasCenter+new Vector2(i-170,j-113)*mpp;float h=world.Height(pos.x,pos.y);
                 var color=Color32.Lerp(Color32.Lerp(steppe,forest,sc.Forest(pos)),hill,sc.Mountain(pos));
+                if(sc.Island!=null){
+                    float climate=sc.Island.Exposure(pos);
+                    color=Color32.Lerp(color,climate>0?new Color32(161,134,96,255):new Color32(67,110,91,255),Mathf.Abs(climate)*.45f);
+                }
                 float noise=(WorldLayout.Hash(state.seed,Mathf.FloorToInt(pos.x/6),Mathf.FloorToInt(pos.y/6),722)%17)-8f;
                 float shade=Mathf.Clamp((h-7)*.30f,-7,11)+noise*.16f;
                 color=new Color32((byte)Mathf.Clamp(color.r+shade,0,255),(byte)Mathf.Clamp(color.g+shade,0,255),(byte)Mathf.Clamp(color.b+shade,0,255),255);
@@ -240,7 +245,7 @@ namespace Sector17
             for(int i=0;i<3;i++){
                 string s=i==0?"Вся Зона":i==1?"Район":"Вблизи";
                 if(Button(826+i*110,523,102,34,s,atlasZoom==i))
-                    SetAtlasView(i==0?SketchRegion.FromPixel(504,383):pinned?FlatPoint(NavigationPoint):me,AtlasInitialScale(i));
+                    SetAtlasView(i==0?AtlasOverview:pinned?FlatPoint(NavigationPoint):me,AtlasInitialScale(i));
             }
             if(Button(826,569,154,46,"Планшет [K]"))Open(Panel.Tablet);
             if(Button(990,569,158,46,"Закрыть [N]"))Open(null);
