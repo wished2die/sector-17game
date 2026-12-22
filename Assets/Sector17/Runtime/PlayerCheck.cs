@@ -26,6 +26,12 @@ namespace Sector17
                 Debug.Log("Sector 17 console check complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
+            if(Array.IndexOf(args,"-sector17-096-reel")>=0){
+                try{Render096Reel();}
+                catch(Exception e){Check(false,"096 reel: "+e);}
+                Application.logMessageReceived-=CountCheckErrors;
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-096-only")>=0){
                 yield return VerifyShy096();Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("Sector 17 SCP-096 check complete. Errors: "+checkErrors);

@@ -21,6 +21,16 @@ namespace Sector17
         }
         AudioSource throat,feet;
         Transform mouth;
+        Transform voiceAnchor;
+        float cryStart,cryEnd;
+        internal void Follow(Transform anchor)=>voiceAnchor=anchor;
+        internal float CryEnvelope {
+            get{
+                float t=Time.time;
+                if(t<=cryStart||t>=cryEnd)return 0;
+                return Mathf.SmoothStep(0,1,(t-cryStart)/.20f)*Mathf.SmoothStep(0,1,(cryEnd-t)/.26f);
+            }
+        }
         Scp096VoiceState state;
         float speed,since,nextVoice,nextFoot,shroudTime;
         int line,foot;
@@ -53,7 +63,7 @@ namespace Sector17
         internal void SetState(Scp096VoiceState value,float speed=0f){
             this.speed=float.IsNaN(speed)||float.IsInfinity(speed)?0:Mathf.Clamp(speed,0,40);
             if(active && value==state)return;
-            state=value;active=true;line=0;since=Time.time;nextFoot=since+.10f;
+            state=value;active=true;line=0;since=Time.time;nextFoot=since+.10f;cryEnd=0;
             // Hide hard audio cuts when a close-range voice changes from a soft sob to a howl.
             shroudTime=throat.isPlaying?.055f:0;
             nextVoice=since+(value==Scp096VoiceState.Idle?.18f+.70f*Variation():.01f);
@@ -71,7 +81,8 @@ namespace Sector17
                 shroudTime-=Time.deltaTime;if(shroudTime>0)return;throat.Stop();
             }
             bool chase=state==Scp096VoiceState.Chase,distress=state==Scp096VoiceState.Distress;
-            mouth.localPosition=Vector3.up*(chase?2.16f:distress?1.7f:1.04f);
+            if(voiceAnchor)mouth.position=voiceAnchor.position;
+            else mouth.localPosition=Vector3.up*(chase?2.16f:distress?1.7f:1.04f);
             if(now>=nextVoice){
                 // The AI warning lasts 60–120 s. Alternate breaths and moans rather than looping
                 // a full-volume scream for the whole warning. By ~55 s it has reached its peak.
@@ -84,6 +95,7 @@ namespace Sector17
                 throat.pitch=(scream?.94f:.97f)+Variation()*.06f;
                 if(distress)throat.pitch+=alarm*.07f;
                 if(clip){throat.clip=clip;throat.Play();}
+                if(scream&&distress&&clip){cryStart=now;cryEnd=now+clip.length/throat.pitch;}
                 float gap=chase?.35f+.55f*Variation():distress?Mathf.Lerp(1.7f,.45f,alarm)+.95f*Variation():1.20f+1.85f*Variation();
                 nextVoice=now+(clip?clip.length/throat.pitch:1f)+gap;line++;
             }
@@ -91,8 +103,7 @@ namespace Sector17
                 var clip=Clip(2+(foot++&1));feet.pitch=.94f+.13f*Variation();
                 feet.volume=Mathf.Lerp(.31f,.58f,Mathf.Clamp01(speed/9f));
                 if(clip)feet.PlayOneShot(clip);
-                // Pursuit rig's full stride is 2.35 Hz at speed; feet alternate on half-strides.
-                nextFoot=now+Mathf.Lerp(.43f,1f/4.7f,Mathf.Clamp01((speed-.35f)/6f));
+                nextFoot=now+.5f/Shy096Rig.ChaseCadence;
             }
         }
         // Also clean up if only this component is removed while the actor itself survives.

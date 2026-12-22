@@ -38,11 +38,19 @@ Shader "Sector17/096 Chalk Dermis"
             half3 pigment=i.tint.rgb*_Color.rgb;
             // Pupil-less eyes stay milky; mouth/teeth have a quieter pattern than the outer skin.
             half flesh=smoothstep(.30,.66,pigment.r)*(1-smoothstep(.80,.91,pigment.b));
-            half3 mottled=pigment*(.72+(mottleValue-.50)*.29+(pores-.5)*.11);
-            mottled*=lerp(half3(.90,.92,.99),half3(.97,.98,.92),mottleValue);
-            mottled-=veinMask*half3(.064,.046,.026);
-            o.Albedo=lerp(pigment*.70,max(.012,mottled),flesh);
-            o.Emission=0;o.Alpha=1;
+            half3 mottled=pigment*(.92+(mottleValue-.50)*.35+(pores-.5)*.145);
+            mottled*=lerp(half3(.85,.89,.98),half3(1,.97,.88),mottleValue);
+            mottled-=veinMask*half3(.095,.071,.036);
+            // Staining around the orbits tracks the bind-space cheek, even during a scream.
+            float2 orbit=(float2(abs(p.x),p.y)-float2(.044,2.246))*float2(23,29);
+            half bruise=saturate(1-dot(orbit,orbit)*.52)*smoothstep(.049,.084,p.z);
+            half tear=saturate(1-abs(abs(p.x)-.048+.009*(threads-.5))*155)
+                       *saturate((p.y-2.147)*16)*saturate((2.25-p.y)*55)*smoothstep(.051,.094,p.z);
+            mottled*=1-half3(.24,.41,.38)*bruise-half3(.25,.32,.27)*tear;
+            half moist=1-i.tint.a;
+            o.Albedo=lerp(lerp(pigment*.80,max(.012,mottled),flesh),pigment,moist);
+            o.Emission=moist*pow(saturate(pigment.g),5)*half3(.22,.24,.25);
+            o.Alpha=1;
         }
         ENDCG
     }

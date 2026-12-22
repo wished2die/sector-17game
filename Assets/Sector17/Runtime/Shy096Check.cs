@@ -40,6 +40,37 @@ namespace Sector17
             }
         }
 
+        void CheckShyGestures(Shy096Rig rig){
+            var skin=rig.GetComponent<SkinnedMeshRenderer>();
+            var foot=Array.Find(skin.bones,b=>b.name=="Ankle L");
+            var finger=Array.Find(skin.bones,b=>b.name=="Phalanx 1 L");
+            var lid=Array.Find(skin.bones,b=>b.name=="Lids L");
+            ShyAssert(foot&&finger&&lid&&skin.sharedMesh.bindposes.Length==skin.bones.Length,
+                "feet, lids and phalanges are bound to the same animated skin");
+            if(!foot||!finger||!lid)return;
+            rig.Pose(Shy096Rig.Motion.Pace,0,1,.04f);
+            Vector3 footStart=foot.position;
+            rig.Pose(Shy096Rig.Motion.Pace,.41f,1,.29f);
+            var slide=(foot.position-footStart)+rig.transform.forward*(.25f*Shy096Rig.WalkStride);
+            rig.Pose(Shy096Rig.Motion.Pace,1.3f,1,.80f);
+            ShyAssert(slide.magnitude<.025f&&foot.position.y>footStart.y+.04f,"a planted foot counteracts travel before clearing the floor on the recovery step");
+            rig.Pose(Shy096Rig.Motion.Idle,2.15f);
+            var blink=lid.localScale.y;var jaw=rig.Jaw.localPosition;
+            rig.Pose(Shy096Rig.Motion.Startle,.59f,1);
+            float contact=Mathf.Max(Vector3.Distance(rig.LeftHand.position,rig.Face.position),Vector3.Distance(rig.RightHand.position,rig.Face.position));
+            rig.Pose(Shy096Rig.Motion.Wail,2,1);
+            ShyAssert(blink<.22f&&contact<.20f&&jaw.y-rig.Jaw.localPosition.y>.11f,
+                "lids close, both hands shield the face and the jaw drops on a cry");
+            rig.Pose(Shy096Rig.Motion.Launch,3,.94f);
+            var closed=finger.localRotation;
+            rig.Pose(Shy096Rig.Motion.Lunge,.1f,1);
+            var reach=rig.transform.InverseTransformPoint(rig.LeftHand.position);
+            ShyAssert(Quaternion.Angle(closed,finger.localRotation)>5&&reach.z>1,"fingers release and the arms reach ahead on the final lunge");
+            rig.Pose(Shy096Rig.Motion.Sink,1.46f,1);var down=rig.Eyes.position;
+            rig.Pose(Shy096Rig.Motion.Stand,2.1f,1);
+            ShyAssert(rig.Eyes.position.y>down.y+.78f,"the full recovery spans seated and standing heights");
+        }
+
         void VerifyShyActor(Vector3 stage,LanSession host,int guestId){
             var original=PlayerPosition;float oldYaw=yaw;float initialHealth=health;GameObject floor=null,screen=null;Creature shy=null,control=null;
             void DisposeObj(GameObject obj){if(obj){obj.SetActive(false);Destroy(obj);}}
@@ -52,6 +83,7 @@ namespace Sector17
                 var rig=shy.GetComponentInChildren<Shy096Rig>(true);
                 ShyAssert(rig&&rig.Face&&rig.Eyes&&rig.Jaw&&rig.LeftHand&&rig.RightHand,"spawn entry instantiates its articulated face, jaw and both hands");
                 if(!rig)return;
+                CheckShyGestures(rig);
                 rig.Pose(Shy096Rig.Motion.Seated,.3f);
                 Vector3 seatedEyes=rig.Eyes.position,hand=rig.LeftHand.position;
                 float seated=seatedEyes.y-shy.Position.y,leftNear=Vector3.Distance(hand,rig.Face.position),rightNear=Vector3.Distance(rig.RightHand.position,rig.Face.position);

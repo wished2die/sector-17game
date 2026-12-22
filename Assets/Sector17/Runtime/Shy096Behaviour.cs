@@ -12,7 +12,7 @@ namespace Sector17
         internal SectorGame ShyTarget {get; private set;}
         Shy096Rig rig096;
         Scp096Voice shyVoice;
-        float shyClock;
+        float shyClock,shyStride,shyPaceBlend;
         bool shyRestChecked,paceSet;
         int paceEnd=1;
         Vector3 paceAxis;
@@ -20,6 +20,7 @@ namespace Sector17
 
         void BuildShy096(){
             rig096=Shy096Rig.Create(shell);shyVoice=Scp096Voice.Attach(gameObject);
+            shyVoice.Follow(rig096.Jaw);
             rig096.Pose(Shy096Rig.Motion.Idle,0,0);
         }
         // Physical presentation only: no reader, drawing, icon, minimap or off-screen feed calls this.
@@ -59,14 +60,14 @@ namespace Sector17
             Restore096Rest(viewer);
             if(ShyPhase!=Shy096Phase.Calm)return false;
             ShyTarget=viewer;ShyPhase=Shy096Phase.Distress;ShyRemaining=Random.Range(60f,120f);shyClock=0;
-            shyVoice.SetState(Scp096VoiceState.Distress,0);rig096.Pose(Shy096Rig.Motion.Distress,0,1);
+            shyVoice.SetState(Scp096VoiceState.Distress,0);
             if(!observed){if(Profile!=null)viewer.LogSpecimen(Profile);else viewer.Discover(Code);observed=true;}
             viewer.Notice("SCP-096 закрывает лицо. Слышен плач.");return true;
         }
         internal static float ShyChaseSpeed(float metres)=>35f/3.6f+Mathf.Min(40.27778f,Mathf.Max(0,metres)*.075f);
         void Set096Rest(){
             ShyTarget=null;ShyPhase=Shy096Phase.Recover;ShyRemaining=150;shyClock=0;
-            rig096.Pose(Shy096Rig.Motion.Seated,0,1);shyVoice.SetState(Scp096VoiceState.Idle,0);
+            shyVoice.SetState(Scp096VoiceState.Idle,0);
         }
         void TickShy096(SectorGame simulation,Interior room,float dt){
             if(!simulation||!rig096||!(dt>=0)||float.IsInfinity(dt))return;
@@ -79,20 +80,32 @@ namespace Sector17
                 var before=Position;
                 if(h.sqrMagnitude>.0001f){
                     transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(h.normalized),70*dt);
-                    if(body.enabled)body.Move((h.normalized*.50f+Vector3.down*.45f)*dt);
+                    float alignment=Mathf.Clamp01(Vector3.Dot(transform.forward,h.normalized));
+                    if(body.enabled)body.Move((h.normalized*(.50f*alignment)+Vector3.down*.45f)*dt);
                 }
                 var moved=Position-before;moved.y=0;float speed=dt>0?Mathf.Min(.55f,moved.magnitude/dt):0;
-                rig096.Pose(Shy096Rig.Motion.Idle,shyClock,speed/.55f);shyVoice.SetState(Scp096VoiceState.Idle,speed);return;
+                shyStride=Mathf.Repeat(shyStride+moved.magnitude/Shy096Rig.WalkStride,1);
+                shyPaceBlend=Mathf.MoveTowards(shyPaceBlend,Mathf.Clamp01(speed/.5f),dt*4.5f);
+                rig096.Pose(Shy096Rig.Motion.Pace,shyClock,shyPaceBlend,shyStride);
+                shyVoice.SetState(Scp096VoiceState.Idle,speed);return;
             }
             if(ShyPhase==Shy096Phase.Recover){
-                rig096.Pose(Shy096Rig.Motion.Seated,shyClock,1);shyVoice.SetState(Scp096VoiceState.Idle,0);
+                if(shyClock<1.46f)rig096.Pose(Shy096Rig.Motion.Sink,shyClock,shyClock/1.46f);
+                else if(ShyRemaining<2.1f)rig096.Pose(Shy096Rig.Motion.Stand,shyClock,1-ShyRemaining/2.1f);
+                else rig096.Pose(Shy096Rig.Motion.Seated,shyClock);
+                shyVoice.SetState(Scp096VoiceState.Idle,0);
                 ShyRemaining=Mathf.Max(0,ShyRemaining-dt);
                 if(ShyRemaining<=0){ShyPhase=Shy096Phase.Calm;shyClock=0;}
                 return;
             }
             if(!ShyTarget||!ShyTarget.ShyViewerAlive){Set096Rest();return;}
             if(ShyPhase==Shy096Phase.Distress){
-                rig096.Pose(Shy096Rig.Motion.Distress,shyClock,1);shyVoice.SetState(Scp096VoiceState.Distress,0);
+                shyVoice.SetState(Scp096VoiceState.Distress,0);
+                float voice=shyVoice.CryEnvelope;
+                if(shyClock<.59f)rig096.Pose(Shy096Rig.Motion.Startle,shyClock,shyClock/.59f);
+                else if(ShyRemaining<.82f)rig096.Pose(Shy096Rig.Motion.Launch,shyClock,1-ShyRemaining/.82f);
+                else if(voice>0)rig096.Pose(Shy096Rig.Motion.Wail,shyClock,voice);
+                else rig096.Pose(Shy096Rig.Motion.Distress,shyClock);
                 ShyRemaining=Mathf.Max(0,ShyRemaining-dt);
                 if(ShyRemaining<=0){ShyPhase=Shy096Phase.Chase;shyClock=0;shyVoice.SetState(Scp096VoiceState.Chase,0);}return;
             }
@@ -101,7 +114,10 @@ namespace Sector17
             if(flat.sqrMagnitude>.0001f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(flat.normalized),790f*dt);
             // 096 alone ignores movement collision in the chase. Never open/destroy shared doors or move a bystander.
             transform.position=Vector3.MoveTowards(Position,target,speed096*dt);
-            rig096.Pose(Shy096Rig.Motion.Pursuit,shyClock,Mathf.Clamp01(speed096/20));shyVoice.SetState(Scp096VoiceState.Chase,speed096);
+            float range=Vector3.Distance(target,Position);
+            if(range<5.4f)rig096.Pose(Shy096Rig.Motion.Lunge,shyClock,Mathf.InverseLerp(5.4f,1.3f,range));
+            else rig096.Pose(Shy096Rig.Motion.Pursuit,shyClock,Mathf.Clamp01(speed096/20));
+            shyVoice.SetState(Scp096VoiceState.Chase,speed096);
             if((target-Position).sqrMagnitude<=1.05f*1.05f){
                 var caught=ShyTarget;Set096Rest();caught.End096Encounter(this,room);
             }

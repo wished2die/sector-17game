@@ -7,7 +7,7 @@ namespace Sector17
     // One shared mesh/material, one skinning draw per creature; no imported figure or animator.
     internal sealed partial class Shy096Rig : MonoBehaviour
     {
-        internal enum Motion { Seated, Distress, Pursuit, Idle }
+        internal enum Motion { Seated, Distress, Pursuit, Idle, Pace, Startle, Wail, Launch, Lunge, Sink, Stand }
         internal const float StandingHeight=2.38f;
         internal const float UpperArm=.576f, Forearm=.582f;
         internal Transform LeftMiddleFingertip {get; private set;}
@@ -16,7 +16,9 @@ namespace Sector17
         internal Transform Jaw=>joints[jaw];
         internal Transform LeftHand=>joints[hand[0]];
         internal Transform RightHand=>joints[hand[1]];
-        readonly List<Transform> joints=new List<Transform>(32);
+        readonly List<Transform> joints=new List<Transform>(40);
+        readonly int[,] knuckle=new int[2,5], curlJoint=new int[2,5];
+        readonly int[] eyelid=new int[2];
         readonly int[] hip=new int[2], knee=new int[2], ankle=new int[2];
         readonly int[] shoulder=new int[2], elbow=new int[2], hand=new int[2];
         int pelvis,chest,neck,head,jaw;
@@ -49,7 +51,13 @@ namespace Sector17
                 knee[i]=Bone(hip[i],"Knee"+t,0,-.565f,0);ankle[i]=Bone(knee[i],"Ankle"+t,0,-.518f,0);
                 shoulder[i]=Bone(chest,"Shoulder"+t,s*.213f,.623f,-.006f);
                 elbow[i]=Bone(shoulder[i],"Elbow"+t,0,-UpperArm,0);hand[i]=Bone(elbow[i],"Wrist"+t,0,-Forearm,0);
-                if(i==0)LeftMiddleFingertip=Pivot(joints[hand[i]],"Middle fingertip",FingerEnd(s,1));
+                eyelid[i]=Bone(head,"Lids"+t,s*.044f,.177f,.095f);
+                for(int f=0;f<5;f++){
+                    var a=FingerRoot(s,f);var b=FingerHinge(s,f)-a;
+                    knuckle[i,f]=Bone(hand[i],"Digit "+f+t,a.x,a.y,a.z);
+                    curlJoint[i,f]=Bone(knuckle[i,f],"Phalanx "+f+t,b.x,b.y,b.z);
+                }
+                if(i==0)LeftMiddleFingertip=Pivot(joints[curlJoint[i,1]],"Middle fingertip",FingerEnd(s,1)-FingerHinge(s,1));
             }
             if(!sculpture){var craft=new Sculpt(this);Shape(craft);sculpture=craft.Finish();}
             if(!complexion){
@@ -58,7 +66,7 @@ namespace Sector17
             }
             var rend=gameObject.AddComponent<SkinnedMeshRenderer>();rend.sharedMesh=sculpture;rend.sharedMaterial=complexion;
             rend.bones=joints.ToArray();rend.rootBone=joints[pelvis];rend.quality=SkinQuality.Bone2;
-            rend.localBounds=new Bounds(V(0,1.12f,0),V(3.9f,3.8f,3.7f));
+            rend.localBounds=new Bounds(V(0,.1f,.24f),V(4,4.2f,4.7f));
         }
 
         // All targets use rig space; parents may be animated or scaled by the game. No per-frame allocations.
@@ -78,46 +86,5 @@ namespace Sector17
             Aim(a,mid-start);Aim(b,start+dir*d-mid);
         }
 
-        internal void Pose(Motion mode,float phase,float intensity=1f)
-        {
-            float t=phase, w=Mathf.Clamp01(intensity);
-            bool sitting=mode==Motion.Seated, upset=mode==Motion.Distress, running=mode==Motion.Pursuit;
-            float breath=Mathf.Sin(t*(upset?6.2f:2.1f));
-            float gait=t*(Mathf.PI*2f*2.35f), swing=Mathf.Sin(gait), fold=upset?(.75f+.25f*w):0;
-            float y=sitting?.28f:running?1.014f+.055f*Mathf.Abs(swing):upset?.93f+.10f*(1-fold):1.144f;
-            joints[pelvis].localPosition=V(running?.029f*Mathf.Sin(gait):0,y+.004f*breath,sitting?-.07f:0);
-            joints[pelvis].localRotation=Quaternion.Euler(sitting?8:running?7:0,running?5*swing:0,0);
-            joints[chest].localRotation=Quaternion.Euler((sitting?29:upset?22:running?19:3)+breath*(upset?4:1.4f),
-                running?-13*swing:upset?3*Mathf.Sin(6*t):2*Mathf.Sin(.6f*t),running?3*swing:0);
-            joints[neck].localRotation=Quaternion.Euler(sitting?10:upset?8+breath*5:running?-15:-4,0,0);
-            joints[head].localRotation=Quaternion.Euler((sitting?12:upset?10:running?-10:-1)+(upset?3*breath:0),
-                running?4*swing:Mathf.Sin(t*(upset?4.7f:.57f))*(upset?8:4),sitting?6:upset?-6*breath:0);
-            float gape=running?.90f+.08f*Mathf.Sin(t*9):upset?(.40f+.34f*(.5f+.5f*breath))*w:sitting?.055f:.035f;
-            joints[jaw].localPosition=V(0,.105f-.094f*gape,-.014f+.008f*gape);
-            joints[jaw].localRotation=Quaternion.Euler(49*gape,0,1.1f*gape*Mathf.Sin(t*4));
-            for(int i=0;i<2;i++){
-                int s=i==0?-1:1;float step=s*swing,lift=Mathf.Max(0,s*Mathf.Cos(gait));
-                Vector3 sole=sitting?V(s*.17f,.07f,.42f+(i==0?.045f:0)):
-                    running?V(s*.146f,.083f+.26f*lift,.35f*step):
-                    V(s*(upset?.193f:.15f),.068f,(i==0?.055f:-.045f));
-                Chain(hip[i],knee[i],.565f,.518f,sole,V(s*.12f,.1f,1));
-                joints[ankle[i]].rotation=transform.rotation*Quaternion.Euler(running?12*step-15*lift:sitting?-4:0,s*7,0);
-                Vector3 wrist, elbowPole;
-                if(sitting||upset){
-                    // Fingertips reach over the eye sockets, not merely in front of the chest.
-                    Vector3 local=V(s*(upset?.084f:.068f),-.125f+(upset?.012f*breath:0),.064f);
-                    wrist=transform.InverseTransformPoint(Face.TransformPoint(local)); elbowPole=V(s*.48f,-.62f,.72f);
-                }else if(running){
-                    Vector3 at=Pos(shoulder[i]);wrist=at+V(s*(.19f+.035f*lift),-.83f+.13f*step,-.03f-.51f*step);
-                    elbowPole=V(s*.60f,-.25f,-1);
-                }else{
-                    wrist=Pos(shoulder[i])+V(s*.094f,-1.13f+.01f*breath,.103f+.028f*s);
-                    elbowPole=V(s*.4f,-.1f,-1);
-                }
-                Chain(shoulder[i],elbow[i],UpperArm,Forearm,wrist,elbowPole);
-                if(sitting||upset)joints[hand[i]].rotation=joints[head].rotation*Quaternion.Euler(-14,s*17,s*171);
-                else joints[hand[i]].rotation=transform.rotation*Quaternion.Euler(running?19*step+13:3,s*(running?19:9),s*(running?-9:-5));
-            }
-        }
     }
 }
