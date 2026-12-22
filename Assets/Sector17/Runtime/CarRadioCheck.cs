@@ -20,6 +20,7 @@ namespace Sector17
 
         IEnumerator Start()
         {
+            AudioListener.volume=0f; // Standalone acceptance must never play the fixtures audibly.
             string dir=Path.Combine(Application.temporaryCachePath,"S17-Radio-"+Guid.NewGuid().ToString("N"));
             var radio=gameObject.AddComponent<CarLocalRadio>();
             var checks=Verify(dir,radio);
@@ -62,9 +63,24 @@ namespace Sector17
             float end=Time.realtimeSinceStartup+20;
             while(radio.Status==CarLocalRadio.Mode.Loading && Time.realtimeSinceStartup<end)yield return null;
             Require(radio.Status==CarLocalRadio.Mode.Playing && radio.Speaker && radio.Speaker.clip &&
-                radio.Speaker.clip.channels==1 && radio.Speaker.clip.samples==800,"real local file decodes into the looping cabin source");
+                !radio.IsBundled && radio.Speaker.clip.channels==1 && radio.Speaker.clip.samples==800,"real local file decodes into the looping cabin source");
             radio.StopTrack();
             Require(radio.Status==CarLocalRadio.Mode.Off && (!radio.Speaker||radio.Speaker.clip==null),"leaving the car releases playback");
+
+            File.Delete(Path.Combine(dir,"DINASTIYA.wav"));
+            // No private audio remains. This calls exactly the same shipped-file path as Shift+U.
+            radio.PlayBundled(12f);
+            radio.PlayBundled(0f); // Repeated snapshots must not restart the session.
+            end=Time.realtimeSinceStartup+20;
+            while(radio.Status==CarLocalRadio.Mode.Loading && Time.realtimeSinceStartup<end)yield return null;
+            Require(radio.IsBundled && radio.Status==CarLocalRadio.Mode.Playing && radio.Speaker && radio.Speaker.clip &&
+                radio.Speaker.clip.length>60 && radio.Speaker.clip.frequency>=32000 && radio.Speaker.clip.channels>=1,
+                "shipped DINASTIYA MP3 decodes from StreamingAssets without private music");
+            Require(radio.Speaker && radio.Speaker.loop && radio.Speaker.spatialBlend==1 && radio.Speaker.time>=11f,
+                "shipped music uses spatial loop and resumes at network playback position");
+            Require(Directory.GetFiles(dir).Length==0,"shipped radio does not copy music to the player's folder");
+            radio.Toggle(null);
+            Require(!radio.IsBundled && radio.Status==CarLocalRadio.Mode.Off,"switching off releases shared song");
         }
     }
 }

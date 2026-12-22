@@ -31,6 +31,9 @@ namespace Sector17
         internal float WheelTravel;
         internal float Damage,Steer,ImpactTime,SeatJolt;
         internal int Radio;
+        internal VehicleSoundEmitter AudioRig;
+        internal float AudioThrottle,AudioEventLevel;
+        internal byte AudioEventSeq,AudioEventKind;
         internal GameObject CrackedGlass;
         internal VehicleRecord Saved;
         internal readonly List<BodyContact> Marks=new List<BodyContact>();
@@ -128,16 +131,25 @@ namespace Sector17
 
     internal sealed partial class SectorGame
     {
-        SketchDriveCar drivenCar;
-        CarLocalRadio cabinRadio;
-        void ToggleCabinRadio()
+        SketchDriveCar drivenCar,lastSoundCar;
+        CarLocalRadio cabinRadio=>drivenCar && drivenCar.AudioRig?drivenCar.AudioRig.Music:null;
+        static VehicleSoundEmitter CarSpeaker(SketchDriveCar car)
         {
-            if(!cabinRadio){
-                var deck=new GameObject("Личная автомагнитола");
-                deck.transform.SetParent(transform,false);
-                cabinRadio=deck.AddComponent<CarLocalRadio>();
-            }
-            cabinRadio.Toggle(Notice);
+            if(car.AudioRig)return car.AudioRig;
+            var holder=new GameObject("Звук машины");holder.transform.SetParent(car.transform,false);
+            holder.transform.localPosition=new Vector3(0,1.05f,.24f);
+            return car.AudioRig=holder.AddComponent<VehicleSoundEmitter>();
+        }
+        void ToggleCabinRadio(bool personal=false)
+        {
+            if(drivenCar)CarSpeaker(drivenCar).ToggleMusic(personal,Notice);
+        }
+        void CarOneShot(SketchDriveCar car,byte kind,float strength)
+        {
+            if(!car)return;
+            car.AudioEventSeq=unchecked((byte)(car.AudioEventSeq+1));car.AudioEventKind=kind;
+            car.AudioEventLevel=Mathf.Clamp01(strength);
+            Spatial(kind==3?"car-crush":kind==4?"car-scrape":"relay",CarSpeaker(car).transform.position,car.AudioEventLevel,kind>=3?32:13);
         }
         bool driving=>drivenCar!=null;
         int driveLeaveFrame=-1;
@@ -155,7 +167,9 @@ namespace Sector17
             if(car==null || !car.gameObject.activeInHierarchy ||
                 Vector3.Distance(PlayerPosition,car.transform.position)>4.85f)return;
             if(car.Wrecked){Notice("Машина разбита · найдите другую");return;}
-            drivenCar=car;driverLook=0;pitch=0;
+            if(lastSoundCar && lastSoundCar!=car && lastSoundCar.AudioRig)lastSoundCar.AudioRig.PowerOff();
+            drivenCar=lastSoundCar=car;driverLook=0;pitch=0;car.AudioThrottle=0;
+            CarSpeaker(car).SetMotor(true,car.Speed);
             ResetFootMotion();
             controller.enabled=false;
             Running=false;crouched=false;vertical=rollClock=dashClock=phaseDelay=0;
@@ -164,7 +178,7 @@ namespace Sector17
             ClearTreeMark();HideWorkbenchPreview();ResetStrike();viewArms.gameObject.SetActive(false);
             RememberVehicle(car);
             SeatDriver(car);
-            Sound("relay",.42f);
+            CarOneShot(car,1,.42f);
         }
 
         void RememberVehicle(SketchDriveCar car)
@@ -191,13 +205,18 @@ namespace Sector17
                 Mathf.Clamp(Mathf.DeltaAngle(0,car.transform.eulerAngles.z),-13,13));
         }
 
-        void ResetDriving()
+        void ResetDriving()=>ReleaseSeat(false);
+        void ReleaseSeat(bool leaveRunning)
         {
-            if(cabinRadio)cabinRadio.StopTrack();
+            if(!leaveRunning && lastSoundCar){
+                if(lastSoundCar.AudioRig)lastSoundCar.AudioRig.PowerOff();
+                lastSoundCar=null;
+            }
             if(!driving)return;
             var car=drivenCar;
             drivenCar=null;
-            car.Speed=0;
+            car.Speed=car.AudioThrottle=0;
+            if(leaveRunning && !car.Wrecked)CarSpeaker(car).SetMotor(true,0);
             RememberVehicle(car);
             controller.height=1.76f;controller.center=Vector3.up*.88f;
             controller.enabled=true;
@@ -225,10 +244,10 @@ namespace Sector17
                 Try(new Vector3(0,0,2.95f),out landing);
             if(!safe && !forced){Notice("Рядом нет места для выхода");return false;}
             if(!safe)landing=world.Base;
-            pawn.position=landing;ResetDriving();pitch=0;driveLeaveFrame=Time.frameCount;
+            pawn.position=landing;ReleaseSeat(true);pitch=0;driveLeaveFrame=Time.frameCount;
             eye.transform.localRotation=Quaternion.identity;
             damageGrace=Time.time+.38f;
-            Sound("relay",.33f);return true;
+            CarOneShot(car,1,.33f);return true;
         }
 
         void DriveMovement(float dt)
@@ -241,12 +260,12 @@ namespace Sector17
             bool brake=GameKeys.Held(KeyCode.Space);
             bool tune=GameKeys.Down(KeyCode.U);
             if(tune && (GameKeys.Held(KeyCode.LeftShift))){
-                if(!drivenCar.Wrecked)ToggleCabinRadio();
+                if(!drivenCar.Wrecked)ToggleCabinRadio(GameKeys.Held(KeyCode.LeftControl));
             }else if(tune)
             {
                 drivenCar.Radio=(drivenCar.Radio+1)%RadioRanges.Length;
                 RememberVehicle(drivenCar);
-                Sound("relay",.28f);
+                CarOneShot(drivenCar,2,.28f);
                 Notice(drivenCar.Radio==0?"Радио выключено":"Радио · радиус "+RadioRanges[drivenCar.Radio]+" м");
             }
             var input=new Vector2((GameKeys.Held(KeyCode.D)?1:0)-(GameKeys.Held(KeyCode.A)?1:0),
@@ -257,7 +276,7 @@ namespace Sector17
         void StepCar(Vector2 input,float dt,bool brake)
         {
             var car=drivenCar;if(car==null || dt<=0)return;
-            if(car.Wrecked){car.Speed=0;car.SeatJolt=0;SeatDriver(car);return;}
+            if(car.Wrecked){car.Speed=car.AudioThrottle=0;if(car.AudioRig && car.AudioRig.EngineRunning)car.AudioRig.PowerOff();car.SeatJolt=0;SeatDriver(car);return;}
             const float length=SketchCarArt.HalfWheelbase,track=SketchCarArt.HalfTrack*.88f;
             var pos=car.transform.position;
             car.ImpactTime=Mathf.Max(0,car.ImpactTime-dt);
@@ -319,6 +338,8 @@ namespace Sector17
                 if(j<2 && wheel.parent!=null && wheel.parent!=car.transform)
                     wheel.parent.localRotation=Quaternion.Euler(0,car.Steer*28,0);
             }
+            car.AudioThrottle=brake||car.Wrecked?0:Mathf.Abs(input.y);
+            CarSpeaker(car).SetMotor(!car.Wrecked,car.Speed,car.AudioThrottle);
             SeatDriver(car);
         }
 
@@ -340,9 +361,9 @@ namespace Sector17
             car.Damage=Mathf.Clamp01(car.Damage+cost);
             if(car.CrackedGlass)car.CrackedGlass.SetActive(car.Damage>=.30f);
             Bodywork.Add(art,car,new BodyContact{point=local,side=side,dent=dent,force=Mathf.Clamp01(speed/17)});
-            Sound(dent?"car-crush":"car-scrape",Mathf.Clamp(.36f+speed*.04f,.4f,.95f));
+            CarOneShot(car,(byte)(dent?3:4),Mathf.Clamp(.36f+speed*.04f,.4f,.95f));
             if(car.Wrecked){
-                if(cabinRadio)cabinRadio.StopTrack();
+                car.AudioThrottle=0;CarSpeaker(car).PowerOff();
                 car.Speed=0;
                 foreach(var use in car.GetComponentsInChildren<Interaction>())if(use.Kind==ActionKind.Vehicle)use.Label="Машина разбита";
                 Notice($"Машина разбита · [{GameKeys.Label(KeyCode.F)}] выйти и найти другую");
@@ -423,7 +444,7 @@ namespace Sector17
             }
             if(car.Wrecked)return $"МАШИНА РАЗБИТА   ·   [{GameKeys.Label(KeyCode.F)}] ВЫЙТИ";
             return Mathf.RoundToInt(Mathf.Abs(car.Speed)*3.6f)+" КМ/Ч   ·   КУЗОВ "+Mathf.RoundToInt((1-car.Damage)*100)+$"%   ·   [{GameKeys.Label(KeyCode.U)}] РАДИО "+radio+$"   ·   [{GameKeys.Label(KeyCode.LeftShift)}+{GameKeys.Label(KeyCode.U)}] "+
-                (cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Playing?"ДИНАСТИЯ":cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Loading?"ЗАГРУЗКА":"МУЗЫКА")+$"   ·   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.F)}] ВЫХОД";
+                (cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Playing?(cabinRadio.IsBundled?"ДИНАСТИЯ":"ЛИЧНАЯ ЗАПИСЬ"):cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Loading?"ЗАГРУЗКА":"МУЗЫКА")+$"   ·   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.F)}] ВЫХОД";
         }
     }
 }

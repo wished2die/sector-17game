@@ -22,9 +22,10 @@ namespace Sector17
         static readonly bool NoiseOnly=Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-noise-only")>=0;
         internal float MicNoiseLevel=>lanMic?noiseLevel:0;
         // A minimized single-player window may stop receiving Update/key-up events.
-        // Release immediately on focus loss, pause or component shutdown; never auto-rearm.
+        // Release immediately on focus loss, pause or component shutdown; PTT needs a fresh press.
         void SuspendNoiseCapture(){lanVoiceArmed=false;noiseLevel=0;if(lanMic||lanMicDevice!=null)EndLanMic();}
-        void OnApplicationPause(bool paused){if(paused)SuspendNoiseCapture();}
+        void OnApplicationPause(bool paused){voicePaused=paused;if(paused)SuspendNoiseCapture();}
+        partial void HearMobVoices();
         void OnDisable(){SuspendNoiseCapture();}
         System.Collections.IEnumerator NoiseTestRun(){
             verifying=true;SaveDisk.TestMode=true;Application.runInBackground=true;
@@ -53,7 +54,7 @@ namespace Sector17
         }
         void NoiseLocalPacket(byte[] frame){
             noiseLevel=NoiseAcoustics.Level(frame);
-            if(!LanActive)NoiseFrame(0,frame); // Online host receives its own voice through ServerVoice, exactly once.
+            if(!LanActive)NoiseFrame(0,frame);else if(!LanIsHost)NoiseFrame(LanSelfId,frame); // The host receives its own frame through ServerVoice, exactly once.
         }
         NoiseSlot ReadNoiseGear(bool held)=>NoiseSlot.Of(CurrentNoiseGear(held),NoiseGearIdentity(held),CurrentNoiseWear(held));
         void ReceiveNoiseGear(bool held,NoiseSlot slot){
@@ -111,6 +112,13 @@ namespace Sector17
                 AdvertiseNoiseGear(me,WitnessNoise());
             }
             if(LanActive&&!LanIsHost){
+                // Local creature AI is not network-authoritative. Match its hearing to its own scene
+                // without letting guests write the host's equipment or scenery damage ledger.
+                noiseShouts.Clear();noiseOldTalkers.Clear();
+                foreach(var p in LanRoster)CollectShout(p.Id,p.Area,p.Space,p.Position,dt,now);
+                foreach(var kv in noiseFrames)if(LanFind(kv.Key)==null)noiseOldTalkers.Add(kv.Key);
+                foreach(var id in noiseOldTalkers)noiseFrames.Remove(id);
+                HearMobVoices();
                 VisitFragileNoiseTargets((key,position,kind)=>{if(NoiseKeys.Valid(key)&&lan.NoiseWorldDamage.TryGetValue(key,out var wear)&&wear>NoiseSlot.Pack(FragileNoiseWear(key)))
                     ApplyFragileNoise(key,wear*.001f,wear==1000);});return;
             }
@@ -131,6 +139,7 @@ namespace Sector17
                 StepNoiseGear(0,true,ref hand,LanLocalArea,LanLocalSpace,PlayerPosition,default,dt);
                 ReceiveNoiseGear(false,face);ReceiveNoiseGear(true,hand);
             }
+            HearMobVoices();
             if(noiseShouts.Count==0&&noiseWorldState.Count==0)return;
             noiseSeen.Clear();
             VisitFragileNoiseTargets((key,at,kind)=>{

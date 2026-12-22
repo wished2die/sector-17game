@@ -22,7 +22,7 @@ namespace Sector17
             new Row(KeyCode.H,"Импульс / переложить предмет"),new Row(KeyCode.B,"Моргнуть"),new Row(KeyCode.X,"Применить предмет"),
             new Row(KeyCode.Q,"Постройка / выбросить из рюкзака"),new Row(KeyCode.K,"Планшет"),new Row(KeyCode.J,"Навыки"),
             new Row(KeyCode.M,"Здоровье"),new Row(KeyCode.L,"Журнал"),new Row(KeyCode.N,"Карта"),new Row(KeyCode.U,"Радио машины"),
-            new Row(KeyCode.T,"Чат (сеть) / сканер (одиночная)"),new Row(KeyCode.I,"Сканер (сеть)"),
+            new Row(KeyCode.T,"Чат / личные записи"),new Row(KeyCode.I,"Сканер"),
             new Row(KeyCode.V,"Говорить (удерживать)"),new Row(KeyCode.F8,"Выключить / включить голос"),new Row(KeyCode.F3,"Счётчик FPS")
         };
         const string Pref="s17.controls.keyboard.v1";

@@ -504,7 +504,7 @@ namespace Sector17
                 Discover("3008");
                 Sound(Night ? "store_close0" : "store_open0",.64f);
             }
-            else if (destination == Location.Wing) Notice("B2 · изучайте существ, сохраняя дистанцию. Сканер "+(LanActive?$"[{GameKeys.Label(KeyCode.I)}]":$"[{GameKeys.Label(KeyCode.T)}]"));
+            else if (destination == Location.Wing) Notice($"B2 · изучайте существ, сохраняя дистанцию. Сканер [{GameKeys.Label(KeyCode.I)}]");
             else if (destination == Location.Vault) Notice("Ищите кассету за грузовым шлюзом. Код есть у техника.");
             else if (destination == Location.Laboratory || destination == Location.Factory)
                 Notice($"Камеры слева, терминалы справа · [{GameKeys.Label(KeyCode.N)}] карта");

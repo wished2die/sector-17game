@@ -235,7 +235,7 @@ namespace Sector17
             attackTimer -= dt;
             var player = game.PlayerPosition;
             float distance = Vector3.Distance(player, Position);
-            if (distance > 35) { gaze = 0; if (!game.Erasing) { unseen = 0; return; } }
+            if (distance > 35) { gaze = 0; if (!game.Erasing && !InvestigatingVoice) { unseen = 0; return; } }
 
             bool statue = Code == "173", echo = Code == "096", employee = Code == "3008-2", shade = Code == "280";
             if (Profile != null) SpecimenEffects(game, distance, dt);
@@ -283,7 +283,9 @@ namespace Sector17
             }
             else gaze = 0;
             bool follow = peaceful && (Code == "131" || Code == "529" || (Code == "2295" && game.Hurt)) && distance > 1.67f;
-            Vector3 destination = chasing || follow ? player : Home + new Vector3(Mathf.Sin(Time.time * .24f + Home.z) * 1.6f, 0, Mathf.Cos(Time.time * .19f) * 1.4f);
+            // A heard voice is a temporary search clue, never an attack/visual lock on its speaker.
+            bool investigate = !chasing && !follow && InvestigatingVoice && !Forgotten && !game.Repel(Position);
+            Vector3 destination = chasing || follow ? player : investigate ? LastHeardVoice : Home + new Vector3(Mathf.Sin(Time.time * .24f + Home.z) * 1.6f, 0, Mathf.Cos(Time.time * .19f) * 1.4f);
             if (Time.time >= routeAt || (route - Position).sqrMagnitude < .24f)
             {
                 route = interior.Navigate(Position, destination);
@@ -295,6 +297,11 @@ namespace Sector17
             float speed = chasing ? echo ? 5.85f : statue ? 5.3f : shade ? 3.8f : 3.25f : .83f;
             if (Profile != null && chasing && !echo && !statue) speed = Mathf.Clamp(Profile.speed * 10, .45f, 5);
             if (follow) speed = 2.5f;
+            if (investigate){
+                var toClue=LastHeardVoice-Position;toClue.y=0;
+                if(toClue.sqrMagnitude<1.1f*1.1f)moving=false;
+                speed=Profile!=null?Mathf.Clamp(Profile.speed*7f,.45f,1.9f):1.65f;
+            }
             if (game.Marked != null && game.Marked != this && Vector3.Distance(game.Marked.Position, Position) < 10)
             {
                 destination = game.Marked.Position;

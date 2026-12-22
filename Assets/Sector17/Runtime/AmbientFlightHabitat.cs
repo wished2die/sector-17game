@@ -43,7 +43,7 @@ namespace Sector17
         }
     }
 
-    internal sealed class AmbientFlightHabitat : MonoBehaviour
+    internal sealed partial class AmbientFlightHabitat : MonoBehaviour
     {
         static readonly string[] Names={"Raven","Magpie","Common sandpiper","Small tortoiseshell"};
         sealed class Flyer

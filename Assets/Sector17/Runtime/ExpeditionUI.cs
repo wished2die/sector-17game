@@ -62,6 +62,7 @@ namespace Sector17
 
         void Open(Panel? choice)
         {
+            if(choice!=panel)lanOtherTextFocus=false;
             if(choice.HasValue && lanChatOpen)CloseLanEditor();
             if(choice!=panel&&(choice==Panel.Console||panel==Panel.Console))ResetConsoleCompletion();
             if (panel == Panel.Dossier && !choice.HasValue) ArrivalNotice();
@@ -145,9 +146,15 @@ namespace Sector17
                 }
                 return;
             }
+            if(lanChatOpen && panel.HasValue){
+                // Keep the underlying panel state, but do not deliver keyboard/mouse events to it.
+                Fill(new Rect(-uiPadX/uiScale,-uiPadY/uiScale,Screen.width/uiScale,Screen.height/uiScale),new Color(.02f,.04f,.04f,.56f));
+                DrawLanChat();DrawFpsBadge();return;
+            }
             if (!panel.HasValue)
             {
                 Hud();
+                DrawNoiseMaskOverlay();
                 DrawLanChat();
                 DrawFpsBadge();
                 return;
@@ -158,8 +165,8 @@ namespace Sector17
                 case Panel.Main: TitleScreen(); break;
                 case Panel.WorldSlots: DrawWorldSlots(); break;
                 case Panel.WorldSlotArchive: DrawWorldSlotArchive(); break;
-                case Panel.Intake: DrawIntake(); DrawFpsBadge(); return;
-                case Panel.Dossier: DrawDossier(); DrawFpsBadge(); return;
+                case Panel.Intake: DrawIntake(); MenuChatShortcut(); DrawFpsBadge(); return;
+                case Panel.Dossier: DrawDossier(); MenuChatShortcut(); DrawFpsBadge(); return;
                 case Panel.Pause: PauseScreen(); break;
                 case Panel.Tablet: TabletScreen(); break;
                 case Panel.Archive: ArchiveScreen(); break;
@@ -181,7 +188,7 @@ namespace Sector17
                 case Panel.Metro: MetroScheduleScreen(); break;
             }
             if (panel != Panel.Talents) Toast(670);
-            DrawFpsBadge();
+            MenuChatShortcut();DrawFpsBadge();
         }
 
         static void Fill(Rect area, Color color)
@@ -301,12 +308,13 @@ namespace Sector17
 
         void BackToTitle()
         {
+            SuspendNoiseCapture();
             if(lan!=null)EndLan("Мир закрыт");
             ResetMetroSession();
             ResetPassenger();
             ResetDriving();
             ResetNoclip();
-            started = false;
+            started = false;ClearLanChat();
             world?.Dispose();
             world = null;
             interior = null;
@@ -330,6 +338,7 @@ namespace Sector17
 
         void SettingsScreen()
         {
+            if(voiceSettings){VoiceSettingsScreen();return;}
             if(bindingMenu){KeybindingScreen();return;}
             if(worldDetailSettings){WorldDetailSettings();return;}
             Frame("Настройки", "ВИЗОР И УПРАВЛЕНИЕ");
@@ -361,6 +370,7 @@ namespace Sector17
             if(Button(822,517,272,37,"Назначение клавиш")){bindingMenu=true;bindingCapture=-1;bindingMessage="";return;}
             if(Button(121,513,270,37,started?"Открыть по сети":"Сетевая игра")){OpenLanPanel(Panel.Settings);return;}
             DrawDiscordPresence();
+            if(Button(121,622,975,34,"Микрофон и голосовой чат")){voiceSettings=true;return;}
             if(Button(825,567,271,48,"Дальность прорисовки"))worldDetailSettings=true;
             if (Button(120, 567, 212, 48, "Готово", true))
                 SaveSettings();
@@ -368,7 +378,7 @@ namespace Sector17
 
         void SaveSettings()
         {
-            if(CloseKeybindingLayer())return;
+            if(CloseVoiceSettings()||CloseKeybindingLayer())return;
             PlayerPrefs.SetFloat("s17.sensitivity", sensitivity);
             PlayerPrefs.SetFloat("s17.volume", volume);
             PlayerPrefs.SetFloat("s17.grain", grain);
@@ -480,7 +490,7 @@ namespace Sector17
         {
             Frame("Архив объектов", catalog.entries.Length + " ДОСЬЕ");
             string before = archiveSearch;
-            archiveSearch = GUI.TextField(new Rect(119, 163, 315, 33), archiveSearch, 45, field);
+            GUI.SetNextControlName("s17-archive-search");archiveSearch = GUI.TextField(new Rect(119, 163, 315, 33), archiveSearch, 45, field);
             if (archiveSearch != before) fileScroll = Vector2.zero;
             if (archiveSearch.Length == 0) Label(130, 168, 300, 22, "Поиск по номеру или названию", small);
             var results = new System.Collections.Generic.List<ArchiveEntry>();

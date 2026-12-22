@@ -14,13 +14,15 @@ namespace Sector17
     {
         internal const float Radius=14f;
         static readonly RaycastHit[] obstacles=new RaycastHit[24];
+        [System.ThreadStatic] static float[] voiceScratch;
         internal static float Level(byte[] voice){
             if(!LanSpeech.Valid(voice))return 0;
-            float mean=0,power=0;
-            for(int i=2;i<voice.Length;i++){float x=LanSpeech.Decode(voice[i]);mean+=x;power+=x*x;}
+            var pcm=voiceScratch??(voiceScratch=new float[LanSpeech.Samples]);LanSpeech.Unpack(voice,pcm);
+            double mean=0,power=0;
+            for(int i=0;i<pcm.Length;i++){double x=pcm[i];mean+=x;power+=x*x;}
             mean/=LanSpeech.Samples;
             // A stuck input or DC offset is not a shout. Log RMS makes the response predictable across microphones.
-            float variance=Mathf.Max(0,power/LanSpeech.Samples-mean*mean);
+            float variance=Mathf.Max(0,(float)(power/LanSpeech.Samples-mean*mean));
             if(variance<.00025f)return 0;
             float db=10f*Mathf.Log10(variance);
             return Mathf.InverseLerp(-35f,-5f,db);

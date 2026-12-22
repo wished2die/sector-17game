@@ -28,6 +28,7 @@ namespace Sector17
 
         void DrawFpsBadge()
         {
+            DrawVoiceBadge();
             if(!fpsVisible || Event.current.type!=EventType.Repaint)return;
             float right=1280f+uiPadX/uiScale;
             float top=-uiPadY/uiScale;

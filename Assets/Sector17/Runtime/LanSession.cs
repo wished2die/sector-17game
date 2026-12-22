@@ -11,7 +11,7 @@ namespace Sector17
 {
     internal sealed class LanPeer
     {
-        internal int Id,Origin,Area,Face,Skin,Hair;
+        internal int Id,Origin,Area,Face,Skin,Hair; internal LanCarAudio CarAudio;
         internal string Space="0",Label;
         internal Vector3 Position;internal float Yaw;
         internal long LastPose,LastTransition;internal Vector3 Outside;internal bool HadOutside;
@@ -26,7 +26,7 @@ namespace Sector17
     // LAN only. Bounded nonblocking IO drained on the game thread, so admission and shared claims are atomic.
     internal sealed partial class LanSession:IDisposable
     {
-        const int Revision=2,MaxFrame=16384,MaxQueue=98304;
+        const int Revision=3,MaxFrame=16384,MaxQueue=98304;
         enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye}
         sealed class Link{
             internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
@@ -43,6 +43,8 @@ namespace Sector17
         readonly List<Link> links=new List<Link>();
         readonly List<LanPeer> peers=new List<LanPeer>();
         internal IReadOnlyList<LanPeer> Roster=>peers;
+        internal LanCarAudio LocalCarAudio;
+        internal bool CarPoseFresh(LanPeer p)=>time.ElapsedMilliseconds-p.LastPose<1800;
         readonly Stopwatch time=Stopwatch.StartNew();
         OnlineTransport relay;
         Socket listener,pending;IAsyncResult dialing;long began,nextRoster,nextPose;int serial=1;
@@ -194,15 +196,15 @@ namespace Sector17
         internal void SetPose(Vector3 pos,float yaw,int area,string space){
             if(!Active||!ValidPos(pos)||!Finite(yaw)||!Canonical(area,space))return;
             var me=Find(Self);if(me==null)return;
-            me.Position=pos;me.Yaw=Mathf.Repeat(yaw,360);me.Area=area;me.Space=space;me.LastPose=time.ElapsedMilliseconds;
+            me.CarAudio=area==0?LocalCarAudio:default;me.Position=pos;me.Yaw=Mathf.Repeat(yaw,360);me.Area=area;me.Space=space;me.LastPose=time.ElapsedMilliseconds;
             if(!Hosting&&tpWanted==0&&time.ElapsedMilliseconds>=nextPose){nextPose=time.ElapsedMilliseconds+85;Enqueue(upstream,Frame(Op.Pose,w=>{w.Write((byte)0);Pose(w,me);}),true);}
         }
-        static void Pose(BinaryWriter w,LanPeer p){Vec(w,p.Position);w.Write(p.Yaw);w.Write((byte)p.Area);Str(w,p.Space,24);p.NoiseFace.Write(w);p.NoiseHand.Write(w);p.NoiseSight.Write(w);}
+        static void Pose(BinaryWriter w,LanPeer p){Vec(w,p.Position);w.Write(p.Yaw);w.Write((byte)p.Area);Str(w,p.Space,24);p.NoiseFace.Write(w);p.NoiseHand.Write(w);p.NoiseSight.Write(w);p.CarAudio.Write(w);}
         static void Pose(BinaryReader r,LanPeer p){var v=Vec(r);float yaw=r.ReadSingle();int area=r.ReadByte();string sp=Str(r,24);
             if(!Finite(yaw)||!Canonical(area,sp))throw new IOException();p.Position=v;p.Yaw=Mathf.Repeat(yaw,360);p.Area=area;p.Space=sp;
-            p.NoiseFace=NoiseSlot.Read(r);p.NoiseHand=NoiseSlot.Read(r);p.NoiseSight=NoiseWitness.Read(r);}
+            p.NoiseFace=NoiseSlot.Read(r);p.NoiseHand=NoiseSlot.Read(r);p.NoiseSight=NoiseWitness.Read(r);p.CarAudio=LanCarAudio.Read(r);}
         byte[] PackRoster()=>Frame(Op.Roster,w=>{w.Write(World.Clock);w.Write(World.Shifts);w.Write((byte)peers.Count);
-            foreach(var p in peers){w.Write(p.Id);w.Write((byte)p.Origin);w.Write((byte)p.Face);w.Write((byte)p.Skin);w.Write((byte)p.Hair);Str(w,PublicName(p.Label,p.Id),96);Pose(w,p);}});
+            foreach(var p in peers){if(!CarPoseFresh(p))p.CarAudio=default;w.Write(p.Id);w.Write((byte)p.Origin);w.Write((byte)p.Face);w.Write((byte)p.Skin);w.Write((byte)p.Hair);Str(w,PublicName(p.Label,p.Id),96);Pose(w,p);}});
         void Welcome(Link l,string old,int face,int skin,int hair,string nick,long now){
             if(peers.Count>=5){Reject(l,"В мире уже пять игроков");return;}
             if(old.Length>0&&links.Exists(v=>v.Peer!=null&&v.Ticket==old)){Reject(l,"Этот игрок уже подключён");return;}
@@ -230,7 +232,7 @@ namespace Sector17
             if(now-l.RateStart>=1000){l.Messages=l.Voices=l.Poses=0;l.RateStart=now;}
             if(++l.Messages>130 && Hosting)throw new IOException();
             if(Hosting&&l.Peer==null){
-                if(op!=Op.Hello||r.ReadInt32()!=Revision){Reject(l,"Несовместимая версия игры");r.BaseStream.Position=r.BaseStream.Length;return;}
+                if(op!=Op.Hello||r.ReadInt32()!=Revision){Reject(l,"Несовместимая версия игры. Обновите игру у всех участников.");r.BaseStream.Position=r.BaseStream.Length;return;}
                 string old=Str(r,40);int f=r.ReadByte(),s=r.ReadByte(),h=r.ReadByte();string nick=Str(r,96);if(r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();Welcome(l,old,f,s,h,nick,now);return;
             }
             if(!Hosting&&!Active){
@@ -264,10 +266,10 @@ namespace Sector17
                     // A client pose can never advance or repair an already tracked item's authoritative wear.
                     if(!p.NoiseFace.Same(candidate.NoiseFace))p.NoiseFace=candidate.NoiseFace;
                     if(!p.NoiseHand.Same(candidate.NoiseHand))p.NoiseHand=candidate.NoiseHand;
-                    p.NoiseSight=candidate.NoiseSight;return;
+                    p.NoiseSight=candidate.NoiseSight;p.CarAudio=area==0?candidate.CarAudio:default;return;
                 }
                 if(op==Op.Text){var msg=Clean(Str(r,720));if(msg.Length>0&&(l.LastText==0||now-l.LastText>=350)){l.LastText=now;ServerText(p,msg);}return;}
-                if(op==Op.Voice){if(r.BaseStream.Length-r.BaseStream.Position!=162)throw new IOException();var b=r.ReadBytes(162);if(b.Length!=162)throw new IOException();if(++l.Voices<=60)ServerVoice(p,b);return;}
+                if(op==Op.Voice){if(r.BaseStream.Length-r.BaseStream.Position!=LanSpeech.Bytes)throw new IOException();var b=r.ReadBytes(LanSpeech.Bytes);if(!LanSpeech.Valid(b))throw new IOException();if(++l.Voices<=60)ServerVoice(p,b);return;}
                 if(op==Op.Claim){var k=Str(r,80);if(l.LastClaim==0||now-l.LastClaim>=100){l.LastClaim=now;Grant(p,k);}return;}
                 if(op==Op.Bye){l.Closing=true;return;}throw new IOException();
             }
@@ -276,11 +278,11 @@ namespace Sector17
                 float clock=r.ReadSingle();int shifts=r.ReadInt32(),n=r.ReadByte();if(n<1||n>5||!Finite(clock)||shifts<0)throw new IOException();
                 World.Clock=clock;World.Shifts=shifts;var fresh=new List<LanPeer>(n);int roles=0;
                 for(int i=0;i<n;i++){int id=r.ReadInt32(),v=r.ReadByte();if(id<1||v<3||v>7||(roles&(1<<v))!=0||fresh.Exists(p=>p.Id==id))throw new IOException();
-                    roles|=1<<v;var p=Person(id,v,default,r.ReadByte(),r.ReadByte(),r.ReadByte());p.Label=PublicName(Str(r,96),id);Pose(r,p);fresh.Add(p);}
+                    roles|=1<<v;var p=Person(id,v,default,r.ReadByte(),r.ReadByte(),r.ReadByte());p.Label=PublicName(Str(r,96),id);Pose(r,p);p.LastPose=now;fresh.Add(p);}
                 if(!fresh.Exists(p=>p.Id==Self))throw new IOException();peers.Clear();peers.AddRange(fresh);return;
             }
             if(op==Op.Text){int id=r.ReadInt32();string msg=Clean(Str(r,720));if(msg.Length>0)Chat?.Invoke(id,Find(id)?.Label??("Игрок "+id),msg);return;}
-            if(op==Op.Voice){int id=r.ReadInt32();if(r.BaseStream.Length-r.BaseStream.Position!=162)throw new IOException();var b=r.ReadBytes(162);if(b.Length!=162)throw new IOException();Voice?.Invoke(id,b);return;}
+            if(op==Op.Voice){int id=r.ReadInt32();if(r.BaseStream.Length-r.BaseStream.Position!=LanSpeech.Bytes)throw new IOException();var b=r.ReadBytes(LanSpeech.Bytes);if(!LanSpeech.Valid(b))throw new IOException();Voice?.Invoke(id,b);return;}
             if(op==Op.SyncTaken){int n=r.ReadByte();if(n==255){n=r.ReadByte();if(n<1||n>12)throw new IOException();for(int i=0;i<n;i++){
                     string k=Str(r,100);ushort wear=r.ReadUInt16();if(!NoiseKeys.Valid(k)||wear<1||wear>1000||NoiseWorldDamage.Count>=8192&&!NoiseWorldDamage.ContainsKey(k))throw new IOException();
                     NoiseWorldDamage.TryGetValue(k,out var old);if(wear>old)NoiseWorldDamage[k]=wear;}return;}if(n>96)throw new IOException();for(int i=0;i<n;i++){string key=Str(r,80);if(World.Taken.Count>=8192&&!World.Taken.Contains(key))throw new IOException();World.Taken.Add(key);}return;}
@@ -296,7 +298,7 @@ namespace Sector17
             if(sender.Id!=Self&&Near(sender,Find(Self)))Voice?.Invoke(sender.Id,b);
             var msg=Frame(Op.Voice,w=>{w.Write(sender.Id);w.Write(b);});foreach(var l in links)if(l.Peer!=null&&l.Peer.Id!=sender.Id&&Near(sender,l.Peer))Enqueue(l,msg,true);
         }
-        internal bool SendVoice(byte[] b){if(!Active||b==null||b.Length!=162)return false;if(Hosting)ServerVoice(Find(Self),b);else Enqueue(upstream,Frame(Op.Voice,w=>w.Write(b)),true);return true;}
+        internal bool SendVoice(byte[] b){if(!Active||!LanSpeech.Valid(b))return false;if(Hosting)ServerVoice(Find(Self),b);else Enqueue(upstream,Frame(Op.Voice,w=>w.Write(b)),true);return true;}
         void Grant(LanPeer p,string key){if(World.Taken.Count>=8192||World.Taken.Contains(key)||p.Area!=0||p.Space!="0")return;
             int item=ValidateGather?.Invoke(p,key)??-1;if(item!=Supplies.Stone&&item!=Supplies.Stick)return;
             World.Taken.Add(key);Gathered?.Invoke(p.Id,key,item);Broadcast(Frame(Op.Award,w=>{w.Write(p.Id);Str(w,key,80);w.Write(item);}));}

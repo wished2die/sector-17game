@@ -11,3 +11,5 @@ Build/
 DINASTIYA.mp3
 DINASTIYA.ogg
 DINASTIYA.wav
+# Only this licensed, shipped recording is public.
+!/Assets/StreamingAssets/Radio/DINASTIYA.mp3

@@ -46,7 +46,7 @@ namespace Sector17
                 a.SendText("<b>Полевой привет</b>");yield return Wait(()=>chatB>0&&chatA>0);
                 Check(hostChat==1&&chatA==1&&chatB==1,"LAN: server relays sanitized Cyrillic chat once to sender, host and other clients");
                 int va=0,vb=0,vh=0,vf=0,vr=0;
-                a.Voice=(id,bytes)=>va++;b.Voice=(id,bytes)=>{if(id==a.Self&&bytes.Length==162)vb++;};
+                a.Voice=(id,bytes)=>va++;b.Voice=(id,bytes)=>{if(id==a.Self&&LanSpeech.Valid(bytes))vb++;};
                 far.Voice=(id,bytes)=>vf++;room.Voice=(id,bytes)=>vr++;h.Voice=(id,bytes)=>vh++;
                 bool invalid=!a.SendVoice(new byte[8]);a.SendVoice(LanSyntheticVoiceFrame(20,false));yield return Wait(()=>vb>0&&vh>0);
                 Check(invalid&&vb==1&&vh==1&&va==0&&vf==0&&vr==0,"LAN: synthetic voice reaches nearby peers, never self, beyond 45 m, or a different physical space");

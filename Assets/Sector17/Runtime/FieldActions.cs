@@ -59,7 +59,7 @@ namespace Sector17
             Running=sprinting;
             float speed=FootMoveSpeed(sprinting);
             if (GameKeys.Down(KeyCode.B)) Blink();
-            if (GameKeys.Down(LanActive?KeyCode.I:KeyCode.T))
+            if (GameKeys.Down(KeyCode.I))
             {
                 if (energy < 16) Notice("Для сканирования нужно 16 энергии");
                 else

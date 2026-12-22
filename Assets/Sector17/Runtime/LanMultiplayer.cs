@@ -80,11 +80,11 @@ namespace Sector17
             ClearOnlineRoom();
             if(lanBackgroundSet){Application.runInBackground=lanWasBackground;lanBackgroundSet=false;}
             if(lan!=null&&!lan.Hosting&&lan.Active)joinTicket=lan.Ticket;
-            lan?.Dispose();lan=null;lanGuestWorld=false;lanStatus=why;StopLanVoice();
+            ClearRemoteCarSounds();lan?.Dispose();lan=null;lanGuestWorld=false;lanStatus=why;StopLanVoice();
             foreach(var b in lanBodies.Values)if(b){b.SetActive(false);Destroy(b);}
             lanBodies.Clear();lanBodyLooks.Clear();lanPickups.Clear();lanApplied.Clear();lanSpaceOf=null;
         }
-        void UpdateLanPose(){if(started&&lan!=null)lan.SetPose(PlayerPosition,yaw,LanLocalArea,LanLocalSpace);}
+        void UpdateLanPose(){if(started&&lan!=null){lan.LocalCarAudio=LocalCarSound();lan.SetPose(PlayerPosition,yaw,LanLocalArea,LanLocalSpace);}}
         void TickLanNetwork(){
             TickOnline();
             if(lan==null)return;
@@ -107,7 +107,7 @@ namespace Sector17
                 clock=lan.World.Clock;state.shifts=lan.World.Shifts;
                 if(lanApplied.Count!=lan.World.Taken.Count){foreach(var k in lan.World.Taken)if(lanApplied.Add(k)){collected.Add(k);HideLanGather(k);}}
             }
-            UpdateLanBodies();
+            UpdateLanBodies();UpdateRemoteCarSounds();
         }
         LanPeer LanFind(int id){foreach(var p in LanRoster)if(p.Id==id)return p;return null;}
         ExpeditionSave GuestWorldState(int seed,int role){
