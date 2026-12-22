@@ -25,6 +25,7 @@ namespace Sector17
         float vertical;
         bool observed;
         Vector3 recoil;
+        internal float RetreatUntil;
 
         internal void Knockback(Vector3 origin)
         {
@@ -52,6 +53,7 @@ namespace Sector17
             entity.body.height = entity.height;
             entity.body.radius = Mathf.Min(entity.height * .44f, profile == null ? .31f : Mathf.Clamp(profile.width * .45f, .14f, .48f));
             entity.body.center = Vector3.up * (entity.height * .5f);
+            entity.body.skinWidth=Mathf.Min(.035f,entity.body.radius*.12f);
             entity.body.slopeLimit = 51;
             entity.body.stepOffset = Mathf.Min(entity.height * .39f, .27f);
             entity.body.minMoveDistance = 0;
@@ -306,6 +308,13 @@ namespace Sector17
                 }
             }
 
+            if(!statue && Time.time<RetreatUntil){
+                heading=Position-player;
+                heading.y=0;
+                chasing=false;
+                speed=3.6f;
+                moving=!frozen && heading.sqrMagnitude>.001f;
+            }
             if (moving)
             {
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(heading.normalized), dt * 10);

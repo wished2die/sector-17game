@@ -12,6 +12,7 @@ namespace Sector17
         public float yaw;
         public bool repaired; // Only procedurally restored roadside cars set this flag.
         public float damage;
+        public List<BodyContact> marks;
         public int radio;
     }
 
@@ -32,6 +33,8 @@ namespace Sector17
         internal int Radio;
         internal GameObject CrackedGlass;
         internal VehicleRecord Saved;
+        internal readonly List<BodyContact> Marks=new List<BodyContact>();
+        internal bool Wrecked=>Damage>=1f;
     }
 
     internal sealed partial class ZoneWorld
@@ -93,11 +96,16 @@ namespace Sector17
             car.Collider.center=new Vector3(0,.84f,0);car.Collider.size=new Vector3(1.86f,1.58f,4.04f);
             SketchCarArt.Build(art,holder,style,out car.Wheels,out car.Seat,out car.SteeringWheel);
             car.Damage=Mathf.Clamp01(record?.damage??0);
+            if(record?.marks!=null)
+                foreach(var mark in record.marks){
+                    if(car.Marks.Count>=16)break;
+                    Bodywork.Add(art,car,mark);
+                }
             car.Radio=Mathf.Clamp(record?.radio??0,0,3);
             car.CrackedGlass=SketchCarArt.Cracks(art,holder);
             car.CrackedGlass.SetActive(car.Damage>=.30f);
             for(int s=-1;s<=1;s+=2){
-                var action=game.Attach(holder,new Vector3(s*1.12f,1.22f,.39f),holder.name+" · сесть за руль",ActionKind.Vehicle,id);
+                var action=game.Attach(holder,new Vector3(s*1.12f,1.22f,.39f),car.Wrecked?"Машина разбита":holder.name+" · сесть за руль",ActionKind.Vehicle,id);
                 action.GetComponent<SphereCollider>().radius=.59f;
             }
             cars.Add(car);
@@ -134,6 +142,7 @@ namespace Sector17
             var car=action.GetComponentInParent<SketchDriveCar>();
             if(car==null || !car.gameObject.activeInHierarchy ||
                 Vector3.Distance(PlayerPosition,car.transform.position)>4.85f)return;
+            if(car.Wrecked){Notice("Машина разбита · найдите другую");return;}
             drivenCar=car;driverLook=0;pitch=0;
             ResetFootMotion();
             controller.enabled=false;
@@ -154,6 +163,7 @@ namespace Sector17
             car.Saved.position=car.transform.position;
             car.Saved.yaw=Mathf.Repeat(car.Yaw,360);
             car.Saved.damage=car.Damage;
+            car.Saved.marks=car.Marks;
             car.Saved.radio=car.Radio;
         }
 
@@ -231,6 +241,7 @@ namespace Sector17
         void StepCar(Vector2 input,float dt,bool brake)
         {
             var car=drivenCar;if(car==null || dt<=0)return;
+            if(car.Wrecked){car.Speed=0;car.SeatJolt=0;SeatDriver(car);return;}
             const float length=SketchCarArt.HalfWheelbase,track=SketchCarArt.HalfTrack*.88f;
             var pos=car.transform.position;
             car.ImpactTime=Mathf.Max(0,car.ImpactTime-dt);
@@ -265,6 +276,7 @@ namespace Sector17
                     Vector3 climb=new Vector3(forward.x,slopeZ,forward.z);
                     Vector3 across=new Vector3(right.x,slopeX,right.z);
                     var tilt=Quaternion.LookRotation(climb,Vector3.Cross(climb,across));
+                    impactPoint=Vector3.zero;impactNormal=Vector3.zero;
                     if(Mathf.Abs(next.y-pos.y)>.46f+Mathf.Abs(deltaDistance)*.9f ||
                         Mathf.Abs(slopeZ)>.85f || Mathf.Abs(slopeX)>.76f || VehicleBlocked(car,pos,next,tilt))
                     {
@@ -301,10 +313,23 @@ namespace Sector17
             car.Speed=-Mathf.Sign(car.Speed)*Mathf.Min(2.9f,speed*.26f);
             car.ImpactTime=.34f;
             car.SeatJolt=Mathf.Clamp01(speed/9);
-            if(!solid||speed<3.6f)return;
-            car.Damage=Mathf.Clamp01(car.Damage+(speed-3.1f)*.041f);
+            if(!solid)return;
+            Vector3 local=impactPoint==Vector3.zero?Vector3.back*(Mathf.Sign(car.Speed)*2):car.transform.InverseTransformPoint(impactPoint);
+            var normal=car.transform.InverseTransformDirection(impactNormal);
+            float direct=normal.sqrMagnitude<.1f?1:Mathf.Abs(normal.z);
+            float closing=speed*direct;
+            bool dent=closing>=5;
+            bool side=Mathf.Abs(normal.x)>.65f || Mathf.Abs(local.x)>.76f && Mathf.Abs(local.z)<1.86f;
+            float cost=dent?.075f+(closing-5)*.043f:Mathf.Min(.075f,speed*.006f);
+            car.Damage=Mathf.Clamp01(car.Damage+cost);
             if(car.CrackedGlass)car.CrackedGlass.SetActive(car.Damage>=.30f);
-            Sound("clang",Mathf.Clamp(speed*.052f,.22f,.67f));
+            Bodywork.Add(art,car,new BodyContact{point=local,side=side,dent=dent,force=Mathf.Clamp01(speed/17)});
+            Sound(dent?"car-crush":"car-scrape",Mathf.Clamp(.36f+speed*.04f,.4f,.95f));
+            if(car.Wrecked){
+                car.Speed=0;
+                foreach(var use in car.GetComponentsInChildren<Interaction>())use.Label="Машина разбита";
+                Notice("Машина разбита · [E] выйти и найти другую");
+            }
             RememberVehicle(car);
         }
 
@@ -322,6 +347,7 @@ namespace Sector17
                 world.Sketch.Water(new Vector2(p.x,p.z))<=0 || h>SketchRegion.WaterLevel+.09f);
         }
 
+        Vector3 impactPoint,impactNormal;
         bool VehicleBlocked(SketchDriveCar car,Vector3 from,Vector3 to,Quaternion q)
         {
             var movement=to-from;
@@ -329,11 +355,22 @@ namespace Sector17
             const float lift=1.0f;
             var center=from+Vector3.up*lift;
             int n=Physics.BoxCastNonAlloc(center,extent,movement.normalized,carHits,q,movement.magnitude+.08f,NoclipGroundMask,QueryTriggerInteraction.Ignore);
+            float closest=float.PositiveInfinity;
             for(int i=0;i<n;i++){
-                var c=carHits[i].collider;if(c!=car.Collider&&!CarSurface(c))return true;
+                var h=carHits[i];
+                if(h.collider==car.Collider || CarSurface(h.collider) || h.distance>=closest)continue;
+                closest=h.distance;impactPoint=h.point;impactNormal=h.normal;
+                if(h.distance<=0){
+                    impactPoint=h.collider.bounds.ClosestPoint(center);
+                    impactNormal=(center-impactPoint).normalized;
+                }
             }
+            if(closest<float.PositiveInfinity)return true;
             n=Physics.OverlapBoxNonAlloc(to+Vector3.up*lift,extent,carSolids,q,NoclipGroundMask,QueryTriggerInteraction.Ignore);
-            for(int i=0;i<n;i++){var c=carSolids[i];if(c!=car.Collider&&!CarSurface(c))return true;}
+            for(int i=0;i<n;i++){var c=carSolids[i];if(c!=car.Collider&&!CarSurface(c)){
+                    impactPoint=c.bounds.ClosestPoint(center);
+                    impactNormal=(center-impactPoint).normalized;return true;
+                }}
             return n==carSolids.Length;
         }
 
@@ -367,6 +404,7 @@ namespace Sector17
                     if(station!=null)radio=station+" · "+Mathf.RoundToInt(Mathf.Sqrt(nearest))+" м";
                 }
             }
+            if(car.Wrecked)return "МАШИНА РАЗБИТА   ·   [E] ВЫЙТИ";
             return Mathf.RoundToInt(Mathf.Abs(car.Speed)*3.6f)+" КМ/Ч   ·   КУЗОВ "+Mathf.RoundToInt((1-car.Damage)*100)+"%   ·   [U] РАДИО "+radio+"   ·   [ПРОБЕЛ] ТОРМОЗ   [E] ВЫХОД";
         }
     }

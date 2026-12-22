@@ -48,7 +48,7 @@ namespace Sector17
             Handle(Hv(.224f,-.136f,.41f),Hv(1,159,11),.175f,Hv(0,-.035f,0),.030f,Upright,ForwardGrip),
             Pair(Hv(.009f,-.13f,.408f),Hv(4,7,-2),.25f,Hv(0,.019f,0),.074f,.044f),
             Handle(Hv(.241f,-.138f,.404f),Hv(9,148,13),.212f,Hv(.019f,-.09f,0),.024f,Hv(-.208f,.978f,0),ForwardGrip),
-            Handle(Hv(.241f,-.119f,.441f),Hv(-5,-10,-15),.425f,Hv(0,0,-.022f),.028f,Vector3.forward,Hv(-1,.81f,.5f)),
+            Handle(Hv(.225f,-.137f,.446f),Hv(-3,-8,4),.425f,Hv(0,0,-.022f),.028f,Vector3.back,Hv(-1,.08f,.28f)),
             Pair(Hv(.008f,-.14f,.42f),Hv(5,-9,-3),.65f,Hv(.003f,.051f,0),.090f,.041f,0),
             Handle(Hv(.248f,-.151f,.433f),Hv(-60,-29,11),.74f,Hv(-.011f,.034f,-.102f),.021f,Hv(.286f,.02f,1),ForwardGrip),
             Handle(Hv(.269f,-.155f,.457f),Hv(9,-42,6),.764f,Hv(-.003f,.012f,.002f),.019f,Hv(.021f,.99f,.156f),Hv(-.79f,.19f,1)),
@@ -60,7 +60,11 @@ namespace Sector17
             if(item<0)return new CarryPose { arm=Hv(.23f,-.165f,.37f),wrist=Quaternion.identity };
             CarryPose pose;
             if(RangedCatalog.TryGet(item,out var ranged))pose=RangedGripProfile(ranged);
-            else if(item==Supplies.BoneKnife)pose=Handle(Hv(.23f,-.16f,.41f),Hv(-61,-26,13),.71f,Vector3.zero,.018f,Vector3.forward,ForwardGrip);
+            else if(Supplies.Knife(item))pose=Handle(Hv(.211f,-.146f,.422f),Hv(-31,-9,4),.84f,Hv(0,0,-.006f),.020f,Vector3.back,Hv(-1,.12f,.37f));
+            else if(item==Supplies.Berries)pose=Pair(Hv(.008f,-.142f,.399f),Hv(12,6,-3),1.04f,Hv(0,.01f,0),.079f,.032f,0);
+            else if(item==Supplies.Campfire)pose=Pair(Hv(.005f,-.156f,.451f),Hv(9,-6,-2),.405f,Hv(0,.074f,0),.208f,.04f,0);
+            else if(item==Supplies.CookedMeat || item==Supplies.Roast || item==Supplies.RawMeat)
+                pose=Pair(Hv(0,-.129f,.419f),Hv(6,-7,-3),1.12f,Vector3.zero,.078f,.04f,0);
             else if(item==Supplies.Stove || item==Supplies.Backpack)pose=Carry[Supplies.Workbench];
             else if(item<Carry.Length)pose=Carry[item];
             else if(RangedCatalog.IsAmmo(item))pose=Carry[5];
@@ -112,9 +116,12 @@ namespace Sector17
         // Gameplay resolves contact on this frame of the downstroke, not on mouse-down.
         const float HeldImpactPhase=.47f;
         int animatedItem;
+        bool lightingStroke;
+        Transform secondStone;
         float swingBegan,swingLength;
         void BeginHeldSwing(float duration)
         {
+            lightingStroke=false;
             animatedItem=HeldSupply;
             swingBegan=Time.time;
             swingLength=Mathf.Max(duration,.001f);
@@ -181,7 +188,7 @@ namespace Sector17
             new UseGesture(Hv(-.071f,.072f,.016f),Hv(-8,10,14),Hv(.006f,0,-.007f),Hv(4,-23,7)), // turn the cut end
             new UseGesture(Hv(0,-.015f,.033f),Hv(4,0,0),Hv(0,-.026f,.035f),Hv(5,0,0))
         };
-        static bool SwingClip(int id)=>id<0 || id==Supplies.Hatchet || id==Supplies.BoneKnife;
+        static bool SwingClip(int id)=>id<0 || id==Supplies.Hatchet || Supplies.Knife(id);
         const float HeldUsePhase=.55f;
         static float HeldContactPhase(int id)=>SwingClip(id)?HeldImpactPhase:HeldUsePhase;
         static float HandEase(float start,float end,float phase)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(start,end,phase));
@@ -217,10 +224,25 @@ namespace Sector17
             if(swingLength>0)
             {
                 float phase=Mathf.Clamp01((Time.time-swingBegan)/swingLength);
-                if(animatedItem==Supplies.Hatchet || animatedItem==Supplies.BoneKnife)
-                {
+                if(Supplies.Knife(animatedItem)){
+                    combatPhase=phase;
+                    float wind=HandEase(0,.23f,phase)*(1-HandEase(.23f,HeldImpactPhase,phase));
+                    float jab=HandEase(.23f,HeldImpactPhase,phase)*(1-HandEase(.61f,1,phase));
+                    offset=Hv(.035f,-.02f,-.092f)*wind+Hv(-.168f,.113f,.258f)*jab;
+                    turns=Hv(-7,6,6)*wind+Hv(25,6,-4)*jab;
+                }
+                else if(animatedItem==Supplies.Hatchet){
                     combatPhase=phase;SwingFrame(phase,out offset,out turns);
-                    if(animatedItem==Supplies.BoneKnife){offset*=.58f;turns*=.62f;}
+                }
+                else if(Supplies.Placeable(animatedItem)){
+                    float set=HandEase(0,HeldUsePhase,phase)*(1-HandEase(HeldUsePhase,1,phase));
+                    offset=Hv(0,-.132f,.18f)*set;turns=Hv(14,0,0)*set;
+                }
+                else if(animatedItem==Supplies.Stone && lightingStroke){
+                    float strike=HandEase(.25f,HeldUsePhase,phase)*(1-HandEase(.60f,.96f,phase));
+                    float lift=HandEase(0,.25f,phase)*(1-HandEase(.25f,HeldUsePhase,phase));
+                    offset=Hv(.073f,.091f,-.043f)*lift+Hv(-.048f,-.028f,.059f)*strike;
+                    turns=Hv(-18,10,19)*lift+Hv(13,-6,-14)*strike;
                 }
                 else if(animatedItem>=0 && animatedItem<UseGestures.Length)
                 {
@@ -231,7 +253,7 @@ namespace Sector17
                     if(animatedItem==Supplies.Flashlight)
                         thumbPress=HandEase(.32f,HeldUsePhase,phase)*(1-HandEase(.59f,.86f,phase));
                 }
-                else if(animatedItem==Supplies.CookedMeat || animatedItem==Supplies.Berries)
+                else if(animatedItem==Supplies.CookedMeat || animatedItem==Supplies.Roast || animatedItem==Supplies.Berries)
                     UseFrame(5,phase,out offset,out turns);
             }
             float arc=Mathf.Cos(handStepPhase)*handStepBlend;
@@ -239,6 +261,17 @@ namespace Sector17
             viewArms.localPosition=basePosition+offset+Hv(arc*.010f,sway*.75f,-arc*.008f);
             PoseWholeArm(id,combatPhase,thumbPress);
             if(grip.Paired && leadRoot!=null) SupportItem(grip);
+            bool lighting=id==Supplies.Stone && lightingStroke && swingLength>0;
+            if(lighting && leadPalm!=null){
+                if(!secondStone){
+                    secondStone=IndustrialArt.Group(leadPalm,"Кремень",Hv(0,-.042f,.078f));
+                    GatheringArt.MakeStone(art,secondStone);
+                    secondStone.localScale=Vector3.one*.38f;
+                    foreach(var tr in secondStone.GetComponentsInChildren<Transform>())tr.gameObject.layer=11;
+                }
+                leadRoot.localPosition-=offset*.82f;
+            }
+            if(secondStone)secondStone.gameObject.SetActive(lighting);
         }
     }
 }

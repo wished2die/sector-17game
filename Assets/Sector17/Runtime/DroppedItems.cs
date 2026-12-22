@@ -99,6 +99,7 @@ namespace Sector17
             SyncPackSlots();
             RefreshHeldItem();
             RefreshDroppedItems(true);
+            LaunchDrop(fresh??merge[0].drop,fresh==null);
             Notice("На полу · "+Supplies.Name[item]+" ×"+amount);
             Sound("page",.30f);
             return amount;

@@ -69,6 +69,7 @@ namespace Sector17
                 SetAtlasPin(FlatPoint(PlayerPosition)+Vector2.right*20,"Полевая метка",SiteKind.None);
                 Check(atlasTargetScale<original && pinned && NavigationText=="Полевая метка","atlas supports zoom and free placement of a field marker");
                 Open(null);
+                yield return VerifyHuntingCamp();
             }
             finally
             {

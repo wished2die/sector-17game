@@ -148,6 +148,24 @@ namespace Sector17
             }
         }
 
+        void DrawSight(Color tint,float gap)
+        {
+            var matrix=GUI.matrix;
+            GUI.matrix=Matrix4x4.identity;
+            var rect=eye.pixelRect;
+            float x=rect.center.x,y=Screen.height-rect.center.y;
+            float w=Mathf.Max(1,Mathf.Round(2*uiScale)),l=Mathf.Max(4,Mathf.Round(5*uiScale));
+            float gx=Mathf.Round(gap*uiScale),left=Mathf.Round(x-w*.5f),top=Mathf.Round(y-w*.5f);
+            float cx=left+w*.5f,cy=top+w*.5f;
+            Fill(new Rect(left,top,w,w),tint);
+            for(int i=-1;i<=1;i+=2){
+                float shift=i*(gx+l*.5f)-l*.5f;
+                Fill(new Rect(cx+shift,top,l,w),tint);
+                Fill(new Rect(left,cy+shift,w,l),tint);
+            }
+            GUI.matrix=matrix;
+        }
+
         void Hud()
         {
             if (Event.current.type != EventType.Repaint) return;
@@ -168,8 +186,7 @@ namespace Sector17
             if(!DrawRangedCrosshair())
             {
                 Color reticle = target != null ? Signal : new Color(.72f,.81f,.71f,.68f);
-                Fill(new Rect(636,359,9,2),reticle);
-                Fill(new Rect(640,355,2,10),reticle);
+                DrawSight(reticle,0);
             }
             string status = RoleStatus();
             Label(1009-left,top+5,270,24,status,visorText,Color.black);
@@ -179,9 +196,14 @@ namespace Sector17
             if (target != null)
             {
                 string verb=target.Kind==ActionKind.DroppedItem?"[F]  ·  ":target.Hold>0?"[E/G] удерживать  ·  ":"[E]  ·  ";
+                if(target.Kind==ActionKind.Stove && target.TryGetComponent<FieldStove>(out var hearth) &&
+                    hearth.Device.campfire && !hearth.Device.lit)verb="";
                 ReadoutStrip(640,389,verb + target.Label,Parchment);
                 if (holding != null) Meter(496,429,288,4,interactionTime/holding.Hold,Signal);
             }
+            else if(!Indoor && !driving && !noclipActive && MeleeTrace(out var h) &&
+                h.collider.TryGetComponent<WildlifeHitbox>(out var carcass) && carcass.Animal.Health<=0)
+                ReadoutStrip(640,389,"[ЛКМ]  ·  Разделать   "+Mathf.Min(3,carcass.Cuts)+" / 3",Parchment);
             if (blinkLeft < 6.99f)
             {
                 ReadoutStrip(640,456,"МОРГАНИЕ   [B]",Parchment);

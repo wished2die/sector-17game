@@ -56,7 +56,7 @@ namespace Sector17
             {
                 var t=IndustrialArt.Group(heldSocket,"В руке · "+Supplies.Name[id],Vector3.zero);
                 // Furniture is carried as a folded plan so it never blocks the placement silhouette.
-                if(id==Supplies.Workbench) CreateBenchPlan(t);
+                if(id==Supplies.Workbench || id==Supplies.Stove) CreateBenchPlan(t);
                 else InventoryStudio.CreateItem(art,t,id);
                 SeatHeldProp(t,id);
                 if(id==Supplies.Flashlight) AttachFlashlightBeam(t);

@@ -7,11 +7,34 @@ namespace Sector17
         Transform previewBooth,previewBody,previewBag;
         Camera previewCamera;
         RenderTexture previewTexture;
+        Texture2D previewShade;
+
+        void DrawPreviewShade(Rect area)
+        {
+            if(!previewShade){
+                previewShade=new Texture2D(96,32,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
+                for(int y=0;y<32;y++)for(int x=0;x<96;x++){
+                    float a=(x+.5f)/48-1,b=(y+.5f)/16-1;
+                    float falloff=Mathf.Max(0,1-a*a-b*b);
+                    previewShade.SetPixel(x,y,new Color(.012f,.014f,.012f,falloff*falloff*.76f));
+                }
+                previewShade.Apply(false,true);
+            }
+            float height=Mathf.Min(area.height,area.width*560/336);
+            float floor=area.center.y+height*.444f;
+            GUI.DrawTexture(new Rect(area.center.x-height*.213f,floor-height*.039f,height*.426f,height*.078f),previewShade);
+            float yaw=previewAngle*Mathf.Deg2Rad;
+            for(int side=-1;side<=1;side+=2){
+                float x=area.center.x+height*.058f*side*Mathf.Cos(yaw);
+                float y=floor+height*.009f*side*Mathf.Sin(yaw);
+                GUI.DrawTexture(new Rect(x-height*.066f,y-height*.013f,height*.132f,height*.026f),previewShade);
+            }
+        }
         int packPreviewLook=-1;
         float previewAngle=-12,previewVelocity,previewAt;
         bool previewDragging,previewEquipped;
 
-        void DrawPackPreview(Rect area)
+        void DrawPackPreview(Rect area,bool menu=false)
         {
             var e=Event.current;
             if(e.type==EventType.MouseDown && e.button==0 && area.Contains(e.mousePosition))
@@ -20,30 +43,32 @@ namespace Sector17
             }
             if(e.type==EventType.MouseDrag && e.button==0 && previewDragging)
             {
-                float drag=e.delta.x*.72f;
+                float drag=e.delta.x*1.08f;
                 previewAngle=Mathf.Repeat(previewAngle-drag,360);
-                previewVelocity=Mathf.Clamp(-drag*36,-540,540);
+                previewVelocity=Mathf.Lerp(previewVelocity,Mathf.Clamp(-drag/Mathf.Max(.008f,Time.unscaledDeltaTime),-920,920),.62f);
                 e.Use();
             }
             if(e.type==EventType.MouseUp && e.button==0 && previewDragging){previewDragging=false;e.Use();}
             if(!Input.GetMouseButton(0))previewDragging=false;
             if(e.type!=EventType.Repaint)return;
 
-            int look=LookKey(state.dFace,state.dSkin,state.dHair);
+            int look=menu?(panel==Panel.Intake?LookKey(intakeFace,intakeSkin,intakeHair):DefaultLook):LookKey(state.dFace,state.dSkin,state.dHair);
             if(previewBooth==null || packPreviewLook!=look)MakePackPreview(look);
             float now=Time.unscaledTime;
-            bool redraw=previewEquipped!=BackpackEquipped || previewDragging || Mathf.Abs(previewVelocity)>.25f || previewAt<=0;
-            if(redraw && now-previewAt>=.024f)
+            if(previewAt<=0 || now>previewAt)
             {
                 float dt=Mathf.Clamp(now-previewAt,0,.045f);
                 if(!previewDragging)
                 {
                     previewAngle=Mathf.Repeat(previewAngle+previewVelocity*dt,360);
-                    previewVelocity*=Mathf.Exp(-6.5f*dt);
+                    previewVelocity*=Mathf.Exp(-3.65f*dt);
                 }
-                previewAt=now;previewEquipped=BackpackEquipped;
+                previewAt=now;previewEquipped=!menu && BackpackEquipped;
                 previewBag.gameObject.SetActive(previewEquipped);
-                previewBody.localRotation=Quaternion.Euler(0,previewAngle,0);
+                float breath=Mathf.Sin(now*2.67f);
+                float lean=Mathf.Clamp(previewVelocity/185,-4.5f,4.5f);
+                previewBody.localScale=new Vector3(1,1+breath*.004f,1+breath*.009f);
+                previewBody.localRotation=Quaternion.Euler(.6f*breath,previewAngle+1.6f*Mathf.Sin(now*1.34f),.78f*Mathf.Sin(now*1.47f)-lean);
                 bool fog=RenderSettings.fog;
                 try
                 {
@@ -57,7 +82,10 @@ namespace Sector17
                     RenderSettings.fog=fog;
                 }
             }
-            if(previewAt>0)GUI.DrawTexture(area,previewTexture,ScaleMode.ScaleToFit,true);
+            if(previewAt>0){
+                DrawPreviewShade(area);
+                GUI.DrawTexture(area,previewTexture,ScaleMode.ScaleToFit,true);
+            }
             else if(packOperative!=null)GUI.DrawTexture(area,packOperative,ScaleMode.ScaleToFit,true);
         }
 
@@ -67,7 +95,8 @@ namespace Sector17
             packPreviewLook=look;
             const int layer=30;
             previewBooth=IndustrialArt.Group(null,"Примерочная",new Vector3(1800,720,1800));
-            previewBody=DClassArt.Build(art,previewBooth,state.dFace,state.dSkin,state.dHair).transform;
+            UnpackLook(look,out var face,out var skin,out var hair);
+            previewBody=DClassArt.Build(art,previewBooth,face,skin,hair).transform;
             previewBag=IndustrialArt.Group(previewBody,"Рюкзак на спине",new Vector3(0,1.20f,-.21f));
             previewBag.localRotation=Quaternion.Euler(0,180,0);
             SurvivalArt.Item(art,previewBag,Supplies.Backpack);
@@ -92,6 +121,7 @@ namespace Sector17
         {
             if(previewBooth!=null)Destroy(previewBooth.gameObject);
             if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}
+            if(previewShade)Destroy(previewShade);
             previewBooth=null;previewTexture=null;previewAt=0;previewDragging=false;previewVelocity=0;
         }
     }

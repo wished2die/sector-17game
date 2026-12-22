@@ -69,13 +69,13 @@ namespace Sector17
             for(int s=-1;s<=1;s+=2)
             {
                 float x=s*(edge-.29f);
-                var pier=Group(stage,"Контрфорс",new Vector3(x,0,-.39f));
-                Box(pier,"Ребро",new Vector3(0,h*.5f,0),new Vector3(.47f,h,.61f),Beam);
-                Box(pier,"Распорка",new Vector3(0,.82f,-.39f),new Vector3(.47f,1.61f,.42f),steel)
+                var pier=Group(stage,"Контрфорс",new Vector3(x,0,-.485f));
+                Box(pier,"Ребро",new Vector3(0,h*.5f,0),new Vector3(.47f,h,.61f),Beam,true);
+                Box(pier,"Распорка",new Vector3(0,.855f,-.795f),new Vector3(.43f,1.61f,.38f),steel,true)
                     .transform.localRotation=Quaternion.Euler(19,0,0);
                 for(int i=0;i<4;i++)
-                    Box(pier,"Стяжка",Vector3.up*(.44f+i*.91f),new Vector3(.55f,.13f,.72f),Metal);
-                Pipe(pier,new Vector3(0,.15f,-.29f),new Vector3(0,h+.23f,-.29f),.162f,steel);
+                    Box(pier,"Стяжка",Vector3.up*(.44f+i*.91f),new Vector3(.55f,.13f,.705f),Metal,true);
+                Pipe(pier,new Vector3(-.315f*s,.15f,0),new Vector3(-.315f*s,h+.23f,0),.162f,steel,true);
                 Box(pier,"Карниз",Vector3.up*h,new Vector3(.69f,.22f,.81f),steel);
                 if(chapel)
                 {
@@ -102,10 +102,10 @@ namespace Sector17
                 }
                 Cone(gas,new Vector3(0,.356f,0),new Vector3(.32f,.22f,.32f),Beam);
                 Lamp(gas,new Vector3(0,0,-.235f),new Color(1,.402f,.129f),2.27f,1.35f);
-                Pipe(stage,new Vector3(s*3.2f,.47f,-.44f),new Vector3(x,.47f,-.44f),.215f,steel);
-                Pipe(stage,new Vector3(s*3.2f,.78f,-.39f),new Vector3(x,.78f,-.39f),.104f,Amber);
+                Pipe(stage,new Vector3(s*3.2f,.47f,-.44f),new Vector3(x-s*.39f,.47f,-.44f),.215f,steel,true);
+                Pipe(stage,new Vector3(s*3.2f,.78f,-.39f),new Vector3(x-s*.39f,.78f,-.39f),.104f,Amber,true);
                 for(int i=0;i<3;i++)
-                    Box(stage,"Скоба",new Vector3(s*(3.52f+i*1.04f),.65f,-.43f),new Vector3(.11f,.66f,.32f),Beam);
+                    Box(stage,"Скоба",new Vector3(s*(3.52f+i*1.04f),.65f,-.43f),new Vector3(.11f,.66f,.32f),Beam,true);
             }
             if(!chapel)return;
             Rosette(stage,new Vector3(0,h+.70f,-.53f),.40f,true);

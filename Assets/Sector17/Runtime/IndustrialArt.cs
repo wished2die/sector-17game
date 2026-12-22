@@ -138,13 +138,18 @@ namespace Sector17
             return item;
         }
 
-        internal void Pipe(Transform parent, Vector3 from, Vector3 to, float diameter, Material material)
+        internal void Pipe(Transform parent, Vector3 from, Vector3 to, float diameter, Material material, bool solid=false)
         {
             var axis = to - from;
             if (axis.sqrMagnitude < .0001f) return;
             var pipe = Facet(parent, "Труба", (from + to) * .5f,
                 new Vector3(diameter, axis.magnitude, diameter), material);
             pipe.transform.localRotation = Quaternion.FromToRotation(Vector3.up, axis);
+            if(solid)
+            {
+                pipe.layer=8;
+                pipe.AddComponent<BoxCollider>().size=Vector3.one;
+            }
         }
 
         internal Light Lamp(Transform parent, Vector3 pos, Color color, float range, float intensity, bool shadow = false)

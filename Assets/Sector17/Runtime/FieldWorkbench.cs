@@ -3,44 +3,61 @@ using UnityEngine.Rendering;
 
 namespace Sector17
 {
-    // Only zone terrain is a legal foundation. Roofs, pickups and other furniture are never supports.
+    // Furniture and fire rings require outdoor terrain. Portable instruments also accept flat floors.
     internal sealed class BenchGround : MonoBehaviour {}
 
     internal sealed partial class SectorGame
     {
         GameObject benchGhost;
-        Renderer benchPreviewRenderer;
+        Renderer[] previewParts;
+        int previewKit=int.MinValue;
+        int PlacementKit=>Supplies.Placeable(HeldSupply)?HeldSupply:blueprint>=-1?-2:-3;
         int benchTurns;
         readonly Collider[] benchObstacles=new Collider[32];
         const int BenchMask=Physics.DefaultRaycastLayers & ~(1<<11);
         const float BenchHalfWidth=.59f, BenchHalfDepth=.36f;
 
         bool WorkbenchSite(out Vector3 place,out Quaternion facing)
+            =>PlacementSite(PlacementKit,out place,out facing);
+
+        bool PlacementSite(int kit,out Vector3 place,out Quaternion facing)
         {
+            bool instrument=kit==-2;
+            bool Support(Collider c)
+            {
+                if(c.TryGetComponent<BenchGround>(out _))return true;
+                if(!instrument || c.attachedRigidbody || c is CharacterController || c.GetComponentInParent<SketchDriveCar>())return false;
+                var size=c.bounds.size;
+                return size.x>=1.15f && size.z>=1.15f && size.y<=.65f;
+            }
+            float width=kit==Supplies.Campfire?.55f:kit==Supplies.Stove?.36f:BenchHalfWidth;
+            float depth=kit==Supplies.Campfire?.55f:kit==-2?.48f:BenchHalfDepth;
+            float height=kit==Supplies.Campfire?.82f:kit==Supplies.Stove?1.01f:1.66f;
             float down=eye.transform.forward.y;
-            float distance=down<-.14f ? Mathf.Clamp((eye.transform.position.y-pawn.position.y)*Mathf.Sqrt(Mathf.Max(0,1-down*down))/-down,1.35f,3.0f) : 2.6f;
+            float distance=instrument?2.25f:down<-.14f ? Mathf.Clamp((eye.transform.position.y-pawn.position.y)*Mathf.Sqrt(Mathf.Max(0,1-down*down))/-down,1.35f,3.0f) : 2.6f;
             place=pawn.position+pawn.forward*distance;
-            facing=Quaternion.Euler(0,pawn.eulerAngles.y+90*benchTurns,0);
+            facing=Quaternion.Euler(0,pawn.eulerAngles.y+(instrument?0:90*benchTurns),0);
             if(Indoor || !Physics.Raycast(place+Vector3.up*1.6f,Vector3.down,out var center,3.4f,BenchMask,QueryTriggerInteraction.Ignore))return false;
             place=center.point;
             if(world.Sketch!=null && world.Sketch.Water(new Vector2(place.x,place.z))>-.45f)return false;
-            if(center.normal.y<.955f || center.collider.GetComponent<BenchGround>()==null) return false;
+            if(center.normal.y<.955f || !Support(center.collider)) return false;
             // Each foot must meet the real mesh; reject ledges and differential height, not just steep normals.
             float high=place.y,low=place.y;
             for(int i=0;i<4;i++)
             {
-                var off=facing*new Vector3((i%2==0?-1:1)*BenchHalfWidth,0,(i<2?-1:1)*BenchHalfDepth);
+                var off=facing*new Vector3((i%2==0?-1:1)*width,0,(i<2?-1:1)*depth);
                 if(world.Sketch!=null && world.Sketch.Water(new Vector2(place.x+off.x,place.z+off.z))>-.45f)return false;
                 if(!Physics.Raycast(place+off+Vector3.up*.45f,Vector3.down,out var foot,.9f,BenchMask,QueryTriggerInteraction.Ignore)
-                    || foot.collider.GetComponent<BenchGround>()==null || foot.normal.y<.955f)return false;
+                    || !Support(foot.collider) || foot.normal.y<.955f)return false;
                 high=Mathf.Max(high,foot.point.y);low=Mathf.Min(low,foot.point.y);
             }
             if(high-low>.15f)return false;
             place.y=low+.015f;
-            if(Physics.Linecast(eye.transform.position,place+Vector3.up*.88f,BenchMask,QueryTriggerInteraction.Ignore))return false;
-            int n=Physics.OverlapBoxNonAlloc(place+Vector3.up*.845f,new Vector3(BenchHalfWidth,.815f,BenchHalfDepth),benchObstacles,facing,BenchMask,QueryTriggerInteraction.Collide);
+            var sight=instrument?pawn.position+Vector3.up*(crouched?.96f:1.58f):eye.transform.position;
+            if(Physics.Linecast(sight,place+Vector3.up*.88f,BenchMask,QueryTriggerInteraction.Ignore))return false;
+            int n=Physics.OverlapBoxNonAlloc(place+Vector3.up*(height*.5f+.03f),new Vector3(width,height*.5f,depth),benchObstacles,facing,BenchMask,QueryTriggerInteraction.Collide);
             if(n>=benchObstacles.Length)return false;
-            for(int i=0;i<n;i++)if(benchObstacles[i].GetComponent<BenchGround>()==null)return false;
+            for(int i=0;i<n;i++)if(benchObstacles[i]!=center.collider && !benchObstacles[i].GetComponent<BenchGround>())return false;
             return true;
         }
 
@@ -64,16 +81,29 @@ namespace Sector17
 
         void UpdateWorkbenchPreview()
         {
-            if(Indoor || Frozen || HeldSupply!=Supplies.Workbench){HideWorkbenchPreview();return;}
+            int kit=PlacementKit;
+            if(Indoor || Frozen || kit==-3){HideWorkbenchPreview();return;}
             bool ok=WorkbenchSite(out var place,out var facing);
-            if(benchGhost==null)
+            int model=kit==-2?(blueprint<0?-2:-1):kit;
+            if(benchGhost==null || previewKit!=model)
             {
-                benchGhost=WorkbenchArt.Build(transform); benchGhost.name="Предпросмотр верстака";
-                benchPreviewRenderer=benchGhost.GetComponentInChildren<Renderer>();
-                benchPreviewRenderer.shadowCastingMode=ShadowCastingMode.Off;benchPreviewRenderer.receiveShadows=false;
+                if(benchGhost!=null){benchGhost.SetActive(false);Destroy(benchGhost);}
+                previewKit=model;
+                benchGhost=IndustrialArt.Group(transform,"Место установки",Vector3.zero).gameObject;
+                var t=benchGhost.transform;
+                if(kit==Supplies.Workbench)WorkbenchArt.Build(t);
+                else if(kit==-2)SurvivalArt.Instrument(art,t,blueprint<0,false);
+                else SurvivalArt.Item(art,t,kit);
+                foreach(var c in t.GetComponentsInChildren<Collider>()){c.enabled=false;Destroy(c);}
+                previewParts=t.GetComponentsInChildren<Renderer>();
+                foreach(var part in previewParts){
+                    part.shadowCastingMode=ShadowCastingMode.Off;
+                    part.receiveShadows=false;
+                }
             }
             benchGhost.transform.SetPositionAndRotation(place,facing);
-            benchPreviewRenderer.sharedMaterial=ok?art.Paint("#477B63",.36f,.09f):art.Paint("#9E4435",.36f,.12f);
+            var tint=ok?art.Paint("#477B63",.36f,.09f):art.Paint("#9E4435",.36f,.12f);
+            foreach(var part in previewParts)part.sharedMaterial=tint;
             benchGhost.SetActive(true);
         }
 
@@ -87,7 +117,7 @@ namespace Sector17
             world.Register(device); state.devices.Add(device);
             // Creative makes the recipe free; each placed unit still consumes the held kit.
             state.pack[Supplies.Workbench]--;SyncPackSlots();RefreshHeldItem();HideWorkbenchPreview();
-            Sound("relay",.45f);Notice("Верстак I установлен · E — открыть");return true;
+            Sound("wood-set",.45f);Notice("Верстак I установлен · E — открыть");return true;
         }
     }
 }

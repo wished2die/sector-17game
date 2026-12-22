@@ -231,6 +231,10 @@ namespace Sector17
             Label(79, 131, 452, 34, "АРХИВ ЗОНЫ ОТЧУЖДЕНИЯ", small, new Color(1,.92f,.74f));
             Label(72, 165, 565, 122, "СЕКТОР <color=#FFAD46>17</color>", title);
             Fill(new Rect(81, 286, 400, 1), new Color(.84f, .73f, .55f, .38f));
+            DrawPackPreview(new Rect(813,97,304,507),true);
+            Fill(new Rect(838,604,254,36),new Color(.024f,.032f,.029f,.91f));
+            Fill(new Rect(838,604,3,36),Signal);
+            Label(853,609,234,26,"ЛКМ  ·  ПОВЕРНУТЬ ПЕРСОНАЖА",small,Parchment);
             if (MenuChoice(337, "Миры", true))
             {
                 OpenWorldSlots();
@@ -513,7 +517,7 @@ namespace Sector17
                 case Supplies.Stick: return "Подбирается с земли [E]. Вместе с камнями идёт на полевую сборку топора.";
                 case Supplies.Hatchet: return "Рубите по красной зарубке на стволе [ЛКМ].";
                 case Supplies.Workbench: return "На поясе: ЛКМ или Q — поставить в Зоне, ПКМ — повернуть. E — работать.";
-                case Supplies.Wood: return "Древесина с поваленного дерева. Хранится отдельной стопкой.";
+                case Supplies.Wood: return "Доски с поваленного дерева. Для костра нужна 1 древесина и 2 камня.";
                 case Supplies.Flashlight: return "Перетащите на хотбар и выберите слот. F включает свет. Батарея восполняет 52% заряда.";
                 default: return "Усиливает удар в ближнем бою.";
             }

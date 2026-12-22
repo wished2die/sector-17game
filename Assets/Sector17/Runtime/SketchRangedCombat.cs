@@ -586,9 +586,7 @@ namespace Sector17
             }
             float gap=Mathf.Lerp(7+Mathf.Min(14,ShotSpread(item)*1.85f),4,RangedAimBlend)+RangedKick*7;
             if(rangedHit>0)gap+=2;
-            Fill(new Rect(639,359,2,2),tint);
-            Fill(new Rect(640-gap-5,359,5,2),tint);Fill(new Rect(640+gap,359,5,2),tint);
-            Fill(new Rect(639,360-gap-5,2,5),tint);Fill(new Rect(639,360+gap,2,5),tint);
+            DrawSight(tint,gap);
             if(RangedCharge>0)Meter(607,381,66,3,RangedCharge,Signal);
             return true;
         }

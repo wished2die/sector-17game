@@ -8,6 +8,39 @@ namespace Sector17
         internal WildlifeAnimal Animal;
         internal CapsuleCollider Body;
         internal int Cuts, Leather, Bone, Meat, Head;
+        SphereCollider skull;
+        BoxCollider legs;
+        Transform poll;
+        float halfLength,shoulder,width;
+
+        internal void Fit(float h,float len,float girth,float depth,Transform head)
+        {
+            halfLength=len;shoulder=h;width=girth;poll=head;
+            Body=gameObject.AddComponent<CapsuleCollider>();
+            Body.direction=2;
+            Body.radius=Mathf.Max(.12f,depth*1.08f);
+            Body.center=new Vector3(0,h-depth*.72f,-.05f*len);
+            Body.height=2.1f*len;
+            legs=gameObject.AddComponent<BoxCollider>();
+            legs.center=new Vector3(0,h*.46f,0);
+            legs.size=new Vector3(1.86f*girth,h*.9f,len*1.56f);
+            skull=gameObject.AddComponent<SphereCollider>();
+            skull.radius=Mathf.Max(.10f,girth*.86f);
+            LateUpdate();
+        }
+        void LateUpdate()
+        {
+            if(Animal.Health<=0)return;
+            skull.center=poll?transform.InverseTransformPoint(poll.position+poll.forward*skull.radius*.44f)
+                :new Vector3(0,shoulder*1.22f,halfLength*.71f);
+        }
+        internal void LayDown()
+        {
+            transform.localRotation*=Quaternion.Euler(0,0,90);
+            transform.position+=Vector3.up*width;
+            legs.center=new Vector3(0,shoulder*.56f,.10f*halfLength);
+            legs.size=new Vector3(2*width,shoulder*1.12f,halfLength*2.35f);
+        }
     }
 
     internal sealed class FieldStove : MonoBehaviour
@@ -23,7 +56,13 @@ namespace Sector17
         {
             long now=DateTime.UtcNow.Ticks;
             bool cooking=Device.cookReadyAt>now;
-            if(hot!=cooking){hot=cooking;Fire.SetActive(hot);}
+            bool burning=Device.campfire?Device.lit:cooking;
+            if(hot!=burning){hot=burning;Fire.SetActive(hot);}
+            if(Device.campfire){
+                prompt.Label=!burning?"Костёр · камень в руке, зажмите ЛКМ или ПКМ":
+                    cooking?"Костёр · мясо готовится":Device.cookReadyAt>0?"Костёр · забрать мясо":"Костёр · жарить мясо";
+                return;
+            }
             string label=cooking?"Печка · мясо готовится":Device.cookReadyAt>0?"Печка · забрать мясо":"Печка · мясо и 2 древесины";
             if(prompt.Label!=label)prompt.Label=label;
         }
@@ -32,14 +71,6 @@ namespace Sector17
     internal sealed partial class SectorGame
     {
         internal bool Sneaking=>crouched && !noclipActive;
-
-        bool StrikeWildlife(int item)
-        {
-            var view=eye.transform;
-            return RangedRay(view.position,view.forward,2.4f,out var hit) &&
-                HitWildlife(hit.collider,14+Stat(0)*3+(item==Supplies.Hatchet?10:item==Supplies.BoneKnife?5:0),
-                    PlayerPosition,item==Supplies.Hatchet);
-        }
 
         bool HitWildlife(Collider hit,float damage,Vector3 source,bool harvest)
         {
@@ -50,21 +81,20 @@ namespace Sector17
             {
                 animal.Health=Mathf.Max(0,animal.Health-damage);
                 world.StartleHerd(animal,source);
+                AnimalCall(animal,true);
                 if(animal.Health<=0)
                 {
-                    animal.Root.localRotation*=Quaternion.Euler(0,0,90);
-                    animal.Root.position+=Vector3.up*(body.Body.radius*.8f);
-                    body.Body.center=new Vector3(0,0,.03f);
+                    body.LayDown();
                     body.Leather=animal.Size<.82f?1:2;
                     body.Bone=animal.Size<.82f?1:3;
                     body.Meat=animal.Size<.82f?1:2;
                     body.Head=UnityEngine.Random.value<.10f?1:0;
-                    Notice("Добыча · разделайте каменным топором");
+                    Notice("Добыча · [ЛКМ] разделать");
                 }
                 return true;
             }
-            if(!harvest){Notice("Для разделки нужен каменный топор");return true;}
-            if(++body.Cuts<3){Sound("step",.24f);Notice("Разделка · "+body.Cuts+" / 3");return true;}
+            if(!harvest){Notice("Возьмите инструмент для разделки");return true;}
+            if(++body.Cuts<3){Sound("slice",.42f);Notice("Разделка · "+body.Cuts+" / 3");return true;}
             body.Leather-=Receive("leather",body.Leather);
             body.Bone-=Receive("bone",body.Bone);
             body.Meat-=Receive("raw_meat",body.Meat);
@@ -80,22 +110,24 @@ namespace Sector17
             return true;
         }
 
-        void PlaceStove()
+        void PlaceHearth(int kit)
         {
             if(!WorkbenchSite(out var position,out var rotation)){
-                Notice("Печке нужна ровная свободная площадка снаружи");return;
+                Notice("Нужна ровная свободная площадка снаружи");return;
             }
-            var stove=new FieldDevice{stove=true,position=position,yaw=rotation.eulerAngles.y};
+            bool camp=kit==Supplies.Campfire;
+            var stove=new FieldDevice{stove=!camp,campfire=camp,position=position,yaw=rotation.eulerAngles.y};
             world.Register(stove);
             state.devices.Add(stove);
-            state.pack[Supplies.Stove]--;
+            state.pack[kit]--;HideWorkbenchPreview();Sound("wood-set",.64f);
             SyncPackSlots();RefreshHeldItem();
-            Notice("Печка установлена · [E] приготовить мясо");
+            Notice(camp?"Возьмите камень и удерживайте ЛКМ или ПКМ у костра":"Печка установлена · [E] приготовить мясо");
         }
 
         void UseStove(Interaction action)
         {
             var stove=action.GetComponent<FieldStove>().Device;
+            if(stove.campfire && !stove.lit){Notice("Камень в руке · удерживайте ЛКМ или ПКМ");return;}
             long now=DateTime.UtcNow.Ticks;
             if(stove.cookReadyAt>now)
             {
@@ -105,19 +137,19 @@ namespace Sector17
             }
             if(stove.cookReadyAt>0)
             {
-                if(Receive("cooked_meat")>0)stove.cookReadyAt=0;
+                if(Receive(stove.campfire?"roast":"cooked_meat")>0)stove.cookReadyAt=0;
                 return;
             }
-            if(state.pack[Supplies.RawMeat]<1 || state.pack[Supplies.Wood]<2)
+            if(state.pack[Supplies.RawMeat]<1 || !stove.campfire && state.pack[Supplies.Wood]<2)
             {
-                Notice("Нужны сырое мясо и две единицы древесины");return;
+                Notice(stove.campfire?"Нужно сырое мясо":"Нужны сырое мясо и две единицы древесины");return;
             }
             state.pack[Supplies.RawMeat]--;
-            state.pack[Supplies.Wood]-=2;
-            stove.cookReadyAt=now+TimeSpan.FromSeconds(18).Ticks;
+            if(!stove.campfire)state.pack[Supplies.Wood]-=2;
+            stove.cookReadyAt=now+TimeSpan.FromSeconds(stove.campfire?9:18).Ticks;
             SyncPackSlots();RefreshHeldItem();
-            Sound("relay",.34f);
-            Notice("Печка растоплена · 18 секунд");
+            Sound("sizzle",.34f);
+            Notice(stove.campfire?"На углях · 9 секунд":"Печка растоплена · 18 секунд");
         }
     }
 
@@ -169,7 +201,7 @@ namespace Sector17
         }
     }
 
-    internal static class SurvivalArt
+    internal static partial class SurvivalArt
     {
         internal static void Stove(IndustrialArt art,Transform t,bool solid)
         {
@@ -185,6 +217,7 @@ namespace Sector17
 
         internal static void Item(IndustrialArt art,Transform t,int id)
         {
+            if(id==Supplies.Campfire){FireRing(art,t,false);return;}
             if(id==Supplies.Stove){Stove(art,t,false);return;}
             if(id==Supplies.Backpack)
             {
@@ -198,11 +231,20 @@ namespace Sector17
                 }
                 return;
             }
-            if(id==Supplies.BoneKnife)
+            if(Supplies.Knife(id))
             {
-                art.Pipe(t,new Vector3(0,0,-.055f),new Vector3(0,0,.053f),.022f,art.Timber);
-                var blade=art.Facet(t,"Заточенная кость",new Vector3(0,0,.12f),new Vector3(.028f,.052f,.17f),art.Paint("#BDAD8B",.63f));
-                blade.transform.localRotation=Quaternion.Euler(-7,0,0);
+                bool bone=id==Supplies.BoneKnife;
+                art.Pipe(t,Vector3.back*.089f,Vector3.forward*.079f,.043f,art.Timber);
+                for(int i=0;i<8;i++){
+                    var z=Vector3.forward*(i*.018f-.069f);
+                    art.Pipe(t,z,z+Vector3.forward*.014f,.047f,art.Paint("#624634",.65f));
+                }
+                art.Box(t,"Гарда",Vector3.forward*.078f,new Vector3(.043f,.078f,.015f),art.Beam);
+                var edge=art.Paint(bone?"#D6C6A0":"#737977",.63f);
+                art.Facet(t,bone?"Костяное лезвие":"Скол кремня",Vector3.forward*.15f,
+                    new Vector3(.023f,.057f,.174f),edge);
+                art.Cone(t,Vector3.forward*.227f,new Vector3(.016f,.105f,.034f),edge)
+                    .transform.localRotation=Quaternion.Euler(90,0,0);
                 return;
             }
             string tint=id==Supplies.Bone?"#C9BA99":id==Supplies.Leather?"#796044":id==Supplies.TrophyHead?"#655A44":
@@ -210,8 +252,17 @@ namespace Sector17
             var material=art.Paint(tint,.63f);
             if(id==Supplies.Berries)
             {
-                for(int i=0;i<7;i++)
-                    art.Facet(t,"Ягода",new Vector3(Mathf.Sin(i*2.4f)*.04f,(i%3)*.022f,Mathf.Cos(i*2.4f)*.046f),Vector3.one*.048f,material);
+                var stem=art.Paint("#484C24",.6f);
+                for(int i=0;i<10;i++){
+                    float a=i*2.4f,r=i<6?.048f:.026f;
+                    var p=new Vector3(Mathf.Sin(a)*r,i<6?0:.036f,Mathf.Cos(a)*r);
+                    art.Pipe(t,p,new Vector3(.004f,.064f,0),.005f,stem);
+                    art.Facet(t,"Ягода",p,Vector3.one*.048f,i%3==0?art.Paint("#B64B4A",.4f):material);
+                    art.Facet(t,"Чашелистик",p+p.normalized*.021f,Vector3.one*.011f,stem);
+                }
+                for(int i=-1;i<=1;i+=2)
+                    art.Facet(t,"Лист",new Vector3(i*.034f,.07f,.006f),new Vector3(.088f,.011f,.041f),stem)
+                        .transform.localRotation=Quaternion.Euler(0,27*i,15*i);
                 return;
             }
             if(id==Supplies.Bone)

@@ -21,7 +21,7 @@ namespace Sector17
         internal ChickenFieldRig ChickenRig;
         internal int Morph;
         internal bool Summoned;
-        internal float Health,Size;
+        internal float Health,Size,CallAt;
         internal void Pose(){if(ChickenRig!=null)ChickenRig.Pose(Mood,Phase,Speed);else Rig.Pose(Mood,Phase,Speed);}
         internal WildlifeMood Mood;
         internal WildlifeSpecies Species;
@@ -158,13 +158,6 @@ namespace Sector17
             visual.localScale=Vector3.one*n.Size;
             var hitbox=t.gameObject.AddComponent<WildlifeHitbox>();
             hitbox.Animal=n;
-            hitbox.Body=t.gameObject.AddComponent<CapsuleCollider>();
-            hitbox.Body.direction=2;
-            float broad=FaunaSize(h.Species);
-            float radius=Mathf.Max(.12f,broad*.65f)*n.Size;
-            hitbox.Body.radius=radius;
-            hitbox.Body.center=new Vector3(0,radius*1.35f,0);
-            hitbox.Body.height=Mathf.Max(radius*2,broad*3.1f*n.Size);
             int variant=unchecked((int)n.RandomState)&int.MaxValue;
             if(h.Species==WildlifeSpecies.Chicken){
                 n.Morph=forcedMorph>=0?forcedMorph:created==0?0:1+(created-1)%3;variant=(variant&~3)|n.Morph;
@@ -174,10 +167,12 @@ namespace Sector17
                 else n.Morph=variant%3;
                 n.Rig=WildlifeRig.Build(visual,art,h.Species,variant);
             }
-            n.Phase=n.Next()*62;n.StateTime=1.2f+n.Next()*2.2f;
+            n.Phase=n.Next()*62;n.CallAt=Time.time+3+n.Phase*.26f;n.StateTime=1.2f+n.Next()*2.2f;
             n.Mood=n.Next()<.82f?WildlifeMood.Forage:WildlifeMood.Idle;
             n.Sense=n.Next()*.27f;
             n.Pose();
+            if(n.ChickenRig!=null)hitbox.Fit(.38f*n.Size,.25f*n.Size,.15f*n.Size,.155f*n.Size,null);
+            else n.Rig.FitBody(hitbox);
             landAnimals.Add(n);return n;
         }
         void PopulateHome(WildlifeHome h,Vector3 observer)
@@ -256,6 +251,10 @@ namespace Sector17
         {
             if(n.Health<=0)return;
             var pos=n.Root.position;
+            if(game!=null && (pos-observer).sqrMagnitude<17*17 && Time.time>=n.CallAt){
+                n.CallAt=Time.time+9+Mathf.Repeat(n.Phase*7,12);
+                if(n.Mood!=WildlifeMood.Flee)game.AnimalCall(n,false);
+            }
             n.StateTime-=dt;n.SafeTime-=dt;n.Phase+=dt;
             // Faster animals notice moving players earlier, but these are wild animals, not hostile NPCs.
             if((n.Sense-=dt)<=0){
@@ -274,6 +273,9 @@ namespace Sector17
                         (n.Species==WildlifeSpecies.Chicken&&other.Species==WildlifeSpecies.Fox&&near<10*10))&&near<dist){
                         danger=other.Root.position;dist=near;predator=true;alarm=Mathf.Max(alarm,other.Species==WildlifeSpecies.Fox?10:16);
                     }
+                }
+                if(game!=null && game.NearFlame(pos,10,out var blaze)){
+                    danger=blaze;socialPanic=true;
                 }
                 if(!socialPanic && !predator && game!=null && game.Sneaking)
                 {

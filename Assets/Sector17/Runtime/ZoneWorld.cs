@@ -297,6 +297,7 @@ namespace Sector17
         {
             var holder = IndustrialArt.Group(chunk, "Полевой прибор", device.position - chunk.position);
             string key = "device/" + device.position;
+            if(device.campfire){BuildFire(holder,device,key);return;}
             if(device.stove)
             {
                 BuildStove(holder,device,key);
@@ -314,20 +315,12 @@ namespace Sector17
                 use.GetComponent<SphereCollider>().radius=.58f;
                 return;
             }
-            if (device.department < 0)
-            {
-                art.Box(holder, "Полевой терминал", new Vector3(0, .60f, 0), new Vector3(.94f, 1.2f, .69f), art.Metal, true);
-                art.Box(holder, "Экран", new Vector3(0, 1.07f, -.36f), new Vector3(.73f, .30f, .04f), art.Green);
-                game.Attach(holder, new Vector3(0, 1.16f, -.36f), "Полевой терминал · читать запись", ActionKind.Station, key).Hold = 3.1f;
-                return;
-            }
-            for (int side = -1; side <= 1; side += 2)
-                art.Pipe(holder, new Vector3(side * .32f, .02f, .19f), new Vector3(0, 1.16f, 0), .075f, art.Metal);
-            art.Pipe(holder, new Vector3(0, .02f, -.34f), new Vector3(0, 1.16f, 0), .075f, art.Metal);
-            art.Box(holder, "Корпус камеры", new Vector3(0, 1.21f, 0), new Vector3(.57f, .26f, .34f), art.Beam);
-            art.Facet(holder, "Объектив", new Vector3(0, 1.21f, -.23f), new Vector3(.22f,.20f,.22f), art.White);
-            game.Attach(holder, new Vector3(0, 1.21f, 0), "Полевой регистратор · " + Interior.Departments[device.department],
-                ActionKind.Camera, key, "", "", device.department).Hold = 2.8f;
+            holder.localRotation=Quaternion.Euler(0,device.yaw,0);
+            SurvivalArt.Instrument(art,holder,device.department<0,true);
+            if(device.department<0)
+                game.Attach(holder,new Vector3(0,1.16f,-.36f),"Полевой терминал · читать запись",ActionKind.Station,key).Hold=3.1f;
+            else game.Attach(holder,new Vector3(0,1.21f,-.19f),"Полевой регистратор · "+Interior.Departments[device.department],
+                ActionKind.Camera,key,"","",device.department).Hold=2.8f;
         }
 
         Mesh Terrain(Vector3 origin, Random random)
@@ -415,7 +408,7 @@ namespace Sector17
                     new Vector3(span, y, .36f), panel, true);
                 for (int i = 1; i < 6; i++)
                     art.Box(site, "Стойка", new Vector3(n * i * (width / 12), y * .5f, -depth * .5f - .2f),
-                        new Vector3(.12f, y, .18f), art.Beam);
+                        new Vector3(.12f, y, .18f), art.Beam,true);
                 art.Facet(site, "Бак", new Vector3(n * (width * .5f + 1.5f), 1.5f, 2),
                     new Vector3(1.8f, 3, 1.8f), art.Beam, true);
             }

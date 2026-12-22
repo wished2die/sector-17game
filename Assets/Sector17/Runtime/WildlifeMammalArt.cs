@@ -16,12 +16,17 @@ namespace Sector17
         {
             internal Mesh mesh;
             internal readonly Vector3[] piv=new Vector3[Count];
-            internal float shoulder;
+            internal float shoulder,halfLength,girth,depth;
             internal float scale=1;
         }
         static readonly Dictionary<int,Pattern> library=new Dictionary<int,Pattern>();
         readonly Transform[] bones=new Transform[Count];
         Pattern pattern;
+        internal void FitBody(WildlifeHitbox hit)
+        {
+            float scale=bones[Body].parent.lossyScale.x;
+            hit.Fit(scale*pattern.shoulder,scale*pattern.halfLength,scale*pattern.girth,scale*pattern.depth,bones[Head]);
+        }
         WildlifeSpecies species;
         float offset,gaitPhase,lastClock=-1,blendForage,blendAlert,blendMove;
         static Vector3 V(float x,float y,float z){return new Vector3(x,y,z);}
@@ -189,6 +194,7 @@ namespace Sector17
             Color feet=sheep?face:pig?fur:goat?C(0x6a5845):Color.Lerp(fur,C(0x725947),.32f);
             var p=new Pattern();p.shoulder=shoulder;
             if(variant==2)p.scale=pig?.83f:goat?.90f:.96f;
+            p.halfLength=len;p.girth=girth;p.depth=depth;
             var m=new Hide();float cy=shoulder-.79f*depth;
             m.FlockBody(V(0,cy,0),new[]{
                 R(-1.03f*len,.18f*depth,.26f*girth,.45f*depth),
@@ -321,6 +327,7 @@ namespace Sector17
             Color fur=C(deer?(red?0x926147:0xa56c42):pig?(variant==2?0xa0764a:0x665b4e):wolf?0x878376:fox?0xbb6536:0x9b8162);
             if(variant==1)fur=Color.Lerp(fur,C(0x594f4b),.22f);
             Color light=C(deer?0xd4bea1:pig?0x897968:wolf?0xc2b9a2:fox?0xe3caa5:0xc9bd9d);
+            p.halfLength=bodyZ;p.girth=girth;p.depth=depth;
             float torso=shoulder-.71f*depth;
             mesh.Profile(Body,V(0,torso,0),new[]{
                 R(-1.06f*bodyZ,.05f*depth,.12f*girth,.28f*depth),

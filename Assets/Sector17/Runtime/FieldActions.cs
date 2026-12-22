@@ -151,21 +151,21 @@ namespace Sector17
         {
             if(!noclipActive)UpdateTreeMark();
             ResolveHeldImpact(Time.time);
-            bool benchInHand=HeldSupply==Supplies.Workbench;
+            bool placing=Supplies.Placeable(HeldSupply);
             bool rangedInHand=StepRanged(dt,Input.GetMouseButtonDown(0),Input.GetMouseButton(0)||testDrawHeld,
                 Input.GetMouseButtonUp(0),Input.GetMouseButton(1)||testAimHeld,pressedR&&!altR);
-            if(benchInHand && !noclipActive)
+            if(!noclipActive && (placing || blueprint>=-1))
             {
-                if(Input.GetMouseButtonDown(1)) benchTurns=(benchTurns+1)%4;
+                if(placing && Input.GetMouseButtonDown(1) && impactAt<0)benchTurns=(benchTurns+1)%4;
                 UpdateWorkbenchPreview();
-                if(Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Q)) PlaceWorkbench();
+                if(placing && (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Q)))Strike();
+                if(!placing && Input.GetKeyDown(KeyCode.Q))PlaceDevice();
             }
-            else
-            {
-                HideWorkbenchPreview();
-                if(!benchInHand && !rangedInHand && (Input.GetMouseButtonDown(0) || (SwingClip(HeldSupply) && Input.GetMouseButton(0)))) Strike();
-            }
-            if (!noclipActive && !benchInHand && Input.GetKeyDown(KeyCode.Q) && blueprint >= -1) PlaceDevice();
+            else HideWorkbenchPreview();
+            if(placing || rangedInHand)return;
+            if(HeldSupply==Supplies.Stone && !noclipActive &&
+                (Input.GetMouseButton(0)||Input.GetMouseButton(1)) && TryKindle())return;
+            if(Input.GetMouseButtonDown(0) || (SwingClip(HeldSupply) && Input.GetMouseButton(0)))Strike();
         }
 
         void PlaceDevice()
@@ -173,15 +173,12 @@ namespace Sector17
             if (Indoor) { Notice("Разверните прибор на открытой площадке Зоны"); return; }
             int cost = blueprint < 0 ? 6 : 4;
             if (!creativeMode && (state.pack[6] < cost || state.pack[1] == 0)) { Notice("Требуются детали ×" + cost + " и батарея"); return; }
-            Vector3 point = pawn.position + pawn.forward * 2.25f;
-            if (!Physics.Raycast(point + Vector3.up * .94f, Vector3.down, out var hit, 2.6f, ~0, QueryTriggerInteraction.Ignore) ||
-                hit.normal.y < .91f || Physics.CheckSphere(hit.point + Vector3.up * .91f, .68f, (1 << 8) | (1 << HoldLayer),
-                    QueryTriggerInteraction.Collide))
+            if(!PlacementSite(-2,out var point,out var facing))
             {
                 Notice("Для прибора нужна свободная ровная поверхность");
                 return;
             }
-            var device = new FieldDevice { position = hit.point, department = blueprint };
+            var device = new FieldDevice { position = point, yaw=facing.eulerAngles.y, department = blueprint };
             if (!creativeMode)
             {
                 Spend("scrap", cost);
@@ -189,7 +186,7 @@ namespace Sector17
             }
             state.devices.Add(device);
             world.Register(device);
-            blueprint = -2;
+            blueprint = -2;HideWorkbenchPreview();
             Notice("Полевой прибор установлен");
             Sound("relay");
         }
@@ -214,6 +211,7 @@ namespace Sector17
             invisible = Mathf.Max(0, invisible - dt);
             blinkClock = Mathf.Max(0, blinkClock - dt);
             TickFlashlight(dt);
+            RestAtFire(dt);
             energy = Mathf.Min(MaxEnergy, energy + dt * (2.25f + Stat(2) * .36f) * (1 - trauma[0] * .68f));
             if (infection > 0)
             {
@@ -255,18 +253,20 @@ namespace Sector17
         int swingItem=-1;
         void ResetStrike()
         {
-            impactAt=-1f; swingItem=-1; CancelHeldSwing(); CancelRanged();
+            pendingFire=null;impactAt=-1f; swingItem=-1; CancelHeldSwing(); CancelRanged();
         }
         void Strike()
         {
             if (Frozen || RangedCatalog.IsWeapon(HeldSupply) || impactAt>=0 || Time.time < meleeAt) return;
+            pendingFire=null;
             swingItem=HeldSupply;
-            bool melee=swingItem<0 || swingItem==Supplies.Hatchet || swingItem==Supplies.BoneKnife;
+            bool melee=swingItem<0 || swingItem==Supplies.Hatchet || Supplies.Knife(swingItem);
             if(melee && stamina<7)return;
-            float duration=swingItem==Supplies.Hatchet?.70f:swingItem==Supplies.BoneKnife?.48f:swingItem<0?.58f:swingItem==Supplies.Flashlight?.34f:.74f;
+            float duration=swingItem==Supplies.Hatchet?.70f:Supplies.Knife(swingItem)?.48f:swingItem<0?.58f:swingItem==Supplies.Flashlight?.34f:.74f;
             meleeAt=Time.time+duration;
             impactAt=Time.time+duration*HeldContactPhase(swingItem);
             if(melee) stamina-=7;
+            if(Supplies.Knife(swingItem))Sound("swish",.49f);
             BeginHeldSwing(duration);
         }
         void ResolveHeldImpact(float now)
@@ -275,26 +275,48 @@ namespace Sector17
             if(swingItem!=HeldSupply || Frozen){ResetStrike();return;}
             if(now<impactAt) return;
             impactAt=-1;
-            if(swingItem==Supplies.Stove){if(!noclipActive)PlaceStove();return;}
-            if(swingItem>=0 && swingItem!=Supplies.Hatchet && swingItem!=Supplies.BoneKnife)
+            if(Supplies.Placeable(swingItem)){
+                if(!noclipActive){
+                    if(swingItem==Supplies.Workbench)PlaceWorkbench();
+                    else PlaceHearth(swingItem);
+                }
+                return;
+            }
+            if(swingItem==Supplies.Stone && pendingFire!=null){StrikeFlint(Input.GetMouseButton(0)||Input.GetMouseButton(1),Random.value);return;}
+            if(swingItem>=0 && swingItem!=Supplies.Hatchet && !Supplies.Knife(swingItem))
             {
                 if(UsableInPack(swingItem) || swingItem==Supplies.Flashlight)UseHeldSupply();
                 // Materials / station tools are inspected without consuming stock or assigning melee damage.
                 return;
             }
-            if(StrikeWildlife(swingItem))return;
+            bool knife=Supplies.Knife(swingItem);
+            bool connected=MeleeTrace(out var strike);
+            if(connected && strike.collider.TryGetComponent<WildlifeHitbox>(out var animal)){
+                if(knife)BladeContact(strike);
+                else Spatial("thud",strike.point,.48f,10);
+                float power=knife?KnifePower(swingItem):14+(swingItem==Supplies.Hatchet?10:0);
+                HitWildlife(strike.collider,power+Stat(0)*3,PlayerPosition,knife||swingItem==Supplies.Hatchet);
+                return;
+            }
             if(swingItem==Supplies.Hatchet && !noclipActive && ChopTree()) return;
-            Creature targetCreature = BestCreature(2.35f, .77f);
+            Creature targetCreature=connected?strike.collider.GetComponentInParent<Creature>():null;
+            if(knife){
+                if(!targetCreature || targetCreature.HitPoints<=0 || targetCreature.Minion)return;
+                BladeContact(strike);
+            }
+            else targetCreature=BestCreature(2.35f,.77f);
             if (targetCreature == null) return;
             if(swingItem<0) fistContact=true;
             float contactDamage=12+Stat(0)*3+Level(Perk.Might)*4;
             if(swingItem==Supplies.Hatchet)contactDamage+=8;
-            if(swingItem==Supplies.BoneKnife)contactDamage+=4;
+            if(knife)contactDamage+=KnifePower(swingItem)-12;
             targetCreature.HitPoints=Mathf.Max(0,targetCreature.HitPoints-(rageLeft>0 && targetCreature==rageTarget?2:1)*contactDamage*(1-trauma[2]*.62f));
-            if(swingItem==Supplies.Hatchet)targetCreature.Knockback(pawn.position);
+            if(knife)targetCreature.RetreatUntil=Time.time+1.6f;
+            if(knife || swingItem==Supplies.Hatchet)targetCreature.Knockback(pawn.position);
             if (targetCreature.Code != "096") targetCreature.Stun = Mathf.Max(targetCreature.Stun, .32f);
             if (targetCreature.Code == "049-2") Spatial("patient_hurt"+Random.Range(0,2),targetCreature.Position,.8f,13);
-            Sound("clang", .56f);
+            if(targetCreature.Code!="049-2")Spatial("beast",targetCreature.Position,.48f,14);
+            if(!knife)Sound("thud",.56f);
         }
 
         Creature BestCreature(float range, float aim)
@@ -477,6 +499,11 @@ namespace Sector17
                 case "berries":
                     stamina=Mathf.Min(MaxStamina,stamina+12);
                     if(cardiacAt<0)health=Mathf.Min(MaxHealth,health+3);
+                    break;
+                case "roast":
+                    stamina=Mathf.Min(MaxStamina,stamina+75);
+                    if(cardiacAt<0)health=Mathf.Min(MaxHealth,health+25);
+                    energy=Mathf.Min(MaxEnergy,energy+12);
                     break;
                 case "cooked_meat":
                     stamina=Mathf.Min(MaxStamina,stamina+52);

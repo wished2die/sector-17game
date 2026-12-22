@@ -59,7 +59,7 @@ namespace Sector17
         public Vector3 position;
         public int department;
         public bool workbench;
-        public bool stove;
+        public bool stove, campfire, lit;
         public long cookReadyAt;
         public float yaw;
     }
@@ -206,8 +206,13 @@ namespace Sector17
         internal static int BoneKnife=>Leather+6;
         internal static int Stove=>Leather+7;
         internal static int Backpack=>Leather+8;
+        internal static int StoneKnife=>Leather+9;
+        internal static int Campfire=>Leather+10;
+        internal static int Roast=>Leather+11;
+        internal static bool Knife(int id)=>id==BoneKnife || id==StoneKnife;
+        internal static bool Placeable(int id)=>id==Workbench || id==Stove || id==Campfire;
         internal static bool Unique(int id)=>RangedCatalog.IsWeapon(id)||id==Flashlight||id==Hatchet||
-            id==Workbench||id==BoneKnife||id==Stove||id==Backpack||id==10||id==11;
+            Placeable(id)||Knife(id)||id==Backpack||id==10||id==11;
         internal static readonly string[] Id = RangedCatalog.AppendNames(new string[]
         {
             "kit", "cell", "bandage", "serum", "adrenaline", "food", "scrap", "sample",

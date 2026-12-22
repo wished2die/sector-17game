@@ -84,7 +84,7 @@ namespace Sector17
             Fill(new Rect(85,170,3,434),line);
             for(int i=0;i<19;i++)Fill(new Rect(88,182+i*21,i%3==0?18:8,1),line);
             Label(107,162,200,28,"АНФАС  /  D",small,muted);
-            if(intakePhoto!=null)GUI.DrawTexture(new Rect(148,173,323,445),intakePhoto,ScaleMode.ScaleToFit,true);
+            DrawPackPreview(new Rect(148,173,323,445),true);
             Label(106,601,410,27,"УЧЁТНАЯ СЪЁМКА    •    ОТДЕЛ КОНТРОЛЯ",small,muted);
             Label(589,156,614,41,"Внешность",header);
             Label(590,205,600,28,"Настройки внешности не меняют способности.",small,muted);

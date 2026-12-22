@@ -35,9 +35,10 @@ namespace Sector17
                 Cable(site, new Vector3(edge - 1.68f, height + 5.4f, 1.4f), new Vector3(-edge, height + .6f, 0), 2.26f, .055f, Rubber);
                 for(int s=-1;s<=1;s+=2)
                 {
-                    var post=new Vector3(s*(edge+4.4f),0,front-5);
-                    Pipe(site,post-Vector3.up*.55f,post+Vector3.up*6.86f,.18f,Beam);
-                    Box(site,"Траверса",post+Vector3.up*6.38f,new Vector3(.16f,.14f,2.1f),Metal);
+                    // Keep the starter car and its saved parking position clear of the pole.
+                    var post=new Vector3(s*(edge+4.4f),0,front-(home?2.36f:5f));
+                    Pipe(site,post-Vector3.up*.55f,post+Vector3.up*6.86f,.18f,Beam,true);
+                    Box(site,"Траверса",post+Vector3.up*6.38f,new Vector3(.16f,.14f,2.1f),Metal,true);
                     for(int i=-1;i<=1;i++)
                     {
                         var top=post+new Vector3(0,6.52f,i*.79f);
@@ -58,13 +59,13 @@ namespace Sector17
                 {
                     var vent = new Vector3(-5 + i * 4.26f, 0, depth * .35f);
                     float chimney = 12 + i * 3.2f;
-                    Pipe(site, vent, vent + Vector3.up * chimney, 1.58f, rust);
+                    Pipe(site, vent, vent + Vector3.up * chimney, 1.58f, rust,true);
                     for (int j = 0; j < 2; j++)
                         Facet(site, "По́яс трубы", vent + Vector3.up * (chimney - j * 2.2f - .92f), new Vector3(1.34f,.78f,1.34f), ivory);
                     Facet(site, "Оголовок", vent + Vector3.up * chimney, new Vector3(1.51f,.54f,1.51f), Beam);
                 }
-                Pipe(site, new Vector3(-7,1,front - .51f), new Vector3(-7,5.51f,front - .51f), .5f, rust);
-                Pipe(site, new Vector3(-7,1,front - .51f), new Vector3(-3.48f,1,front - .51f), .48f, rust);
+                Pipe(site, new Vector3(-7,1,front - .51f), new Vector3(-7,5.51f,front - .51f), .5f, rust,true);
+                Pipe(site, new Vector3(-7,1,front - .51f), new Vector3(-3.48f,1,front - .51f), .48f, rust,true);
                 Wheel(site, new Vector3(-4.2f,1,front - .95f), .38f, Amber);
             }
             if (kind == SiteKind.Store)
@@ -83,7 +84,7 @@ namespace Sector17
             for (int side = -1; side <= 1; side += 2)
             {
                 var sidePanel = Group(site, "Вентиляция", new Vector3(side * (edge - 2.13f), 2.25f, front - .39f));
-                Box(sidePanel, "Корпус", Vector3.zero, new Vector3(2.26f, .95f, .23f), Beam);
+                Box(sidePanel, "Корпус", Vector3.zero, new Vector3(2.26f, .95f, .23f), Beam,true);
                 for (int i = -2; i <= 2; i++)
                     Box(sidePanel, "Жалюзи", new Vector3(0, .15f * i, -.14f), new Vector3(2,.091f,.16f), steel)
                         .transform.localRotation = Quaternion.Euler(-33,0,0);
@@ -97,23 +98,26 @@ namespace Sector17
                 for (int i = 0; i < 3; i++)
                 {
                     float x = 4.14f + i * .92f;
-                    Pipe(site, new Vector3(x, .12f, -9.83f), new Vector3(x, .12f, -.06f), .58f, rust);
+                    Pipe(site, new Vector3(x, .12f, -9.83f), new Vector3(x, .12f, -.06f), .58f, rust,true);
                     Wheel(site, new Vector3(x,.53f,-7.12f), .27f, Amber);
                 }
             }
             if (home || kind == SiteKind.Outpost)
             {
-                float z = front - 6.24f;
+                // The first tree is harvested from the south. Keep the fence and its
+                // concrete footing on the building side of the tree and parking bay.
+                float z = front - (home?3.4f:6.24f);
                 for (int side = -1; side <= 1; side += 2)
                 {
                     for (int n = 0; n < 4; n++)
                     {
                         float x = (n * 2.7f + 2.95f) * side;
-                        Pipe(site, new Vector3(x, -.28f, z), new Vector3(x, 2.27f, z), .114f, Metal);
+                        Pipe(site, new Vector3(x, -.28f, z), new Vector3(x, 2.27f, z), .114f, Metal,true);
                         if (n == 0) continue;
                         for (int l = 0; l < 4; l++)
                             Cable(site, new Vector3(x,.69f + .44f * l,z), new Vector3(x - side * 2.7f,.69f + .44f * l,z), .12f,.029f,Beam);
                     }
+                    ZoneWorld.FenceBlocker(site,new Vector3(side*7f,.995f,z),new Vector3(8.21f,2.18f,.12f));
                     var barrier = new Vector3(side * 5.23f,.47f,z + .53f);
                     Box(site, "Бетонный отбойник", barrier, new Vector3(4.64f,.94f,.57f), Concrete, true);
                     WarningBand(site, barrier + new Vector3(0,.15f,-.3f), 4.14f, 14);

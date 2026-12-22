@@ -65,3 +65,12 @@
 ## Домашняя фауна
 
 Дополнительные поведенческие и визуальные референсы: [совместный выпас](https://extension.umn.edu/agriculture/animals-and-livestock/livestock-operations/multi-species-grazing) (University of Minnesota Extension), [социальное поведение свиней](https://www.spca.nz/advice-and-welfare/article/caring-for-pigs), [овцы](https://www.spca.nz/advice-and-welfare/article/caring-for-sheep), [козы](https://www.spca.nz/advice-and-welfare/article/handling-goats-and-goat-behaviour), [курицы](https://nationalzoo.si.edu/animals/chicken), [петух](https://www.allaboutbirds.org/guide/Red_Junglefowl/id). Модели и анимации созданы специально для игры.
+## Охота, костёр и транспорт
+
+Записи под [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Для игры сделаны короткие монофонические миксы, изменены тон, огибающая и слои шума.
+
+- [HaelDB • RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) — взмахи, удар, шорох ткани, дерево, металл и голос существа.
+- [Hazmat Harry • Metal Impact Sounds](https://opengameart.org/content/metal-impact-sounds) — bing1, bong1 и clink2 для скрежета, удара кузова и высекания искр.
+- [qubodup • Dog Sounds](https://opengameart.org/content/dog-sounds) — Dog Bark 2, обработанные сигналы тревоги диких животных.
+- [TenPlus1 • Mobs Animal](https://content.luanti.org/packages/TenPlus1/mobs_animal/) — только звуки курицы, коровы, свиньи и овцы с Freesound, отмеченные CC0 в license.txt комплекта. Модели и текстуры не использованы.
+- Треск углей синтезирован специально для игры.
