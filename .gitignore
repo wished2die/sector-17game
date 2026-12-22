@@ -6,3 +6,8 @@ UserSettings/
 Build/
 *.csproj
 *.sln
+
+# Personal radio recordings belong outside the project.
+DINASTIYA.mp3
+DINASTIYA.ogg
+DINASTIYA.wav

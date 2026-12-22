@@ -129,6 +129,16 @@ namespace Sector17
     internal sealed partial class SectorGame
     {
         SketchDriveCar drivenCar;
+        CarLocalRadio cabinRadio;
+        void ToggleCabinRadio()
+        {
+            if(!cabinRadio){
+                var deck=new GameObject("Личная автомагнитола");
+                deck.transform.SetParent(transform,false);
+                cabinRadio=deck.AddComponent<CarLocalRadio>();
+            }
+            cabinRadio.Toggle(Notice);
+        }
         bool driving=>drivenCar!=null;
         int driveLeaveFrame=-1;
         float driverLook;
@@ -183,6 +193,7 @@ namespace Sector17
 
         void ResetDriving()
         {
+            if(cabinRadio)cabinRadio.StopTrack();
             if(!driving)return;
             var car=drivenCar;
             drivenCar=null;
@@ -228,7 +239,10 @@ namespace Sector17
                 pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sensitivity,-41,32);
             }
             bool brake=Input.GetKey(KeyCode.Space);
-            if(Input.GetKeyDown(KeyCode.U))
+            bool tune=Input.GetKeyDown(KeyCode.U);
+            if(tune && (Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift))){
+                if(!drivenCar.Wrecked)ToggleCabinRadio();
+            }else if(tune)
             {
                 drivenCar.Radio=(drivenCar.Radio+1)%RadioRanges.Length;
                 RememberVehicle(drivenCar);
@@ -328,6 +342,7 @@ namespace Sector17
             Bodywork.Add(art,car,new BodyContact{point=local,side=side,dent=dent,force=Mathf.Clamp01(speed/17)});
             Sound(dent?"car-crush":"car-scrape",Mathf.Clamp(.36f+speed*.04f,.4f,.95f));
             if(car.Wrecked){
+                if(cabinRadio)cabinRadio.StopTrack();
                 car.Speed=0;
                 foreach(var use in car.GetComponentsInChildren<Interaction>())if(use.Kind==ActionKind.Vehicle)use.Label="Машина разбита";
                 Notice("Машина разбита · [E] выйти и найти другую");
@@ -407,7 +422,8 @@ namespace Sector17
                 }
             }
             if(car.Wrecked)return "МАШИНА РАЗБИТА   ·   [E] ВЫЙТИ";
-            return Mathf.RoundToInt(Mathf.Abs(car.Speed)*3.6f)+" КМ/Ч   ·   КУЗОВ "+Mathf.RoundToInt((1-car.Damage)*100)+"%   ·   [U] РАДИО "+radio+"   ·   [ПРОБЕЛ] ТОРМОЗ   [E] ВЫХОД";
+            return Mathf.RoundToInt(Mathf.Abs(car.Speed)*3.6f)+" КМ/Ч   ·   КУЗОВ "+Mathf.RoundToInt((1-car.Damage)*100)+"%   ·   [U] РАДИО "+radio+"   ·   [SHIFT+U] "+
+                (cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Playing?"ДИНАСТИЯ":cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Loading?"ЗАГРУЗКА":"МУЗЫКА")+"   ·   [ПРОБЕЛ] ТОРМОЗ   [E] ВЫХОД";
         }
     }
 }

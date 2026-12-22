@@ -34,6 +34,7 @@ namespace Sector17
                 throw new InvalidOperationException("Windows build: " + report.summary.result);
             File.Copy("CREDITS.md",Path.Combine(output,"CREDITS.md"),true);
             File.Copy("README.md",Path.Combine(output,"README.md"),true);
+            File.Copy("Tools/Sector17-DX12.cmd",Path.Combine(output,"Sector17-DX12.cmd"),true);
             Debug.Log("Sector 17: " + Path.Combine(output,"Sector17.exe"));
         }
 

@@ -12,6 +12,7 @@ namespace Sector17
         internal int ReflectedPixels { get; private set; }
         internal bool UseRays;
         internal bool CanTrace => trace!=null;
+        internal bool HasRayScene => world!=null;
         internal bool RayFrameVerified { get; private set; }
         Camera view;
         Material trace;
