@@ -18,8 +18,8 @@ namespace Sector17
             PlayerSettings.bundleVersion = "0.3.0";
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64,false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64,new[] {
-                UnityEngine.Rendering.GraphicsDeviceType.Direct3D12,
-                UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 });
+                UnityEngine.Rendering.GraphicsDeviceType.Direct3D11,
+                UnityEngine.Rendering.GraphicsDeviceType.Direct3D12 });
             PlayerSettings.SplashScreen.show = false;
             SetBadge();
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
