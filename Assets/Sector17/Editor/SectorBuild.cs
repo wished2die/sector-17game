@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.IO.Compression;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -36,7 +37,66 @@ namespace Sector17
             File.Copy("README.md",Path.Combine(output,"README.md"),true);
             File.Copy("Tools/Sector17-DX12.cmd",Path.Combine(output,"Sector17-DX12.cmd"),true);
             File.Copy("DiscordApplicationId.txt",Path.Combine(output,"DiscordApplicationId.txt"),true);
+            BuildDx12Launcher(output);
+            PackageWindows(output);
             Debug.Log("Sector 17: " + Path.Combine(output,"Sector17.exe"));
+        }
+
+        // Use the compiler already shipped with supported Windows 10/11 x64 machines.
+        // End users need only the ordinary built-in .NET Framework runtime, not an SDK.
+        static void BuildDx12Launcher(string output)
+        {
+            string windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            string csc=Path.Combine(windows,@"Microsoft.NET\Framework64\v4.0.30319\csc.exe");
+            if(!File.Exists(csc))throw new FileNotFoundException("Windows x64 .NET Framework compiler is required to build the DX12 launcher.",csc);
+            string path=Path.GetFullPath(Path.Combine(output,"Sector17-DX12.exe"));
+            string source=Path.GetFullPath("Tools/Sector17Dx12Launcher.cs");
+            string icon=Path.Combine(Path.GetTempPath(),"Sector17-"+Guid.NewGuid().ToString("N")+".ico");
+            try {
+                WriteLauncherIcon(icon);
+                var info=new System.Diagnostics.ProcessStartInfo(csc,
+                    "/nologo /target:winexe /platform:anycpu /optimize+ /utf8output /reference:System.Windows.Forms.dll /win32icon:\""+icon+"\" /out:\""+path+"\" \""+source+"\"") {
+                    UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true
+                };
+                using(var p=System.Diagnostics.Process.Start(info)){
+                    string log=p.StandardOutput.ReadToEnd();p.WaitForExit();
+                    if(p.ExitCode!=0||!File.Exists(path))throw new InvalidOperationException("DX12 launcher build failed: "+log);
+                }
+            }finally{if(File.Exists(icon))File.Delete(icon);}
+        }
+
+        static void WriteLauncherIcon(string path)
+        {
+            const int size=256;
+            var src=new Texture2D(2,2,TextureFormat.RGBA32,false);
+            var dst=new Texture2D(size,size,TextureFormat.RGBA32,false);
+            try {
+                if(!src.LoadImage(File.ReadAllBytes("Assets/Sector17/Badge.png")))throw new InvalidDataException("Game badge could not be decoded");
+                var pixels=src.GetPixels32();var output=new Color32[size*size];
+                for(int y=0;y<size;y++)for(int x=0;x<size;x++)output[y*size+x]=pixels[(y*src.height/size)*src.width+x*src.width/size];
+                dst.SetPixels32(output);dst.Apply();var png=dst.EncodeToPNG();
+                using(var w=new BinaryWriter(File.Create(path))){
+                    w.Write((ushort)0);w.Write((ushort)1);w.Write((ushort)1);
+                    w.Write(0);w.Write((ushort)1);w.Write((ushort)32);w.Write(png.Length);w.Write(22);w.Write(png);
+                }
+            }finally{UnityEngine.Object.DestroyImmediate(src);UnityEngine.Object.DestroyImmediate(dst);}
+        }
+
+        static void PackageWindows(string output)
+        {
+            var root=Path.GetFullPath(output).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar);
+            var zip=Path.Combine(root,"Sector17-Windows-x64.zip");var tmp=zip+"."+Guid.NewGuid().ToString("N")+".tmp";
+            try {
+                using(var file=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write))
+                using(var archive=new ZipArchive(file,ZipArchiveMode.Create)){
+                    void Add(string path){var entry=archive.CreateEntry(path.Substring(root.Length+1).Replace('\\','/'),System.IO.Compression.CompressionLevel.Optimal);
+                        using(var source=File.OpenRead(path))using(var dest=entry.Open())source.CopyTo(dest);}
+                    foreach(var name in new[]{"Sector17.exe","Sector17-DX12.exe","Sector17-DX12.cmd","UnityPlayer.dll","UnityCrashHandler64.exe","README.md","CREDITS.md","DiscordApplicationId.txt"})Add(Path.Combine(root,name));
+                    foreach(var name in new[]{"Sector17_Data","MonoBleedingEdge","D3D12"})foreach(var path in Directory.GetFiles(Path.Combine(root,name),"*",SearchOption.AllDirectories))Add(path);
+                }
+                if(File.Exists(zip))File.Replace(tmp,zip,null);else File.Move(tmp,zip);
+                Debug.Log("Sector 17 Windows package: "+zip);
+            }finally{if(File.Exists(tmp))File.Delete(tmp);}
         }
 
         static void SetBadge()
