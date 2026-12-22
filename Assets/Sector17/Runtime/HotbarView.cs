@@ -124,8 +124,9 @@ namespace Sector17
                 int id=StockedBeltItem(i);
                 if(id>=0 && packIcons!=null && packIcons[id]!=null)
                 {
-                    DrawIcon(packIcons[id],r.center+new Vector2(0,-1),38,Color.white);
-                    PackText(new Rect(r.x+1,r.yMax-17,r.width-5,14),"×"+state.pack[id],packAmount);
+                    bool stack=CanStackOnGround(id);
+                    DrawIcon(packIcons[id],r.center+new Vector2(0,-1),stack?38:48,Color.white);
+                    if(stack)PackText(new Rect(r.x+1,r.yMax-17,r.width-5,14),"×"+state.pack[id],packAmount);
                 }
                 PackText(new Rect(r.x+4,r.y+2,14,13),(i+1).ToString(),packTiny,active?UiWhite:PackHotbarMuted);
             }

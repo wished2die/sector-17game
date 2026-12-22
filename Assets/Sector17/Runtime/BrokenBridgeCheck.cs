@@ -65,7 +65,7 @@ namespace Sector17
             {
                 ViewBrokenBridge(broken[0],26,10);
                 yield return CaptureFrame("sketch-v3-bridge-broken");
-                RunCommand("noclip off");
+                SetNoclip(false);
             }
             if(roads.Count>0)
             {
@@ -73,7 +73,7 @@ namespace Sector17
                 monitor.ProbeRiver=monitor.UseRays;
                 yield return CaptureFrame("sketch-v3-bridge-intact");
                 if(monitor.UseRays) Check(monitor.ReflectedPixels>100,"DXR: reflected bridge geometry in river view");
-                RunCommand("noclip off");
+                SetNoclip(false);
             }
 
             var original=broken;
@@ -113,7 +113,7 @@ namespace Sector17
             var pos=aim+normal*side-dir*back;
             world.LoadAround(new Vector3(pos.x,0,pos.y),true);Physics.SyncTransforms();
             ViewV3Scene(pos,aim,.28f,9);
-            RunCommand("noclip on");
+            SetNoclip(true);
             for(int i=0;i<13;i++)StepNoclip(Vector3.up,.025f,false);
             var look=new Vector3(aim.x,SketchRegion.WaterLevel+1.2f,aim.y)-eye.transform.position;
             pitch=-Mathf.Atan2(look.y,new Vector2(look.x,look.z).magnitude)*Mathf.Rad2Deg;

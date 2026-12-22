@@ -200,11 +200,13 @@ namespace Sector17
                 float front=z+o*.155f,x=(l+r)*.5f,dy=b-a,sx=r-l;
                 Box(x,a+.048f,z+o*.166f,sx+.14f,.094f,.25f,Frame);
                 if(!broken||Chance(.72f))Box(x,b-.042f,front,sx,.064f,.062f,Steel);
-                Box(l+.027f,(a+b)*.5f,front,.058f,dy,.066f,Steel);
-                if(!broken)Box(r-.029f,(a+b)*.5f,front,.058f,dy,.066f,Steel);
+                Box(l+.027f,(a+b)*.5f,front,.058f,dy,.066f,Steel,a<3);
+                if(!broken)Box(r-.029f,(a+b)*.5f,front,.058f,dy,.066f,Steel,a<3);
                 int divisions=grid&&sx>1.82f?3:2;
                 if(!broken||Chance(.53f))
-                    for(int j=1;j<divisions;j++)Box(l+sx*j/divisions,(a+b)*.5f,front,.054f,dy,.055f,Steel);
+                    for(int j=1;j<divisions;j++)Box(l+sx*j/divisions,(a+b)*.5f,front,.054f,dy,.055f,Steel,a<3);
+                if(!broken && a<3 && ((int)((x+z)*10)&3)!=0)
+                    Box(x,(a+b)*.5f,front-.016f,sx-.10f,dy-.11f,.026f,Accent,true);
                 if(grid&&!broken)Box(x,a+dy*.57f,front,sx,.054f,.052f,Steel);
                 if(!broken&&Chance(.13f)&&dy>1)Box(l+sx*.24f,(a+b)*.5f,z-o*.023f,sx*.42f,dy-.11f,.027f,Black);
             }

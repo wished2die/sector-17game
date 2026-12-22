@@ -206,16 +206,26 @@ namespace Sector17
                 }
                 if(walk<1.85f||road.Alley)return any;
                 float propD=road.Width*.5f+walk-Mathf.Min(.59f,walk*.23f);
-                for(float t=13.7f+(side>0?0:4.7f);t<len-6.5f;t+=road.Main?15.6f:21.8f){
+                for(float t=11.4f+(side>0?0:4.7f);t<len-6.5f;t+=road.Main?11.8f:15.9f){
                     var p=road.A+f*t+outward*propD;
                     if(!Here(p)||NearCross(p,3.7f)||!InWalk(p,.57f)||!Space(p,2.1f))continue;
                     float r=B(p,61779);
-                    if(road.Main && walk>2.42f && r>.44f)AddTree(p);
+                    if(r<.19f)AddStreetCrates(p,f,r);
+                    else if(road.Main && walk>2.42f && r>.44f)AddTree(p);
                     else if(walk>2.13f && r>.20f)AddBench(p,f,outward);
                     else AddBin(p,f,r);
                     any=true;
                 }
                 return any;
+            }
+
+            void AddStreetCrates(Vector2 p,Vector2 f,float r)
+            {
+                var at=Walk(p);
+                var turn=Face(f)*Quaternion.Euler(0,12+r*63,0);
+                Mesh.Block(at+U*.24f,new Vector3(.64f,.48f,.58f),Wood,turn);
+                Mesh.Block(at+new Vector3(.08f,.52f,-.07f),new Vector3(.46f,.16f,.36f),Rust,turn);
+                Solids.Add(new Bounds(at+U*.30f,new Vector3(.61f,.60f,.61f)));
             }
 
             void AddLamp(Vector2 p,Vector2 inward,Vector2 f,bool major,bool alley)

@@ -116,7 +116,7 @@ namespace Sector17
 
                 OnPad();
                 for(int i=0;i<15;i++)UpdateFootCamera(dt,standing,0,true,run*dt);
-                Open(Panel.Console);RunCommand("noclip on");Open(null);
+                Open(Panel.Console);SetNoclip(true);Open(null);
                 for(int i=0;i<12;i++)StepNoclip(Vector3.forward,dt,true);
                 Check(noclipActive&&sprintCameraOffset.sqrMagnitude<.000001f&&
                     (eye.transform.localPosition-stand).magnitude<.006f,

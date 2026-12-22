@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 namespace Sector17
 {
+    internal sealed class FenceMovementBarrier : MonoBehaviour {}
     internal sealed partial class ZoneWorld
     {
         Material sketchWaterMaterial;
@@ -52,8 +53,12 @@ namespace Sector17
                     for(int side=-1;side<=1;side+=2)
                     {
                         art.Box(deck,"Стальная балка",new Vector3(side*w*.39f,-.5f,mid),new Vector3(.20f,.52f,max-min),art.Beam);
-                        art.Box(deck,"Поручень",new Vector3(side*(w*.5f-.05f),.88f,mid),new Vector3(.11f,.12f,max-min),art.Metal);
-                        int n=Mathf.Max(1,Mathf.CeilToInt((max-min)/4));for(int i=0;i<=n;i++)art.Box(deck,"Стойка ограждения",new Vector3(side*(w*.5f-.05f),.41f,Mathf.Lerp(min,max,(float)i/n)),new Vector3(.09f,.91f,.09f),art.Metal);
+                        float x=side*(w*.5f-.05f);
+                        art.Box(deck,"Поручень",new Vector3(x,.88f,mid),new Vector3(.11f,.12f,max-min),art.Metal,true);
+                        int n=Mathf.Max(1,Mathf.CeilToInt((max-min)/4));
+                        for(int i=0;i<=n;i++)
+                            art.Box(deck,"Стойка ограждения",new Vector3(x,.41f,Mathf.Lerp(min,max,(float)i/n)),new Vector3(.09f,.91f,.09f),art.Metal,true);
+                        FenceBlocker(deck,new Vector3(x,.47f,mid),new Vector3(.09f,.94f,max-min));
                     }
                     if(!c.rail)for(float z=min+2.8f;z<max-1;z+=6)art.Box(deck,"Старая разметка",new Vector3(0,.012f,z),new Vector3(.10f,.018f,1.30f),art.Paint("#ADAA83"));
                 }
@@ -72,6 +77,14 @@ namespace Sector17
                     ramp.transform.localRotation=Quaternion.LookRotation((b-a)*side,Vector3.up);
                 }
             }
+        }
+
+        internal static void FenceBlocker(Transform holder,Vector3 position,Vector3 size)
+        {
+            var barrier=IndustrialArt.Group(holder,"Ограждение · проход",position).gameObject;
+            barrier.layer=8;
+            barrier.AddComponent<BoxCollider>().size=size;
+            barrier.AddComponent<FenceMovementBarrier>();
         }
         Mesh BuildWater(Transform parent,Mesh terrain)
         {

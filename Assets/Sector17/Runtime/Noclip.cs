@@ -4,7 +4,8 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
-        const float NoclipSpeed=40, NoclipBoost=140;
+        float flySpeed=40;
+        Vector3 flightVelocity;
         const float NoclipMinY=-30, NoclipMaxY=210;
         bool noclipActive;
         float noclipOriginalFar;
@@ -20,10 +21,24 @@ namespace Sector17
 
         string NoclipCommand(string[] args)
         {
-            if(args.Length>2 || (args.Length==2 && args[1]!="on" && args[1]!="off" && args[1]!="status"))
-                return "Используйте noclip, noclip on, noclip off или noclip status.";
+            if(args.Length>2 || (args.Length==2 && args[1]!="status"))
+                return "Используйте noclip для переключения или noclip status.";
             if(args.Length==2 && args[1]=="status")return NoclipStatus();
-            bool enable=args.Length==1?!noclipActive:args[1]=="on";
+            return SetNoclip(!noclipActive);
+        }
+
+        string FlySpeedCommand(string[] args)
+        {
+            if(args.Length==2 && float.TryParse(args[1],System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture,out float speed) && speed>=1 && speed<=100)
+                flySpeed=speed;
+            else if(args.Length!=1)
+                return "flyspeed <1–100> — скорость полёта в м/с.";
+            return "Скорость полёта: "+flySpeed.ToString("0.#")+" м/с.";
+        }
+
+        string SetNoclip(bool enable)
+        {
             if(enable && passengerRiding)return "Выход из вагона возможен только на станции [E].";
             if(enable && driving)return "Сначала остановитесь и выйдите из машины [E].";
             if(enable && (!started || Indoor || world==null || panel==Panel.Lost))
@@ -34,6 +49,7 @@ namespace Sector17
                 noclipOriginalFar=eye.farClipPlane;
                 eye.farClipPlane=world.DrawDistance(true);
                 noclipActive=true;
+                flightVelocity=Vector3.zero;ResetFootMotion();
                 controller.enabled=false;
                 vertical=rollClock=dashClock=phaseDelay=0;
                 recoil=Vector3.zero;Running=false;crouched=false;
@@ -52,21 +68,26 @@ namespace Sector17
                     world.LoadAround(land,true);
                     Physics.SyncTransforms();
                 }
-                pawn.position=land;
+                bool fall=grounded && from.y-land.y>2.2f && from.y-land.y<8 &&
+                    (new Vector2(from.x-land.x,from.z-land.z)).sqrMagnitude<.01f &&
+                    !Physics.CheckCapsule(from+Vector3.up*.34f,from+Vector3.up*1.43f,.34f,NoclipGroundMask,QueryTriggerInteraction.Ignore);
+                pawn.position=fall?from:land;
                 ResetNoclip();
+                if(fall)vertical=-2.2f;
                 damageGrace=Time.time+.38f;
             }
             return NoclipStatus();
         }
 
         string NoclipStatus()=>noclipActive
-            ? "Ноуклип: ON · WASD — полёт, Пробел — вверх, Ctrl — вниз, Shift — ускорение.\nnoclip off — безопасно приземлиться."
+            ? "Ноуклип включён · WASD — полёт, Пробел / Ctrl — высота, Shift — ускорение.\nnoclip — приземлиться; flyspeed — скорость."
             : "Ноуклип: OFF · Обычное движение.";
 
         void ResetNoclip()
         {
             if(!noclipActive)return;
             noclipActive=false;
+            flightVelocity=Vector3.zero;ResetFootMotion();
             eye.farClipPlane=noclipOriginalFar;
             controller.height=1.76f;
             controller.center=Vector3.up*.88f;
@@ -78,8 +99,11 @@ namespace Sector17
         void StepNoclip(Vector3 inputLocal,float deltaTime,bool fast)
         {
             if(!noclipActive)return;
-            Vector3 direction=pawn.right*inputLocal.x + Vector3.up*inputLocal.y + pawn.forward*inputLocal.z;
-            Vector3 next=pawn.position+Vector3.ClampMagnitude(direction,1)*(fast?NoclipBoost:NoclipSpeed)*deltaTime;
+            Vector3 nose=verifying?pawn.forward:Vector3.Slerp(pawn.forward,eye.transform.forward,.38f);
+            Vector3 direction=pawn.right*inputLocal.x + Vector3.up*inputLocal.y + nose*inputLocal.z;
+            var desired=Vector3.ClampMagnitude(direction,1)*(fast?Mathf.Min(140,flySpeed*3.5f):flySpeed);
+            flightVelocity=Vector3.Lerp(flightVelocity,desired,1-Mathf.Exp(-8*deltaTime));
+            Vector3 next=pawn.position+flightVelocity*deltaTime;
             next.y=Mathf.Clamp(next.y,NoclipMinY,world.WorldLayoutVersion>=1?805:world.TerrainVersion>=3?540:world.TerrainVersion>=2?430:NoclipMaxY);
             pawn.position=next;
             eye.transform.localPosition=Vector3.Lerp(eye.transform.localPosition,Vector3.up*1.58f,deltaTime*12);

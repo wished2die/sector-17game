@@ -31,8 +31,9 @@ namespace Sector17
             int have=Math.Max(state.pack[id],0);
             if(have==0){
                 int types=0;
-                for(int i=0;i<state.pack.Length && i<Supplies.Id.Length;i++)if(state.pack[i]>0)types++;
-                if(types-released>=Rows*PackColumns+BeltCount)return 0;
+                for(int i=0;i<state.pack.Length && i<Supplies.Id.Length;i++)
+                    if(state.pack[i]>0 && !(BackpackEquipped && i==Supplies.Backpack))types++;
+                if(types-released>=BagCapacity+BeltCount)return 0;
             }
             return Math.Max(0,RangedCatalog.CarriedLimit(id)-have);
         }

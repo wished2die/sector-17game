@@ -129,6 +129,7 @@ namespace Sector17
             Vector3 axis=direction.normalized;
             var r=new DroppedItemRecord{id=Guid.NewGuid().ToString("N"),area=area,item=LooseArrowAmmo,count=1,
                 position=at,stuckArrow=true,arrowForward=axis,arrowBolt=bolt,arrowMobile=npc || corpse ||
+                    (collider && collider.GetComponent<WildlifeHitbox>()) ||
                     (anchor && (anchor.GetComponentInParent<SketchDriveCar>() || anchor.GetComponentInParent<SketchRailTraffic>()))};
             if(anchor)BindArrow(r,anchor);
             state.droppedItems.Add(r);

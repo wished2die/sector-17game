@@ -33,6 +33,7 @@ namespace Sector17
             "Стрелы","Гвозди","Гарпуны","Дротики","Тяжёлые заряды","Топливные ячейки"};
 
         static readonly RangedItem[] Weapons=Build();
+        internal static int WeaponEnd=>FirstWeapon+Weapons.Length;
         internal static IReadOnlyList<RangedItem> All=>Weapons;
 
         // Only game HP, cadence, broad sway categories and resource balance; not measurements of real objects.
@@ -97,14 +98,18 @@ namespace Sector17
             RangedAmmo.Arrow=>56,RangedAmmo.Nail=>130,RangedAmmo.Harpoon=>22,RangedAmmo.Dart=>64,RangedAmmo.Charge=>12,
             RangedAmmo.Fuel=>125,_=>int.MaxValue
         };
-        internal static int CarriedLimit(int item)=>IsWeapon(item)?1:AmmoCapacity(item);
+        internal static int CarriedLimit(int item)=>IsWeapon(item)||(item>=WeaponEnd&&Supplies.Unique(item))?1:AmmoCapacity(item);
         internal static string[] AppendNames(string[] legacy,bool codes)
         {
             int n=legacy.Length;
-            var all=new string[n+AmmoTypes+Weapons.Length];
+            string[] survival=codes
+                ? new[]{"leather","bone","raw_meat","cooked_meat","trophy_head","berries","bone_knife","stove","backpack"}
+                : new[]{"Кожа","Кость","Сырое мясо","Жареное мясо","Трофейная голова","Ягоды","Костяной нож","Полевая печка","Простой рюкзак"};
+            var all=new string[n+AmmoTypes+Weapons.Length+survival.Length];
             Array.Copy(legacy,all,n);
             Array.Copy(codes?AmmoCodes:AmmoNames,0,all,n,AmmoTypes);
             for(int i=0;i<Weapons.Length;i++)all[n+AmmoTypes+i]=codes?Weapons[i].Code:Weapons[i].Label;
+            Array.Copy(survival,0,all,n+AmmoTypes+Weapons.Length,survival.Length);
             return all;
         }
         internal static void EnsureStorage(ExpeditionSave state)

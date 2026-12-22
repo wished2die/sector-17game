@@ -10,7 +10,7 @@ namespace Sector17
         const string ConsoleFieldName="mobCommand";
         const int ConsoleFieldLimit=64;
         static readonly string[] ConsoleVerbs={
-            "summon","despawn","creative","noclip","help","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
+            "summon","despawn","creative","noclip","flyspeed","help","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
             "саммон","призвать","убрать","креатив","ноуклип","погода","спавн","мобы","арсенал","помощь","справка"
         };
         static readonly string[] ConsoleToggles={"on","off","status"};
@@ -39,7 +39,7 @@ namespace Sector17
         }
         static bool ConsoleSummonWord(string word)=>word=="summon"||(word=="саммон"||word=="самон")||word=="призвать";
         static bool ConsoleSpawnWord(string word)=>word=="spawn"||word=="спавн";
-        static bool ConsoleToggleWord(string word)=>word=="creative"||word=="креатив"||word=="noclip"||word=="ноуклип";
+        static bool ConsoleToggleWord(string word)=>word=="creative"||word=="креатив";
         static bool ConsoleWeatherWord(string word)=>word=="weather"||word=="погода";
 
         // This is the same KeyDown route called by DrawConsole before the text edit control.
@@ -112,6 +112,7 @@ namespace Sector17
                     else if(ConsoleSpawnWord(verb))Bilingual(SummonEnglish,SummonRussian,ru);
                     else if(verb=="despawn"||verb=="убрать")Bilingual(DespawnEnglish,DespawnRussian,ru);
                     else if(ConsoleToggleWord(verb))OfferAll(ConsoleToggles);
+                    else if(verb=="flyspeed")OfferAll(new[]{"15","40","70","100"});
                     else if(ConsoleWeatherWord(verb))Bilingual(WeatherEnglish,WeatherRussian,ru);
                     else if(verb=="give")OfferAll(Supplies.Id);
                     else if(verb=="arsenal"||verb=="арсенал")OfferAll(ArsenalGroups);

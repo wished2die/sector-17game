@@ -162,7 +162,7 @@ namespace Sector17
         }
         void BulletMark(RangedItem w,RaycastHit hit,bool sound)
         {
-            if(hit.distance>70||hit.normal.sqrMagnitude<.5f||hit.collider.isTrigger)return;
+            if(hit.distance>Mathf.Min(w.Range,135)||hit.normal.sqrMagnitude<.5f||hit.collider.isTrigger)return;
             var target=hit.collider.transform;
             var renderer=target.GetComponent<Renderer>();
             Material m=renderer?renderer.sharedMaterial:null;
@@ -179,7 +179,7 @@ namespace Sector17
             scar.Contact=target.InverseTransformPoint(hit.point+hit.normal*.004f);
             var tilt=Quaternion.FromToRotation(Vector3.forward,hit.normal)*Quaternion.AngleAxis(nextScar*137.51f,Vector3.forward);
             scar.Basis=Quaternion.Inverse(target.rotation)*tilt;
-            scar.Size=(w.Pellets>1?.029f:w.Family==RangedFamily.Sniper?.068f:
+            scar.Size=(w.Pellets>1?.043f:w.Family==RangedFamily.Sniper?.068f:
                 w.Family==RangedFamily.Nail?.021f:.045f)*(.95f+.13f*Mathf.Cos(nextScar*4.9f));
             scar.Time=38;scar.Body.gameObject.SetActive(true);
             UpdateMark(ref scar,0);

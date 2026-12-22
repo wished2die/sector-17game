@@ -170,6 +170,7 @@ namespace Sector17
                 case Panel.Lost: LostScreen(); break;
                 case Panel.Security: SecurityScreen(); break;
                 case Panel.Journal: JournalScreen(); break;
+                case Panel.Newspaper: NewspaperScreen(); break;
                 case Panel.Keypad: KeypadScreen(); break;
                 case Panel.Debrief: DebriefScreen(); break;
                 case Panel.Map: MapScreen(); break;
@@ -304,6 +305,7 @@ namespace Sector17
 
         void SettingsScreen()
         {
+            if(worldDetailSettings){WorldDetailSettings();return;}
             Frame("Настройки", "ВИЗОР И УПРАВЛЕНИЕ");
             Label(122, 175, 300, 32, "Чувствительность мыши");
             sensitivity = GUI.HorizontalSlider(new Rect(426, 184, 487, 24), sensitivity, .45f, 5);
@@ -330,6 +332,7 @@ namespace Sector17
             }
             else Label(426,413,620,32,"Обычные тени  ·  DXR недоступна",small);
             DrawDisplayModeControls();
+            if(Button(825,567,271,48,"Дальность прорисовки"))worldDetailSettings=true;
             if (Button(120, 567, 212, 48, "Готово", true))
                 SaveSettings();
         }

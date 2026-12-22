@@ -118,14 +118,28 @@ namespace Sector17
         {
             if(b-a<.08f)return;
             float x=s*(edge-.10f),mid=(a+b)*.5f;
+            ZoneWorld.FenceBlocker(slice,V(x,.47f,mid),V(.098f,.94f,b-a));
             Box(x,.90f,mid,.096f,.095f,b-a+.023f,good?Iron:Oxide);
-            if(good && w>6.1f)Box(x,.48f,mid,.067f,.060f,b-a,Iron);
+            SteelContact(V(x,.90f,mid),V(.096f,.095f,b-a+.023f));
+            if(good && w>6.1f)
+            {
+                Box(x,.48f,mid,.067f,.060f,b-a,Iron);
+                SteelContact(V(x,.48f,mid),V(.067f,.060f,b-a));
+            }
             int n=Mathf.Max(1,Mathf.CeilToInt((b-a)/2.45f));
             for(int j=0;j<n;j++){
                 float z=Mathf.Lerp(a,b,(j+.16f)/n);
                 Box(x,.46f,z,.095f,.93f,.097f,Iron);
+                SteelContact(V(x,.46f,z),V(.095f,.93f,.097f));
                 Box(x,.036f,z,.23f,.082f,.23f,Dark);
             }
+        }
+
+        void SteelContact(Vector3 center,Vector3 size)
+        {
+            var contact=IndustrialArt.Group(slice,"Коллизия балки",center).gameObject;
+            contact.layer=8;
+            contact.AddComponent<BoxCollider>().size=size;
         }
 
         void Rail()

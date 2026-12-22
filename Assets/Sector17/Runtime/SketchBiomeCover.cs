@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -8,18 +9,34 @@ namespace Sector17
     {
 
 
-        // Evenly jittered 6 m grid remains walkable; local forest weights smoothly fill in the canopy.
-        // Nonforest patches, dry rocky ridges, roads, rail, water, and built sites always keep clearings.
-        void AddSketchCanopy(Transform holder,Vector3 origin,Vector2Int coordinate,bool site)
+        readonly struct CanopyTree
         {
+            internal readonly Vector2 Position;
+            internal readonly float Size,Yaw;
+            internal readonly int Variant;
+            internal readonly string Key;
+            internal CanopyTree(Vector2 p,float size,float yaw,int variant,string key)
+            {Position=p;Size=size;Yaw=yaw;Variant=variant;Key=key;}
+        }
+
+        readonly Dictionary<Vector2Int,List<CanopyTree>> canopyPlans=new();
+        readonly Dictionary<Vector2Int,MeshFilter> distantCanopy=new();
+        readonly List<Vector2Int> expiredCanopy=new();
+        Vector2Int canopyOrigin=new(int.MinValue,int.MinValue);
+
+        List<CanopyTree> CanopyPlan(Vector2Int coordinate,bool site)
+        {
+            if(canopyPlans.TryGetValue(coordinate,out var plan))return plan;
+            if(canopyPlans.Count>=460)canopyPlans.Clear();
+            plan=new List<CanopyTree>(30);
+            var origin=new Vector2(coordinate.x*Size,coordinate.y*Size);
             const int rows=8, hardTrees=47;
             float spacing=Size/(float)rows;
-            int placed=0;
             for(int j=0;j<rows;j++)for(int i=0;i<rows;i++){
                 int k=i+j*rows,ix=coordinate.x*rows+i,iz=coordinate.y*rows+j;
                 float Roll(int salt)=>(WorldLayout.Hash(seed,ix,iz,salt)&0x00ffffffu)/16777216f;
                 float x=(i+.34f+Roll(2357)*.32f)*spacing,z=(j+.34f+Roll(2358)*.32f)*spacing;
-                float px=origin.x+x,pz=origin.z+z;
+                float px=origin.x+x,pz=origin.y+z;
                 var p=new Vector2(px,pz);var b=Sketch.BiomeWeights(p);
                 float fringe=Noise(px,pz,.018f,322);
                 float forest=Sketch.Forest(p);
@@ -30,7 +47,7 @@ namespace Sector17
                 // Slope only reduces spread. Reject empty cells before four height
                 // evaluations, preserving the original occupied cells and tree IDs.
                 float chance=Roll(2367);
-                if(placed>=hardTrees || chance>spread || ExcludeSketch(px,pz,2.85f))continue;
+                if(plan.Count>=hardTrees || chance>spread || ExcludeSketch(px,pz,2.85f))continue;
                 if(site && (Mathf.Abs(x-24)<13 && Mathf.Abs(z-24)<12))continue;
                 float grade=Mathf.Max(Mathf.Abs(Height(px+1.5f,pz)-Height(px-1.5f,pz)),Mathf.Abs(Height(px,pz+1.5f)-Height(px,pz-1.5f)))/3f;
                 if(chance>spread*(1-Mathf.SmoothStep(0,.92f,(grade-.38f)/.72f)))continue;
@@ -41,14 +58,23 @@ namespace Sector17
                 float grown=Roll(2373);
                 float scale=Mathf.Lerp(.67f,1.33f,grown)*(.88f+.22f*b.x);
                 if(b.x>.68f && grown>.84f)scale+=.16f+.33f*Roll(2375);
-                var pos=new Vector3(x,Ground(px,pz),z);
                 string key=TreeKey(coordinate,"canopy-v2",k);
-                forageObstacles.Add(new Vector2(x,z));
-                if(game.Harvested(key))continue;
-                var tree=art.Woodland(holder,pos,scale,Roll(2376)*360f,variant,true);
-                tree.GetComponent<FellableTree>().Key=key;
-                art.CanopyDistance(tree,variant);
-                placed++;
+                if(!game.Harvested(key))plan.Add(new CanopyTree(p,scale,Roll(2376)*360f,variant,key));
+            }
+            return canopyPlans[coordinate]=plan;
+        }
+
+        void AddSketchCanopy(Transform holder,Vector3 origin,Vector2Int coordinate,bool site)
+        {
+            foreach(var entry in CanopyPlan(coordinate,site))
+            {
+                var p=entry.Position;
+                forageObstacles.Add(new Vector2(p.x-origin.x,p.y-origin.z));
+                if(game.Harvested(entry.Key))continue;
+                var tree=art.Woodland(holder,new Vector3(p.x-origin.x,Ground(p.x,p.y)-.055f,p.y-origin.z),
+                    entry.Size,entry.Yaw,entry.Variant,true);
+                tree.GetComponent<FellableTree>().Key=entry.Key;
+                art.CanopyDistance(tree,entry.Variant);
             }
             // Large slope rocks are rare, deterministic obstacles; never in a travel corridor.
             for(int i=0;i<5;i++){
@@ -63,10 +89,87 @@ namespace Sector17
                 forageObstacles.Add(new Vector2(x,z));
             }
         }
+
+        void StreamDistantCanopy(Vector2Int cell,int radius)
+        {
+            if(TerrainVersion<2)return;
+            if(canopyOrigin!=cell)
+            {
+                canopyOrigin=cell;
+                expiredCanopy.Clear();
+                foreach(var pair in distantCanopy)
+                {
+                    if(CanopyRing(cell,pair.Key)>radius+1){expiredCanopy.Add(pair.Key);continue;}
+                    if(pair.Value)pair.Value.gameObject.SetActive(!chunks.ContainsKey(pair.Key)&&CanopyRing(cell,pair.Key)<=radius);
+                }
+                foreach(var key in expiredCanopy)RemoveDistantCanopy(key);
+            }
+            for(int ring=1;ring<=radius;ring++)
+            for(int z=-ring;z<=ring;z++)
+            for(int x=-ring;x<=ring;x++)
+            {
+                if(Mathf.Max(Mathf.Abs(x),Mathf.Abs(z))!=ring)continue;
+                var key=cell+new Vector2Int(x,z);
+                if(chunks.ContainsKey(key))continue;
+                if(distantCanopy.TryGetValue(key,out var existing))
+                {
+                    if(existing && !existing.gameObject.activeSelf)existing.gameObject.SetActive(true);
+                    continue;
+                }
+                var plan=CanopyPlan(key,key==Vector2Int.zero||SketchSite(key.x,key.y)!=SiteKind.None);
+                if(plan.Count==0){distantCanopy.Add(key,null);return;}
+                var silhouettes=new DetailMesh();
+                foreach(var tree in plan)
+                {
+                    if(game.Harvested(tree.Key))continue;
+                    var p=new Vector3(tree.Position.x,Ground(tree.Position.x,tree.Position.y)-.08f,tree.Position.y);
+                    IndustrialArt.AddCanopySilhouette(silhouettes,p,tree.Size,tree.Yaw,tree.Variant);
+                }
+                var node=IndustrialArt.Group(root,"Лес · дальние кроны",Vector3.zero).gameObject;
+                var mesh=node.AddComponent<MeshFilter>();
+                mesh.sharedMesh=silhouettes.Finish("Лес · общий силуэт");
+                var renderer=node.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial=art.Boughs;
+                renderer.shadowCastingMode=ShadowCastingMode.Off;
+                renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
+                distantCanopy.Add(key,mesh);
+                return;
+            }
+        }
+
+        static int CanopyRing(Vector2Int a,Vector2Int b)=>Mathf.Max(Mathf.Abs(a.x-b.x),Mathf.Abs(a.y-b.y));
+
+        void RemoveDistantCanopy(Vector2Int key)
+        {
+            if(!distantCanopy.TryGetValue(key,out var filter))return;
+            if(filter)
+            {
+                filter.gameObject.SetActive(false);
+                Object.Destroy(filter.sharedMesh);
+                Object.Destroy(filter.gameObject);
+            }
+            distantCanopy.Remove(key);
+        }
     }
 
     internal sealed partial class IndustrialArt
     {
+        internal static void AddCanopySilhouette(DetailMesh mesh,Vector3 p,float scale,float yaw,int variant)
+        {
+            bool conifer=variant<4||variant==PineTree||variant==Larch;
+            float height=(conifer?9.8f:8.6f)*scale;
+            Color leaf=variant==Larch?new Color(.69f,.482f,.126f):conifer?new Color(.176f,.348f,.261f):
+                variant==Oak?new Color(.295f,.394f,.109f):new Color(.344f,.442f,.212f);
+            var lean=Quaternion.Euler(0,yaw,0)*new Vector3(.35f,0,.13f)*scale;
+            mesh.Stem(p,p+Vector3.up*height+lean,.22f*scale,.035f*scale,TreeBark(variant),5);
+            for(int i=0;i<3;i++)
+            {
+                float t=.38f+.17f*i;
+                var center=p+Vector3.up*(t*height)+lean*t;
+                mesh.Stem(center,center+Vector3.up*(height*.31f),scale*(1.85f-i*.39f),
+                    conifer?.08f*scale:.58f*scale,leaf*(.85f+i*.11f),6);
+            }
+        }
         readonly Mesh[] canopyProxies=new Mesh[TreeVariants];
         // Six/eight-sided crown proxies hold silhouette at distance without paying for each needle spray.
         internal void CanopyDistance(GameObject stem,int variant){

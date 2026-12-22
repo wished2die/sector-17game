@@ -486,6 +486,7 @@ namespace Sector17
             yield return VerifyRecoverableArrows();
             yield return VerifyWildCountry();
             yield return VerifyWildlife();
+            yield return VerifyFieldUpdate();
             yield return VerifyWorldSlots();
             yield return VerifyBorderlessMode();
             Application.logMessageReceived -= CountCheckErrors;

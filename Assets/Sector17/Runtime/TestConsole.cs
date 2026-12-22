@@ -22,6 +22,11 @@ namespace Sector17
             Label(695,144,482,26,"[Tab] Дополнить  ·  [Enter] Выполнить  ·  [F1 / Ё / Esc] Закрыть",small,Signal);
             Label(120,180,1020,145,consoleResult,body);
             var e=Event.current;
+            if(e.type==EventType.KeyDown && HandleConsoleEscape(e.keyCode==KeyCode.Escape))
+            {
+                e.Use();
+                return;
+            }
             if(!ConsumeConsoleToggleEvent(e) && e.type==EventType.KeyDown)
             {
                 var editor=FocusedConsoleEditor();
@@ -95,7 +100,7 @@ namespace Sector17
         string RunCommand(string line)
         {
             var args = line.ToLowerInvariant().Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries);
-            const string help = "spawn <номер> [количество] — вызвать от 1 до 20 существ. Пример: spawn 049-2 3\nmobs — список номеров. despawn — убрать тестовых существ в текущей локации.\ncreative on / off / status — бесплатный крафт и установка приборов.\nnoclip [on / off / status] — полёт сквозь препятствия.\nitems / arsenal — списки предметов. give <код> [1–999] — выдача в креативе.\nsummon car [jeep|pickup] — вызвать машину. despawn cars — убрать тестовые машины.\nweather sun / cloudy / auto — ясно, пасмурно или смена погоды.\nsummon <животное> - вызвать перед собой; summon и пробел, затем Tab для перебора. despawn animals - убрать только тестовых животных.\nwildlife [roe|deer|boar|wolf|fox|hare|sheep|ram|pig|cow|goat|chicken|rooster|hen] - показать животное или место обитания на карте.\nruins [camp|house|farm|shelter|substation|car] — метка ближайших развалин или сломанной машины.";
+            const string help = "spawn <номер> [количество] — вызвать от 1 до 20 существ. Пример: spawn 049-2 3\nmobs — список номеров. despawn — убрать тестовых существ в текущей локации.\ncreative on / off / status — бесплатный крафт и установка приборов.\nnoclip — переключить полёт. flyspeed <1–100> — скорость в м/с.\nitems / arsenal — списки предметов. give <код> [1–999] — выдача в креативе.\nsummon car [jeep|pickup] — вызвать машину. despawn cars — убрать тестовые машины.\nweather sun / cloudy / auto — ясно, пасмурно или смена погоды.\nsummon <животное> - вызвать перед собой; summon и пробел, затем Tab для перебора. despawn animals - убрать только тестовых животных.\nwildlife [roe|deer|boar|wolf|fox|hare|sheep|ram|pig|cow|goat|chicken|rooster|hen] - показать животное или место обитания на карте.\nruins [camp|house|farm|shelter|substation|car] — метка ближайших развалин или сломанной машины.";
             if (args.Length == 0) return help;
             switch (args[0])
             {
@@ -103,6 +108,8 @@ namespace Sector17
                 case "summon": case "саммон": case "призвать": case "самон": return SummonWorldCommand(args);
                 case "creative": case "креатив": return CreativeCommand(args);
                 case "noclip": case "ноуклип": return NoclipCommand(args);
+                case "no": return args.Length==2&&args[1]=="clip"?SetNoclip(!noclipActive):help;
+                case "flyspeed": return FlySpeedCommand(args);
                 case "weather": case "погода":
                     if(args.Length!=2)return "weather sun / cloudy / auto";
                     switch(args[1])

@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace Sector17
 {
-    internal enum ActionKind { Enter, Exit, Door, Camera, Station, Relay, Workbench, Dispatch, Exhibit, Supply, Sample, ArchiveRecord, LowerLevel, Note, Freight, Keypad, Release, Gather, Vehicle, HouseCrate, DungeonEnter, DungeonDoor, TrainDoor, MetroEntrance, MetroSchedule, MetroBoard, MetroExit, DroppedItem, MetroLift }
-    internal enum Panel { Main, Dossier, Pause, Tablet, Archive, Inventory, Talents, Workbench, Settings, Vitals, Lost, Security, Journal, Keypad, Debrief, Map, Console, Intake, Metro, WorldSlots, WorldSlotArchive, RangedWorkbench }
+    internal enum ActionKind { Enter, Exit, Door, Camera, Station, Relay, Workbench, Dispatch, Exhibit, Supply, Sample, ArchiveRecord, LowerLevel, Note, Freight, Keypad, Release, Gather, Vehicle, HouseCrate, DungeonEnter, DungeonDoor, TrainDoor, MetroEntrance, MetroSchedule, MetroBoard, MetroExit, DroppedItem, MetroLift, Stove, Newspaper }
+    internal enum Panel { Main, Dossier, Pause, Tablet, Archive, Inventory, Talents, Workbench, Settings, Vitals, Lost, Security, Journal, Keypad, Debrief, Map, Console, Intake, Metro, WorldSlots, WorldSlotArchive, RangedWorkbench, Newspaper }
 
     internal sealed class Interaction : MonoBehaviour
     {
@@ -59,12 +59,16 @@ namespace Sector17
         public Vector3 position;
         public int department;
         public bool workbench;
+        public bool stove;
+        public long cookReadyAt;
         public float yaw;
     }
 
     [Serializable]
     internal sealed class ExpeditionSave
     {
+        public bool backpackEquipped;
+        public List<int> newspapers;
         public int version = 1;
         public int shopVersion; // Absent in older checkpoints: keep their original city and entrance.
         public int worldLayoutVersion; // Zero preserves authored anchor positions and legacy routes.
@@ -193,6 +197,17 @@ namespace Sector17
     internal static class Supplies
     {
         internal const int LegacyCount=12, Flashlight=12, Stone=13, Stick=14, Hatchet=15, Wood=16, Workbench=17;
+        internal static int Leather=>RangedCatalog.WeaponEnd;
+        internal static int Bone=>Leather+1;
+        internal static int RawMeat=>Leather+2;
+        internal static int CookedMeat=>Leather+3;
+        internal static int TrophyHead=>Leather+4;
+        internal static int Berries=>Leather+5;
+        internal static int BoneKnife=>Leather+6;
+        internal static int Stove=>Leather+7;
+        internal static int Backpack=>Leather+8;
+        internal static bool Unique(int id)=>RangedCatalog.IsWeapon(id)||id==Flashlight||id==Hatchet||
+            id==Workbench||id==BoneKnife||id==Stove||id==Backpack||id==10||id==11;
         internal static readonly string[] Id = RangedCatalog.AppendNames(new string[]
         {
             "kit", "cell", "bandage", "serum", "adrenaline", "food", "scrap", "sample",

@@ -45,8 +45,7 @@ namespace Sector17
         internal string DropAreaKey=>!started || world==null || metroRiding?null:Indoor?interior?.ItemDropArea:"";
         bool CanMoveDrops=>!metroRiding && !passengerRiding && !driving && !noclipActive;
 
-        static bool CanStackOnGround(int item)=>!RangedCatalog.IsWeapon(item) &&
-            item!=Supplies.Flashlight && item!=Supplies.Hatchet && item!=Supplies.Workbench && item!=10 && item!=11;
+        static bool CanStackOnGround(int item)=>!Supplies.Unique(item);
         static int DropStackLimit(int item)=>!CanStackOnGround(item)?1:RangedCatalog.AmmoCapacity(item);
 
         static bool ValidDropped(DroppedItemRecord d)=>d!=null && !string.IsNullOrEmpty(d.id) && d.area!=null &&

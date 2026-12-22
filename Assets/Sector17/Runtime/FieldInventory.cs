@@ -12,6 +12,12 @@ namespace Sector17
         int lastQuickCell=-1;
         Vector2 dragOrigin;
         const int PackColumns=6, Rows=3, BeltCount=PackColumns;
+        const int BaseBagSlots=Rows*PackColumns, BackpackSlots=4;
+        bool backpackOpen;
+        bool BackpackEquipped=>state!=null && state.backpackEquipped && state.pack!=null &&
+            state.pack.Length>Supplies.Backpack && state.pack[Supplies.Backpack]>0;
+        int BagCapacity=>BaseBagSlots+(BackpackEquipped?BackpackSlots:0);
+        static readonly Rect GearSlot=new Rect(100,553,56,56);
         // The belt is the bottom row of the inventory, aligned with the gameplay HUD.
         const float BagX=466, BagY=462, Pitch=58, BeltPitch=Pitch, BeltX=BagX, BeltY=BagY+Rows*Pitch, RecipesX=823, RecipesY=449;
 
@@ -23,10 +29,14 @@ namespace Sector17
         }
         static readonly FieldRecipe[] QuickRecipes={new FieldRecipe(2,1,2),new FieldRecipe(1,2,1),
             new FieldRecipe(Supplies.Hatchet,2,1,Supplies.Stone,Supplies.Stick,2),
-            new FieldRecipe(Supplies.Workbench,20,1,Supplies.Wood,6,4)};
+            new FieldRecipe(Supplies.Workbench,20,1,Supplies.Wood,6,4),
+            new FieldRecipe(Supplies.BoneKnife,1,1,Supplies.Bone,Supplies.Stick,1),
+            new FieldRecipe(Supplies.Stove,8,1,6,Supplies.Stone,4),
+            new FieldRecipe(Supplies.Backpack,3,1,Supplies.Leather,Supplies.Stick,2)};
         // These five recipes already exist at the workbench. Here they are reference cards, not free crafting.
-        static readonly int[] RecipeItems={2,1,Supplies.Hatchet,Supplies.Workbench,0,3,4,9,11};
+        static readonly int[] RecipeItems={2,1,Supplies.Hatchet,Supplies.Workbench,Supplies.BoneKnife,Supplies.Stove,Supplies.Backpack,0,3,4,9,11};
         static readonly string[] RecipeNotes={"1 деталь → 2 бинта","2 детали → 1 батарея", "2 камня + 2 палки → топор", "20 древесины + 4 детали",
+            "1 кость + 1 палка → нож","8 деталей + 4 камня","3 кожи + 2 палки",
             "Верстак · 2 бинта и деталь","Верстак · бинт и образец","Верстак · образец и деталь",
             "Верстак · образец и душа","Верстак · 3 детали и образец"};
 
@@ -45,7 +55,7 @@ namespace Sector17
         {
             EnsurePackArt();
             SyncPackSlots();
-            detailId=lastQuickCell=-1;dropKeyHeld=false;CancelPackDrag();
+            detailId=lastQuickCell=-1;dropKeyHeld=false;backpackOpen=false;CancelPackDrag();
         }
 
         // Quantities live in state.pack. The two grids share one placement per stocked item.
@@ -54,7 +64,7 @@ namespace Sector17
         void SyncPackSlots()
         {
             RangedCatalog.EnsureStorage(state);
-            const int capacity=Rows*PackColumns;
+            int capacity=BagCapacity;
             var oldLayout=state.packLayout;
             var oldBelt=state.packBelt;
             if(oldLayout==null || oldLayout.Length!=capacity) System.Array.Resize(ref state.packLayout,capacity);
@@ -72,7 +82,7 @@ namespace Sector17
             {
                 if(encoded<=0 || encoded>items) return false;
                 int id=encoded-1;
-                if(state.pack[id]<=0 || placedSupply[id]) return false;
+                if(state.pack[id]<=0 || placedSupply[id] || (BackpackEquipped && id==Supplies.Backpack)) return false;
                 placedSupply[id]=true; return true;
             }
             for(int i=0;i<BeltCount;i++) if(!Keep(state.packBelt[i])) state.packBelt[i]=0;
@@ -144,11 +154,12 @@ namespace Sector17
             }
             Sound("page",.45f);return true;
         }
-        static bool UsableInPack(int id)=> id>=0 && (id<=5 || id==9 || id==10);
+        static bool UsableInPack(int id)=> id>=0 && (id<=5 || id==9 || id==10 || id==Supplies.Berries || id==Supplies.CookedMeat);
         void DropPackArt()
         {
             if(packOperative!=null) Destroy(packOperative);
             if(packIcons!=null) foreach(var tex in packIcons) if(tex!=null) Destroy(tex);
+            DisposePackPreview();
         }
         void PackFonts()
         {
@@ -170,11 +181,12 @@ namespace Sector17
         }
         static Rect PackRect(bool belt,int i)=>belt
             ? new Rect(BeltX+i*BeltPitch,BeltY,BeltPitch-2,BeltPitch-2)
-            : new Rect(BagX+(i%PackColumns)*Pitch,BagY+(i/PackColumns)*Pitch,Pitch-2,Pitch-2);
-        static Rect RecipeRect(int i)=>new Rect(RecipesX+(i%5)*58,RecipesY+(i/5)*56,56,54);
+            : i<BaseBagSlots?new Rect(BagX+(i%PackColumns)*Pitch,BagY+(i/PackColumns)*Pitch,Pitch-2,Pitch-2)
+            : new Rect(166+(i-BaseBagSlots)*Pitch,553,Pitch-2,Pitch-2);
+        static Rect RecipeRect(int i)=>new Rect(RecipesX+(i%6)*58,RecipesY+(i/6)*56,56,54);
         int HitPack(Vector2 point,bool belt)
         {
-            int max=belt ? BeltCount : Rows*PackColumns;
+            int max=belt?BeltCount:backpackOpen?BagCapacity:BaseBagSlots;
             for(int i=0;i<max;i++) if(PackRect(belt,i).Contains(point)) return i;
             return -1;
         }
@@ -215,6 +227,7 @@ namespace Sector17
         {
             if(uiScale<=0 || !new Rect(-uiPadX/uiScale,-uiPadY/uiScale,Screen.width/uiScale,Screen.height/uiScale).Contains(p))return false;
             if(new Rect(BagX-3,BagY-30,PackColumns*Pitch+5,(Rows+1)*Pitch+52).Contains(p) ||
+               new Rect(98,551,302,61).Contains(p) ||
                new Rect(RecipesX-4,418,349,143).Contains(p) ||
                new Rect(86,78,284,474).Contains(p) || new Rect(376,103,240,26).Contains(p) ||
                new Rect(86,647,378,56).Contains(p) || new Rect(1149,641,118,66).Contains(p))return false;
@@ -228,6 +241,16 @@ namespace Sector17
         {
             if(panel!=Panel.Inventory || e==null)return;
             var mouse=e.mousePosition;
+            if(GearSlot.Contains(mouse) && e.type==EventType.MouseDown)
+            {
+                if(e.button==0)
+                {
+                    if(!BackpackEquipped && state.pack[Supplies.Backpack]>0)EquipBackpack();
+                    else if(BackpackEquipped)backpackOpen=!backpackOpen;
+                }
+                if(e.button==1 && BackpackEquipped)UnequipBackpack();
+                e.Use();return;
+            }
             if(RouteHouseQuickKey(e) || RoutePackDropKey(e))return;
             if(e.type==EventType.Repaint)
             {
@@ -254,7 +277,8 @@ namespace Sector17
                 var source=dragCrate?activeHouseCrate?.slots:dragBelt?state.packBelt:state.packLayout;
                 int id=source!=null && dragCell<source.Length?source[dragCell]-1:-1;
                 if(id<0 || id!=dragItem){CancelPackDrag();e.Use();return;}
-                if(isDragging && cell>=0)
+                if(isDragging && !dragCrate && id==Supplies.Backpack && GearSlot.Contains(mouse))EquipBackpack();
+                else if(isDragging && cell>=0)
                 {
                     int moved=0;
                     if(dragCrate) moved=onCrate?MoveInHouseCrate(dragCell,cell):TakeHouseStack(dragCell,onBelt,cell);
@@ -268,6 +292,22 @@ namespace Sector17
                 CancelPackDrag();e.Use();return;
             }
         }
+
+        void EquipBackpack()
+        {
+            state.backpackEquipped=true;backpackOpen=true;detailId=-1;
+            SyncPackSlots();RefreshHeldItem();Sound("page",.34f);
+        }
+
+        void UnequipBackpack()
+        {
+            for(int i=BaseBagSlots;i<state.packLayout.Length;i++)
+                if(state.packLayout[i]!=0){Notice("Освободите четыре ячейки рюкзака перед снятием");return;}
+            if(System.Array.IndexOf(state.packLayout,0,0,BaseBagSlots)<0 && System.Array.IndexOf(state.packBelt,0)<0)
+            {Notice("Нет места для снятого рюкзака");return;}
+            state.backpackEquipped=false;backpackOpen=false;
+            SyncPackSlots();RefreshHeldItem();Sound("page",.34f);
+        }
         void PackSlot(bool belt,int cell)
         {
             Rect r=PackRect(belt,cell); int id=(belt?state.packBelt:state.packLayout)[cell]-1;
@@ -278,8 +318,9 @@ namespace Sector17
             if(belt && cell==state.activeBeltSlot) MarkHotbarSlot(r);
             if(belt)PackText(new Rect(r.x+3,r.y+1,19,14),(cell+1).ToString(),packTiny,new Color(.92f,.93f,.83f,.90f));
             if(!present || (isDragging && !dragCrate && dragBelt==belt && dragCell==cell))return;
-            DrawIcon(packIcons[id],r.center+new Vector2(0,-2),belt?41:49,Color.white);
-            PackText(new Rect(r.x+1,r.yMax-19,r.width-5,16),"×"+state.pack[id],packAmount);
+            bool stack=CanStackOnGround(id);
+            DrawIcon(packIcons[id],r.center+new Vector2(0,-2),stack&&belt?41:52,Color.white);
+            if(stack)PackText(new Rect(r.x+1,r.yMax-19,r.width-5,16),"×"+state.pack[id],packAmount);
         }
 
         void DetailCard()
@@ -315,7 +356,12 @@ namespace Sector17
         {
             PackFonts(); SyncPackSlots(); PackInput(Event.current);
             Fill(new Rect(-uiPadX/uiScale,-uiPadY/uiScale,Screen.width/uiScale,Screen.height/uiScale),new Color(.10f,.105f,.080f,.26f));
-            if(packOperative!=null) GUI.DrawTexture(new Rect(86,78,284,474),packOperative,ScaleMode.ScaleToFit,true);
+            DrawPackPreview(new Rect(86,78,284,470));
+            Fill(GearSlot,new Color(.58f,.59f,.48f,.32f));
+            if(BackpackEquipped)DrawIcon(packIcons[Supplies.Backpack],GearSlot.center,49,Color.white);
+            else PackText(new Rect(GearSlot.x+5,GearSlot.y+15,53,22),"СПИНА",packTiny);
+            if(backpackOpen && BackpackEquipped)
+                for(int i=BaseBagSlots;i<BagCapacity;i++)PackSlot(false,i);
             PackText(new Rect(376,103,240,26),"Класс D  /  "+RoleName(state.role),packName);
             PackText(new Rect(BagX,BagY-29,320,26),"ИНВЕНТАРЬ",packName);
             for(int i=0;i<Rows*PackColumns;i++) PackSlot(false,i);

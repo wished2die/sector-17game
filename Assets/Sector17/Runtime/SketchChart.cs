@@ -10,8 +10,11 @@ namespace Sector17
         SketchRegion atlasLast;
         string atlasPinLabel;
         Vector3 atlasPinPosition;
-        Vector2 atlasCenter;
-        float AtlasMpp => atlasZoom==0?3.72f*SketchRegion.MetersPerPixel:atlasZoom==1?3.64f:.86f;
+        Vector2 atlasCenter, atlasTargetCenter, atlasImageCenter;
+        float atlasScale,atlasTargetScale,atlasImageScale,atlasBakeAt,atlasAnimationAt;
+        bool atlasManual,atlasDrag;
+        float AtlasInitialScale(int zoom)=>zoom==0?3.72f*SketchRegion.MetersPerPixel:zoom==1?3.64f:.86f;
+        float AtlasMpp => atlasManual?atlasScale:AtlasInitialScale(atlasZoom);
         Vector3 NavigationPoint => world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinPosition : tracked==SiteKind.None ? world.Post:landmark;
         string NavigationText => world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinLabel:world.HasHiddenShops && tracked==SiteKind.Store ? world.Sites.Points[1].Name : SiteLabels[(int)tracked];
         readonly struct AtlasSpot
@@ -31,18 +34,21 @@ namespace Sector17
         }
         void SketchChart()
         {
-            var sc=world.Sketch;var urban=world.UrbanPlan;if(atlasLast!=sc){atlasLast=sc;atlasZoom=0;atlasPinLabel=null;}
+            var sc=world.Sketch;var urban=world.UrbanPlan;
+            if(atlasLast!=sc){atlasLast=sc;atlasZoom=0;atlasPinLabel=null;atlasManual=false;atlasDrag=false;}
             if(mapImage==null)mapImage=new Texture2D(340,226,TextureFormat.RGBA32,false){name="Полевой атлас",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
-            var me=FlatPoint(ExteriorPoint);atlasCenter=atlasZoom==0?SketchRegion.FromPixel(504,383):me;
+            var me=FlatPoint(ExteriorPoint);
+            if(!atlasManual)atlasCenter=atlasZoom==0?SketchRegion.FromPixel(504,383):me;
             int width=mapImage.width,height=mapImage.height;
             var px=new Color32[width*height];float mpp=AtlasMpp;
+            atlasImageCenter=atlasCenter;atlasImageScale=mpp;
             Color32 steppe=new Color32(96,105,83,255), forest=new Color32(49,77,62,255), hill=new Color32(158,145,116,255),sea=new Color32(64,123,141,255);
             // Coarse relief and plant cover; fine vector features below use the exact streamed world curves.
             for(int j=0;j<height;j+=2)for(int i=0;i<width;i+=2){
                 var pos=atlasCenter+new Vector2(i-170,j-113)*mpp;float h=world.Height(pos.x,pos.y);
                 var color=Color32.Lerp(Color32.Lerp(steppe,forest,sc.Forest(pos)),hill,sc.Mountain(pos));
                 float noise=(WorldLayout.Hash(state.seed,Mathf.FloorToInt(pos.x/6),Mathf.FloorToInt(pos.y/6),722)%17)-8f;
-                float shade=Mathf.Clamp((h-7)*.30f,-7,11)+noise*.45f;
+                float shade=Mathf.Clamp((h-7)*.30f,-7,11)+noise*.16f;
                 color=new Color32((byte)Mathf.Clamp(color.r+shade,0,255),(byte)Mathf.Clamp(color.g+shade,0,255),(byte)Mathf.Clamp(color.b+shade,0,255),255);
                 if(h>15 && Mathf.Repeat(h,4)<.68f)color=Color32.Lerp(color,hill,.50f);
                 int parcel=world.Sites.Parcel(new Vector2Int(Mathf.FloorToInt(pos.x/48),Mathf.FloorToInt(pos.y/48)));
@@ -51,7 +57,8 @@ namespace Sector17
                 else if(parcel>=0 && ((urban==null || atlasZoom==0)&&SketchSites.IsCity(world.Sites.Points[parcel].Place)||world.Sites.Points[parcel].Place==SketchPlace.Village))
                     color=Color32.Lerp(color,new Color32(169,143,112,255),.58f);
                 if(sc.Water(pos)>0)color=sea;
-                if(Mathf.Repeat(pos.x,96)<2*mpp || Mathf.Repeat(pos.y,96)<2*mpp)color=Color32.Lerp(color,AtlasGrid,.21f);
+                float grid=mpp>12?768:mpp>3?192:48;
+                if(Mathf.Repeat(pos.x,grid)<mpp || Mathf.Repeat(pos.y,grid)<mpp)color=Color32.Lerp(color,AtlasGrid,.12f);
                 for(int yy=j;yy<Mathf.Min(j+2,height);yy++)for(int xx=i;xx<Mathf.Min(i+2,width);xx++)px[yy*width+xx]=color;
             }
             void Disk(Vector2 v,float rad,Color32 col){
@@ -97,11 +104,79 @@ namespace Sector17
             if(broken)atlasSpots[len+1]=new AtlasSpot("Разрушенный мост","×",sc.BrokenBridge,new Color32(244,145,108,255));
         }
 
+        void SetAtlasView(Vector2 center,float scale)
+        {
+            if(!atlasManual)
+            {
+                atlasScale=AtlasInitialScale(atlasZoom);
+                atlasTargetCenter=atlasCenter;
+                atlasTargetScale=atlasScale;
+                atlasManual=true;
+            }
+            atlasTargetCenter=center;
+            atlasTargetScale=scale;
+            atlasZoom=scale>12?0:scale>1.8f?1:2;
+            atlasBakeAt=Time.unscaledTime+.18f;
+        }
+
+        Vector2 AtlasWorld(Vector2 point,float scale)=>new Vector2(point.x-MapBox.center.x,MapBox.center.y-point.y)*(scale*.5f);
+
+        void SetAtlasPin(Vector2 point,string name,SiteKind kind)
+        {
+            atlasPinLabel=name;
+            atlasPinPosition=new Vector3(point.x,world.Height(point.x,point.y),point.y);
+            landmark=atlasPinPosition;tracked=kind;pinned=true;
+            Sound("relay",.27f);
+        }
+
+        void HandleAtlasView()
+        {
+            var e=Event.current;
+            if(e.type==EventType.ScrollWheel && MapBox.Contains(e.mousePosition))
+            {
+                float previous=AtlasMpp;
+                float next=Mathf.Clamp((atlasManual?atlasTargetScale:previous)*Mathf.Pow(1.13f,e.delta.y),.56f,AtlasInitialScale(0));
+                SetAtlasView(atlasCenter+AtlasWorld(e.mousePosition,previous-next),next);
+                e.Use();
+            }
+            else if(e.type==EventType.MouseDown && e.button==2 && MapBox.Contains(e.mousePosition))
+            {
+                atlasDrag=true;e.Use();
+            }
+            else if(e.type==EventType.MouseDrag && e.button==2 && atlasDrag)
+            {
+                SetAtlasView((atlasManual?atlasTargetCenter:atlasCenter)+new Vector2(-e.delta.x,e.delta.y)*(AtlasMpp*.5f),AtlasMpp);
+                e.Use();
+            }
+            else if(e.type==EventType.MouseUp && e.button==2 && atlasDrag){atlasDrag=false;e.Use();}
+            else if(e.type==EventType.MouseDown && e.button==1 && MapBox.Contains(e.mousePosition))
+            {
+                SetAtlasPin(atlasCenter+AtlasWorld(e.mousePosition,AtlasMpp),"Полевая метка",SiteKind.None);
+                e.Use();
+            }
+            if(e.type!=EventType.Repaint || !atlasManual)return;
+            float now=Time.unscaledTime;
+            float blend=1-Mathf.Exp(-16*Mathf.Clamp(now-atlasAnimationAt,.008f,.065f));
+            atlasAnimationAt=now;
+            atlasScale=Mathf.Lerp(atlasScale,atlasTargetScale,blend);
+            atlasCenter=Vector2.Lerp(atlasCenter,atlasTargetCenter,blend);
+            bool redraw=Mathf.Abs(atlasScale-atlasImageScale)>atlasScale*.05f ||
+                (atlasCenter-atlasImageCenter).sqrMagnitude>atlasScale*atlasScale*12;
+            if(redraw && now>=atlasBakeAt){SketchChart();atlasBakeAt=now+.26f;}
+        }
+
         void SketchMapScreen()
         {
             if(atlasSpots==null) SketchChart();
             Frame("Карта Зоны","ПОЛЕВОЙ АТЛАС   /   СИД "+state.seed);
-            GUI.DrawTexture(MapBox,mapImage);
+            HandleAtlasView();
+            Fill(MapBox,new Color(.12f,.17f,.15f));
+            float ratio=atlasImageScale/AtlasMpp;
+            Vector2 tileCenter=AtlasGui(atlasImageCenter)-MapBox.position;
+            Vector2 tileSize=MapBox.size*ratio;
+            GUI.BeginGroup(MapBox);
+            GUI.DrawTexture(new Rect(tileCenter-tileSize*.5f,tileSize),mapImage);
+            GUI.EndGroup();
             string[] major={"Стартовый пост","Город 1","Город 2","Город 3","Деревня",null,null,"Лаборатория","Энергостанция"};
             var me=FlatPoint(ExteriorPoint);
             int hover=-1;
@@ -119,8 +194,7 @@ namespace Sector17
                     var box=new Rect(left,p.y-9,w,18);Fill(box,new Color(.07f,.09f,.08f,.82f));Label(box.x+3,box.y-3,box.width-3,24,label,small,Ink);
                 }
                 if(GUI.Button(area,GUIContent.none,GUIStyle.none)){
-                    atlasPinLabel=spot.Name;atlasPinPosition=new Vector3(spot.P.x,world.Height(spot.P.x,spot.P.y),spot.P.y);
-                    landmark=atlasPinPosition;tracked=spot.Kind;pinned=true;Sound("relay",.27f);
+                    SetAtlasPin(spot.P,spot.Name,spot.Kind);
                 }
             }
             // Locomotives come from the live simulation; the atlas texture itself is not regenerated here.
@@ -134,6 +208,16 @@ namespace Sector17
             }
             string hoverMetro=DrawMetroAtlasStops(out var metroHoverPosition);
             var player=AtlasGui(me);
+            if(pinned && atlasPinLabel!=null)
+            {
+                var pin=AtlasGui(FlatPoint(atlasPinPosition));
+                if(MapBox.Contains(pin))
+                {
+                    Fill(new Rect(pin.x-4,pin.y-13,8,8),Signal);
+                    Segment(pin+Vector2.up*6,pin,2,Signal);
+                    Fill(new Rect(pin.x-1,pin.y-1,2,2),Color.white);
+                }
+            }
             if(MapBox.Contains(player)){
                 float ang=(previous.Count==0?yaw:previous[0].Yaw)*Mathf.Deg2Rad;
                 var f=new Vector2(Mathf.Sin(ang),-Mathf.Cos(ang));var b=new Vector2(-f.y,f.x);
@@ -141,18 +225,23 @@ namespace Sector17
                 Fill(new Rect(player.x-1.6f,player.y-1.6f,3.2f,3.2f),Ink);
             }
             Fill(new Rect(MapBox.x+8,MapBox.y+8,26,26),Dark);Label(MapBox.x+9,MapBox.y+7,24,28,"С",centered,Ink);
-            int scale=atlasZoom==0?Mathf.RoundToInt(SketchRegion.MetersPerPixel*125):atlasZoom==1?200:50; float bar=scale/AtlasMpp*2; Fill(new Rect(132,589,bar,2),Ink);Label(130,589,91,24,scale+" м",small,Ink);
+            int scale=Mathf.Max(10,Mathf.RoundToInt(AtlasMpp*50/10)*10);
+            float bar=scale/AtlasMpp*2; Fill(new Rect(132,589,bar,2),Ink);Label(130,589,91,24,scale+" м",small,Ink);
             Label(825,165,326,31,"Лист 17   /   "+(atlasZoom==0?"вся Зона":"участок"),text,Signal);
             Label(825,201,328,38,"Сид  "+state.seed+"     •     север наверху",small,Ink);
             Label(825,240,330,28,hoverMetro??(hover>=0?atlasSpots[hover].Name:NavigationText),text,Ink);
             int km=Mathf.RoundToInt(Vector2.Distance(me,hoverMetro!=null?metroHoverPosition:hover>=0?atlasSpots[hover].P:FlatPoint(NavigationPoint)));
             Label(825,270,328,26,(hoverMetro!=null||hover>=0?"До метки: ":"До цели: ")+km+" м",small,Signal);
-            Label(825,306,330,38,"Нажмите на значок, чтобы закрепить цель.",small,Ink);
+            Label(825,301,330,42,"Колесо — масштаб · СКМ — сдвиг\nЛКМ по объекту / ПКМ по карте — метка",small,Ink);
             void Key(int row,Color c,string note){float y=351+row*(atlasMetroSpots.Length>0?23:28);Fill(new Rect(828,y+9,22,3),c);Label(860,y-2,273,27,note,small,Ink);}
             Key(0,AtlasRiver,"Реки и озеро");Key(1,AtlasRoad,"Дороги и тропы");Key(2,AtlasRail,"Железная дорога");
             Key(3,new Color32(242,218,168,255),"Переправа");Key(4,new Color32(244,145,108,255),"×    Разрушенный мост");Key(5,new Color32(109,232,218,255),"Поезд на линии");
             if(atlasMetroSpots.Length>0)Key(6,MetroAtlasInk,"Метро и входы [М]");
-            for(int i=0;i<3;i++){string s=i==0?"Вся Зона":i==1?"Район":"Вблизи";if(Button(826+i*110,523,102,34,s,atlasZoom==i)){atlasZoom=i;SketchChart();}}
+            for(int i=0;i<3;i++){
+                string s=i==0?"Вся Зона":i==1?"Район":"Вблизи";
+                if(Button(826+i*110,523,102,34,s,atlasZoom==i))
+                    SetAtlasView(i==0?SketchRegion.FromPixel(504,383):pinned?FlatPoint(NavigationPoint):me,AtlasInitialScale(i));
+            }
             if(Button(826,569,154,46,"Планшет [K]"))Open(Panel.Tablet);
             if(Button(990,569,158,46,"Закрыть [N]"))Open(null);
         }

@@ -11,6 +11,8 @@ namespace Sector17
         public Vector3 position;
         public float yaw;
         public bool repaired; // Only procedurally restored roadside cars set this flag.
+        public float damage;
+        public int radio;
     }
 
     internal sealed class SketchDriveCar : MonoBehaviour
@@ -26,6 +28,9 @@ namespace Sector17
         internal float Speed;
         internal float Yaw;
         internal float WheelTravel;
+        internal float Damage,Steer,ImpactTime,SeatJolt;
+        internal int Radio;
+        internal GameObject CrackedGlass;
         internal VehicleRecord Saved;
     }
 
@@ -87,6 +92,10 @@ namespace Sector17
             car.Collider=holder.gameObject.AddComponent<BoxCollider>();
             car.Collider.center=new Vector3(0,.84f,0);car.Collider.size=new Vector3(1.86f,1.58f,4.04f);
             SketchCarArt.Build(art,holder,style,out car.Wheels,out car.Seat,out car.SteeringWheel);
+            car.Damage=Mathf.Clamp01(record?.damage??0);
+            car.Radio=Mathf.Clamp(record?.radio??0,0,3);
+            car.CrackedGlass=SketchCarArt.Cracks(art,holder);
+            car.CrackedGlass.SetActive(car.Damage>=.30f);
             for(int s=-1;s<=1;s+=2){
                 var action=game.Attach(holder,new Vector3(s*1.12f,1.22f,.39f),holder.name+" · сесть за руль",ActionKind.Vehicle,id);
                 action.GetComponent<SphereCollider>().radius=.59f;
@@ -113,7 +122,8 @@ namespace Sector17
         bool driving=>drivenCar!=null;
         int driveLeaveFrame=-1;
         float driverLook;
-        const float CarTopSpeed=30, CarReverseSpeed=8;
+        const float CarTopSpeed=22, CarReverseSpeed=6;
+        static readonly float[] RadioRanges={0,180,560,1200};
         readonly RaycastHit[] carHits=new RaycastHit[28];
         readonly Collider[] carSolids=new Collider[20];
 
@@ -125,6 +135,7 @@ namespace Sector17
             if(car==null || !car.gameObject.activeInHierarchy ||
                 Vector3.Distance(PlayerPosition,car.transform.position)>4.85f)return;
             drivenCar=car;driverLook=0;pitch=0;
+            ResetFootMotion();
             controller.enabled=false;
             Running=false;crouched=false;vertical=rollClock=dashClock=phaseDelay=0;
             recoil=Vector3.zero;pendingPocket=false;
@@ -142,6 +153,8 @@ namespace Sector17
             if(car.Saved==null){car.Saved=new VehicleRecord{id=car.Id};state.vehicles.Add(car.Saved);}
             car.Saved.position=car.transform.position;
             car.Saved.yaw=Mathf.Repeat(car.Yaw,360);
+            car.Saved.damage=car.Damage;
+            car.Saved.radio=car.Radio;
         }
 
         void SeatDriver(SketchDriveCar car)
@@ -150,8 +163,10 @@ namespace Sector17
             pawn.position=seat-Vector3.up*1.58f;
             yaw=car.Yaw+driverLook;
             pawn.rotation=Quaternion.Euler(0,yaw,0);
-            eye.transform.localPosition=Vector3.up*1.58f;
-            eye.transform.localRotation=Quaternion.Euler(pitch,0,Mathf.Clamp(Mathf.DeltaAngle(0,car.transform.eulerAngles.z),-13,13));
+            eye.transform.localPosition=Vector3.up*1.58f+Vector3.forward*car.SeatJolt*.11f;
+            float grade=Mathf.Clamp(Mathf.DeltaAngle(0,car.transform.eulerAngles.x),-28,28);
+            eye.transform.localRotation=Quaternion.Euler(pitch+grade+car.SeatJolt*5,0,
+                Mathf.Clamp(Mathf.DeltaAngle(0,car.transform.eulerAngles.z),-13,13));
         }
 
         void ResetDriving()
@@ -201,6 +216,13 @@ namespace Sector17
                 pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sensitivity,-41,32);
             }
             bool brake=Input.GetKey(KeyCode.Space);
+            if(Input.GetKeyDown(KeyCode.U))
+            {
+                drivenCar.Radio=(drivenCar.Radio+1)%RadioRanges.Length;
+                RememberVehicle(drivenCar);
+                Sound("relay",.28f);
+                Notice(drivenCar.Radio==0?"Радио выключено":"Радио · радиус "+RadioRanges[drivenCar.Radio]+" м");
+            }
             var input=new Vector2((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),
                 (Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
             StepCar(input,dt,brake);
@@ -211,12 +233,20 @@ namespace Sector17
             var car=drivenCar;if(car==null || dt<=0)return;
             const float length=SketchCarArt.HalfWheelbase,track=SketchCarArt.HalfTrack*.88f;
             var pos=car.transform.position;
-            float desired=input.y>0?CarTopSpeed:input.y<0?-CarReverseSpeed:0;
-            float accel=Mathf.Abs(input.y)<.01f?3.7f:Mathf.Abs(car.Speed)<12?8.2f:5.2f;
-            if(Mathf.Abs(car.Speed)>1 && desired*car.Speed<0)accel=18;
-            car.Speed=brake?Mathf.MoveTowards(car.Speed,0,31*dt):Mathf.MoveTowards(car.Speed,desired,accel*dt);
-            float authority=Mathf.SmoothStep(0,1,Mathf.Abs(car.Speed)/2)*Mathf.Lerp(69,29,Mathf.Abs(car.Speed)/CarTopSpeed);
-            float newYaw=car.Yaw+input.x*authority*dt*Mathf.Sign(car.Speed);
+            car.ImpactTime=Mathf.Max(0,car.ImpactTime-dt);
+            car.SeatJolt=Mathf.MoveTowards(car.SeatJolt,0,dt*2.7f);
+            car.Steer=Mathf.MoveTowards(car.Steer,input.x,dt*3.1f);
+            float health=1-car.Damage*.68f;
+            float grade=car.transform.forward.y;
+            float desired=input.y>0?CarTopSpeed*health:input.y<0?-CarReverseSpeed*health:0;
+            float accel=Mathf.Abs(input.y)<.01f?1.15f:Mathf.Abs(car.Speed)<9?4.65f:1.75f;
+            if(Mathf.Abs(car.Speed)>1 && desired*car.Speed<0)accel=6.5f;
+            if(car.ImpactTime>0)desired=0;
+            car.Speed=Mathf.MoveTowards(car.Speed,brake?0:desired,(brake?8.7f:accel)*dt);
+            if(!brake && Mathf.Abs(car.Speed)>.2f && car.ImpactTime<=0)
+                car.Speed=Mathf.Clamp(car.Speed-grade*4.3f*dt,-CarReverseSpeed,CarTopSpeed*health);
+            float authority=Mathf.SmoothStep(0,1,Mathf.Abs(car.Speed)/3)*Mathf.Lerp(56,24,Mathf.Abs(car.Speed)/CarTopSpeed);
+            float newYaw=car.Yaw+car.Steer*authority*dt*Mathf.Sign(car.Speed);
             var level=Quaternion.Euler(0,newYaw,0);
             var forward=level*Vector3.forward;var right=level*Vector3.right;
             float deltaDistance=car.Speed*dt;
@@ -225,7 +255,7 @@ namespace Sector17
             {
                 if(!CarFoot(next+forward*length+right*track,out var fl)||!CarFoot(next+forward*length-right*track,out var fr)||
                    !CarFoot(next-forward*length+right*track,out var rl)||!CarFoot(next-forward*length-right*track,out var rr))
-                   car.Speed=0;
+                    VehicleImpact(car,false);
                 else
                 {
                     float newY=.25f*(fl+fr+rl+rr);
@@ -238,13 +268,13 @@ namespace Sector17
                     if(Mathf.Abs(next.y-pos.y)>.46f+Mathf.Abs(deltaDistance)*.9f ||
                         Mathf.Abs(slopeZ)>.85f || Mathf.Abs(slopeX)>.76f || VehicleBlocked(car,pos,next,tilt))
                     {
-                        if(Mathf.Abs(car.Speed)>6)Sound("clang",.31f);
-                        car.Speed=0;
+                        VehicleImpact(car,Mathf.Abs(slopeZ)<.85f && Mathf.Abs(slopeX)<.76f);
                     }
                     else
                     {
                         car.Yaw=newYaw;
-                        car.transform.SetPositionAndRotation(next,tilt);
+                        var suspension=Quaternion.Slerp(car.transform.rotation,tilt,1-Mathf.Exp(-11*dt));
+                        car.transform.SetPositionAndRotation(next,suspension);
                         car.WheelTravel+=deltaDistance;
                         RememberVehicle(car);
                     }
@@ -252,16 +282,30 @@ namespace Sector17
             }
             if(car.SteeringWheel!=null){
                 // Positive D means clockwise from the driver's side, also when the car is parked.
-                car.SteeringWheelAngle=Mathf.MoveTowards(car.SteeringWheelAngle,-92f*input.x,285f*dt);
+                car.SteeringWheelAngle=Mathf.MoveTowards(car.SteeringWheelAngle,-92f*car.Steer,240f*dt);
                 car.SteeringWheel.localRotation=Quaternion.AngleAxis(car.SteeringWheelAngle,Vector3.forward);
             }
             if(car.Wheels!=null)for(int j=0;j<car.Wheels.Length;j++){
                 var wheel=car.Wheels[j];if(wheel==null)continue;
                 wheel.localRotation=Quaternion.Euler(car.WheelTravel*Mathf.Rad2Deg/SketchCarArt.TireRadius,0,0);
                 if(j<2 && wheel.parent!=null && wheel.parent!=car.transform)
-                    wheel.parent.localRotation=Quaternion.Euler(0,input.x*28,0);
+                    wheel.parent.localRotation=Quaternion.Euler(0,car.Steer*28,0);
             }
             SeatDriver(car);
+        }
+
+        void VehicleImpact(SketchDriveCar car,bool solid)
+        {
+            float speed=Mathf.Abs(car.Speed);
+            if(speed<.9f||car.ImpactTime>0){car.Speed=0;return;}
+            car.Speed=-Mathf.Sign(car.Speed)*Mathf.Min(2.9f,speed*.26f);
+            car.ImpactTime=.34f;
+            car.SeatJolt=Mathf.Clamp01(speed/9);
+            if(!solid||speed<3.6f)return;
+            car.Damage=Mathf.Clamp01(car.Damage+(speed-3.1f)*.041f);
+            if(car.CrackedGlass)car.CrackedGlass.SetActive(car.Damage>=.30f);
+            Sound("clang",Mathf.Clamp(speed*.052f,.22f,.67f));
+            RememberVehicle(car);
         }
 
         static bool CarSurface(Collider c)=>c.GetComponent<BenchGround>()!=null || c.name=="Настил моста" || c.name=="Съезд";
@@ -293,6 +337,37 @@ namespace Sector17
             return n==carSolids.Length;
         }
 
-        string DrivingReadout()=>driving ? Mathf.RoundToInt(Mathf.Abs(drivenCar.Speed)*3.6f)+" КМ/Ч  ·  [WASD] РУЛЬ  [ПРОБЕЛ] ТОРМОЗ  [E] ВЫЙТИ":"";
+        string DrivingReadout()
+        {
+            if(!driving)return "";
+            var car=drivenCar;
+            float range=RadioRanges[car.Radio];
+            string radio="ВЫКЛ";
+            if(range>0)
+            {
+                radio=range+" м";
+                if(pinned||tracked!=SiteKind.None)
+                {
+                    float distance=Vector2.Distance(FlatPoint(PlayerPosition),FlatPoint(NavigationPoint));
+                    if(distance<=range)radio=NavigationText+" · "+Mathf.RoundToInt(distance)+" м";
+                }
+                else if(world.Sketch!=null)
+                {
+                    var player=FlatPoint(PlayerPosition);
+                    float nearest=range*range;
+                    string station=null;
+                    foreach(var point in world.Sites.Points)
+                    {
+                        if(point.Kind==SiteKind.None)continue;
+                        var position=point.Place==SketchPlace.Base?world.Post:world.SiteCenter(point.Cell.x,point.Cell.y);
+                        float distance=(FlatPoint(position)-player).sqrMagnitude;
+                        if(distance>=nearest)continue;
+                        nearest=distance;station=point.Name;
+                    }
+                    if(station!=null)radio=station+" · "+Mathf.RoundToInt(Mathf.Sqrt(nearest))+" м";
+                }
+            }
+            return Mathf.RoundToInt(Mathf.Abs(car.Speed)*3.6f)+" КМ/Ч   ·   КУЗОВ "+Mathf.RoundToInt((1-car.Damage)*100)+"%   ·   [U] РАДИО "+radio+"   ·   [ПРОБЕЛ] ТОРМОЗ   [E] ВЫХОД";
+        }
     }
 }

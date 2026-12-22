@@ -7,6 +7,41 @@ namespace Sector17
         internal const float SprintSpeedMultiplier=2f/1.5f;
         Vector3 sprintCameraOffset;
         float sprintCameraPhase, sprintCameraBlend;
+        Vector3 footVelocity, sprintJumpVelocity;
+        float handStepBlend, handStepPhase, handAirBlend;
+
+        Vector3 FootVelocity(Vector3 direction,float speed,bool grounded,bool takeoff,bool sprinting,float dt)
+        {
+            if(takeoff && sprinting)
+                sprintJumpVelocity=direction*(Mathf.Max(speed,footVelocity.magnitude)*1.12f);
+            else if(grounded)
+                sprintJumpVelocity=Vector3.zero;
+
+            if(sprintJumpVelocity.sqrMagnitude>.01f)
+            {
+                var steering=direction*speed;
+                sprintJumpVelocity=Vector3.Lerp(sprintJumpVelocity,steering,1-Mathf.Exp(-.8f*dt));
+                return footVelocity=sprintJumpVelocity;
+            }
+            if(!grounded || crouched) return footVelocity=direction*speed;
+            float response=direction.sqrMagnitude>.01f?18f:14f;
+            return footVelocity=Vector3.Lerp(footVelocity,direction*speed,1-Mathf.Exp(-response*dt));
+        }
+
+        float HandMotion(float dt,bool grounded,float speed)
+        {
+            float travel=Mathf.Clamp01(speed/6.5f);
+            handStepBlend=Mathf.Lerp(handStepBlend,grounded?travel:0,1-Mathf.Exp(-9*dt));
+            handAirBlend=Mathf.Lerp(handAirBlend,grounded?0:Mathf.Clamp(vertical/6f,-.7f,.8f),1-Mathf.Exp(-10*dt));
+            handStepPhase=Mathf.Repeat(handStepPhase+dt*Mathf.Lerp(4,13,travel),Mathf.PI*2);
+            return Mathf.Sin(handStepPhase)*handStepBlend*.027f-handAirBlend*.024f;
+        }
+
+        void ResetFootMotion()
+        {
+            footVelocity=sprintJumpVelocity=Vector3.zero;
+            handStepBlend=handAirBlend=0;
+        }
 
         float FootMoveSpeed(bool sprinting)
         {

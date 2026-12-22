@@ -64,7 +64,7 @@ namespace Sector17
             Check(fair>sun.intensity && sky.GetFloat("_Clear")==0,"landscape: sun and cloud controls affect directional light and cloud cover");
             RunCommand("weather auto");
             Check(weatherOverride<0 && sky.GetFloat("_Clear")>.8f,"landscape: natural bright mornings resume");
-            RunCommand("noclip on");
+            SetNoclip(true);
             for(int i=0;i<29;i++)StepNoclip(Vector3.up,.025f,true);
             pitch=-2;eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
             yield return new WaitForSecondsRealtime(1.05f);
@@ -77,7 +77,7 @@ namespace Sector17
                 far.GetComponent<MeshRenderer>()!=null && far.GetComponent<MeshRenderer>().enabled;
             Check(distantGeometry,"world V3: playable camera streams a real distant mountain polygon mesh without invisible collision");
             yield return CaptureFrame("sketch-v3-mountains");
-            RunCommand("noclip off");
+            SetNoclip(false);
 
             var savedLots=plan.Buildings.ToArray();
             float checkpointHeight=world.Height(legacyProbe.x,legacyProbe.y);
@@ -313,11 +313,11 @@ namespace Sector17
                     "world V3: the actual neighborhoods beyond active chunks have a bounded distant skyline with no proxy collision");
                 ViewV3Scene(start,start+axis*55,.23f,-2);
                 yield return CaptureFrame("sketch-v3-city-street");
-                RunCommand("noclip on");
+                SetNoclip(true);
                 for(int i=0;i<18;i++)StepNoclip(Vector3.up,.025f,false);
                 pitch=9;eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
                 yield return CaptureFrame("sketch-v3-city-skyline");
-                RunCommand("noclip off");
+                SetNoclip(false);
             }
             else Check(false,"world V3: procedural town streets are represented in the generated playing field");
 

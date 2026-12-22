@@ -7,8 +7,8 @@ namespace Sector17
     internal sealed partial class ZoneWorld
     {
         internal const int RangeMultiplier=50;
-        internal float DrawDistance(bool flying) => RangeMultiplier*(TerrainVersion>=3?
-            (flying?1500f:1150f):(flying?185f:92f));
+        internal float DrawDistance(bool flying) => Mathf.Min(RangeMultiplier*(TerrainVersion>=3?
+            (flying?1500f:1150f):(flying?185f:92f)),flying?ViewRange*1.65f:ViewRange);
 
         // Strides are in six-metre grid units. The outermost level reaches beyond
         // the flight camera even at the edge of a cell. No extra physics tiles.
@@ -250,7 +250,7 @@ namespace Sector17
             }
             // Broadleaf and spruce silhouettes share the terrain draw. Position on a real
             // triangle so each trunk stays rooted even where the terrain is very steep.
-            if(step>64)return;
+            if(step>64 || TerrainVersion>=2)return;
             for(int z=z0;z<z1;z+=step)
             for(int x=x0;x<x1;x+=step)
             {

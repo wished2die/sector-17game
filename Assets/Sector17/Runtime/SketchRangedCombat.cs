@@ -233,16 +233,19 @@ namespace Sector17
                 var dir=Quaternion.AngleAxis(Mathf.Sin(angle)*spread*noise,view.right)*
                     Quaternion.AngleAxis(Mathf.Cos(angle)*spread*noise,view.up)*view.forward;
                 var end=origin+dir*item.Range;
-                if(RangedRay(origin,dir,item.Range,out var hit))
+                if(BallisticContact(item,origin,dir,out var hit))
                 {
                     end=hit.point;
                     var target=hit.collider.GetComponentInParent<Creature>();
                     if(i==0)primary=target;
                     float edge=Mathf.SmoothStep(0,1,(hit.distance/item.Range-.56f)/.44f);
                     float falloff=item.Family==RangedFamily.Sniper?0:item.Pellets>1?.49f:.24f;
-                    struck|=RangedHurt(target,item.Damage*power*(1-falloff*edge),origin);
-                    if(!target&&(FiresBrass(item)||item.Family==RangedFamily.Nail))BulletMark(item,hit,i==0);
-                    if(i==0 && target==null)ImpactSparks(hit.point,hit.normal,false);
+                    float damage=item.Damage*power*(1-falloff*edge);
+                    bool animal=HitWildlife(hit.collider,damage,origin,false);
+                    struck|=animal || RangedHurt(target,damage,origin);
+                    if(!target&&!animal&&(FiresBrass(item)||item.Family==RangedFamily.Shotgun||item.Family==RangedFamily.Nail))
+                        BulletMark(item,hit,i==0);
+                    if(i==0 && target==null && !animal)ImpactSparks(hit.point,hit.normal,false);
                 }
                 if(i==0)rangedLastImpact=end;
                 if(i<4)DrawRangedTrace(muzzle,end,item.Family);
@@ -257,6 +260,29 @@ namespace Sector17
             return true;
         }
 
+        bool BallisticContact(RangedItem item,Vector3 start,Vector3 direction,out RaycastHit hit)
+        {
+            if(!FiresBrass(item)&&item.Family!=RangedFamily.Shotgun)
+                return RangedRay(start,direction,item.Range,out hit);
+            float speed=item.Family==RangedFamily.Sniper?760:item.Family==RangedFamily.Shotgun?310:470;
+            int steps=Mathf.Clamp(Mathf.CeilToInt(item.Range/30),1,7);
+            Vector3 from=start;
+            for(int i=1;i<=steps;i++)
+            {
+                float travel=item.Range*i/steps,seconds=travel/speed;
+                var to=start+direction*travel+Vector3.down*(4.9f*seconds*seconds);
+                var segment=to-from;
+                if(RangedRay(from,segment.normalized,segment.magnitude,out hit))
+                {
+                    hit.distance=Vector3.Distance(start,hit.point);
+                    return true;
+                }
+                from=to;
+            }
+            hit=default;
+            return false;
+        }
+
         bool RangedRay(Vector3 start,Vector3 direction,float range,out RaycastHit nearest)
         {
             nearest=default;
@@ -266,16 +292,18 @@ namespace Sector17
             if(count==rangedHits.Length)
             {
                 foreach(var h in Physics.RaycastAll(start,direction,closest,mask,QueryTriggerInteraction.Ignore))
-                    if(h.collider!=controller && h.distance<closest){nearest=h;closest=h.distance;}
+                    if(ShotSurface(h.collider) && h.distance<closest){nearest=h;closest=h.distance;}
             }
             else
                 for(int i=0;i<count;i++)
                 {
                     var h=rangedHits[i];
-                    if(h.collider!=controller && h.distance<closest){nearest=h;closest=h.distance;}
+                    if(ShotSurface(h.collider) && h.distance<closest){nearest=h;closest=h.distance;}
                 }
             return nearest.collider!=null;
         }
+
+        bool ShotSurface(Collider surface)=>surface!=controller && !surface.GetComponent<FenceMovementBarrier>();
 
         bool RangedHurt(Creature creature,float damage,Vector3 origin)
         {
@@ -329,8 +357,8 @@ namespace Sector17
             float speed,fall;
             switch(w.Family)
             {
-                case RangedFamily.Bow:speed=54*force;fall=13;break;
-                case RangedFamily.Crossbow:speed=64;fall=11;break;
+                case RangedFamily.Bow:speed=Mathf.Lerp(18,43,force);fall=10.4f;break;
+                case RangedFamily.Crossbow:speed=56;fall=10.4f;break;
                 case RangedFamily.Blowpipe:speed=39;fall=8;break;
                 case RangedFamily.Harpoon:speed=42;fall=9;break;
                 case RangedFamily.Launcher:speed=32+w.Style*6;fall=w.Style==0?15:3;break;
@@ -367,6 +395,7 @@ namespace Sector17
                 for(int s=0;s<steps;s++)
                 {
                     var change=Vector3.down*(f.Gravity*tick);
+                    if(arrow)change-=f.Velocity*((.17f+f.Velocity.magnitude*.0035f)*tick);
                     Vector3 stride=(f.Velocity+change*.5f)*tick;
                     f.Velocity+=change;
                     float travel=Mathf.Min(stride.magnitude,f.Remaining);
@@ -377,7 +406,7 @@ namespace Sector17
                         f.Position=rangedLastImpact=hit.point;f.Remaining=0;
                         var victim=hit.collider.GetComponentInParent<Creature>();
                         if(arrow)EmbedArrow(hit.point,unit,hit.collider,f.Kind==RangedFamily.Crossbow);
-                        bool direct=!f.Spent && RangedHurt(victim,f.Power,f.Start);
+                        bool direct=!f.Spent && (HitWildlife(hit.collider,f.Power,f.Start,false)||RangedHurt(victim,f.Power,f.Start));
                         bool blast=f.Kind==RangedFamily.Launcher;
                         if(blast)
                         {
@@ -396,7 +425,12 @@ namespace Sector17
                     }
                     f.Position+=unit*travel;f.Age+=tick;
                     f.Remaining-=travel;
-                    if(arrow && f.Remaining<=0 && !f.Spent){f.Spent=true;f.Remaining=1200;}
+                    if(arrow && f.Remaining<=0 && !f.Spent)
+                    {
+                        f.Spent=true;
+                        f.Remaining=28;
+                        f.Velocity=Vector3.ClampMagnitude(f.Velocity,9);
+                    }
                     if(arrow && !Indoor && !world.DropChunkPresent(f.Position) && unit.y<0){
                         float land=world.Height(f.Position.x,f.Position.z);
                         if(f.Position.y<=land){var at=new Vector3(f.Position.x,land,f.Position.z);EmbedArrow(at,unit,null,f.Kind==RangedFamily.Crossbow);f.Remaining=0;}

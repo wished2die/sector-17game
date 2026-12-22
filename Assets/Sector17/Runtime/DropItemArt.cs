@@ -57,6 +57,11 @@ namespace Sector17
                 float scale=Mathf.Clamp(TargetExtent(supplyId)/Mathf.Max(.006f,extent),.09f,10f);
                 shape.localScale=Vector3.one*scale;
                 shape.localPosition=new Vector3(-b.center.x*scale,.006f-b.min.y*scale,-b.center.z*scale);
+                model.gameObject.layer=8;
+                var contact=model.gameObject.AddComponent<BoxCollider>();
+                Vector3 ext=b.size*scale;
+                contact.size=new Vector3(Mathf.Max(.035f,ext.x),Mathf.Clamp(ext.y,.035f,.27f),Mathf.Max(.035f,ext.z));
+                contact.center=Vector3.up*(contact.size.y*.5f+.006f);
             }
             return model;
         }

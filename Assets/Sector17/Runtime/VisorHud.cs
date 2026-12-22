@@ -143,7 +143,7 @@ namespace Sector17
             }
             else
             {
-                if(!driving && !passengerRiding) Label(x,bottom-78,280,24,carried<0 ? "[ЛКМ] Удар кулаком" : (UsableInPack(carried) ? "[X] " : "")+Supplies.Name[carried]+" ×"+state.pack[carried],visorText,Parchment);
+                if(!driving && !passengerRiding) Label(x,bottom-78,280,24,carried<0 ? "[ЛКМ] Удар кулаком" : (UsableInPack(carried) ? "[X] " : "")+Supplies.Name[carried]+(CanStackOnGround(carried)?" ×"+state.pack[carried]:""),visorText,Parchment);
                 Label(x,bottom-53,280,24,"[K] Планшет  [J] Навыки  [Tab] Рюкзак",visorHint,Readout);
             }
         }

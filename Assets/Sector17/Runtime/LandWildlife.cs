@@ -21,6 +21,7 @@ namespace Sector17
         internal ChickenFieldRig ChickenRig;
         internal int Morph;
         internal bool Summoned;
+        internal float Health,Size;
         internal void Pose(){if(ChickenRig!=null)ChickenRig.Pose(Mood,Phase,Speed);else Rig.Pose(Mood,Phase,Speed);}
         internal WildlifeMood Mood;
         internal WildlifeSpecies Species;
@@ -150,14 +151,28 @@ namespace Sector17
             t.position=pos;t.rotation=Quaternion.Euler(0,360*FaunaRoll(unchecked((int)h.Key),i,71700),0);
             var n=new WildlifeAnimal{Root=t,Species=h.Species,Group=h.Key,Home=RaisedFauna(h.Center,pos.y),Target=pos,
                 RandomState=WorldLayout.Hash(seed,unchecked((int)h.Key),i,71702)};
+            float age=FaunaRoll(unchecked((int)h.Key),i,71705);
+            n.Size=created>0 && forcedMorph<0 && age<.27f?.66f+age*.35f:.89f+age*.23f;
+            n.Health=(h.Species==WildlifeSpecies.Hare||h.Species==WildlifeSpecies.Chicken?19:52)*n.Size*n.Size;
+            var visual=IndustrialArt.Group(t,"Силуэт животного",Vector3.zero);
+            visual.localScale=Vector3.one*n.Size;
+            var hitbox=t.gameObject.AddComponent<WildlifeHitbox>();
+            hitbox.Animal=n;
+            hitbox.Body=t.gameObject.AddComponent<CapsuleCollider>();
+            hitbox.Body.direction=2;
+            float broad=FaunaSize(h.Species);
+            float radius=Mathf.Max(.12f,broad*.65f)*n.Size;
+            hitbox.Body.radius=radius;
+            hitbox.Body.center=new Vector3(0,radius*1.35f,0);
+            hitbox.Body.height=Mathf.Max(radius*2,broad*3.1f*n.Size);
             int variant=unchecked((int)n.RandomState)&int.MaxValue;
             if(h.Species==WildlifeSpecies.Chicken){
                 n.Morph=forcedMorph>=0?forcedMorph:created==0?0:1+(created-1)%3;variant=(variant&~3)|n.Morph;
-                n.ChickenRig=ChickenFieldRig.Build(t,art,variant);
+                n.ChickenRig=ChickenFieldRig.Build(visual,art,variant);
             }else{
                 if(h.Species==WildlifeSpecies.Sheep){n.Morph=forcedMorph>=0?forcedMorph:created==0?0:1+(created-1)%2;variant=(variant%2147483600)/3*3+n.Morph;}
                 else n.Morph=variant%3;
-                n.Rig=WildlifeRig.Build(t,art,h.Species,variant);
+                n.Rig=WildlifeRig.Build(visual,art,h.Species,variant);
             }
             n.Phase=n.Next()*62;n.StateTime=1.2f+n.Next()*2.2f;
             n.Mood=n.Next()<.82f?WildlifeMood.Forage:WildlifeMood.Idle;
@@ -239,6 +254,7 @@ namespace Sector17
         }
         void ActFauna(WildlifeAnimal n,Vector3 observer,float dt)
         {
+            if(n.Health<=0)return;
             var pos=n.Root.position;
             n.StateTime-=dt;n.SafeTime-=dt;n.Phase+=dt;
             // Faster animals notice moving players earlier, but these are wild animals, not hostile NPCs.
@@ -248,7 +264,7 @@ namespace Sector17
                 Vector3 danger=observer;float dist=(pos-observer).sqrMagnitude;
                 bool socialPanic=false, predator=false;
                 foreach(var other in landAnimals){
-                    if(other==n)continue;
+                    if(other==n||other.Health<=0)continue;
                     float near=(other.Root.position-pos).sqrMagnitude;
                     if(other.Group==n.Group&&other.Mood==WildlifeMood.Flee&&near<9*9&&
                        n.Mood!=WildlifeMood.Flee&&(other.Threat-pos).sqrMagnitude<(alarm+5)*(alarm+5)){
@@ -258,6 +274,18 @@ namespace Sector17
                         (n.Species==WildlifeSpecies.Chicken&&other.Species==WildlifeSpecies.Fox&&near<10*10))&&near<dist){
                         danger=other.Root.position;dist=near;predator=true;alarm=Mathf.Max(alarm,other.Species==WildlifeSpecies.Fox?10:16);
                     }
+                }
+                if(!socialPanic && !predator && game!=null && game.Sneaking)
+                {
+                    var toward=observer-pos;
+                    bool seen=Vector3.Dot(n.Root.forward,toward.normalized)>.48f &&
+                        !Physics.Linecast(pos+Vector3.up*.71f,observer+Vector3.up*.69f,1<<8,QueryTriggerInteraction.Ignore);
+                    if(seen && dist<alarm*alarm*.48f)
+                    {
+                        StartleHerd(n,observer);
+                        return;
+                    }
+                    dist=float.PositiveInfinity;
                 }
                 if(dist<alarm*alarm||socialPanic){
                     n.Threat=danger;
@@ -308,6 +336,20 @@ namespace Sector17
                 if(n.Mood==WildlifeMood.Alert){var d=n.Threat-pos;d.y=0;if(d.sqrMagnitude>.1f)n.Root.rotation=Quaternion.RotateTowards(n.Root.rotation,Quaternion.LookRotation(d),140*dt);}
             }
             n.Pose();
+        }
+
+        internal void StartleHerd(WildlifeAnimal animal,Vector3 source)
+        {
+            foreach(var member in landAnimals)
+                if(member.Health>0 && member.Group==animal.Group && (member.Root.position-animal.Root.position).sqrMagnitude<35*35)
+                    TakeFlight(member,source);
+        }
+
+        internal void FinishHarvest(WildlifeAnimal animal)
+        {
+            landAnimals.Remove(animal);
+            animal.Root.gameObject.SetActive(false);
+            Object.Destroy(animal.Root.gameObject);
         }
         static readonly float[] FaunaTurns={0,27,-27,55,-55,84,-84,118,-118,160};
         Vector3 SelectFaunaDirection(WildlifeAnimal n,Vector3 pos,Vector3 wish,float speed)

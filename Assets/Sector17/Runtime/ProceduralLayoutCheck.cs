@@ -304,7 +304,7 @@ namespace Sector17
             }
             world.LoadAround(new Vector3(p.x,0,p.y),true);Physics.SyncTransforms();
             ViewV3Scene(p,summit,.24f,-7);
-            RunCommand("noclip on");
+            SetNoclip(true);
             float rise=Mathf.Clamp(peak-145-PlayerPosition.y,40,360);
             int steps=Mathf.CeilToInt(rise/3.5f);
             for(int i=0;i<steps;i++)StepNoclip(Vector3.up,.025f,true);
@@ -317,7 +317,7 @@ namespace Sector17
                 far.GetComponent<Collider>()==null && eye.transform.position.y>245,
                 "procedural layout: high central mountains stream into the actual in-game panorama");
             yield return CaptureFrame("sketch-procedural-central-ridge");
-            RunCommand("noclip off");
+            SetNoclip(false);
         }
     }
 }

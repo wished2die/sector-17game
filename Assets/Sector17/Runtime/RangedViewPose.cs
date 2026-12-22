@@ -108,7 +108,9 @@ namespace Sector17
             Quaternion turn,wrist;
             float ready=bow?Mathf.Max(raise,.83f*HandEase(0,.61f,Mathf.Max(draw,follow))):raise;
             float drift=1-ready;
-            var bob=Hv(sway*.26f*drift,sway*.4f*drift+(.001f+.002f*drift)*Mathf.Sin(Time.time*1.72f),0);
+            float stride=Mathf.Cos(handStepPhase)*handStepBlend;
+            var bob=Hv(stride*.008f*drift,sway*(.24f+.46f*drift)+(.001f+.002f*drift)*Mathf.Sin(Time.time*1.72f),
+                -.009f*stride*drift);
             if(bow){
                 float tilt=Mathf.Lerp(-65,-12,ready)-load*13;
                 turn=Quaternion.Euler(Mathf.Lerp(2,-10,ready)-snap*2-load*8,

@@ -60,6 +60,8 @@ namespace Sector17
             if(item<0)return new CarryPose { arm=Hv(.23f,-.165f,.37f),wrist=Quaternion.identity };
             CarryPose pose;
             if(RangedCatalog.TryGet(item,out var ranged))pose=RangedGripProfile(ranged);
+            else if(item==Supplies.BoneKnife)pose=Handle(Hv(.23f,-.16f,.41f),Hv(-61,-26,13),.71f,Vector3.zero,.018f,Vector3.forward,ForwardGrip);
+            else if(item==Supplies.Stove || item==Supplies.Backpack)pose=Carry[Supplies.Workbench];
             else if(item<Carry.Length)pose=Carry[item];
             else if(RangedCatalog.IsAmmo(item))pose=Carry[5];
             else pose=Carry[1];
@@ -179,7 +181,7 @@ namespace Sector17
             new UseGesture(Hv(-.071f,.072f,.016f),Hv(-8,10,14),Hv(.006f,0,-.007f),Hv(4,-23,7)), // turn the cut end
             new UseGesture(Hv(0,-.015f,.033f),Hv(4,0,0),Hv(0,-.026f,.035f),Hv(5,0,0))
         };
-        static bool SwingClip(int id)=>id<0 || id==Supplies.Hatchet;
+        static bool SwingClip(int id)=>id<0 || id==Supplies.Hatchet || id==Supplies.BoneKnife;
         const float HeldUsePhase=.55f;
         static float HeldContactPhase(int id)=>SwingClip(id)?HeldImpactPhase:HeldUsePhase;
         static float HandEase(float start,float end,float phase)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(start,end,phase));
@@ -215,7 +217,11 @@ namespace Sector17
             if(swingLength>0)
             {
                 float phase=Mathf.Clamp01((Time.time-swingBegan)/swingLength);
-                if(animatedItem==Supplies.Hatchet) {combatPhase=phase;SwingFrame(phase,out offset,out turns);}
+                if(animatedItem==Supplies.Hatchet || animatedItem==Supplies.BoneKnife)
+                {
+                    combatPhase=phase;SwingFrame(phase,out offset,out turns);
+                    if(animatedItem==Supplies.BoneKnife){offset*=.58f;turns*=.62f;}
+                }
                 else if(animatedItem>=0 && animatedItem<UseGestures.Length)
                 {
                     UseFrame(animatedItem,phase,out offset,out turns);
@@ -225,9 +231,12 @@ namespace Sector17
                     if(animatedItem==Supplies.Flashlight)
                         thumbPress=HandEase(.32f,HeldUsePhase,phase)*(1-HandEase(.59f,.86f,phase));
                 }
+                else if(animatedItem==Supplies.CookedMeat || animatedItem==Supplies.Berries)
+                    UseFrame(5,phase,out offset,out turns);
             }
-            viewArms.localRotation=Quaternion.Euler(turns);
-            viewArms.localPosition=basePosition+offset+Hv(sway*.42f,sway*.54f,0);
+            float arc=Mathf.Cos(handStepPhase)*handStepBlend;
+            viewArms.localRotation=Quaternion.Euler(turns+Hv(sway*130,-arc*.85f,-arc*2.7f));
+            viewArms.localPosition=basePosition+offset+Hv(arc*.010f,sway*.75f,-arc*.008f);
             PoseWholeArm(id,combatPhase,thumbPress);
             if(grip.Paired && leadRoot!=null) SupportItem(grip);
         }

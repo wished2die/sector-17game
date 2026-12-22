@@ -37,7 +37,8 @@ namespace Sector17
                     (Input.GetKey(KeyCode.LeftControl)||Input.GetKey(KeyCode.RightControl)?1:0);
                 ResetSprintCamera();StepNoclip(new Vector3(x,y,z),dt,Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift));
                 ReadHotbarInput(false);
-                PoseHeldHand(0);
+                UpdateHeldAction(dt,Input.GetKeyDown(KeyCode.R),false);
+                PoseHeldHand(HandMotion(dt,false,0));
                 return;
             }
             ReadHotbarInput();
@@ -106,6 +107,7 @@ namespace Sector17
                 else Notice("Импульс требует 25 энергии");
             }
 
+            bool takeoff=false;
             if (grounded)
             {
                 vertical = -2.3f;
@@ -113,10 +115,12 @@ namespace Sector17
                 {
                     vertical = 4.7f;
                     stamina -= 7;
+                    takeoff=true;
                 }
             }
             vertical = Mathf.Max(-27, vertical - 15.5f * dt);
-            float strideDistance=ApplyFootTranslation(direction,speed,dt);
+            var velocity=FootVelocity(direction,speed,grounded,takeoff,sprinting,dt);
+            float strideDistance=ApplyFootTranslation(velocity,1,dt);
             if (pawn.position.y < (Indoor ? -124 : -40) && !(world!=null && world.InMetroBore(pawn.position)))
             {
                 Teleport(Indoor ? interior.Entrance : world.Base, yaw);
@@ -139,12 +143,18 @@ namespace Sector17
             UpdateFootCamera(dt,eyeHeight,sprinting?0:sway,runningOnGround,strideDistance);
             float climb=armed?RangedKick*(1.9f-.68f*RangedAimBlend):0;
             eye.transform.localRotation = Quaternion.Euler(pitch-climb,climb*rangedDrift*.24f,rollClock > 0 ? Mathf.Sin(rollClock * 7) * 17 : 0);
-            UpdateTreeMark();
+            UpdateHeldAction(dt,pressedR,altR);
+            PoseHeldHand(HandMotion(dt,controller.isGrounded,strideDistance/Mathf.Max(.001f,dt)));
+        }
+
+        void UpdateHeldAction(float dt,bool pressedR,bool altR)
+        {
+            if(!noclipActive)UpdateTreeMark();
             ResolveHeldImpact(Time.time);
             bool benchInHand=HeldSupply==Supplies.Workbench;
             bool rangedInHand=StepRanged(dt,Input.GetMouseButtonDown(0),Input.GetMouseButton(0)||testDrawHeld,
                 Input.GetMouseButtonUp(0),Input.GetMouseButton(1)||testAimHeld,pressedR&&!altR);
-            if(benchInHand)
+            if(benchInHand && !noclipActive)
             {
                 if(Input.GetMouseButtonDown(1)) benchTurns=(benchTurns+1)%4;
                 UpdateWorkbenchPreview();
@@ -153,10 +163,9 @@ namespace Sector17
             else
             {
                 HideWorkbenchPreview();
-                if(!rangedInHand && (Input.GetMouseButtonDown(0) || (SwingClip(HeldSupply) && Input.GetMouseButton(0)))) Strike();
+                if(!benchInHand && !rangedInHand && (Input.GetMouseButtonDown(0) || (SwingClip(HeldSupply) && Input.GetMouseButton(0)))) Strike();
             }
-            PoseHeldHand(sway);
-            if (!benchInHand && Input.GetKeyDown(KeyCode.Q) && blueprint >= -1) PlaceDevice();
+            if (!noclipActive && !benchInHand && Input.GetKeyDown(KeyCode.Q) && blueprint >= -1) PlaceDevice();
         }
 
         void PlaceDevice()
@@ -252,9 +261,9 @@ namespace Sector17
         {
             if (Frozen || RangedCatalog.IsWeapon(HeldSupply) || impactAt>=0 || Time.time < meleeAt) return;
             swingItem=HeldSupply;
-            bool melee=swingItem<0 || swingItem==Supplies.Hatchet;
+            bool melee=swingItem<0 || swingItem==Supplies.Hatchet || swingItem==Supplies.BoneKnife;
             if(melee && stamina<7)return;
-            float duration=swingItem==Supplies.Hatchet?.70f:swingItem<0?.58f:swingItem==Supplies.Flashlight?.34f:.74f;
+            float duration=swingItem==Supplies.Hatchet?.70f:swingItem==Supplies.BoneKnife?.48f:swingItem<0?.58f:swingItem==Supplies.Flashlight?.34f:.74f;
             meleeAt=Time.time+duration;
             impactAt=Time.time+duration*HeldContactPhase(swingItem);
             if(melee) stamina-=7;
@@ -266,18 +275,21 @@ namespace Sector17
             if(swingItem!=HeldSupply || Frozen){ResetStrike();return;}
             if(now<impactAt) return;
             impactAt=-1;
-            if(swingItem>=0 && swingItem!=Supplies.Hatchet)
+            if(swingItem==Supplies.Stove){if(!noclipActive)PlaceStove();return;}
+            if(swingItem>=0 && swingItem!=Supplies.Hatchet && swingItem!=Supplies.BoneKnife)
             {
                 if(UsableInPack(swingItem) || swingItem==Supplies.Flashlight)UseHeldSupply();
                 // Materials / station tools are inspected without consuming stock or assigning melee damage.
                 return;
             }
-            if(swingItem==Supplies.Hatchet && ChopTree()) return;
+            if(StrikeWildlife(swingItem))return;
+            if(swingItem==Supplies.Hatchet && !noclipActive && ChopTree()) return;
             Creature targetCreature = BestCreature(2.35f, .77f);
             if (targetCreature == null) return;
             if(swingItem<0) fistContact=true;
             float contactDamage=12+Stat(0)*3+Level(Perk.Might)*4;
             if(swingItem==Supplies.Hatchet)contactDamage+=8;
+            if(swingItem==Supplies.BoneKnife)contactDamage+=4;
             targetCreature.HitPoints=Mathf.Max(0,targetCreature.HitPoints-(rageLeft>0 && targetCreature==rageTarget?2:1)*contactDamage*(1-trauma[2]*.62f));
             if(swingItem==Supplies.Hatchet)targetCreature.Knockback(pawn.position);
             if (targetCreature.Code != "096") targetCreature.Stun = Mathf.Max(targetCreature.Stun, .32f);
@@ -371,7 +383,7 @@ namespace Sector17
         {
             if(passengerRiding) ResetPassenger(true);
             if(driving) ExitVehicle(true);
-            if(noclipActive) NoclipCommand(new[]{"noclip","off"});
+            if(noclipActive) SetNoclip(false);
             health = 0;
             Sound("clang", .5f);
             Open(Panel.Lost);
@@ -461,6 +473,14 @@ namespace Sector17
                 case "food":
                     stamina = Mathf.Min(MaxStamina, stamina + 38);
                     if (cardiacAt < 0) health = Mathf.Min(MaxHealth, health + 9);
+                    break;
+                case "berries":
+                    stamina=Mathf.Min(MaxStamina,stamina+12);
+                    if(cardiacAt<0)health=Mathf.Min(MaxHealth,health+3);
+                    break;
+                case "cooked_meat":
+                    stamina=Mathf.Min(MaxStamina,stamina+52);
+                    if(cardiacAt<0)health=Mathf.Min(MaxHealth,health+17);
                     break;
                 case "glue":
                     Pulse(4.5f, 0, 6);
@@ -627,12 +647,19 @@ namespace Sector17
                 case ActionKind.Gather:
                     Gather(action);
                     break;
+                case ActionKind.Stove:
+                    UseStove(action);
+                    break;
+                case ActionKind.Newspaper:
+                    OpenNewspaper(action.Variant);
+                    break;
                 case ActionKind.Supply:
                 case ActionKind.Sample:
                     if(collected.Contains(action.Key)){Notice("Здесь уже пусто");break;}
-                    if(ClaimExhibitSupply(action.Key,action.Item,action.Item=="scrap"?3:1))
+                    if(ClaimExhibitSupply(action.Key,action.Item,action.Item=="scrap"||action.Item=="berries"?3:1))
                     {
-                        Discover(action.Code);
+                        if(action.Item=="berries")action.gameObject.SetActive(false);
+                        else Discover(action.Code);
                         Sound("page");
                     }
                     break;

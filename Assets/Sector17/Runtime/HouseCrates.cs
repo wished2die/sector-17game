@@ -89,9 +89,8 @@ namespace Sector17
 
         internal static int CrateStackLimit(int item)
         {
-            if(RangedCatalog.IsWeapon(item))return 1;
+            if(Supplies.Unique(item))return 1;
             if(RangedCatalog.IsAmmo(item))return RangedCatalog.AmmoCapacity(item);
-            if(item==Supplies.Flashlight || item==Supplies.Hatchet || item==Supplies.Workbench || item==10 || item==11)return 1;
             return item==6 || item==Supplies.Stone || item==Supplies.Stick || item==Supplies.Wood?100:20;
         }
 
@@ -176,9 +175,9 @@ namespace Sector17
         int PackHoverKey(Vector2 point)
         {
             int crate=HitHouseCrate(point);
-            if(crate>=0)return Rows*PackColumns+BeltCount+crate;
+            if(crate>=0)return BagCapacity+BeltCount+crate;
             int belt=HitPack(point,true);
-            if(belt>=0)return Rows*PackColumns+belt;
+            if(belt>=0)return BagCapacity+belt;
             return HitPack(point,false);
         }
 

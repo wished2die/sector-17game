@@ -65,6 +65,7 @@ namespace Sector17
             GUI.EndScrollView();
             if (Button(119, 567, 164, 49, "Закрыть [L]")) Open(null);
             if (Button(291, 567, 164, 49, "Планшет [K]")) Open(Panel.Tablet);
+            if (state.newspapers?.Count>0 && Button(854,567,266,45,"Найденные газеты"))OpenNewspaper(state.newspapers[0]);
             if (journalPage == 11)
             {
                 if (Button(478, 567, 285, 49, "Прослушать кассету", true)) Sound("cry");

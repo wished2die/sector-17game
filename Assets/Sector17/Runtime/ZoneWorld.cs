@@ -53,7 +53,7 @@ namespace Sector17
             if(TerrainVersion>=4)terrainMaterial.SetFloat("_NaturalTerrain",1);
             HasHiddenShops=TerrainVersion>=2 && shopVersion>=1;
             BridgeStyleVersion=TerrainVersion>=3?Mathf.Clamp(bridgeStyleVersion,0,1):0;
-            UrbanStyleVersion=TerrainVersion>=3?Mathf.Clamp(urbanStyleVersion,0,1):0;
+            UrbanStyleVersion=TerrainVersion>=3?Mathf.Clamp(urbanStyleVersion,0,2):0;
             WorldLayoutVersion=TerrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,1):0;
             if(sketch)Sketch=new SketchRegion(seed,TerrainVersion,BridgeStyleVersion,WorldLayoutVersion);
             root = IndustrialArt.Group(parent, "Зона отчуждения", Vector3.zero);
@@ -158,6 +158,7 @@ namespace Sector17
 
         internal void LoadAround(Vector3 position, bool immediate)
         {
+            var before=current;
             current = Coordinate(position);
             if(MetroWalkable)RefreshMetroTube(position);
             RefreshVehicles(position);
@@ -166,6 +167,7 @@ namespace Sector17
             for (int z = -radius; z <= radius && remaining > 0; z++)
             for (int x = -radius; x <= radius && remaining > 0; x++)
             {
+                if(Mathf.Max(Mathf.Abs(x),Mathf.Abs(z))!=radius)continue;
                 var cell = current + new Vector2Int(x, z);
                 if (chunks.ContainsKey(cell)) continue;
                 Build(cell);
@@ -174,8 +176,10 @@ namespace Sector17
             unload.Clear();
             foreach (var cell in chunks.Keys)
                 if (Mathf.Abs(cell.x - current.x) > 2 || Mathf.Abs(cell.y - current.y) > 2) unload.Add(cell);
-            foreach (var cell in unload)
+            int retire=immediate?unload.Count:Mathf.Min(2,unload.Count);
+            for(int i=0;i<retire;i++)
             {
+                var cell=unload[i];
                 var chunk = chunks[cell];
                 chunk.Root.gameObject.SetActive(false);
                 Object.Destroy(chunk.Root.gameObject);
@@ -187,12 +191,17 @@ namespace Sector17
                 chunks.Remove(cell);
             }
             DressNearby(immediate);
+            if(before!=current)SetGrassVisibility();
             UpdateDistantRelief(current);
             if(TerrainVersion>=3)UpdateFarUrban(current);
+            if(!immediate && chunks.Count>12)StreamDistantCanopy(current,TreeRange);
         }
 
         internal void Dispose()
         {
+            expiredCanopy.Clear();
+            expiredCanopy.AddRange(distantCanopy.Keys);
+            foreach(var key in expiredCanopy)RemoveDistantCanopy(key);
             ClearMetroTube();
             Object.Destroy(terrainMaterial);
             if(coverMaterial!=null)Object.Destroy(coverMaterial);
@@ -273,9 +282,14 @@ namespace Sector17
             if(IsSketch)BuildSketchLandmark(holder,coordinate,origin);
             if(MetroAvailable)BuildMetroEntrances(holder,coordinate,origin);
             if(TerrainVersion>=4)BuildWildernessRuin(holder,coordinate,origin);
-            if(TerrainVersion>=2)AddSketchCanopy(holder,origin,coordinate,home || kind!=SiteKind.None);
+            if(TerrainVersion>=2)
+            {
+                AddSketchCanopy(holder,origin,coordinate,home || kind!=SiteKind.None);
+                RemoveDistantCanopy(coordinate);
+            }
             else AddGrove(holder,origin,coordinate,home || kind!=SiteKind.None);
             AddForage(holder,origin,coordinate,home || kind!=SiteKind.None);
+            if(TerrainVersion>=2)BuildBerryBushes(holder,origin,coordinate);
             samplingTile=false;
         }
 
@@ -283,6 +297,11 @@ namespace Sector17
         {
             var holder = IndustrialArt.Group(chunk, "Полевой прибор", device.position - chunk.position);
             string key = "device/" + device.position;
+            if(device.stove)
+            {
+                BuildStove(holder,device,key);
+                return;
+            }
             if(device.workbench)
             {
                 holder.name="Верстак I уровня";

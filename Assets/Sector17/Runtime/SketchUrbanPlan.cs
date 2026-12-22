@@ -274,7 +274,7 @@ namespace Sector17
                     float width=Mathf.Min(usableX*(verticalAlley?.351f:.421f),N(mid?7.2f:8.8f,mid?9.8f:tall?16.8f:14.1f));
                     float depth=Mathf.Min(usableZ*(mid?.36f:horizontalAlley?.330f:.369f),N(mid?6.6f:8.1f,mid?9.5f:13.6f));
                     if(width<6.4f||depth<6.4f)continue;
-                    float offset=N(.85f,2.35f);
+                    float offset=Style>=2?N(.56f,1.30f):N(.85f,2.35f);
                     float px=mid?(east?r-rs-depth*.5f-offset:l+ls+depth*.5f+offset):
                         east?Mathf.Lerp(mx,r-rs,.51f)+N(-.8f,.8f):Mathf.Lerp(l+ls,mx,.49f)+N(-.8f,.8f);
                     float pz=mid?mz+N(-1.25f,1.25f):north?u-us-depth*.5f-offset:b+bs+depth*.5f+offset;
@@ -441,7 +441,7 @@ namespace Sector17
                Mathf.Abs(cell.y-urbanFarCell.y)<5)return;
             urbanFarCell=cell;urbanFarLoaded=chunks.Count;UrbanFarCount=0;
             var visible=skylineLots;visible.Clear();urbanNearView=false;
-            const float distance=525f*RangeMultiplier;
+            float distance=StructureRange;
             foreach(var b in plan.Buildings){
                 if((b.Center-center).sqrMagnitude<620*620)urbanNearView=true;
                 if(b.Kind==UrbanBuildingKind.Rubble || chunks.ContainsKey(b.Parcel) || (b.Center-center).sqrMagnitude>distance*distance)continue;
@@ -546,6 +546,8 @@ namespace Sector17
                 building.localRotation=Quaternion.Euler(0,lot.Yaw,0);
                 var pick=SketchUrbanArt.Build(art,building,lot.Kind,lot.Size,lot.Floors,lot.Style);
                 var contents=building.InverseTransformPoint(pick);
+                if(lot.Kind!=UrbanBuildingKind.Rubble)
+                    contents=DecorateCityHouse(building,lot,contents);
                 if(lot.Crate)game.PlaceHouseCrate(building,contents,"urban-house/"+lot.City+"/"+lot.Id,lot.Style^83217);
                 if(lot.Dungeon){
                     float direction=contents.x>0?-1:1;

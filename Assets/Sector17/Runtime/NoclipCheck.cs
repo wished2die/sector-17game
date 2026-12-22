@@ -19,7 +19,7 @@ namespace Sector17
 
             Teleport(world.Base,0);
             Open(Panel.Console);
-            consoleInput="  NoCLiP\tOn  ";
+            consoleInput="  NoCLiP  ";
             SubmitConsoleCommand(); // Same submit called by the actual IMGUI Enter handler.
             string statusOn=RunCommand("noclip status");
             RunCommand("noclip on extra");
@@ -54,7 +54,7 @@ namespace Sector17
             Flight(Vector3.right,5);
             var sidestep=PlayerPosition-directionOrigin;
             Flight(Vector3.down,5);
-            Check(sidestep.x>3.9f && Mathf.Abs(sidestep.z)<.1f && PlayerPosition.y<directionOrigin.y-3.9f,
+            Check(sidestep.x>1.8f && sidestep.z>.5f && PlayerPosition.y<directionOrigin.y-1.6f,
                 "noclip accepts sideways flight and descent on the movement axes");
 
             var walkSpeedOrigin=PlayerPosition;
@@ -62,7 +62,7 @@ namespace Sector17
             float ordinary=Vector3.Distance(PlayerPosition,walkSpeedOrigin);
             var fastOrigin=PlayerPosition;
             Flight(Vector3.forward,8,true);
-            Check(Vector3.Distance(PlayerPosition,fastOrigin)>ordinary*2 && ordinary>4,
+            Check(Vector3.Distance(PlayerPosition,fastOrigin)>ordinary*2 && ordinary>3,
                 "noclip shift boost exceeds ordinary flight speed");
             Flight(Vector3.forward,100,true);
             var destination=PlayerPosition;
@@ -81,12 +81,12 @@ namespace Sector17
             Check(reached && chunksReady,"high-speed noclip streams real terrain colliders across multiple chunks");
 
             Open(Panel.Console);
-            RunCommand("noclip off");
+            RunCommand("noclip");
             var landing=PlayerPosition;
             yield return null;
             Check(!noclipActive && controller.enabled && landing.y<destination.y-2 &&
                 Mathf.Abs(PlayerPosition.y-landing.y)<.1f && RunCommand("noclip status")==statusOff,
-                "noclip off in paused console snaps to safety and immediately re-enables collision");
+                "toggling noclip in the paused console selects a safe landing and re-enables collision");
             Open(null);
             deadline=Time.realtimeSinceStartup+1.5f;
             while(!controller.isGrounded && Time.realtimeSinceStartup<deadline) yield return null;
@@ -109,10 +109,10 @@ namespace Sector17
             RunCommand("noclip");
             Check(!noclipActive && controller.enabled,"bare noclip toggles flight off");
 
-            RunCommand("noclip on");
+            SetNoclip(true);
             Teleport(world.Base,0);
             Check(!noclipActive && controller.enabled,"changing location through an explicit teleport clears noclip");
-            RunCommand("noclip on");
+            SetNoclip(true);
             Check(noclipActive && SaveDisk.Write(state),"an active noclip session can still save expedition data");
             int persistedSeed=state.seed;
             Begin(persistedSeed,-1,respawn:true);

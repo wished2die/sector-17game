@@ -277,7 +277,7 @@ namespace Sector17
                 if (Time.time >= buildAt)
                 {
                     world.LoadAround(PlayerPosition, false);
-                    buildAt = Time.time + (noclipActive || driving || passengerRiding?.02f:.06f);
+                    buildAt = Time.time + (noclipActive || driving || passengerRiding?.045f:.065f);
                 }
                 if (!pinned && tracked != SiteKind.None && Time.time >= landmarkAt)
                 {
@@ -308,7 +308,7 @@ namespace Sector17
             int terrain=carry?.terrainVersion??(map==0?0:verifying?verifyTerrainVersion:4);
             int shop=carry?.shopVersion??(terrain<2?0:verifying?verifyShopVersion:1);
             int bridge=carry?.bridgeStyleVersion??(terrain>=3?(verifying?verifyBridgeStyleVersion:1):0);
-            int urban=carry?.urbanStyleVersion??(terrain>=3?(verifying?verifyUrbanStyleVersion:1):0);
+            int urban=carry?.urbanStyleVersion??(terrain>=3?(verifying?verifyUrbanStyleVersion:2):0);
             int layout=carry?.worldLayoutVersion??(terrain>=3?(verifying?verifyWorldLayoutVersion:1):0);
             return new ExpeditionSave{seed=seed,role=role,mapVersion=map,terrainVersion=terrain,shopVersion=shop,
                 bridgeStyleVersion=bridge,urbanStyleVersion=urban,worldLayoutVersion=layout,skills=new bool[Skills.Length]};
@@ -508,7 +508,7 @@ namespace Sector17
         void Teleport(Vector3 position, float rotation)
         {
             ClearEffects();
-            ResetSprintCamera(); ResetDriving(); ResetPassenger();
+            ResetSprintCamera(); ResetFootMotion(); ResetDriving(); ResetPassenger();
             ResetNoclip();
             ClearTreeMark(); ResetStrike();
             controller.enabled = false;

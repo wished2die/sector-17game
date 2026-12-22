@@ -7,6 +7,22 @@ namespace Sector17
     // Root at road, +Z forwards, +X passenger side. Steer front wheel parents; roll children around +X.
     internal static class SketchCarArt
     {
+        internal static GameObject Cracks(IndustrialArt art,Transform car)
+        {
+            var cracks=IndustrialArt.Group(car,"Трещины лобового стекла",Vector3.zero);
+            var dye=art.Paint("#969F96",.51f);
+            Vector3 center=new Vector3(.26f,1.34f,.525f);
+            for(int i=0;i<8;i++)
+            {
+                float angle=i*2.39996f, r=.055f+i*.014f;
+                float y=Mathf.Sin(angle)*r;
+                var middle=center+new Vector3(Mathf.Cos(angle)*r,y,-y*.81f);
+                var end=middle+new Vector3(Mathf.Cos(angle+.43f)*r*.58f,y*.48f,-y*.39f);
+                art.Pipe(cracks,center,middle,.0028f,dye);
+                art.Pipe(cracks,middle,end,.0021f,dye);
+            }
+            return cracks.gameObject;
+        }
         internal const float TireRadius=.42f, HalfTrack=.84f, HalfWheelbase=1.22f;
         static readonly string[] WheelNames={"Левое переднее","Правое переднее","Левое заднее","Правое заднее"};
         static Material glass;
@@ -194,6 +210,14 @@ namespace Sector17
                     new Vector3(.174f,.009f,.009f),teal);
                 Box("Панель связи",new Vector3(.16f,1.072f,.46f),new Vector3(.25f,.141f,.092f),art.Beam);
                 Box("Дисплей",new Vector3(.168f,1.099f,.41f),new Vector3(.146f,.023f,.015f),art.Green);
+                for(int k=0;k<4;k++)
+                    Box("Деление радиошкалы",new Vector3(.107f+k*.036f,1.102f,.399f),new Vector3(.004f,.011f,.006f),amber);
+                Box("Регулятор радио",new Vector3(.27f,1.052f,.398f),new Vector3(.045f,.048f,.031f),iron);
+                Box("Крышка бардачка",new Vector3(.52f,1.026f,.421f),new Vector3(.34f,.134f,.031f),seat);
+                Box("Ручка бардачка",new Vector3(.51f,1.066f,.40f),new Vector3(.12f,.023f,.015f),trim);
+                for(int k=0;k<3;k++)
+                    Box("Педаль",new Vector3(-.57f+k*.102f,.62f,.34f),new Vector3(.061f,.081f,.029f),tire)
+                        .transform.localRotation=Quaternion.Euler(22,0,0);
                 BuildSteeringWheel();
                 art.Pipe(root,new Vector3(0,.68f,-.04f),new Vector3(.08f,.923f,.016f),.033f,teal);
                 Box("Рукоять переключения",new Vector3(.08f,.932f,.016f),new Vector3(.065f,.050f,.063f),art.Beam);

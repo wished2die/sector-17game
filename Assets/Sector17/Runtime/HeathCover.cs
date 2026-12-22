@@ -33,9 +33,12 @@ namespace Sector17
 
         void DressNearby(bool immediate)
         {
-            int budget=immediate?9:1;
-            for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
+            int budget=immediate?3:1;
+            int limit=immediate?Mathf.Min(1,GrassRange):GrassRange;
+            for(int ring=0;ring<=limit;ring++)
+            for(int j=-ring;j<=ring;j++)for(int i=-ring;i<=ring;i++)
             {
+                if(Mathf.Max(Mathf.Abs(i),Mathf.Abs(j))!=ring)continue;
                 var key=current+new Vector2Int(i,j);
                 if(!chunks.TryGetValue(key,out var tile) || tile.Cover!=null)continue;
                 sampleOrigin=new Vector3(key.x*Size,0,key.y*Size);
@@ -47,6 +50,16 @@ namespace Sector17
                 tile.Samples=null;
                 tile.Blend=null;
                 if(--budget==0)return;
+            }
+        }
+
+        void SetGrassVisibility()
+        {
+            foreach(var pair in chunks)
+            {
+                if(pair.Value.Cover==null)continue;
+                var plants=pair.Value.Root.Find("Ярус трав и подлеска");
+                if(plants)plants.gameObject.SetActive(CanopyRing(current,pair.Key)<=GrassRange);
             }
         }
 

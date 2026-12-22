@@ -227,7 +227,7 @@ namespace Sector17
             world.LoadAround(slopeView,true);Physics.SyncTransforms();
             var look=hillAim-hillView;
             Teleport(slopeView,Mathf.Atan2(look.x,look.y)*Mathf.Rad2Deg);
-            RunCommand("noclip on");
+            SetNoclip(true);
             for(int i=0;i<34;i++)StepNoclip(Vector3.up,.025f,false);
             Debug.Log($"Sector 17 ridge shot telemetry: terrain={slopeView.y:F1} m; camera={eye.transform.position.y:F1} m; backdrop sample={world.Height(hillAim.x,hillAim.y):F1} m; score={scene:F1}");
             var aim=new Vector3(hillAim.x,world.Height(hillAim.x,hillAim.y)+.8f,hillAim.y)-eye.transform.position;
@@ -236,7 +236,7 @@ namespace Sector17
             noticeUntil=0;clock=ShiftLength*.36f;UpdateAmbience();
             yield return new WaitForSecondsRealtime(1.05f);
             yield return CaptureFrame("sketch-biome-mountains");
-            RunCommand("noclip off");
+            SetNoclip(false);
 
             var remembered=world.Height(mountains.x,mountains.y);
             Check(SaveDisk.Write(state),"terrain V2: detailed layout can be checkpointed");
