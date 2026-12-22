@@ -88,7 +88,7 @@ namespace Sector17
                 float cycle=Cycle(gait+.5f*i,1);
                 float swing=Wave(cycle+.22f);
                 float footBack=s>0?-.048f:.048f;
-                Vector3 sole=V(s*(.139f+.067f*alarm),.069f,footBack);
+                Vector3 sole=V(s*(.103f+.067f*alarm),.069f,footBack);
                 float roll=0;
                 if(stepWeight>0){
                     float stance=chasing?.282f:.61f;
@@ -98,18 +98,18 @@ namespace Sector17
                     float travel=chasing?Mathf.Lerp(.51f,.63f,w):WalkStride*.305f;
                     float height=liftFoot*(chasing?.24f+.21f*(1-air):.062f);
                     roll=chasing?58*liftFoot*(1-air)-13*Pulse(air-.89f,.10f):12*liftFoot*(1-air)-5*Pulse(air-.86f,.1f);
-                    var footGoal=V(s*(.115f+.027f*liftFoot),.070f+height,travel*foot);
+                    var footGoal=V(s*(.092f+.026f*liftFoot),.070f+height,travel*foot);
                     sole=Vector3.Lerp(sole,footGoal,stepWeight);
                 }
-                sole=Vector3.Lerp(sole,V(s*.235f,.073f,.51f-.077f*s),crouch);
-                Chain(hip[i],knee[i],.565f,.518f,sole,V(s*(.13f+.20f*crouch),.04f,1));
+                sole=Vector3.Lerp(sole,V(s*.201f,.073f,.51f-.077f*s),crouch);
+                Chain(hip[i],knee[i],.565f,.518f,sole,V(s*(.110f+.20f*crouch),.04f,1));
                 joints[ankle[i]].rotation=transform.rotation*Quaternion.Euler(roll*stepWeight-4*crouch,s*(7+11*crouch),0);
 
                 // Shoulder elevation and clavicle protraction precede the reach.
-                joints[shoulder[i]].localPosition=V(s*(.199f-.018f*cover),.603f+.009f*breathe+.041f*cover+
+                joints[shoulder[i]].localPosition=V(s*(.160f-.014f*cover),.603f+.009f*breathe+.041f*cover+
                     .027f*flinch+.014f*heave+.010f*shift*swing,.011f+.047f*cover+.032f*reach);
                 var upper=Pos(shoulder[i]);
-                var relaxed=upper+V(s*(.073f+.022f*breath),-1.122f+.015f*breath+.02f*shift,.084f-.16f*shift*swing+.027f*s);
+                var relaxed=upper+V(s*(.052f+.012f*breath),-1.122f+.015f*breath+.02f*shift,.084f-.16f*shift*swing+.027f*s);
                 var runHand=upper+V(s*(.191f+.043f*swing),-.66f-.21f*swing,-.098f-.72f*swing);
                 var wrist=Vector3.Lerp(relaxed,runHand,run);
                 wrist=Vector3.Lerp(wrist,upper+V(s*.155f,-.35f+.084f*s,1.06f-.076f*s),reach);

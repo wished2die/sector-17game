@@ -74,13 +74,13 @@ namespace Sector17
                         float root=Bell(y-.165f,.039f)*Bell(side,.012f);
                         float furrow=Bell(y-.222f-.05f*Mathf.Sin(11*x)*x,.0026f)*Bell(x,.056f);
                         float chin=Bell(y-.032f,.037f)*Bell(x,.045f);
-                        z+=edge*(.010f*brow+.008f*cheek-.023f*orbit-.011f*hollow-.004f*snarl+
+                        z+=edge*(.010f*brow+.008f*cheek-.023f*orbit-.017f*hollow-.004f*snarl+
                                  .004f*bag+.008f*arch+.013f*root-.0014f*furrow+.048f*chin+
                                  .020f*tip+.011f*wing-.008f*nostril);
                         z=Mathf.Lerp(.118f-.030f*u*u,z,Ease(0,.35f,h));
                         float w=(.5f-.5f*v)*(1-Ease(.56f,1,h));
                         w*=1-Ease(.103f,.162f,y);
-                        float shade=1-edge*(.56f*orbit+.29f*hollow+.20f*snarl+.16f*bag+.10f*furrow-.069f*brow+.80f*nostril);
+                        float shade=1-edge*(.56f*orbit+.34f*hollow+.20f*snarl+.16f*bag+.10f*furrow-.069f*brow+.80f*nostril);
                         x*=(1-.085f*hollow*edge)*(1-.18f*(1-Ease(.04f,.16f,y)));
                         var tone=Color.Lerp(Tone(131,89,87),boneTone,Ease(0,.19f,h));
                         Point(skull,V(x,y,z),tone*shade,lower,w);
@@ -131,7 +131,9 @@ namespace Sector17
                     int start=pos.Count;
                     for(int j=0;j<n;j++){
                         float a=j*2*Mathf.PI/n;
-                        Vector3 p=path[i]+widths[i]*(Mathf.Sin(a)*x+.92f*Mathf.Cos(a)*z);
+                        // Keep the long knuckles, but pinch the shafts between them rather than shortening the digits.
+                        float thickness=(i==1||i==3||i==6)?.86f:.65f;
+                        Vector3 p=path[i]+(widths[i]*thickness)*(Mathf.Sin(a)*x+.86f*Mathf.Cos(a)*z);
                         int b=i<2?palm:first,other=i<2?first:second;
                         var local=rest[b].inverse.MultiplyPoint3x4(rest[palm].MultiplyPoint3x4(p));
                         float w=i==0?.04f:i==1?.7f:i==2?.02f:i==3?.48f:1;
@@ -156,7 +158,7 @@ namespace Sector17
                     Vector3.Lerp(p1,p2,.28f),Vector3.Lerp(p1,p2,.77f),p2,p3,p3+(p3-p2).normalized*.006f},
                     new[]{.009f,.0128f*a0,.0096f*a0,.0114f*a0,.0098f,.008f,.0094f,.0066f,.001f});
                 g.Oval(b,p3-p1+V(0,.006f,-.006f),V(.0055f,.013f,.0029f),nail,10,6,Quaternion.Euler(-28,0,s*(q-.5f)*9));
-                g.Oval(a,V(0,.004f,-.016f),V(.011f,.014f,.008f),jointTone,10,7);
+                g.Oval(a,V(0,.004f,-.016f),V(.009f,.013f,.006f),jointTone,10,7);
                 if(f<4)g.Tube(p,new[]{V(p0.x*.38f,-.018f,-.019f),V(p0.x*.79f,-.075f,-.021f),p0-V(0,0,.022f)},
                     new[]{.001f,.003f,.002f},ridge,7);
             }

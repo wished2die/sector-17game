@@ -709,7 +709,7 @@ namespace Sector17
         void CheckObservation()
         {
             var originalEye=eye.transform.position; eye.transform.position+=Vector3.up*32;
-            Vector3 p=PlayerPosition+Vector3.up*32+Vector3.forward*4.4f;
+            Vector3 p=PlayerPosition+Vector3.up*32+Vector3.forward*(Shy096Rig.StandingHeight+.4f);
 
             var mannequin=Creature.Create(art,generated,p,"096",Array.Find(Profiles,s=>s.code=="096"));
             Physics.SyncTransforms();

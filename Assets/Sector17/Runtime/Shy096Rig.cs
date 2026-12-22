@@ -9,7 +9,7 @@ namespace Sector17
     {
         internal enum Motion { Seated, Distress, Pursuit, Idle, Pace, Startle, Wail, Launch, Lunge, Sink, Stand }
         // Bones and mesh stay in authored metres. The rig (never the parent room or actor) scales once.
-        internal const float WorldScale=2f, StandingHeight=2.38f*WorldScale, BodyRadius=.31f*WorldScale;
+        internal const float StandingHeight=4f, WorldScale=StandingHeight/2.38f, BodyRadius=.405f;
         internal const float WorldStride=WalkStride*WorldScale, CatchReach=1.05f*WorldScale;
         internal float Headroom {get;set;}=StandingHeight;
         internal const float UpperArm=.576f, Forearm=.582f;
@@ -50,9 +50,9 @@ namespace Sector17
             Face=Pivot(joints[head],"Face normal",V(0,.144f,.137f));
             for(int i=0;i<2;i++){
                 int s=i==0?-1:1;string t=i==0?" L":" R";
-                hip[i]=Bone(pelvis,"Hip"+t,s*.113f,0,0);
+                hip[i]=Bone(pelvis,"Hip"+t,s*.087f,0,0);
                 knee[i]=Bone(hip[i],"Knee"+t,0,-.565f,0);ankle[i]=Bone(knee[i],"Ankle"+t,0,-.518f,0);
-                shoulder[i]=Bone(chest,"Shoulder"+t,s*.213f,.623f,-.006f);
+                shoulder[i]=Bone(chest,"Shoulder"+t,s*.171f,.623f,-.006f);
                 elbow[i]=Bone(shoulder[i],"Elbow"+t,0,-UpperArm,0);hand[i]=Bone(elbow[i],"Wrist"+t,0,-Forearm,0);
                 eyelid[i]=Bone(head,"Lids"+t,s*.044f,.177f,.095f);
                 for(int f=0;f<5;f++){

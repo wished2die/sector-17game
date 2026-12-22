@@ -19,7 +19,34 @@ namespace Sector17
                 this.rig=rig;rest=new Matrix4x4[rig.joints.Count];
                 for(int i=0;i<rest.Length;i++)rest[i]=rig.transform.worldToLocalMatrix*rig.joints[i].localToWorldMatrix;
             }
+            // Sculpt tissue around the original bone axis. Do this before bind-space conversion so
+            // joint origins/limb lengths stay fixed and the surface, tendons and bone ridges agree.
+            Vector3 LeanCrossSection(int b,Vector3 p){
+                float x=1,z=1;
+                if(b==rig.chest){
+                    float waist=Bell(p.y-.105f,.122f);
+                    x=.81f-.225f*waist;
+                    z=.85f-.292f*waist;
+                    p.z-=.015f*waist; // abdominal wall draws back below the wider costal arch
+                }else if(b==rig.pelvis){x=.76f;z=.74f;}
+                else if(b==rig.neck){x=.79f;z=.83f;}
+                else if(b==rig.shoulder[0]||b==rig.shoulder[1]){
+                    float joint=Bell(p.y+.025f,.077f)+Bell(p.y+.512f,.044f);
+                    x=.61f+.17f*joint;z=.62f+.16f*joint;
+                }else if(b==rig.elbow[0]||b==rig.elbow[1]){
+                    float joint=Bell(p.y+.011f,.040f)+.60f*Bell(p.y+.512f,.033f);
+                    x=.62f+.23f*joint;z=.64f+.20f*joint;
+                }else if(b==rig.hip[0]||b==rig.hip[1]){
+                    float joint=Bell(p.y+.55f,.060f);
+                    x=.65f+.17f*joint;z=.64f+.19f*joint;
+                }else if(b==rig.knee[0]||b==rig.knee[1]){
+                    float joint=Bell(p.y+.01f,.050f)+.62f*Bell(p.y+.50f,.046f);
+                    x=.61f+.21f*joint;z=.67f+.16f*joint;
+                }else if(b==rig.ankle[0]||b==rig.ankle[1]){x=.81f;z=.94f;}
+                return V(p.x*x,p.y,p.z*z);
+            }
             int Point(int b,Vector3 p,Color col,int b2=-1,float w=0f){
+                p=LeanCrossSection(b,p);
                 if(b==rig.shoulder[0] || b==rig.shoulder[1])p.y*=UpperArm/.522f;
                 else if(b==rig.elbow[0] || b==rig.elbow[1])p.y*=Forearm/.538f;
                 Color c=col*(.98f+.035f*Mathf.PerlinNoise(p.x*24+p.z*31+b,p.y*32+b*.89f));
@@ -47,15 +74,15 @@ namespace Sector17
                             float band=Mathf.Clamp01((h-.195f)*15)*Mathf.Clamp01((.55f-h)*18);
                             float arc=h-.043f*across+.025f*Mathf.Sin(3.5f*across)+.004f*si;
                             float wave=Mathf.Cos(158f*arc+6*arc*arc);
-                            float bone=.0058f*band*(wave+.2f*wave*wave);
+                            float bone=.0094f*band*(wave+.28f*wave*wave);
                             float gap=Mathf.Exp(-x*x*810);
                             float hollow=Bell(h-.225f+.09f*across,.077f)*Bell(across-.52f,.37f);
                             float blade=Bell(h-.493f-.101f*across,.16f)*Bell(across-.61f,.31f);
-                            z+=front*(bone*(1-gap)-.009f*hollow-.008f*gap+.008f*Bell(h-.555f,.1f));
+                            z+=front*(bone*(1-gap)-.019f*hollow-.011f*gap+.008f*Bell(h-.555f,.1f));
                             z-=back*(.018f*blade+.004f*wave*band-.009f*gap);
                             float clavicle=Bell(h-.582f-.052f*across,.012f)*Bell(across-.51f,.46f);
                             z+=front*.012f*clavicle;
-                            x+=si*bone*.85f;shade+=.083f*band*wave-.19f*hollow-.08f*gap+front*.15f*clavicle;
+                            x+=si*bone*.85f;shade+=.115f*band*wave-.26f*hollow-.10f*gap+front*.15f*clavicle;
                             shade-=.18f*Bell(h-.22f-.13f*across,.021f)*front;
                         }
                         Point(b,V(x,row.x,z+row.w),color*shade);
@@ -135,7 +162,7 @@ namespace Sector17
             g.Profile(a,new[]{R(-.541f,.040f,.037f,-.005f),R(-.497f,.040f,.042f),R(-.450f,.034f,.035f),
                 R(-.348f,.041f,.043f),R(-.248f,.051f,.054f),R(-.171f,.055f,.059f),R(-.10f,.060f,.066f),
                 R(-.037f,.068f,.070f),R(.017f,.067f,.065f),R(.048f,.047f,.047f),R(.066f,.004f,.005f)},hide,20);
-            g.Oval(a,V(s*.018f,-.033f,-.007f),V(.058f,.088f,.061f),ridge,16,10);
+            g.Oval(a,V(s*.018f,-.033f,-.007f),V(.050f,.079f,.055f),ridge,16,10);
             g.Tube(a,new[]{V(s*.015f,-.12f,.048f),V(s*.019f,-.264f,.053f),V(s*.011f,-.411f,.032f)},
                 new[]{.005f,.009f,.003f},boneTone,8);
             g.Profile(b,new[]{R(-.556f,.027f,.024f),R(-.514f,.034f,.030f),R(-.457f,.032f,.030f),

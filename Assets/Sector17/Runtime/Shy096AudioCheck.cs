@@ -81,7 +81,7 @@ namespace Sector17
                 yield return Phase(Scp096VoiceState.Idle,0);
                 var rig=actor.GetComponentInChildren<Shy096Rig>();
                 Check(rig && Vector3.Distance(mouth.transform.position,rig.Jaw.position)<.035f &&
-                    Mathf.Abs(feet.transform.localPosition.y-.34f)<.005f,mark+"world-space voice follows the doubled jaw, footfalls stay at the doubled ankles");
+                    Mathf.Abs(feet.transform.localPosition.y-.17f*Shy096Rig.WorldScale)<.005f,mark+"world-space voice follows the resized jaw, footfalls stay at ankle height");
                 yield return Phase(Scp096VoiceState.Distress,0);
                 yield return Phase(Scp096VoiceState.Chase,10);
                 Check(radii[0]>mouth.minDistance && radii[2]>radii[0] && radii[1]>=radii[0] && mouth.maxDistance>=radii[1],

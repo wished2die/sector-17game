@@ -24,9 +24,9 @@ namespace Sector17
                 if(!inmate || selected<=0)return;
                 Physics.SyncTransforms();
                 var capsule=inmate.GetComponent<CharacterController>(); var rig=inmate.GetComponentInChildren<Shy096Rig>();
-                Check(capsule && rig && capsule.height>4.70f && inmate.Face.y-inmate.Position.y>3.9f &&
+                Check(capsule && rig && Mathf.Abs(capsule.height-4f)<.03f && inmate.Face.y-inmate.Position.y>3.25f &&
                     Physics.Raycast(inmate.Position+Vector3.up*.3f,Vector3.up,out var ceiling,7f,1<<8,QueryTriggerInteraction.Ignore) &&
-                    ceiling.point.y-inmate.Position.y>4.92f,tag+"raised isolation bay clears the full standing 4.76 m figure and its face");
+                    ceiling.point.y-inmate.Position.y>Shy096Rig.StandingHeight+.14f,tag+"isolation bay has clearance above the four-metre standing figure and its visible face");
                 relayDown=false;blackout=0;
                 void FrameNow(){nextFeed=0;Physics.SyncTransforms();RefreshSecurity();}
                 bool Calm()=>inmate.ShyPhase==Shy096Phase.Calm && inmate.ShyTarget==null;

@@ -129,10 +129,10 @@ namespace Sector17
                     }
                     cam.transform.position=center+axis*(5.2f*Shy096Rig.WorldScale);cam.orthographicSize=extent;cam.Render();
                     RenderTexture.active=rt;shot.ReadPixels(new Rect(0,0,w,h),0,0);shot.Apply(false,false);
-                    var pix=shot.GetPixels32();int visible=0,lo=255,hi=0,clipped=0,washed=0;
+                    var pix=shot.GetPixels32();int visible=0,lo=255,hi=0,clipped=0,washed=0,minVisibleY=h,maxVisibleY=-1;
                     for(int y=0;y<h;y++)for(int x=0;x<w;x++){
                         int i=y*w+x;var c=pix[i];int lum=(3*c.r+6*c.g+c.b)/10;
-                        if(c.a>180){visible++;lo=Math.Min(lo,lum);hi=Math.Max(hi,lum);if(lum>246)washed++;if(x==0||x==w-1||y==0||y==h-1)clipped++;}
+                        if(c.a>180){visible++;minVisibleY=Math.Min(minVisibleY,y);maxVisibleY=Math.Max(maxVisibleY,y);lo=Math.Min(lo,lum);hi=Math.Max(hi,lum);if(lum>246)washed++;if(x==0||x==w-1||y==0||y==h-1)clipped++;}
                         int tone=(int)(7*(float)y/h);
                         if(c.a<255){
                             int a=c.a,k=255-a;c=new Color32((byte)((c.r*a+(34+tone)*k)/255),(byte)((c.g*a+(40+tone)*k)/255),
@@ -141,7 +141,7 @@ namespace Sector17
                         canvas[(y+pad)*total+pad+column*(w+pad)+x]=c;
                     }
                     Check(visible>w*h/50&&visible<w*h*.96f&&hi-lo>20,tag+pose+" offscreen view contains a shaded visible subject");
-                    Check((close||clipped==0)&&washed<visible*.45f,tag+pose+" framing and skin exposure preserve detail");
+                    Check((close||(clipped==0&&maxVisibleY-minVisibleY>h*.55f))&&washed<visible*.45f,tag+pose+" framing and skin exposure preserve detail");
                     return pix;
                     }finally{skin.forceRenderingOff=hidden;still.SetActive(false);Destroy(still);Destroy(baked);}
                 }
