@@ -1,0 +1,38 @@
+name: Discord patch notes
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Опубликовать последний патчноут (по умолчанию только просмотр)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  patchnotes:
+    if: github.repository == 'wished2die/sector-17game' && github.ref == 'refs/heads/main' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the exact pushed revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check release notes and webhook behavior offline
+        run: node --test Tools/discord-patchnotes.test.mjs
+
+      - name: Collect release notes (no Discord credentials)
+        run: node Tools/discord-patchnotes.mjs compose --event "$GITHUB_EVENT_PATH" --output "$RUNNER_TEMP/sector17-patchnotes.json"
+
+      - name: Publish to the configured project channel
+        if: github.event_name == 'push' || inputs.publish
+        env:
+          DISCORD_PATCHNOTES_WEBHOOK: ${{ secrets.DISCORD_PATCHNOTES_WEBHOOK }}
+        run: node Tools/discord-patchnotes.mjs publish --input "$RUNNER_TEMP/sector17-patchnotes.json"
