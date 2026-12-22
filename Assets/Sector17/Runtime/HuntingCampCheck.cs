@@ -44,8 +44,20 @@ namespace Sector17
             }
             Equip(Supplies.Berries);
             yield return CaptureFrame("camp-berries");
-            Equip(Supplies.BoneKnife);
-            yield return CaptureFrame("camp-bone-knife");
+            foreach(int blade in new[]{Supplies.StoneKnife,Supplies.BoneKnife})
+            {
+                Equip(blade);
+                yield return CaptureFrame(blade==Supplies.StoneKnife?"camp-stone-knife":"camp-bone-knife");
+                var grip=GripFor(blade);
+                bool closed=true;
+                for(int digit=0;digit<4;digit++)
+                {
+                    Vector3 tip=freePalm.InverseTransformPoint(tipPoint[digit].position)-(grip.contact-WristJoint);
+                    float radial=new Vector2(tip.y,tip.z).magnitude;
+                    closed &= Mathf.Abs(tip.x)<.05f && tip.y<0 && radial>grip.radius-.002f && radial<grip.radius+.018f;
+                }
+                Check(closed,tag+"four fingertips wrap the handle of "+Supplies.Name[blade]);
+            }
             var aimRotation=eye.transform.rotation;
             var elevated=PlayerPosition+Vector3.up*25;
             var oldEye=eye.transform.position;

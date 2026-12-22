@@ -255,6 +255,11 @@ namespace Sector17
                 yield break;
             }
             yield return CaptureFrame("lab");
+            Open(Panel.Map);
+            Check(labPlan && Array.TrueForAll(interior.RoomFunctions,f=>!string.IsNullOrEmpty(f)) &&
+                Array.Exists(interior.RoomDamage,d=>d),"B1 map reflects all rooms and damage");
+            yield return CaptureFrame("laboratory-map");
+            Open(null);
             var fitting = IndustrialArt.Group(generated,"Проверка снаряжения",Vector3.zero);
             for(int i=0;i<2;i++)
             {
@@ -293,6 +298,19 @@ namespace Sector17
             Open(null);
             Check(interior.Feeds.Count == 4, "camera feeds");
             var actions = generated.GetComponentsInChildren<Interaction>();
+            var fault=Array.Find(actions,i=>i.Kind==ActionKind.Exhibit && i.Variant==1 && (i.Code=="155"||i.Code=="261"));
+            Check(fault!=null,"one disabled research device with a readable dossier");
+            var crateUse=Array.Find(actions,i=>i.Kind==ActionKind.Supply);
+            if(crateUse!=null)
+            {
+                int slot=Supplies.Slot(crateUse.Item);
+                int prior=state.pack[slot];
+                Activate(crateUse);
+                Check(panel==Panel.Inventory && activeHouseCrate?.slots[0]==slot+1 && state.pack[slot]==prior,
+                    "B1 supply box opens without taking contents");
+                yield return CaptureFrame("lab-supply");
+                Open(null);
+            }
             var safe=Array.Find(actions,i=>i.Code=="216");
             if(safe!=null)
             {
@@ -329,11 +347,25 @@ namespace Sector17
                 Check(!tapes.Contains(recording.Variant) && holding == null && interactionTime == 0,"cancel interrupted camera capture");
                 CompleteHold(recording);
                 CompleteHold(station);
+                Check(panel==Panel.Terminal && tapes.Contains(recording.Variant) && !state.clearance[recording.Variant],
+                    "terminal waits for manual review");
+                yield return CaptureFrame("research-terminal");
+                Upload();
                 Check(state.clearance[recording.Variant] && state.points >= before + 1, "recording and clearance");
+                Open(null);
                 Activate(station);
+                Check(panel==Panel.Terminal,"reopen research archive");
+                OpenResearchFeeds();
                 yield return null;
                 Check(panel == Panel.Security && feedTexture != null && feedTexture.IsCreated(), "CCTV");
                 yield return CaptureFrame("cctv");
+                Open(null);
+            }
+            var archiveUse=Array.Find(actions,i=>i.Kind==ActionKind.ArchiveRecord);
+            if(archiveUse!=null)
+            {
+                Activate(archiveUse);
+                Check(panel==Panel.Terminal && protocol?.id==archiveUse.Code,"annex opens matching research file");
                 Open(null);
             }
             var elevator = Array.Find(actions, item => item.Kind == ActionKind.LowerLevel);
@@ -768,6 +800,15 @@ namespace Sector17
             Check(state.pack[lamp]==1 && shownHeld==lamp && !flash.enabled,"withdrawing the flashlight returns the same usable item");
             ToggleFlashlight(); ToggleInventory(); MoveInPack(true,last,false,pos);
             Check(!flashOn && !flash.enabled,"removing active flashlight binding in the open inventory powers it down");
+            MoveInPack(false,pos,true,last);
+            Transfer(lamp,true);
+            int other=state.packBelt[0];
+            MoveInPack(true,0,true,last);
+            Transfer(lamp,false);
+            int returned=Array.IndexOf(state.packLayout,lamp+1);
+            Check(other>0 && state.packBelt[last]==other && returned>=0 && Array.IndexOf(state.packBelt,lamp+1)<0 &&
+                state.pack[lamp]==1 && !flash.enabled,"locker never displaces a replacement belt item");
+            MoveInPack(true,last,true,0);
             ToggleInventory(); state.packBelt=originalBelt; state.pack[1]=oldCells; state.storage=originalStorage;
             SelectBelt(prev); battery=oldCharge; noticeUntil=0;
         }

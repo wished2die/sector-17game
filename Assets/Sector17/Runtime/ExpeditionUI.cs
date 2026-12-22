@@ -6,10 +6,10 @@ namespace Sector17
     {
         static readonly Color Ink = new Color(.89f,.92f,.85f);
         static readonly Color Muted = new Color(.61f,.69f,.63f);
-        static readonly Color Signal = new Color(.95f,.71f,.38f);
-        static readonly Color Moss = new Color(.61f,.83f,.68f);
-        static readonly Color Dark = new Color(.045f,.059f,.057f,.96f);
-        static readonly Color Edge = new Color(.18f,.24f,.22f,.93f);
+        static readonly Color Signal = new Color(1,.655f,.249f);
+        static readonly Color Moss = new Color(.49f,.87f,.688f);
+        static readonly Color Dark = new Color(.025f,.055f,.057f,.985f);
+        static readonly Color Edge = new Color(.106f,.181f,.169f,.95f);
         static readonly string[] Anatomy = { "Голова", "Грудь", "Руки", "Ноги" };
         GUIStyle text, centered, small, header, title, button, field, body, menuOption;
         Texture2D titleShade;
@@ -74,7 +74,7 @@ namespace Sector17
             if (choice == Panel.Inventory) { PrepPack(); if (viewArms != null) viewArms.gameObject.SetActive(false); }
             else if (wasInventory && viewArms != null) viewArms.gameObject.SetActive(started && !driving && !passengerRiding);
             if (started && !choice.HasValue) RefreshHeldItem();
-            if (choice == Panel.Map) Chart();
+            if (choice == Panel.Map){labPlan=location==Location.Laboratory;Chart();}
             Time.timeScale = choice.HasValue && started ? 0 : 1;
             holding = null;
             interactionTime = 0;
@@ -169,6 +169,7 @@ namespace Sector17
                 case Panel.Vitals: VitalsScreen(); break;
                 case Panel.Lost: LostScreen(); break;
                 case Panel.Security: SecurityScreen(); break;
+                case Panel.Terminal: ResearchScreen(); break;
                 case Panel.Journal: JournalScreen(); break;
                 case Panel.Newspaper: NewspaperScreen(); break;
                 case Panel.Keypad: KeypadScreen(); break;
@@ -209,7 +210,8 @@ namespace Sector17
         {
             var area = new Rect(x, y, w, h);
             bool hover = area.Contains(Event.current.mousePosition) && GUI.enabled;
-            Fill(area, selected ? new Color(.31f,.29f,.19f,.99f) : hover ? new Color(.23f,.30f,.27f,.98f) : Edge);
+            Fill(area,selected?Signal:hover?Moss:new Color(.24f,.36f,.31f));
+            Fill(new Rect(x+1,y+1,w-2,h-2),selected?new Color(.265f,.171f,.084f):hover?new Color(.137f,.279f,.226f):Edge);
             Fill(new Rect(x, y, selected || hover ? 4 : 2, h), selected || hover ? Signal : Moss * .45f);
             return GUI.Button(area, wording, button);
         }
@@ -218,9 +220,23 @@ namespace Sector17
         {
             Fill(new Rect(-uiPadX / uiScale, -uiPadY / uiScale, Screen.width / uiScale, Screen.height / uiScale),
                 new Color(.012f,.02f,.017f,.65f));
-            Fill(new Rect(89, 58, 1102, 602), Dark);
-            Fill(new Rect(89, 58, 1102, 2), Moss);
-            Fill(new Rect(111, 143, 1058, 1), Edge);
+            Color accent=panel==Panel.Map?Signal:Moss;
+            Fill(new Rect(80,51,1120,619),new Color(.019f,.027f,.027f));
+            Fill(new Rect(83,53,1114,614),new Color(.21f,.27f,.235f));
+            Fill(new Rect(87,57,1106,606),Edge);
+            Fill(new Rect(92,62,1096,596),Dark);
+            Fill(new Rect(103,72,1074,62),new Color(.068f,.112f,.106f));
+            Fill(new Rect(104,72,4,62),accent);
+            Fill(new Rect(111,143,1058,1),accent*.65f);
+            for(int i=0;i<4;i++)
+            {
+                float x=(i%2==0?92:1180),y=i<2?62:649;
+                Fill(new Rect(x,y,8,8),Muted);
+                Fill(new Rect(x+1,y+3,6,2),Dark);
+            }
+            for(int i=0;i<11;i++)Fill(new Rect(890+i*10,120,7,3),i<3?accent:Muted*.52f);
+            Fill(new Rect(112,640,1057,1),Edge);
+            Fill(new Rect(112,639,66,3),accent);
             Label(114, 75, 772, 55, name, header);
             Label(890, 86, 260, 24, locationLabel, small);
         }

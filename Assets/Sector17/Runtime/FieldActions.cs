@@ -681,6 +681,8 @@ namespace Sector17
                     OpenNewspaper(action.Variant);
                     break;
                 case ActionKind.Supply:
+                    if(action.Item!="berries"){OpenSupplyCrate(action);break;}
+                    goto case ActionKind.Sample;
                 case ActionKind.Sample:
                     if(collected.Contains(action.Key)){Notice("Здесь уже пусто");break;}
                     if(ClaimExhibitSupply(action.Key,action.Item,action.Item=="scrap"||action.Item=="berries"?3:1))
@@ -691,12 +693,7 @@ namespace Sector17
                     }
                     break;
                 case ActionKind.ArchiveRecord:
-                    if (known.Contains(action.Code)) Notice("Протокол SCP-" + action.Code + " уже в архиве");
-                    else
-                    {
-                        Discover(action.Code);
-                        Sound("page");
-                    }
+                    OpenResearchTerminal(action.Code);
                     break;
                 case ActionKind.Camera:
                     if (Indoor && (relayDown || blackout > 0)) { Notice("Камера обесточена · реле во входном коридоре"); break; }
@@ -707,7 +704,7 @@ namespace Sector17
                     Sound("relay");
                     break;
                 case ActionKind.Station:
-                    Upload();
+                    OpenResearchTerminal(null);
                     break;
                 case ActionKind.Door:
                     if (action.Door.Open) break;
@@ -738,12 +735,7 @@ namespace Sector17
         void Upload()
         {
             if (Indoor && (relayDown || blackout > 0)) { Notice("Терминал обесточен"); return; }
-            if (tapes.Count == 0)
-            {
-                if (interior != null && interior.Feeds.Count > 0) Open(Panel.Security);
-                else Notice("Нет записей · удерживайте E у камеры");
-                return;
-            }
+            if (tapes.Count == 0){Notice("Нет записей · удерживайте E у камеры");return;}
             int learned = 0;
             foreach (int record in tapes)
             {
@@ -789,6 +781,11 @@ namespace Sector17
         void UseExhibit(Interaction item)
         {
             Discover(item.Code);
+            if(item.Variant==1 && (item.Code=="155" || item.Code=="261"))
+            {
+                Notice("SCP-"+item.Code+" · оборвана шина питания. Досье в планшете.");
+                return;
+            }
             activations.TryGetValue(item.Key, out int uses);
             switch (item.Code)
             {
@@ -866,6 +863,8 @@ namespace Sector17
                     Notice("Имплант установлен · максимальное здоровье повышено");
                     break;
                 case "216":
+                    PrepareLocker(item.Key);
+                    goto case "294";
                 case "294":
                 case "914":
                     machine = item;

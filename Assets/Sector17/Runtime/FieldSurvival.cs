@@ -234,10 +234,10 @@ namespace Sector17
             if(Supplies.Knife(id))
             {
                 bool bone=id==Supplies.BoneKnife;
-                art.Pipe(t,Vector3.back*.089f,Vector3.forward*.079f,.043f,art.Timber);
+                art.Pipe(t,Vector3.back*.049f,Vector3.forward*.079f,.033f,art.Timber);
                 for(int i=0;i<8;i++){
-                    var z=Vector3.forward*(i*.018f-.069f);
-                    art.Pipe(t,z,z+Vector3.forward*.014f,.047f,art.Paint("#624634",.65f));
+                    var z=Vector3.forward*(i*.014f-.041f);
+                    art.Pipe(t,z,z+Vector3.forward*.011f,.036f,art.Paint("#624634",.65f));
                 }
                 art.Box(t,"Гарда",Vector3.forward*.078f,new Vector3(.043f,.078f,.015f),art.Beam);
                 var edge=art.Paint(bone?"#D6C6A0":"#737977",.63f);

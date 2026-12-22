@@ -2,6 +2,8 @@
 
 Игровые адаптации и тексты по мотивам материалов авторов [SCP Foundation](https://scp-wiki.wikidot.com/) распространяются по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Оригинальные авторы и история правок указаны в карточках и истории соответствующих статей. Использованы [справочник классов содержания](https://scp-wiki.wikidot.com/object-classes) и [руководство по лицензированию](https://scp-wiki.wikidot.com/licensing-guide). Это неофициальная адаптация. Для игры сокращены протоколы, изменены условия, ингредиенты и длительность эффектов, написаны местные журналы и сценарии. Игровые псевдонимы ниже относятся к записям в журнале. SCP-3008-2 относится к статье SCP-3008.
 
+Планировка и назначение помещений основаны на [справочнике объектов Фонда](https://scp-wiki.wikidot.com/secure-facilities-locations) и досье [Зоны 81](https://scp-wiki.wikidot.com/secure-facility-dossier-site-81) и [Зоны 43](https://scp-wiki.wikidot.com/secure-facility-dossier-site-43). Записи смены и аварии в терминале написаны для игры. Адаптация распространяется на тех же условиях CC BY-SA 3.0.
+
 - [SCP-049](https://scp-wiki.wikidot.com/scp-049) · Чумной доктор
 - [SCP-063](https://scp-wiki.wikidot.com/scp-063) · Голубая щётка
 - [SCP-096](https://scp-wiki.wikidot.com/scp-096) · Скромник

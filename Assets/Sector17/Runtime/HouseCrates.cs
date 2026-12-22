@@ -37,7 +37,7 @@ namespace Sector17
         }
 
         static readonly int[] HouseLoot={5,2,6,Supplies.Stone,Supplies.Stick,Supplies.Wood,1,6,5};
-        HouseCrateRecord HouseCrateContents(string key,int lootSeed)
+        HouseCrateRecord HouseCrateContents(string key,int lootSeed,string supply=null)
         {
             if(state.houseCrates==null)state.houseCrates=new List<HouseCrateRecord>();
             foreach(var crate in state.houseCrates)
@@ -51,6 +51,22 @@ namespace Sector17
 
             var fresh=new HouseCrateRecord{key=key,slots=new int[HouseCrateSlots],counts=new int[HouseCrateSlots]};
             var random=new System.Random(lootSeed);
+            if(supply!=null)
+            {
+                int id=Supplies.Slot(supply);
+                if(id>=0 && !collected.Contains(key))
+                {
+                    fresh.slots[0]=id+1;
+                    fresh.counts[0]=supply=="scrap"?3:1;
+                    if(random.Next(3)==0)
+                    {
+                        fresh.slots[1]=Supplies.Slot(supply=="bandage"?"scrap":"bandage")+1;
+                        fresh.counts[1]=1;
+                    }
+                }
+                state.houseCrates.Add(fresh);
+                return fresh;
+            }
             // Roll once on first opening. An empty visited box stays empty, including after reload.
             int rolls=random.Next(2,5);
             for(int i=0;i<rolls;i++){
@@ -79,9 +95,20 @@ namespace Sector17
             state.houseCrates.Add(fresh);return fresh;
         }
 
+        string crateCaption;
+
+        void OpenSupplyCrate(Interaction action)
+        {
+            activeHouseCrate=HouseCrateContents(action.Key,WorldLayout.TextSeed(state.seed+"/"+action.Key),action.Item);
+            crateCaption=action.Key.EndsWith("/tools",StringComparison.Ordinal)?"ИНСТРУМЕНТЫ":location==Location.Laboratory?"РЕЗЕРВ  /  B1":location==Location.Wing?"РЕЗЕРВ  /  B2":"ПОЛЕВОЙ ЯЩИК";
+            Open(Panel.Inventory);
+            Sound("relay",.31f);
+        }
+
         void OpenHouseCrate(Interaction action)
         {
             if(state==null || action==null || string.IsNullOrEmpty(action.Key))return;
+            crateCaption="ДЕРЕВЯННЫЙ ЯЩИК";
             activeHouseCrate=HouseCrateContents(action.Key,action.Variant);
             Open(Panel.Inventory);
             Sound("page",.34f);
@@ -143,6 +170,8 @@ namespace Sector17
             state.pack[id]+=moved;
             crate.counts[crateSlot]-=moved;
             if(crate.counts[crateSlot]==0)crate.slots[crateSlot]=0;
+            if(!string.IsNullOrEmpty(crate.key) && !crate.key.StartsWith("house-crate/",StringComparison.Ordinal))
+                collected.Add(crate.key);
             if(targetBelt)RefreshHeldItem();
             return moved;
         }
@@ -205,14 +234,14 @@ namespace Sector17
         {
             var crate=activeHouseCrate;
             if(crate==null)return;
-            Fill(new Rect(RecipesX-10,220,368,181),new Color(.115f,.122f,.095f,.82f));
+            Fill(new Rect(RecipesX-10,220,368,181),new Color(.033f,.083f,.074f,.94f));
             var caption=new Rect(RecipesX,227,346,28);
-            PackText(caption,"ДЕРЕВЯННЫЙ ЯЩИК",packName);
+            PackText(caption,crateCaption??"ЯЩИК",packName);
             Fill(new Rect(RecipesX,254,346,2),new Color(.60f,.62f,.49f,.65f));
             int hover=HitHouseCrate(Event.current.mousePosition);
             for(int i=0;i<HouseCrateSlots;i++){
                 Rect r=HouseCrateRect(i);
-                Fill(r,i==hover?new Color(.70f,.73f,.57f,.56f):new Color(.56f,.59f,.48f,.33f));
+                Fill(r,i==hover?new Color(.67f,.83f,.63f,.56f):new Color(.31f,.58f,.47f,.33f));
                 if(crate.slots[i]==0 || (isDragging && dragCrate && dragCell==i))continue;
                 int id=crate.slots[i]-1;
                 DrawIcon(packIcons[id],r.center+new Vector2(0,-2),49,Color.white);

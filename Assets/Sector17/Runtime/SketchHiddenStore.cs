@@ -113,6 +113,8 @@ namespace Sector17
             if((v&1)==0){
                 Box("Выносной ящик",width*.51f+.38f,.46f,.90f,.65f,.91f,1.02f,art.Beam,true);
                 Box("Решётка",width*.51f+.72f,.52f,.90f,.04f,.42f,.74f,art.Metal);
+                game.Attach(shop,new Vector3(width*.51f+.79f,.68f,.9f),"Осмотреть ящик",
+                    ActionKind.Supply,lot.Key+"/outside","","scrap");
             }
             game.Attach(shop,new Vector3(0,1.4f,face-.42f),"Открыть дверь",ActionKind.Enter,lot.Key,"retail","",0,door.GetComponent<Collider>());
         }

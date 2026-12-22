@@ -59,7 +59,7 @@ namespace Sector17
             root = IndustrialArt.Group(parent, "Зона отчуждения", Vector3.zero);
             offsetX = WorldLayout.Hash(seed, 0, 0, 20) % 30000 * .01f;
             offsetZ = WorldLayout.Hash(seed, 0, 0, 21) % 30000 * .01f;
-            if(TerrainVersion>=2)InitDetailedPads();
+            if(TerrainVersion>=2){PlanResearchSites();InitDetailedPads();}
             if(IsSketch)InitializeSketchTrains();
         }
 
@@ -139,7 +139,18 @@ namespace Sector17
             var coordinate = Coordinate(position);
             float nearest = float.PositiveInfinity;
             if (wanted == SiteKind.None) return Post;
-            if(IsSketch){var c=Sites.CellFor(wanted);return SiteCenter(c.x,c.y);}
+            if(IsSketch)
+            {
+                var c=Sites.CellFor(wanted);
+                var site=SiteCenter(c.x,c.y);
+                if(wanted==SiteKind.Laboratory)
+                    foreach(var extra in ResearchSites)
+                    {
+                        var candidate=SiteCenter(extra.x,extra.y);
+                        if((candidate-position).sqrMagnitude<(site-position).sqrMagnitude)site=candidate;
+                    }
+                return site;
+            }
             Vector3 result = wanted == SiteKind.Store ? SiteCenter(-2, 0) : wanted == SiteKind.Factory
                 ? SiteCenter(0, 2) : SiteCenter(1, 1);
             for (int x = -9; x <= 9; x++)
@@ -318,7 +329,7 @@ namespace Sector17
             holder.localRotation=Quaternion.Euler(0,device.yaw,0);
             SurvivalArt.Instrument(art,holder,device.department<0,true);
             if(device.department<0)
-                game.Attach(holder,new Vector3(0,1.16f,-.36f),"Полевой терминал · читать запись",ActionKind.Station,key).Hold=3.1f;
+                game.Attach(holder,new Vector3(0,1.16f,-.36f),"Полевой терминал · читать запись",ActionKind.Station,key).Hold=.58f;
             else game.Attach(holder,new Vector3(0,1.21f,-.19f),"Полевой регистратор · "+Interior.Departments[device.department],
                 ActionKind.Camera,key,"","",device.department).Hold=2.8f;
         }
@@ -392,6 +403,7 @@ namespace Sector17
                 return;
             }
 
+            if(!home && kind==SiteKind.Laboratory){BuildResearchBunker(site,key,cell);return;}
             bool warehouse = kind == SiteKind.Store;
             bool industrial = kind == SiteKind.Factory;
             Material panel = warehouse ? art.Paint("#294568") : art.Metal;
@@ -435,7 +447,7 @@ namespace Sector17
                 art.Box(site, "Разметка подхода", new Vector3(i * .49f - 1.23f, .119f, -depth * .5f - 2),
                     new Vector3(.22f, .015f, .9f), art.Amber).transform.localRotation = Quaternion.Euler(0, -25, 0);
 
-            if (kind == SiteKind.Laboratory || warehouse || industrial)
+            if (warehouse || industrial)
             {
                 var airlock = art.Box(site, "Входная дверь", new Vector3(0, 1.23f, -depth * .5f),
                     new Vector3(1.76f, 2.27f, .20f), panel, true);

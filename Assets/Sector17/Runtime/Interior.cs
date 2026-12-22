@@ -72,7 +72,7 @@ namespace Sector17
         }
 
         internal Vector3 Entrance => root.position + (kind == Location.Metro ? new Vector3(0,.14f,-6f) : kind == Location.Dungeon ? new Vector3(0,.13f,-1.15f) :
-            kind == Location.Laboratory || kind == Location.Factory ? new Vector3(0,.13f,-.8f) : new Vector3(ArrivalCell.x*Tile,.13f,ArrivalCell.y*Tile));
+            kind == Location.Laboratory ? new Vector3(0,.13f,-14.8f) : kind == Location.Factory ? new Vector3(0,.13f,-.8f) : new Vector3(ArrivalCell.x*Tile,.13f,ArrivalCell.y*Tile));
 
         internal float Facing
         {
@@ -136,7 +136,7 @@ namespace Sector17
             var tube = art.Box(holder, "Рассеиватель", position, new Vector3(1.12f, .07f, .18f), lightsOn ? art.White : art.Beam);
             strips.Add(tube.GetComponent<MeshRenderer>());
             art.LightCage(holder,position);
-            var light = art.Lamp(holder, position - Vector3.up * .26f, color, range, 2.4f);
+            var light = art.Lamp(holder, position - Vector3.up * .26f, color, range, kind==Location.Laboratory?1.52f:kind==Location.Wing?1.65f:2.4f);
             light.enabled = lightsOn;
             lights.Add(light);
         }
@@ -149,9 +149,11 @@ namespace Sector17
             float length = Rows * Bay;
             art.Box(root, "Пол коридора", new Vector3(0, -.17f, length * .5f - 1), new Vector3(4.5f, .34f, length + 4), floor, true);
             art.Box(root, "Потолок коридора", new Vector3(0, 3.18f, length * .5f - 1), new Vector3(4.5f, .26f, length + 4), art.Concrete, true);
-            art.Box(root, "Шлюзовая стена", new Vector3(0, 1.57f, -2.95f), new Vector3(4.7f, 3.3f, .3f), art.Metal, true);
-            art.Portal(root, new Vector3(0, .05f, -2.65f), art.Green);
-            var escape = game.Attach(root, new Vector3(0, 1.05f, -2.58f), "Подняться в Зону", ActionKind.Exit, key);
+            float back=factory?-2.95f:-18f;
+            if(factory)art.Box(root, "Шлюзовая стена", new Vector3(0,1.57f,back), new Vector3(4.7f,3.3f,.3f), art.Metal,true);
+            else BuildTransferHall();
+            art.Portal(root, new Vector3(0,.05f,back+.3f), art.Green);
+            var escape = game.Attach(root, new Vector3(0,1.05f,back+.42f), "Подняться в Зону", ActionKind.Exit, key);
             escape.Hold = .75f;
             art.Pipe(root, new Vector3(-1.64f, 2.81f, -2.92f), new Vector3(-1.64f, 2.81f, length), .29f, art.Amber);
             art.Pipe(root, new Vector3(1.67f, 2.78f, -2.92f), new Vector3(1.67f, 2.78f, length), .22f, art.Metal);
@@ -293,10 +295,13 @@ namespace Sector17
             }
             art.Box(room, "Перемычка двери", new Vector3(side * 2.25f, 2.78f, 0), new Vector3(.32f, .89f, 2.14f), art.Metal, true);
             var roomType = RoomType[random.Next(RoomType.Length)];
+            if(kind==Location.Laboratory)
+                roomType=DressResearchRoom(room,side,far,row,department,trim);
             var tag = (station ? "ТЕРМИНАЛ" : recording ? "КАМЕРА" : gated ? "ШЛЮЗ" : roomType.ToUpperInvariant()) +
                 "  " + (row * 2 + (side == 1 ? 2 : 1)).ToString("00");
             IndustrialArt.Sign(room, tag, new Vector3(side * 2.055f, 2.5f, 0), .052f, new Color(.9f, .89f, .77f), side * 90);
-            TubeLight(room, new Vector3(center, 2.9f, 0), Tube, 8.6f);
+            TubeLight(room, new Vector3(center, 2.9f, 0), kind==Location.Laboratory && Damaged(row,side)
+                ? new Color(1,.29f,.12f) : Tube, kind==Location.Laboratory ? 6.8f : 8.6f);
             art.Pipe(room, new Vector3(far - side * .47f, 2.81f, -3.4f),
                 new Vector3(far - side * .47f, 2.81f, 3.4f), .22f, trim);
             string roomKey = key + "/" + row + "/" + side;
@@ -335,9 +340,8 @@ namespace Sector17
             {
                 Vector3 p = new Vector3(side * 4.12f, .95f, -1.65f);
                 art.Box(room, "Стойка терминала", p + Vector3.down * .47f, new Vector3(1.26f, .96f, .68f), art.Beam, true);
-                art.Box(room, "Экран терминала", p + Vector3.up * .38f, new Vector3(1.13f, .57f, .37f), art.Metal);
-                art.Box(room, "Зелёный люминофор", p + new Vector3(0, .39f, .196f), new Vector3(.88f, .31f, .04f), art.Green);
-                game.Attach(room, p + new Vector3(0, .37f, .21f), "Читать записи", ActionKind.Station, roomKey).Hold = 3.1f;
+                BuildWorkstation(room,p);
+                game.Attach(room,p+new Vector3(0,.37f,.21f),"Открыть архив",ActionKind.Station,roomKey).Hold=.58f;
             }
 
             for (int i = 0; i < 2; i++)
@@ -367,7 +371,17 @@ namespace Sector17
             art.Exhibit(display, id, accent);
             art.Box(display, "Бирка", new Vector3(0, .54f, -.413f), new Vector3(.83f,.24f,.029f), accent);
             IndustrialArt.Sign(display, "SCP-" + id, new Vector3(0, .54f, -.44f), .044f, new Color(.92f, .95f, .84f));
-            game.Attach(parent, pos + Vector3.up * 1.1f, "Изучить SCP-" + id, ActionKind.Exhibit, objectKey, id);
+            // One non-critical device per laboratory has lost its power bus. Keep its dossier readable.
+            bool broken=kind==Location.Laboratory && id==((interiorSeed&1)==0?"155":"261");
+            if(broken)
+            {
+                art.Box(display,"Повреждённая крышка",new Vector3(.28f,1.28f,-.41f),new Vector3(.44f,.56f,.06f),art.Beam)
+                    .transform.localRotation=Quaternion.Euler(19,-28,23);
+                art.Cable(display,new Vector3(.08f,1.55f,-.39f),new Vector3(-.32f,.92f,-.52f),.46f,.038f,art.Rubber);
+                art.Box(display,"Отказ",new Vector3(0,.71f,-.47f),new Vector3(.63f,.056f,.032f),art.Red);
+            }
+            string prompt=broken?"Неисправен · осмотреть SCP-":id=="216"?"Открыть сейф SCP-":"Изучить SCP-";
+            game.Attach(parent,pos+Vector3.up*1.1f,prompt+id,ActionKind.Exhibit,objectKey,id,variant:broken?1:0);
             if (id == "094") game.Hazard(parent, pos, .76f, 38, false);
             if (id == "183")
             {
@@ -520,6 +534,13 @@ namespace Sector17
                 for (int j = -1; j <= 1; j += 2)
                 {
                     Vector3 pos = new Vector3(i*4.43f,0,j*4.54f);
+                    if(entry || (index+i*j)%3!=0)
+                    {
+                        bool cracked=!entry && i==1 && j==-1 && index%2==1;
+                        Specimen(block,pos,cracked);
+                        if(cracked || (entry && i==-1 && j==1))Leak(block,pos+new Vector3(-i*.94f,0,-j*.76f),3.38f);
+                        continue;
+                    }
                     art.Facet(block, "Резервуар", pos + Vector3.up * 1.54f, new Vector3(1.48f,3.12f,1.48f),art.Metal,true);
                     art.Facet(block, "Маркировка", pos + Vector3.up * 1.61f, new Vector3(1.52f,.22f,1.52f),lining);
                     art.TankCage(block,pos,i,j);

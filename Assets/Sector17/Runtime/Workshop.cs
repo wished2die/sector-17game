@@ -56,6 +56,17 @@ namespace Sector17
             for(int i=0;i<state.locker.Length;i++) state.storage[Supplies.Id.Length*i+7]=state.locker[i];
         }
 
+        void PrepareLocker(string key)
+        {
+            RestoreLocker();
+            EnsurePackArt();
+            lockerScroll=Vector2.zero;
+            lockerSlot=0;
+            if(!collected.Add(key+"/drawer"))return;
+            int id=Supplies.Slot("bandage");
+            if(state.storage[id]<int.MaxValue)state.storage[id]++;
+        }
+
         void Transfer(int id,bool deposit)
         {
             int index=lockerSlot*Supplies.Id.Length+id;
@@ -63,9 +74,23 @@ namespace Sector17
                 if(state.pack[id]<1 || state.storage[index]==int.MaxValue || !CanUnloadForStorage(id))return;
                 CommitUnloadForStorage(id);
             }else if(state.storage[index]<1 || PackAcceptable(id)<1)return;
+            if(id==Supplies.Flashlight)
+            {
+                SyncPackSlots();
+                if(deposit)
+                    state.lockerLampBelt=Array.IndexOf(state.packBelt,id+1)+1;
+                else
+                {
+                    int prior=state.lockerLampBelt-1;
+                    if(prior>=0 && prior<state.packBelt.Length && state.packBelt[prior]==0)
+                        state.packBelt[prior]=id+1;
+                    state.lockerLampBelt=0;
+                }
+            }
             int units=deposit?1:-1;
             state.pack[id]-=units;
             state.storage[index]+=units;
+            SyncPackSlots();
             if(id==Supplies.Flashlight) RefreshHeldItem();
             if(id==7) state.locker[lockerSlot]=state.storage[index];
             Sound("relay",.22f);
@@ -73,27 +98,50 @@ namespace Sector17
 
         void LockerScreen()
         {
+            EnsurePackArt();
             for(int n=0;n<5;n++)
-                if(Button(119+n*126,166,116,39,"Код  0"+(n+1),n==lockerSlot)) lockerSlot=n;
-            Label(120,225,360,27,"Предмет",small);
-            Label(493,225,145,27,"Рюкзак",small);
-            Label(811,225,122,27,"Ячейка",small);
-            lockerScroll=GUI.BeginScrollView(new Rect(119,255,1030,286),lockerScroll,new Rect(0,0,1000,45*Supplies.Id.Length));
-            for(int row=0;row<Supplies.Id.Length;row++)
+                if(Button(119+n*125,163,116,38,"Секция 0"+(n+1),n==lockerSlot))
+                {
+                    lockerSlot=n;
+                    lockerScroll=Vector2.zero;
+                }
+            Label(120,211,455,28,"РЮКЗАК   /   ПОЛОЖИТЬ",small,Moss);
+            Label(656,211,470,28,"СЕЙФ  0"+(lockerSlot+1)+"   /   ЗАБРАТЬ",small,Signal);
+            int items=Supplies.Id.Length;
+            int offset=lockerSlot*items;
+            int held=0,stored=0;
+            for(int i=0;i<items;i++)
             {
-                float y=row*45;
-                int count=state.storage[lockerSlot*Supplies.Id.Length+row];
-                Label(1,y+4,330,31,Supplies.Name[row]);
-                Label(376,y+6,72,29,state.pack[row].ToString(),text,Moss);
-                GUI.enabled=state.pack[row]>0;
-                if(Button(461,y,152,38,"Положить")) Transfer(row,true);
-                Label(702,y+6,76,29,count.ToString(),text,Signal);
-                GUI.enabled=count>0 && PackAcceptable(row)>0;
-                if(Button(802,y,164,38,"Забрать")) Transfer(row,false);
-                GUI.enabled=true;
+                if(state.pack[i]>0)held++;
+                if(state.storage[offset+i]>0)stored++;
+            }
+            int rows=Mathf.Max(4,(Mathf.Max(held,stored)+6)/7);
+            lockerScroll=GUI.BeginScrollView(new Rect(119,242,1040,292),lockerScroll,new Rect(0,0,1015,rows*71));
+            string hint="ЛКМ по предмету переносит одну штуку. У каждой секции свой запас.";
+            int selected=-1;
+            bool deposit=false;
+            for(int side=0;side<2;side++)
+            {
+                int index=0;
+                for(int k=0;k<rows*7;k++)
+                {
+                    var r=new Rect(side*535+(k%7)*69,k/7*71,65,66);
+                    bool hot=r.Contains(Event.current.mousePosition);
+                    Fill(r,hot?Moss:Edge);
+                    Fill(new Rect(r.x+1,r.y+1,63,64),hot?new Color(.11f,.22f,.19f):Dark);
+                    int Count(int id)=>side==0?state.pack[id]:state.storage[offset+id];
+                    while(index<items && Count(index)==0)index++;
+                    if(index==items)continue;
+                    DrawIcon(packIcons[index],r.center-new Vector2(0,4),53,Color.white);
+                    Label(r.x+4,r.y+42,59,23,"×"+Count(index),small,side==0?Moss:Signal);
+                    if(hot)hint=Supplies.Name[index]+"    /    "+(side==0?"Положить в сейф":PackAcceptable(index)>0?"Забрать в рюкзак":"Нет места");
+                    if(GUI.Button(r,GUIContent.none,GUIStyle.none)){selected=index;deposit=side==0;}
+                    index++;
+                }
             }
             GUI.EndScrollView();
-            Label(379,580,783,32,"Содержимое всех пяти ячеек сохраняется при регистрации на посту.",small);
+            if(selected>=0)Transfer(selected,deposit);
+            Label(365,569,782,46,hint,small);
         }
 
         bool Manufacture(int department, int a,int count,int b,string result)

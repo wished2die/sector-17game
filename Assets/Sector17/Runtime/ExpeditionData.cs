@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Sector17
 {
     internal enum ActionKind { Enter, Exit, Door, Camera, Station, Relay, Workbench, Dispatch, Exhibit, Supply, Sample, ArchiveRecord, LowerLevel, Note, Freight, Keypad, Release, Gather, Vehicle, HouseCrate, DungeonEnter, DungeonDoor, TrainDoor, MetroEntrance, MetroSchedule, MetroBoard, MetroExit, DroppedItem, MetroLift, Stove, Newspaper }
-    internal enum Panel { Main, Dossier, Pause, Tablet, Archive, Inventory, Talents, Workbench, Settings, Vitals, Lost, Security, Journal, Keypad, Debrief, Map, Console, Intake, Metro, WorldSlots, WorldSlotArchive, RangedWorkbench, Newspaper }
+    internal enum Panel { Main, Dossier, Pause, Tablet, Archive, Inventory, Talents, Workbench, Settings, Vitals, Lost, Security, Journal, Keypad, Debrief, Map, Console, Intake, Metro, WorldSlots, WorldSlotArchive, RangedWorkbench, Newspaper, Terminal }
 
     internal sealed class Interaction : MonoBehaviour
     {
@@ -95,6 +95,7 @@ namespace Sector17
         public int activeBeltSlot;
         public int[] packLayout, packBelt; // item ID + 1; zero denotes an empty cell.
         public int[] locker = new int[5];
+        public int lockerLampBelt; // Previous belt cell + 1. Zero also covers older saves.
         public int[] storage;
         public List<string> known = new List<string>();
         public List<string> found = new List<string>();

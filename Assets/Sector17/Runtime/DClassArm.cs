@@ -118,6 +118,12 @@ namespace Sector17
             }
             if(pose.Paired)
                 WrapThumb(hand,bases,ends,Hv(-.021f,-.023f,.002f),Hv(.013f,-.023f,.002f),Hv(.020f,-.015f,.008f));
+            else if(pose.knifeGrip)
+                WrapThumb(hand,bases,ends,Hv(-.019f,-.021f,.014f),Hv(.005f,-.021f,.018f),
+                    Hv(.020f,-.004f,.015f));
+            else if(pose.closedGrip)
+                WrapThumb(hand,bases,ends,Hv(-.017f,-.024f,.008f),Hv(.008f,-.023f,.015f),
+                    Hv(.023f,-.006f-size*.007f,.009f));
             else
                 WrapThumb(hand,bases,ends,Hv(-.014f,-.024f,.012f-size*.012f),
                     Hv(-.002f,-.026f,.013f-size*.008f),Hv(.017f,-.010f-size*.009f,.018f+.007f*press));
@@ -169,7 +175,7 @@ namespace Sector17
             float upper=Mathf.Max(.334f,span*.475f),lower=Mathf.Max(.361f,span*.525f);
             float along=(upper*upper-lower*lower+span*span)/(2*span);
             float bend=Mathf.Sqrt(Mathf.Max(0,upper*upper-along*along));
-            Vector3 pole=Hv(.71f,-1,.12f)+Hv(.19f,.15f,.44f)*cock+Hv(-.35f,.1f,.12f)*reach;
+            Vector3 pole=(Supplies.Knife(animatedItem)||animatedItem==Supplies.Flashlight ? Hv(1,-.62f,.07f) : Hv(.71f,-1,.12f))+Hv(.19f,.15f,.44f)*cock+Hv(-.35f,.1f,.12f)*reach;
             Vector3 elbow=shoulder+along*v+Vector3.ProjectOnPlane(pole,v).normalized*bend;
             posedShoulder=shoulder;posedElbow=elbow;posedWrist=wrist;
             Vector3 Local(Vector3 p)=>viewArms.InverseTransformPoint(viewArms.parent.TransformPoint(p));

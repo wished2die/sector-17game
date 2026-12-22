@@ -269,9 +269,13 @@ namespace Sector17
                 int item=Supplies.Slot(deepest.Item),stock=state.pack[item];
                 string lootKey=deepest.Key;
                 bool took=DungeonUse(deepest,cacheFeet);
+                bool manual=panel==Panel.Inventory && activeHouseCrate?.key==lootKey && state.pack[item]==stock;
+                int moved=TakeHouseStack(0);
+                Open(null);
                 int after=state.pack[item];
-                DungeonUse(deepest,cacheFeet);
-                Check(took && after>stock && state.pack[item]==after && collected.Contains(lootKey),
+                bool empty=DungeonUse(deepest,cacheFeet) && activeHouseCrate?.key==lootKey && TakeHouseStack(0)==0;
+                Open(null);
+                Check(took && manual && empty && moved>0 && after>stock && state.pack[item]==after && collected.Contains(lootKey),
                     tag+"the real lit cache awards loot once; repeating E never duplicates it");
                 bool exited=DungeonExit(outsideFeet);
                 Check(exited,tag+"the interior exit's E prompt returns to the exact original exterior hatch position");
@@ -289,7 +293,9 @@ namespace Sector17
                 if(!rebuilt || !fresh)yield break;
                 var spent=Array.Find(fresh.GetComponentsInChildren<Interaction>(),i=>i.Kind==ActionKind.Supply && i.Key==lootKey);
                 if(DungeonProbeAround(spent,out var spentFeet))DungeonUse(spent,spentFeet);
-                Check(collected.Contains(lootKey) && state.pack[item]==after,tag+"spent cache remains depleted after an actual checkpoint roundtrip");
+                bool depleted=activeHouseCrate?.key==lootKey && TakeHouseStack(0)==0;
+                Open(null);
+                Check(depleted && collected.Contains(lootKey) && state.pack[item]==after,tag+"spent cache remains depleted after an actual checkpoint roundtrip");
                 if(!DungeonExit(outsideFeet) && Indoor)Leave();
                 Check(DungeonEnterLab(true),tag+"a new laboratory retains its story gates and adds a real optional annex with correct nested return");
                 Begin(seedB,AntiMemory,newWorld:true,respawn:true);

@@ -7,8 +7,8 @@ namespace Sector17
     {
         static readonly Color[] Paper =
         {
-            new Color(.151f,.241f,.185f), new Color(.157f,.239f,.249f),
-            new Color(.305f,.238f,.176f), new Color(.284f,.307f,.219f)
+            new Color(.132f,.108f,.084f), new Color(.094f,.148f,.157f),
+            new Color(.261f,.142f,.088f), new Color(.174f,.145f,.111f)
         };
 
         // This is a sample of the same continuous height field, including leveled sites.
@@ -29,9 +29,9 @@ namespace Sector17
                 float slope=i==0?0:Mathf.Clamp((elevation-previousHeight)/meters,-.45f,.45f);
                 float speckle=(WorldLayout.Hash(seed,i,j,811)%16)*.005f;
                 Color surface=Paper[BiomeIndex(x,z)] * (1.03f + elevation*.037f + slope*.63f + speckle);
-                if (ridge) surface=Color.Lerp(surface,new Color(.62f,.72f,.55f),.21f);
+                if (ridge) surface=Color.Lerp(surface,new Color(.92f,.51f,.21f),.32f);
                 if (Mathf.Repeat(x,48*meters)<meters || Mathf.Repeat(z,48*meters)<meters)
-                    surface=Color.Lerp(surface,new Color(.64f,.74f,.60f),.13f);
+                    surface=Color.Lerp(surface,new Color(.93f,.58f,.29f),.18f);
                 surface.a=1;
                 pixels[i+w*j]=surface;
                 previousRow[i]=contour;
@@ -94,6 +94,11 @@ namespace Sector17
 
         void MapScreen()
         {
+            if(location==Location.Laboratory && interior!=null)
+            {
+                if(labPlan){LaboratoryMap();return;}
+                if(Button(502,14,276,36,"Показать план этажа B1"))labPlan=true;
+            }
             if(world.Sketch!=null){SketchMapScreen();return;}
             Frame("Карта Зоны","МАСШТАБ   /   "+340*mapMeters+" × "+226*mapMeters+" м");
             GUI.DrawTexture(MapBox,mapImage);

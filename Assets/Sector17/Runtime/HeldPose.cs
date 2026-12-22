@@ -11,6 +11,7 @@ namespace Sector17
             public Vector3 arm,anchor,contact;
             public Quaternion wrist,item,frame;
             public float scale,radius,halfWidth;
+            public bool closedGrip,knifeGrip;
             public bool Paired=>halfWidth>0;
         }
         static Vector3 Hv(float x,float y,float z) => new Vector3(x,y,z);
@@ -23,7 +24,7 @@ namespace Sector17
             Vector3 palm=Vector3.ProjectOnPlane(reach,shaft).normalized;
             var wrist=Quaternion.LookRotation(palm,Vector3.Cross(palm,-shaft));
             return new CarryPose { arm=at, wrist=wrist, item=item, anchor=anchor, scale=scale,
-                contact=WristJoint+Hv(-.002f,-radius-.014f,.073f),radius=radius };
+                closedGrip=axis==Vector3.forward, contact=WristJoint+Hv(-.002f,-radius-.014f,.073f),radius=radius };
         }
         static CarryPose Pair(Vector3 at,Vector3 angles,float scale,Vector3 center,float halfWidth,float depth,float yaw=180)
         {
@@ -48,7 +49,7 @@ namespace Sector17
             Handle(Hv(.224f,-.136f,.41f),Hv(1,159,11),.175f,Hv(0,-.035f,0),.030f,Upright,ForwardGrip),
             Pair(Hv(.009f,-.13f,.408f),Hv(4,7,-2),.25f,Hv(0,.019f,0),.074f,.044f),
             Handle(Hv(.241f,-.138f,.404f),Hv(9,148,13),.212f,Hv(.019f,-.09f,0),.024f,Hv(-.208f,.978f,0),ForwardGrip),
-            Handle(Hv(.225f,-.137f,.446f),Hv(-3,-8,4),.425f,Hv(0,0,-.022f),.028f,Vector3.back,Hv(-1,.08f,.28f)),
+            Handle(Hv(.197f,-.131f,.453f),Hv(-3,-9,4),.425f,Hv(0,0,-.019f),.027f,Vector3.forward,Hv(-.8f,-.53f,.45f)),
             Pair(Hv(.008f,-.14f,.42f),Hv(5,-9,-3),.65f,Hv(.003f,.051f,0),.090f,.041f,0),
             Handle(Hv(.248f,-.151f,.433f),Hv(-60,-29,11),.74f,Hv(-.011f,.034f,-.102f),.021f,Hv(.286f,.02f,1),ForwardGrip),
             Handle(Hv(.269f,-.155f,.457f),Hv(9,-42,6),.764f,Hv(-.003f,.012f,.002f),.019f,Hv(.021f,.99f,.156f),Hv(-.79f,.19f,1)),
@@ -60,7 +61,15 @@ namespace Sector17
             if(item<0)return new CarryPose { arm=Hv(.23f,-.165f,.37f),wrist=Quaternion.identity };
             CarryPose pose;
             if(RangedCatalog.TryGet(item,out var ranged))pose=RangedGripProfile(ranged);
-            else if(Supplies.Knife(item))pose=Handle(Hv(.211f,-.146f,.422f),Hv(-31,-9,4),.84f,Hv(0,0,-.006f),.020f,Vector3.back,Hv(-1,.12f,.37f));
+            else if(Supplies.Knife(item))
+            {
+                // Place the centre of the wrap between the two middle fingers. Roll around
+                // the shaft so the knuckles face left and the thumb closes over the index.
+                pose=Handle(Hv(.189f,-.139f,.445f),Hv(-60,-36,3),.84f,Hv(0,0,.013f),
+                    .036f*.84f*.5f,Vector3.forward,Hv(-1,-.24f,-.09f));
+                pose.contact+=Hv(.002f,0,.007f);
+                pose.knifeGrip=true;
+            }
             else if(item==Supplies.Berries)pose=Pair(Hv(.008f,-.142f,.399f),Hv(12,6,-3),1.04f,Hv(0,.01f,0),.079f,.032f,0);
             else if(item==Supplies.Campfire)pose=Pair(Hv(.005f,-.156f,.451f),Hv(9,-6,-2),.405f,Hv(0,.074f,0),.208f,.04f,0);
             else if(item==Supplies.CookedMeat || item==Supplies.Roast || item==Supplies.RawMeat)
@@ -229,7 +238,7 @@ namespace Sector17
                     float wind=HandEase(0,.23f,phase)*(1-HandEase(.23f,HeldImpactPhase,phase));
                     float jab=HandEase(.23f,HeldImpactPhase,phase)*(1-HandEase(.61f,1,phase));
                     offset=Hv(.035f,-.02f,-.092f)*wind+Hv(-.168f,.113f,.258f)*jab;
-                    turns=Hv(-7,6,6)*wind+Hv(25,6,-4)*jab;
+                    turns=Hv(-7,6,6)*wind+Hv(42,21,-4)*jab;
                 }
                 else if(animatedItem==Supplies.Hatchet){
                     combatPhase=phase;SwingFrame(phase,out offset,out turns);

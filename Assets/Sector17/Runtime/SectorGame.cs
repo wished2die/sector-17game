@@ -480,7 +480,7 @@ namespace Sector17
             else if (destination == Location.Wing) Notice("B2 · изучайте существ, сохраняя дистанцию. Сканер [T]");
             else if (destination == Location.Vault) Notice("Ищите кассету за грузовым шлюзом. Код есть у техника.");
             else if (destination == Location.Laboratory || destination == Location.Factory)
-                Notice("Снимите запись с камеры слева и отнесите к терминалу справа");
+                Notice("Камеры слева, терминалы справа · [N] карта");
             else if(destination==Location.Dungeon) Notice("Отметки над проходами ведут по отсекам. Резерв в глубине, подъём у входа.");
             else if (destination == Location.Maze) Notice("Красные стрелки ведут к выходу");
             else if (destination == Location.Pocket) Notice("Карманное пространство · по стрелкам к зелёной арке");
@@ -576,7 +576,7 @@ namespace Sector17
                 RenderSettings.fogDensity=location==Location.Store?.057f:.048f;
             }
             RenderSettings.ambientLight = Indoor ? (relayDown || blackout > 0 || location == Location.Store && Night
-                ? new Color(.072f,.082f,.112f) : new Color(.207f,.229f,.274f))
+                ? new Color(.072f,.082f,.112f) : location==Location.Laboratory || location==Location.Wing ? new Color(.115f,.144f,.177f) : new Color(.207f,.229f,.274f))
                 : Color.Lerp(new Color(.143f,.171f,.229f),new Color(.49f,.549f,.612f),day);
             sun.enabled = !Indoor;
             monitor.River=!Indoor && world!=null && world.IsSketch;

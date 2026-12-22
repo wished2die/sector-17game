@@ -247,10 +247,14 @@ namespace Sector17
             foreach(var site in Sites.Points){
                 bool home=site.Place==SketchPlace.Base;
                 if(!home && site.Kind==SiteKind.None && !SketchSites.IsCity(site.Place) && site.Place!=SketchPlace.Village)continue;
-                var cell=site.Cell;
+                AddPad(site.Cell,home,site.Kind!=SiteKind.None);
+            }
+            foreach(var extra in ResearchSites) AddPad(extra,false,true);
+            void AddPad(Vector2Int cell,bool home,bool facility)
+            {
                 var p=new Vector2((cell.x+.5f)*Size,(cell.y+.5f)*Size);
                 var pad=new ReliefPad{Center=p,Height=Mathf.Max(SketchRegion.WaterLevel+2.6f,Sketch.Surface(p,0,0)),
-                    Inner=home?15:site.Kind!=SiteKind.None?14.5f:11,Outer=home?52:site.Kind!=SiteKind.None?67:44};
+                    Inner=home?15:facility?14.5f:11,Outer=home?52:facility?67:44};
                 int reach=Mathf.CeilToInt(pad.Outer/Size);
                 for(int x=-reach;x<=reach;x++)for(int z=-reach;z<=reach;z++){
                     var k=cell+new Vector2Int(x,z);

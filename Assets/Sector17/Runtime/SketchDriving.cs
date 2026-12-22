@@ -95,6 +95,8 @@ namespace Sector17
             car.Collider=holder.gameObject.AddComponent<BoxCollider>();
             car.Collider.center=new Vector3(0,.84f,0);car.Collider.size=new Vector3(1.86f,1.58f,4.04f);
             SketchCarArt.Build(art,holder,style,out car.Wheels,out car.Seat,out car.SteeringWheel);
+            if(style==1 && !test)
+                game.Attach(holder,new Vector3(-1.04f,1.12f,-.89f),"Ящик инструментов",ActionKind.Supply,id+"/tools","","scrap");
             car.Damage=Mathf.Clamp01(record?.damage??0);
             if(record?.marks!=null)
                 foreach(var mark in record.marks){
@@ -327,7 +329,7 @@ namespace Sector17
             Sound(dent?"car-crush":"car-scrape",Mathf.Clamp(.36f+speed*.04f,.4f,.95f));
             if(car.Wrecked){
                 car.Speed=0;
-                foreach(var use in car.GetComponentsInChildren<Interaction>())use.Label="Машина разбита";
+                foreach(var use in car.GetComponentsInChildren<Interaction>())if(use.Kind==ActionKind.Vehicle)use.Label="Машина разбита";
                 Notice("Машина разбита · [E] выйти и найти другую");
             }
             RememberVehicle(car);

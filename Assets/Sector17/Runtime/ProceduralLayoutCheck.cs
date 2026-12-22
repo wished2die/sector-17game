@@ -197,7 +197,14 @@ namespace Sector17
                     var expected=world.Sites.CellFor(kind);
                     var target=world.Nearest(world.Base,kind);
                     var doors=generated.GetComponentsInChildren<Interaction>();
-                    critical &= expected==cell && (pad-target).sqrMagnitude<.1f &&
+                    bool nearest=(pad-target).sqrMagnitude<.1f;
+                    if(kind==SiteKind.Laboratory)
+                    {
+                        var v=world.Coordinate(target);
+                        nearest=world.SketchSite(v.x,v.y)==kind && world.ResearchSites.Count>0 &&
+                            Vector3.Distance(world.Base,target)<Vector3.Distance(world.Base,pad);
+                    }
+                    critical &= expected==cell && nearest &&
                         Array.Exists(doors,d=>d.Kind==ActionKind.Enter && d.Variant==(int)kind &&
                             Vector3.Distance(d.transform.position,pad)<75);
                 }
