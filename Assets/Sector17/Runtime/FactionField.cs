@@ -29,6 +29,8 @@ namespace Sector17
         bool factionFieldVisible,factionUnavailable;
         int FactionMe=>LanActive?LanSelfId:0;
         bool FactionAuthority=>!lanGuestWorld&&(!LanActive||LanIsHost);
+        const float FactionBaseViewRadius=260f; // Campus visibility only; patrol/interaction radii are separate.
+        bool FactionAvatarAvailable=>FactionLocalField&&!OnResearchFloor&&health>0&&!noclipActive&&!creativeMode&&!Hidden;
         bool FactionLocalField=>started&&!Indoor&&!metroRiding&&!passengerRiding&&panel!=Panel.Lost;
         Vector3 FactionFloor(Vector2 p)=>new Vector3(p.x,world.FactionSurface(p)+.035f,p.y);
 
@@ -60,10 +62,10 @@ namespace Sector17
             bool field=FactionLocalField;
             if(FactionAuthority){
                 factionPlayers.Clear();
-                if(LanIsHost)foreach(var p in LanRoster)if(p.Id!=LanSelfId&&p.Space=="0"&&p.Area==(int)Location.Zone&&lan.CarPoseFresh(p)&&
+                if(LanIsHost)foreach(var p in LanRoster)if(p.Id!=LanSelfId&&p.Space=="0"&&p.Area==(int)Location.Zone&&p.LastPose>0&&!p.FactionUnavailable&&lan.CarPoseFresh(p)&&
                     Mathf.Abs(p.Position.y-world.Height(p.Position.x,p.Position.z))<4.2f)
                     factionPlayers.Add(new FactionPlayerPoint{id=p.Id,origin=p.Origin,position=FlatPoint(p.Position)});
-                FactionWar.Tick(w,dt,FlatPoint(PlayerPosition),field&&!noclipActive&&!Hidden,factionGroundTest,factionPlayers,FactionMe,state.role,factionSightTest,factionBridgeTest);
+                FactionWar.Tick(w,dt,FlatPoint(PlayerPosition),field&&FactionAvatarAvailable,factionGroundTest,factionPlayers,FactionMe,state.role,factionSightTest,factionBridgeTest);
             }
             if(factionRevision!=w.revision){
                 if(factionRevision>=0&&!string.IsNullOrEmpty(w.lastEvent)&&field&&!Frozen)Notice(w.lastEvent);
@@ -86,7 +88,7 @@ namespace Sector17
             SetFactionNode(factionField,outdoorsVisible);if(!outdoorsVisible)return;
             var here=FlatPoint(PlayerPosition);
             for(int i=0;i<4;i++){
-                var b=w.bases[i];bool nearby=(here-b.position).sqrMagnitude<135*135;
+                var b=w.bases[i];bool nearby=(here-b.position).sqrMagnitude<FactionBaseViewRadius*FactionBaseViewRadius;
                 if(nearby&&!factionBases[i]){
                     var pivot=IndustrialArt.Group(factionField,"rt_Полевой штаб "+i,FactionFloor(b.position));factionBases[i]=pivot;
                     var rig=factionCamps[i]=FactionVisuals.BuildBase(art,pivot,b.creator,state.seed%1000+i);

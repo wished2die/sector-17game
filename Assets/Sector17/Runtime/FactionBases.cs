@@ -32,12 +32,13 @@ namespace Sector17
             pennant.localPosition=new Vector3(2.84f,4.26f-.83f*d,6.37f);
             pennant.localScale=new Vector3(1-.55f*d,1-.16f*d,1);
         }
-        void OnDestroy(){FactionVisuals.Release();}
+        internal Mesh StreetMesh;
+        void OnDestroy(){if(StreetMesh)Destroy(StreetMesh);FactionVisuals.Release();}
     }
 
     internal static partial class FactionVisuals
     {
-        // Construction footprint including collision: 17 x 15 m, with a clear 3.6 m south (+Z) gate.
+        // Original 17 x 15 m command court stays inside the larger streamed campus.
         // Mark only whole structures rt_: pins, signs, prop meshes and collision shapes are not structures.
         internal static FactionBaseRig BuildBase(IndustrialArt art,Transform parent,FactionId creator,int variant)
         {
@@ -49,6 +50,7 @@ namespace Sector17
             var pivot=IndustrialArt.Group(root,"Colours hoist",V(2.84f,4.26f,6.37f));
             var mf=pivot.gameObject.AddComponent<MeshFilter>(); pivot.gameObject.AddComponent<MeshRenderer>().sharedMaterial=Dye(art);
             rig.Init(pivot,mf,creator);
+            BuildCampus(art,root,creator,rig);
             // Stable world variant rotates the installed wall dial, never changes anchor or collision geometry.
             var dial=IndustrialArt.Group(root,"Survey dial",V(-1.85f,1.77f,6.83f));
             dial.localRotation=Quaternion.Euler(0,0,(variant&7)*45);

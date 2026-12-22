@@ -263,10 +263,29 @@ namespace Sector17
                 if(walkable(turn)&&walkable((start+turn)*.5f)){s.position=turn;return;}
             }
         }
+        // Keep campaign orders intact while these participants defend themselves against nearby players.
+        internal static bool ActiveEncounter(FactionWarSave w,FactionSquadState s){
+            if(w==null||s==null||s.hp<=0||w.defeated[(int)s.side])return false;
+            if(s.order==FactionOrder.Raid&&(uint)s.target<(uint)w.bases.Length&&w.bases[s.target].owner!=s.side)return true;
+            if(s.order==FactionOrder.Hunt&&(uint)s.target<(uint)w.anomalies.Length&&Eligible(s.side,w.anomalies[s.target]))return true;
+            if(s.order==FactionOrder.Return){
+                foreach(var o in w.anomalies)if(o.status==FactionObjectStatus.Carried&&o.carrier==s.id)return true;
+            }
+            foreach(var other in w.squads){
+                if(other==s||other.hp<=0||other.side==s.side||w.defeated[(int)other.side])continue;
+                if(Dist(s.position,other.position)<=16f*16f)return true;
+                if(other.order==FactionOrder.Raid&&(uint)other.target<(uint)w.bases.Length){
+                    var b=w.bases[other.target];
+                    if(b.owner==s.side&&Dist(other.position,b.position)<=24f*24f&&Dist(s.position,b.position)<=24f*24f)return true;
+                }
+            }
+            return false;
+        }
+        internal static float ContactRadius(FactionSquadState s,float clock)=>clock<s.aggressiveUntil?52:s.side==FactionId.Goc?32:s.side==FactionId.Foundation?26:18;
         static bool Player(FactionSquadState s,FactionWarSave w,Vector2 local,bool outdoors,IReadOnlyList<FactionPlayerPoint> guests,int localId,int localOrigin,
             Func<Vector2,Vector2,bool> sight,out Vector2 nearest,out int id){
             nearest=default;id=-1;float best=float.MaxValue;
-            float radius=w.clock<s.aggressiveUntil?52:s.side==FactionId.Goc?32:s.side==FactionId.Foundation?26:18;
+            float radius=ContactRadius(s,w.clock);
             if(s.order==FactionOrder.PursuePlayer)radius*=1.35f;
             float radiusSq=radius*radius;
             if(outdoors&&Pos(local)&&!Ally(w,s.side,localOrigin)&&Dist(s.position,local)<radiusSq&&(sight==null||sight(s.position,local))){
@@ -285,7 +304,7 @@ namespace Sector17
                 int h=Home(w,s.side,s.position);if(h<0)return;
                 s.position=w.bases[h].position;s.hp=100;Idle(w,s,3);return;
             }
-            if(s.order!=FactionOrder.Return&&s.order!=FactionOrder.Raid&&Player(s,w,local,field,guests,localId,localOrigin,sight,out var candidate,out int playerId)){
+            if(s.order!=FactionOrder.Return&&s.order!=FactionOrder.Raid&&!ActiveEncounter(w,s)&&Player(s,w,local,field,guests,localId,localOrigin,sight,out var candidate,out int playerId)){
                 Order(s,FactionOrder.PursuePlayer);s.playerTarget=playerId;
                 if(Dist(s.position,candidate)>3*3)Move(w,s,candidate,5.25f,ground,guide);return;
             }

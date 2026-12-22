@@ -156,11 +156,11 @@ namespace Sector17
         internal void ReceiveFactionEffect(int kind,int squadId,Vector3 destination)
         {
             if(!LanActive||LanIsHost||!FactionLocalField||(uint)squadId>=8)return;
-            if(kind==0){
-                if(noclipActive||creativeMode)return;
-                // The host transmits only a checked squad ID. Side and the leader's issue are immutable.
-                var side=(FactionId)(squadId/2);var spec=FactionVisuals.Issue(side,FactionVariant(squadId,0));
-                FactionVolley(squadId,0,PlayerPosition+Vector3.up*1.2f);
+            if(kind==0||kind==3){
+                if(!FactionAvatarAvailable)return;
+                // The host resolves the hit. Both peers derive the issuing member's damage from the same existing item.
+                int member=kind==3?1:0;var side=(FactionId)(squadId/2);var spec=FactionVisuals.Issue(side,FactionVariant(squadId,member));
+                FactionVolley(squadId,member,PlayerPosition+Vector3.up*1.2f);
                 Damage(FactionContactDamage(spec),-1);if(health<=0)Lose();return;
             }
             if(kind!=1&&kind!=2)return;
@@ -186,15 +186,53 @@ namespace Sector17
             FactionRelocate(s.side,"Хаос эвакуировал вас. Теперь вы в отряде Хаоса.");
         }
 
+        bool EventContact(FactionWarSave w,FactionSquadState s,int member,out int selected,out Vector3 position){
+            selected=-1;position=default;
+            var rig=factionActors[2*s.id+member];if(!rig||!rig.gameObject.activeInHierarchy||!rig.Muzzle||
+                Time.time<factionNextRound[2*s.id+member])return false;
+            var from=rig.Muzzle.position;float reach=Mathf.Min(FactionWar.ContactRadius(s,w.clock),FactionFireReach(rig.Weapon));
+            int bestId=-1;Vector3 bestPos=default;float best=reach*reach;
+            // During active events even a recruited player is a potential opponent. Quiet patrol alliances are unchanged.
+            void Consider(int id,Vector3 feet){
+                var aim=feet+Vector3.up*1.2f;float d=(aim-from).sqrMagnitude;
+                if(d>best||!FactionClear(from,aim,s.id))return;
+                best=d;bestId=id;bestPos=aim;
+            }
+            if(FactionAvatarAvailable)Consider(FactionMe,PlayerPosition);
+            if(LanIsHost)foreach(var p in LanRoster)if(p.Id!=LanSelfId&&!p.FactionUnavailable&&p.LastPose>0&&p.Area==0&&p.Space=="0"&&
+                lan.CarPoseFresh(p)&&HostHasFactionFieldAt(p.Position))Consider(p.Id,p.Position);
+            selected=bestId;position=bestPos;return selected>=0;
+        }
+
+        bool FireEventContact(FactionWarSave w,FactionSquadState s){
+            int id=s.id;int first=factionShotSerial[2*id]<=factionShotSerial[2*id+1]?0:1;
+            for(int j=0;j<2;j++){
+                int member=first^j;
+                if(!EventContact(w,s,member,out var recipient,out var aim)||!FactionVolley(id,member,aim))continue;
+                var spec=factionActors[2*id+member].Weapon;
+                factionAttackAt[id]=Time.time+FactionFireDelay(spec);
+                if(recipient==FactionMe){Damage(FactionContactDamage(spec),-1);if(health<=0)Lose();}
+                else SendFactionEffect(recipient,member==0?0:3,id);
+                return true;
+            }
+            return false;
+        }
+
         void StepFactionContacts()
         {
             var w=state.factionWar;
             for(int i=0;i<w.squads.Length;i++){
-                var s=w.squads[i];if(s.hp<=0||s.order!=FactionOrder.PursuePlayer||s.playerTarget<0||Time.time<factionAttackAt[i])continue;
+                var s=w.squads[i];if(s.hp<=0||w.defeated[(int)s.side]||Time.time<factionAttackAt[i])continue;
+                if(FactionWar.ActiveEncounter(w,s)){
+                    factionAttackAt[i]=Time.time+.2f;
+                    FireEventContact(w,s);if(panel==Panel.Lost)return;
+                    continue;
+                }
+                if(s.order!=FactionOrder.PursuePlayer||s.playerTarget<0)continue;
                 var r=factionActors[i*2];if(!r||!r.gameObject.activeInHierarchy)continue;
                 bool me=s.playerTarget==FactionMe;LanPeer peer=null;Vector3 at;int origin;
-                if(me){if(!FactionLocalField||noclipActive||Hidden||creativeMode)continue;at=PlayerPosition;origin=state.role;}
-                else{peer=LanFind(s.playerTarget);if(peer==null||peer.Space!="0"||peer.Area!=(int)Location.Zone||!lan.CarPoseFresh(peer)||!HostHasFactionFieldAt(peer.Position))continue;at=peer.Position;origin=peer.Origin;}
+                if(me){if(!FactionAvatarAvailable)continue;at=PlayerPosition;origin=state.role;}
+                else{peer=LanFind(s.playerTarget);if(peer==null||peer.FactionUnavailable||peer.Space!="0"||peer.Area!=(int)Location.Zone||!lan.CarPoseFresh(peer)||!HostHasFactionFieldAt(peer.Position))continue;at=peer.Position;origin=peer.Origin;}
                 if(FactionWar.Ally(w,s.side,origin))continue;
                 bool firefight=s.side==FactionId.Goc||s.aggressiveUntil>w.clock;
                 if(!firefight&&s.side!=FactionId.Foundation)continue; // Recruitment always requires F.

@@ -27,7 +27,8 @@ namespace Sector17
                 float y=UnshapedFactionHeight(v.x,v.y); min=Mathf.Min(y,min);max=Mathf.Max(y,max);
                 if(max-min>3.1f)return false;
             }
-            return true;
+            // Existing saves keep their HQs. Choose room for at least four full-size buildings in a new expedition.
+            return factionPadsSet || PlanCampus(p,-1,4).Count>=4;
         }
 
         internal bool FactionStepAllowed(Vector2 p)
@@ -58,26 +59,33 @@ namespace Sector17
         {
             if(war?.bases==null||war.bases.Length!=4||factionPadsSet)return;
             for(int i=0;i<4;i++){var p=factionPads[i]=war.bases[i].position;factionDecks[i]=UnshapedFactionHeight(p.x,p.y);}
+            BindCampus();
             factionPadsSet=true;
             // Guests join the map before the authoritative snapshot. Only rebuild a prior loaded tile
             // intersecting a camp; no regeneration of unrelated player structures or the entire map.
             for(int i=0;i<4;i++){
                 var p=factionPads[i];var lo=Coordinate(new Vector3(p.x-20,0,p.y-20));var hi=Coordinate(new Vector3(p.x+20,0,p.y+20));
                 for(int z=lo.y;z<=hi.y;z++)for(int x=lo.x;x<=hi.x;x++){
-                    var c=new Vector2Int(x,z);canopyPlans.Remove(c);if(distantCanopy.ContainsKey(c))RemoveDistantCanopy(c);
-                    if(!chunks.TryGetValue(c,out var ch))continue;
+                    var c=new Vector2Int(x,z);InvalidateCampCell(c);
+                }
+            }
+            var extra=new System.Collections.Generic.HashSet<Vector2Int>(campusCells.Keys);
+            extra.UnionWith(campusRoads.Keys);foreach(var c in extra)InvalidateCampCell(c);
+        }
+        void InvalidateCampCell(Vector2Int c)
+        {
+                    canopyPlans.Remove(c);if(distantCanopy.ContainsKey(c))RemoveDistantCanopy(c);
+                    if(!chunks.TryGetValue(c,out var ch))return;
                     chunks.Remove(c);ch.Root.gameObject.SetActive(false);Object.Destroy(ch.Root.gameObject);
                     if(ch.Mesh)Object.Destroy(ch.Mesh);if(ch.Cover)Object.Destroy(ch.Cover);if(ch.Water)Object.Destroy(ch.Water);if(ch.Track)Object.Destroy(ch.Track);
                     if(ch.UrbanPavement)Object.Destroy(ch.UrbanPavement);if(ch.RegionalPavement)Object.Destroy(ch.RegionalPavement);
-                }
-            }
         }
 
         bool FactionGroundReserved(float x,float z,float m)
         {
             if(!factionPadsSet)return false;
             for(int i=0;i<4;i++){var a=factionPads[i];if(Mathf.Abs(x-a.x)<10.3f+m&&Mathf.Abs(z-a.y)<9.7f+m)return true;}
-            return false;
+            return CampusReserved(x,z,m);
         }
 
         internal float Height(float x,float z)
@@ -87,6 +95,7 @@ namespace Sector17
                 if(d<=0)return factionDecks[i];
                 if(d<5)return Mathf.Lerp(factionDecks[i],UnshapedFactionHeight(x,z),Mathf.SmoothStep(0,1,d/5f));
             }
+            if(factionPadsSet&&CampusGround(x,z,out var campusY))return campusY;
             return UnshapedFactionHeight(x,z);
         }
     }

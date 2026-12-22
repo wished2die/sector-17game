@@ -14,7 +14,7 @@ namespace Sector17
         internal int Id,Origin,Area,Face,Skin,Hair; internal LanCarAudio CarAudio;
         internal string Space="0",Label;
         internal Vector3 Position;internal float Yaw;
-        internal long LastPose,LastTransition;internal Vector3 Outside;internal bool HadOutside;
+        internal long LastPose,LastTransition;internal Vector3 Outside;internal bool HadOutside,FactionUnavailable;
         internal NoiseSlot NoiseFace,NoiseHand;internal NoiseWitness NoiseSight;
     }
     internal sealed class LanWorldData
@@ -26,7 +26,7 @@ namespace Sector17
     // LAN only. Bounded nonblocking IO drained on the game thread, so admission and shared claims are atomic.
     internal sealed partial class LanSession:IDisposable
     {
-        const int Revision=5,MaxFrame=16384,MaxQueue=98304;
+        const int Revision=6,MaxFrame=16384,MaxQueue=98304;
         enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye}
         sealed class Link{
             internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
@@ -44,6 +44,7 @@ namespace Sector17
         readonly List<LanPeer> peers=new List<LanPeer>();
         internal IReadOnlyList<LanPeer> Roster=>peers;
         internal LanCarAudio LocalCarAudio;
+        internal bool LocalFactionUnavailable; // Avatar state only; no client-supplied target or damage.
         internal bool CarPoseFresh(LanPeer p)=>time.ElapsedMilliseconds-p.LastPose<1800;
         readonly Stopwatch time=Stopwatch.StartNew();
         OnlineTransport relay;
@@ -198,7 +199,7 @@ namespace Sector17
             if(!Active||!ValidPos(pos)||!Finite(yaw)||!Canonical(area,space))return;
             var me=Find(Self);if(me==null)return;
             me.CarAudio=area==0?LocalCarAudio:default;me.Position=pos;me.Yaw=Mathf.Repeat(yaw,360);me.Area=area;me.Space=space;me.LastPose=time.ElapsedMilliseconds;
-            if(!Hosting&&tpWanted==0&&time.ElapsedMilliseconds>=nextPose){nextPose=time.ElapsedMilliseconds+85;Enqueue(upstream,Frame(Op.Pose,w=>{w.Write((byte)0);Pose(w,me);}),true);}
+            if(!Hosting&&tpWanted==0&&time.ElapsedMilliseconds>=nextPose){nextPose=time.ElapsedMilliseconds+85;Enqueue(upstream,Frame(Op.Pose,w=>{w.Write((byte)0);Pose(w,me);w.Write(LocalFactionUnavailable);}),true);}
         }
         static void Pose(BinaryWriter w,LanPeer p){Vec(w,p.Position);w.Write(p.Yaw);w.Write((byte)p.Area);Str(w,p.Space,24);p.NoiseFace.Write(w);p.NoiseHand.Write(w);p.NoiseSight.Write(w);p.CarAudio.Write(w);}
         static void Pose(BinaryReader r,LanPeer p){var v=Vec(r);float yaw=r.ReadSingle();int area=r.ReadByte();string sp=Str(r,24);
@@ -247,7 +248,7 @@ namespace Sector17
             if(Hosting){var p=l.Peer;
                 if(op==Op.Pose){
                     int type=r.ReadByte();if(type==FactionActionKind){ReadFactionRequest(l,r,now);return;}if(type!=0){HostTp(l,type,r,now);return;}
-                    if(++l.Poses>35)throw new IOException();var candidate=new LanPeer();Pose(r,candidate);
+                    if(++l.Poses>35)throw new IOException();var candidate=new LanPeer();Pose(r,candidate);byte inactive=r.ReadByte();if(inactive>1||r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();
                     int area=candidate.Area;var pos=candidate.Position;bool changed=p.Space!=candidate.Space;
                     if(changed){
                         if(p.LastTransition>0&&now-p.LastTransition<450)return;
@@ -264,7 +265,7 @@ namespace Sector17
                         if(!gate&&(p.Position-pos).sqrMagnitude>limit*limit && (area!=0||(pos-World.Start).sqrMagnitude>12*12))return;
                         if(gate)l.FactionGateUntil=0;
                     }
-                    p.Position=pos;p.Space=candidate.Space;p.Area=area;p.Yaw=candidate.Yaw;p.LastPose=now;
+                    p.Position=pos;p.Space=candidate.Space;p.Area=area;p.Yaw=candidate.Yaw;p.LastPose=now;p.FactionUnavailable=inactive!=0;
                     // The owner supplies the initial saved wear only when equipping a different physical item.
                     // A client pose can never advance or repair an already tracked item's authoritative wear.
                     if(!p.NoiseFace.Same(candidate.NoiseFace))p.NoiseFace=candidate.NoiseFace;

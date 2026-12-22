@@ -21,6 +21,11 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-event-aggro-only")>=0){
+                yield return VerifyEventContactsSafely();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 event contact check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-rt-only")>=0){
                 yield return VerifyRtStandalone();Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("Sector 17 RT teleport check complete. Errors: "+checkErrors);

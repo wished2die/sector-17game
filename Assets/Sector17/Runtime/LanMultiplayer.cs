@@ -84,7 +84,7 @@ namespace Sector17
             foreach(var b in lanBodies.Values)if(b){b.SetActive(false);Destroy(b);}
             lanBodies.Clear();lanBodyLooks.Clear();lanPickups.Clear();lanApplied.Clear();lanSpaceOf=null;
         }
-        void UpdateLanPose(){if(started&&lan!=null){lan.LocalCarAudio=LocalCarSound();lan.SetPose(PlayerPosition,yaw,LanLocalArea,LanLocalSpace);}}
+        void UpdateLanPose(){if(started&&lan!=null){lan.LocalCarAudio=LocalCarSound();lan.LocalFactionUnavailable=!FactionAvatarAvailable;lan.SetPose(PlayerPosition,yaw,LanLocalArea,LanLocalSpace);}}
         void TickLanNetwork(){
             TickOnline();
             if(lan==null)return;

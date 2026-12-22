@@ -55,17 +55,17 @@ namespace Sector17
             FactionAction?.Invoke(p,squad,kind);
         }
         internal bool SendFactionEffect(int recipient,int kind,int squad,Vector3? destination=null){
-            if(!Hosting||!Active||recipient==Self||kind<0||kind>2||!SquadField(squad))return false;
+            if(!Hosting||!Active||recipient==Self||kind<0||kind>3||!SquadField(squad))return false;
             var l=links.Find(x=>!x.Closing&&x.Peer!=null&&x.Peer.Id==recipient);
-            if(l==null||l.Peer.Area!=0||l.Peer.Space!="0"||l.Peer.LastPose<=0||time.ElapsedMilliseconds-l.Peer.LastPose>1800)return false;
-            if(kind!=0){if(!destination.HasValue||!ValidPos(destination.Value))return false;
+            if(l==null||((kind==0||kind==3)&&l.Peer.FactionUnavailable)||l.Peer.Area!=0||l.Peer.Space!="0"||l.Peer.LastPose<=0||time.ElapsedMilliseconds-l.Peer.LastPose>1800)return false;
+            if(kind==1||kind==2){if(!destination.HasValue||!ValidPos(destination.Value))return false;
                 l.FactionGate=destination.Value;l.FactionGateUntil=time.ElapsedMilliseconds+5000;
             }
-            Enqueue(l,Frame(Op.Pose,w=>{w.Write(FactionEffectKind);w.Write((byte)kind);w.Write((ushort)squad);if(kind!=0)Vec(w,l.FactionGate);}));return true;
+            Enqueue(l,Frame(Op.Pose,w=>{w.Write(FactionEffectKind);w.Write((byte)kind);w.Write((ushort)squad);if(kind==1||kind==2)Vec(w,l.FactionGate);}));return true;
         }
         void ReadFactionEffect(BinaryReader r){
-            int kind=r.ReadByte(),squad=r.ReadUInt16();var target=kind==0?Vector3.zero:Vec(r);
-            if(r.BaseStream.Position!=r.BaseStream.Length||Hosting||!Active||kind>2||!SquadField(squad))throw new IOException();
+            int kind=r.ReadByte(),squad=r.ReadUInt16();var target=kind==1||kind==2?Vec(r):Vector3.zero;
+            if(r.BaseStream.Position!=r.BaseStream.Length||Hosting||!Active||kind>3||!SquadField(squad))throw new IOException();
             FactionEffect?.Invoke(kind,squad,target);
         }
     }
@@ -87,7 +87,7 @@ namespace Sector17
         }
         bool SendFactionEffect(int peerId,int kind,int squadId){
             if(!LanIsHost)return false;
-            if(kind==0)return lan.SendFactionEffect(peerId,kind,squadId);
+            if(kind==0||kind==3)return lan.SendFactionEffect(peerId,kind,squadId);
             if(kind<1||kind>2)return false;
             foreach(var p in lan.Roster)if(p.Id==peerId && TryFactionGate(kind==1?FactionId.Chaos:FactionId.Foundation,p.Position,out var target))
                 return lan.SendFactionEffect(peerId,kind,squadId,target);
