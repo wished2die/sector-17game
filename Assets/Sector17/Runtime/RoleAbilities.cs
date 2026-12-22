@@ -25,7 +25,7 @@ namespace Sector17
             if (eraseLeft > 0) return prefix + "Стирание " + Mathf.CeilToInt(eraseLeft) + " с";
             if (rageLeft > 0 && rageTarget != null) return prefix + "Цель " + rageTarget.Code + "  " + Mathf.CeilToInt(rageLeft) + " с";
             if (state.roleCooldown > 0) return prefix + Mathf.CeilToInt(state.roleCooldown) + " с";
-            return prefix + (state.role == Rage ? "Пассивно" : state.role == AntiMemory ? "[Z] 200 энергии" : "[Z] Готово");
+            return prefix + (state.role == Rage ? "Пассивно" : state.role == AntiMemory ? $"[{GameKeys.Label(KeyCode.Z)}] 200 энергии" : $"[{GameKeys.Label(KeyCode.Z)}] Готово");
         }
 
         void TickRole(float dt)
@@ -33,7 +33,7 @@ namespace Sector17
             state.roleCooldown = Mathf.Max(0, state.roleCooldown - dt);
             eraseLeft = Mathf.Max(0, eraseLeft - dt);
             rageLeft = Mathf.Max(0, rageLeft - dt);
-            if (Input.GetKeyDown(KeyCode.Z)) ActivateRole();
+            if (GameKeys.Down(KeyCode.Z)) ActivateRole();
         }
 
         void ActivateRole()

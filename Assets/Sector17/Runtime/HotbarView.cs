@@ -47,7 +47,7 @@ namespace Sector17
             if(heldSocket==null || !started || state==null)return;
             int id=HeldSupply;
             UpdateFlashlightPower();
-            if(id==shownHeld)return;
+            if(id==shownHeld){if(id>=0 && NoiseProps.Wearable(id) && heldObjects[id])heldObjects[id].SetActive(state.noiseWornItem!=id);return;}
             if(shownHeld>=0 && heldObjects[shownHeld]!=null)heldObjects[shownHeld].SetActive(false);
             shownHeld=id;
             FitGlove(id);
@@ -69,7 +69,8 @@ namespace Sector17
                 foreach(var collider in t.GetComponentsInChildren<Collider>()) collider.enabled=false;
                 heldObjects[id]=t.gameObject;
             }
-            heldObjects[id].SetActive(true);
+            heldObjects[id].SetActive(!NoiseProps.Wearable(id)||state.noiseWornItem!=id);
+            RefreshNoiseHeldArt(id);
         }
 
         void CycleBelt(int delta)
@@ -82,7 +83,7 @@ namespace Sector17
             int id=HeldSupply;
             if(id<0){Notice("В руке ничего нет");return;}
             if(id==Supplies.Flashlight){ToggleFlashlight();return;}
-            UseSupply(id);
+            UseInventoryGear(id);
             RefreshHeldItem();
         }
         void ReadHotbarInput(bool allowUse=true)
@@ -95,10 +96,9 @@ namespace Sector17
                     Input.GetKeyDown((KeyCode)((int)KeyCode.Keypad1+i))){SelectBelt(i);break;}
             }
             if(!allowUse)return;
-            bool f=Input.GetKeyDown(KeyCode.F);
-            bool dropFocus=f && TryPickupDroppedInFocus();
-            if((HeldSupply!=Supplies.Workbench && Input.GetKeyDown(KeyCode.X)) ||
-               (f && !dropFocus && HeldSupply==Supplies.Flashlight))Strike();
+            // Pickup is handled once by the normal interaction ray; the light has its own action.
+            if((HeldSupply!=Supplies.Workbench && GameKeys.Down(KeyCode.X)) ||
+               (GameKeys.Down(KeyCode.E) && HeldSupply==Supplies.Flashlight))Strike();
         }
 
         static void MarkHotbarSlot(Rect r)

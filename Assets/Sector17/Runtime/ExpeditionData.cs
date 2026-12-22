@@ -68,6 +68,10 @@ namespace Sector17
     internal sealed class ExpeditionSave
     {
         public bool backpackEquipped;
+        public int noiseWornItem;
+        public NoiseCondition[] noiseKit;
+        public List<StoredNoiseGear> noiseLocker;
+        public List<NoiseWorldRecord> noiseSceneryWear;
         public List<int> newspapers;
         public int version = 1;
         public int shopVersion; // Absent in older checkpoints: keep their original city and entrance.
@@ -210,10 +214,13 @@ namespace Sector17
         internal static int StoneKnife=>Leather+9;
         internal static int Campfire=>Leather+10;
         internal static int Roast=>Leather+11;
+        internal static int FieldMask=>Leather+12;
+        internal static int Respirator=>Leather+13;
+        internal static int GlassFlask=>Leather+14;
         internal static bool Knife(int id)=>id==BoneKnife || id==StoneKnife;
         internal static bool Placeable(int id)=>id==Workbench || id==Stove || id==Campfire;
         internal static bool Unique(int id)=>RangedCatalog.IsWeapon(id)||id==Flashlight||id==Hatchet||
-            Placeable(id)||Knife(id)||id==Backpack||id==10||id==11;
+            Placeable(id)||Knife(id)||id==Backpack||id==10||id==11||NoiseProps.Kind(id)!=0;
         internal static readonly string[] Id = RangedCatalog.AppendNames(new string[]
         {
             "kit", "cell", "bandage", "serum", "adrenaline", "food", "scrap", "sample",

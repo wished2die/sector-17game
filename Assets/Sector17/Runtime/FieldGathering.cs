@@ -64,6 +64,7 @@ namespace Sector17
         }
         void AddForage(Transform holder,Vector3 origin,Vector2Int cell,bool site)
         {
+            if(site&&ResearchParcel(cell))return;
             // Independent stream: no previous biome, landmark or tree shifts when pickups are added.
             var rolls=new Random((int)WorldLayout.Hash(seed,cell.x,cell.y,2441));
             void Place(int id,float x,float z,int yaw,string suffix)

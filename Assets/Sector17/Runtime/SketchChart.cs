@@ -275,8 +275,8 @@ namespace Sector17
                 if(Button(826+i*110,523,102,34,s,atlasZoom==i))
                     SetAtlasView(i==0?AtlasOverview:pinned?FlatPoint(NavigationPoint):me,AtlasInitialScale(i));
             }
-            if(Button(826,569,154,46,"Планшет [K]"))Open(Panel.Tablet);
-            if(Button(990,569,158,46,"Закрыть [N]"))Open(null);
+            if(Button(826,569,154,46,$"Планшет [{GameKeys.Label(KeyCode.K)}]"))Open(Panel.Tablet);
+            if(Button(990,569,158,46,$"Закрыть [{GameKeys.Label(KeyCode.N)}]"))Open(null);
         }
     }
 }

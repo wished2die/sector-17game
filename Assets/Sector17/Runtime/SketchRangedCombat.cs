@@ -139,18 +139,23 @@ namespace Sector17
 
             if(item.Mode==RangedMode.Charge)
             {
+                bool newBowDraw=false;
                 if(fireDown && rangedWait<=0)
                 {
-                    if(RangedReady(item)){rangedDrawing=true;rangedDrawTime=0;HandleSound(item,true);}
+                    if(RangedReady(item)){rangedDrawing=true;rangedDrawTime=0;newBowDraw=item.Family==RangedFamily.Bow;HandleSound(item,true);}
                     else RangedDryClick();
                 }
-                if(rangedDrawing && (fireHeld || fireUp))
+                if(rangedDrawing && !newBowDraw && (fireHeld || fireUp))
                     rangedDrawTime=Mathf.Min(Mathf.Max(.15f,item.Charge),rangedDrawTime+dt);
                 RangedCharge=rangedDrawing?Mathf.Clamp01(rangedDrawTime/Mathf.Max(.15f,item.Charge)):0;
                 if(rangedDrawing && (fireUp || (!fireHeld&&!fireDown)))
                 {
                     manipulation.Stop();
-                    if(fireUp && RangedCharge>=.14f)FireRanged(item,Mathf.Lerp(.48f,1,RangedCharge));
+                    if(fireUp){
+                        if(item.Family==RangedFamily.Bow){
+                            if(TryBowDrawPower(RangedCharge,out var power)) FireRanged(item,power);
+                        }else if(RangedCharge>=.14f)FireRanged(item,Mathf.Lerp(.48f,1,RangedCharge));
+                    }
                     rangedDrawing=false;rangedDrawTime=RangedCharge=0;
                 }
                 return true;
@@ -185,7 +190,7 @@ namespace Sector17
             Sound("range-dry",.53f);
             rangedWait=Mathf.Max(rangedWait,.17f);
             Notice(RangedCatalog.TryGet(HeldSupply,out var spec) && RangedReserve(spec.Ammo)>0?
-                "Пусто · [R] перезарядить":"Нет боеприпасов");
+                $"Пусто · [{GameKeys.Label(KeyCode.R)}] перезарядить":"Нет боеприпасов");
         }
 
         float ShotSpread(RangedItem item)
@@ -196,6 +201,14 @@ namespace Sector17
                 focus*=Mathf.Clamp01(.63f*(1-RangedAimBlend)+travelPenalty*.61f+dispersion*.73f);
             return item.Spread*stability*focus;
         }
+
+        // Arcade draw tuning. Flight.Power and Flight.Remaining take this same release snapshot.
+        static bool TryBowDrawPower(float draw,out float power){
+            power=0;if(!(draw>=.14f))return false;
+            float t=Mathf.Clamp01((draw-.14f)/.86f);
+            power=Mathf.Lerp(.22f,1f,t*(.65f+.35f*t));return true;
+        }
+        static float BowFlightSpeed(float power)=>43f*Mathf.Lerp(.28f,1f,Mathf.Clamp01(power));
 
         bool FireRanged(RangedItem item,float power)
         {
@@ -363,7 +376,7 @@ namespace Sector17
             float speed,fall;
             switch(w.Family)
             {
-                case RangedFamily.Bow:speed=Mathf.Lerp(18,43,force);fall=10.4f;break;
+                case RangedFamily.Bow:speed=BowFlightSpeed(force);fall=10.4f;break;
                 case RangedFamily.Crossbow:speed=56;fall=10.4f;break;
                 case RangedFamily.Blowpipe:speed=39;fall=8;break;
                 case RangedFamily.Harpoon:speed=42;fall=9;break;

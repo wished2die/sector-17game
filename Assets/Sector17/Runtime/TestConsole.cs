@@ -100,11 +100,13 @@ namespace Sector17
         string RunCommand(string line)
         {
             var args = line.ToLowerInvariant().Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries);
-            const string help = "spawn <номер> [количество] — вызвать от 1 до 20 существ. Пример: spawn 049-2 3\nmobs — список номеров. despawn — убрать тестовых существ в текущей локации.\ncreative on / off / status — бесплатный крафт и установка приборов.\nnoclip — переключить полёт. flyspeed <1–100> — скорость в м/с.\nitems / arsenal — списки предметов. give <код> [1–999] — выдача в креативе.\nsummon car [jeep|pickup] — вызвать машину. despawn cars — убрать тестовые машины.\nweather sun / cloudy / auto — ясно, пасмурно или смена погоды.\nsummon <животное> - вызвать перед собой; summon и пробел, затем Tab для перебора. despawn animals - убрать только тестовых животных.\nwildlife [roe|deer|boar|wolf|fox|hare|sheep|ram|pig|cow|goat|chicken|rooster|hen] - показать животное или место обитания на карте.\nruins [camp|house|farm|shelter|substation|car] — метка ближайших развалин или сломанной машины.";
+            const string help = "players — участники. tp <имя или #ID> — к игроку (хозяин: creative on).\nspawn <номер> [количество] — вызвать от 1 до 20 существ. Пример: spawn 049-2 3\nmobs — список номеров. despawn — убрать тестовых существ в текущей локации.\ncreative on / off / status — бесплатный крафт и установка приборов.\nnoclip — переключить полёт. flyspeed <1–100> — скорость в м/с.\nitems / arsenal — списки предметов. give <код> [1–999] — выдача в креативе.\nsummon car [jeep|pickup] — вызвать машину. despawn cars — убрать тестовые машины.\nweather sun / cloudy / auto — ясно, пасмурно или смена погоды.\nsummon <животное> - вызвать перед собой; summon и пробел, затем Tab для перебора. despawn animals - убрать только тестовых животных.\nwildlife [roe|deer|boar|wolf|fox|hare|sheep|ram|pig|cow|goat|chicken|rooster|hen] - показать животное или место обитания на карте.\nruins [camp|house|farm|shelter|substation|car] — метка ближайших развалин или сломанной машины.";
             if (args.Length == 0) return help;
             switch (args[0])
             {
                 case "help": case "помощь": case "справка": return help;
+                case "players": case "игроки": return TpList();
+                case "tp": case "тп": return TpCommand(args);
                 case "summon": case "саммон": case "призвать": case "самон": return SummonWorldCommand(args);
                 case "creative": case "креатив": return CreativeCommand(args);
                 case "noclip": case "ноуклип": return NoclipCommand(args);

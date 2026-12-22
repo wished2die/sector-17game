@@ -13,9 +13,11 @@ namespace Sector17
 
         Transform ActiveDungeonRoot()
         {
-            foreach(Transform child in generated)
-                if(child.gameObject.activeInHierarchy && child.name==Location.Dungeon.ToString())return child;
-            return null;
+            // Structure names have an rt_ prefix. Follow the actual active interior,
+            // including the service hatch in a still-visible research building.
+            if(location!=Location.Dungeon||interior==null)return null;
+            var dungeon=interior.Structure;
+            return dungeon&&dungeon.gameObject.activeInHierarchy?dungeon:null;
         }
 
         bool DungeonAim(Interaction target,Vector3 feet)
@@ -208,9 +210,8 @@ namespace Sector17
             world.LoadAround(approach,true);Physics.SyncTransforms();
             var entrance=Array.Find(generated.GetComponentsInChildren<Interaction>(),a=>a.Kind==ActionKind.Enter && 
                 a.Variant==(int)SiteKind.Laboratory && a.Code!="retail");
-            if(entrance==null || !DungeonProbeAround(entrance,out var approachFeet) || !DungeonUse(entrance,approachFeet) ||
-                location!=Location.Laboratory || interior==null)return false;
-            var live=generated.GetComponentsInChildren<Interaction>();
+            if(!TestLabEntry(entrance))return false;
+            var live=interior.Structure.GetComponentsInChildren<Interaction>();
             bool oldCameras=Array.Exists(live,i=>i.Kind==ActionKind.Camera);
             bool originalAccess=Array.Exists(live,i=>i.Kind==ActionKind.LowerLevel);
             var hatch=Array.Find(live,i=>i.Kind==ActionKind.DungeonEnter && i.Key!=null && i.Key.EndsWith("/service",StringComparison.Ordinal));
@@ -228,7 +229,7 @@ namespace Sector17
                 }
                 else pass=false;
             }
-            if(location==Location.Laboratory)Leave();
+            if(location==Location.Laboratory)TestLabExit();
             return pass && location==Location.Zone;
         }
 

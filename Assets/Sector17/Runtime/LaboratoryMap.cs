@@ -18,7 +18,14 @@ namespace Sector17
         {
             Frame("План лаборатории","B1   /   ИССЛЕДОВАНИЯ");
             var point=interior.FloorPoint(PlayerPosition);
-            int current=point.z<0 || point.z>=56 || Mathf.Abs(point.x)<2.24f?-1:
+            int level=interior.Storey(PlayerPosition);
+            bool stair=interior.AttachedLab&&point.z>=14;
+            if(interior.AttachedLab){
+                if(point.z<0&&level==3)point.z=57;
+                else if(point.z>=14)point.z=13.95f+14*level;
+                else if(point.z>=0)point.z+=14*level;
+            }
+            int current=stair || point.z<0 || point.z>=56 || Mathf.Abs(point.x)<2.24f?-1:
                 2*Mathf.FloorToInt(point.z/7)+(point.x>0?1:0);
             Color danger=new Color(1,.39f,.21f);
             Fill(MapBox,new Color(.048f,.036f,.029f));
@@ -31,6 +38,13 @@ namespace Sector17
             Fill(new Rect(295,527,329,66),Dark);
             Label(266,168,386,31,"АРХИВ ПРОТОКОЛОВ    /    ЛИФТ  B2",centered,Signal);
             int focus=current;
+            if(interior.AttachedLab)for(int floor=0;floor<4;floor++){
+                float y=440-floor*78;
+                var tint=floor==level?Ink:Moss;
+                Fill(new Rect(143,y,3,73),tint);
+                Fill(new Rect(772,y,3,73),tint);
+                if(floor==level)Fill(new Rect(147,y,624,73),new Color(.44f,.83f,.7f,.08f));
+            }
             for(int i=0;i<16;i++)
             {
                 int row=i/2;
@@ -54,17 +68,19 @@ namespace Sector17
                 float y=point.z<0?575:point.z>=56?209:515-point.z*39/7;
                 Fill(new Rect(455,y-4,9,9),Color.white);
             }
-            Label(828,164,322,37,"B1    /    16 КОМНАТ",text,Signal);
-            Label(828,208,328,31,focus<0?"Общий проход":(focus+1).ToString("00")+"   "+interior.RoomFunctions[focus],text,Ink);
+            Label(828,164,322,37,interior.AttachedLab?"B1    /    ЭТАЖ  0"+(level+1)+"  ИЗ  04":"B1    /    16 КОМНАТ",text,Signal);
+            string here=stair?"Лестница":point.z<0?"Транспортный зал":point.z>=56?"Архив протоколов":"Общий проход";
+            Label(828,208,328,31,focus<0?here:(focus+1).ToString("00")+"   "+interior.RoomFunctions[focus],text,Ink);
             if(focus>=0)
             {
                 Label(828,248,316,28,Interior.Departments[interior.RoomAccess[focus/2]],text,Moss);
                 bool warn=interior.RoomDamage[focus];
                 Label(828,283,318,32,warn?"ПОВРЕЖДЕНИЕ СЕКЦИИ":"ШТАТНЫЙ КОНТУР",small,warn?danger:Moss);
             }
-            Label(828,345,325,146,"CAM   Камера с записью\nPC    Терминал архива\nKEY   Требуется допуск\n\nБелый    Ваше положение\nКрасный  Авария",small,Ink);
+            Label(828,345,325,146,"CAM   Камера с записью\nPC    Терминал архива\nKEY   Требуется допуск\n\n"+
+                (interior.AttachedLab?"По четыре комнаты на этаже.\nЛестница за второй парой.":"Белый    Ваше положение\nКрасный  Авария"),small,Ink);
             if(Button(826,506,320,45,"Карта Зоны"))labPlan=false;
-            if(Button(826,568,320,45,"Закрыть [N]"))Open(null);
+            if(Button(826,568,320,45,$"Закрыть [{GameKeys.Label(KeyCode.N)}]"))Open(null);
         }
     }
 }

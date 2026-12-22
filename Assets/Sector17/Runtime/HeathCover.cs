@@ -104,6 +104,7 @@ namespace Sector17
             var batch=thicket;
             batch.Reset(WorldLayout.Hash(seed,tile.x,tile.y,50713),groundSamples);
             bool home=tile==Vector2Int.zero;
+            bool lab=site&&ResearchParcel(tile),entrance=ResearchParcel(tile+Vector2Int.up);
             // Reserve just the station pavilion; distant tiles do not pay a per-blade metro lookup.
             bool nearMetro=false;
             if(MetroWalkable){
@@ -119,6 +120,7 @@ namespace Sector17
                 float x=(i+.07f+.86f*batch.N())*Size/count,z=(j+.07f+.86f*batch.N())*Size/count;
                 float px=origin.x+x,pz=origin.z+z;
                 float dx=Mathf.Abs(x-24),dz=Mathf.Abs(z-24);
+                if((lab&&((dx<13.9f&&z>9)||(dx<5.4f&&z<=9)))||(entrance&&dx<5.4f&&z>33))continue;
                 if(site && ((dx<11 && dz<9.5f) || (dx<3.4f && z<24))) continue;
                 float patch=Noise(px,pz,.064f,127),fleck=Noise(px,pz,.19f,164);
                 float vigor=Mathf.Clamp01(1.46f*patch+.56f*fleck-.46f);

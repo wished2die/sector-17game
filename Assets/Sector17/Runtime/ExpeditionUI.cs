@@ -29,10 +29,10 @@ namespace Sector17
             if(metroRiding){
                 if(Input.GetKeyDown(KeyCode.Escape)){
                     if(panel==Panel.Settings)SaveSettings();else Open(panel.HasValue?(Panel?)null:Panel.Pause);
-                }else if(Input.GetKeyDown(KeyCode.N) && (panel==null||panel==Panel.Map))Open(panel==Panel.Map?(Panel?)null:Panel.Map);
+                }else if(GameKeys.Down(KeyCode.N) && (panel==null||panel==Panel.Map))Open(panel==Panel.Map?(Panel?)null:Panel.Map);
                 return;
             }
-            if (PollConsoleShortcut()) return;
+            if (!(panel==Panel.Settings && bindingMenu) && PollConsoleShortcut()) return;
             if (panel == Panel.Dossier)
             {
                 if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
@@ -48,7 +48,7 @@ namespace Sector17
             }
             if (panel == Panel.Lost || panel == Panel.Pause || panel == Panel.Settings) return;
             Toggle(KeyCode.K, Panel.Tablet);
-            if (Input.GetKeyDown(KeyCode.Tab)) ToggleInventory();
+            if (GameKeys.Down(KeyCode.Tab)) ToggleInventory();
             Toggle(KeyCode.J, Panel.Talents);
             Toggle(KeyCode.M, Panel.Vitals);
             Toggle(KeyCode.L, Panel.Journal);
@@ -57,7 +57,7 @@ namespace Sector17
 
         void Toggle(KeyCode key, Panel choice)
         {
-            if (Input.GetKeyDown(key)) Open(panel == choice ? (Panel?)null : choice);
+            if (GameKeys.Down(key)) Open(panel == choice ? (Panel?)null : choice);
         }
 
         void Open(Panel? choice)
@@ -130,7 +130,7 @@ namespace Sector17
         void OnGUI()
         {
             if(storePhotoMode && !storePhotoShowPrompt)return;
-            if(!LanTyping)RouteConsoleGuiEvent(Event.current, Application.isFocused, Time.frameCount);
+            if(!LanTyping && !(panel==Panel.Settings && bindingMenu))RouteConsoleGuiEvent(Event.current, Application.isFocused, Time.frameCount);
             Styles();
             uiScale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
             uiPadX = (Screen.width - 1280 * uiScale) * .5f;
@@ -141,7 +141,7 @@ namespace Sector17
                 if(Event.current.type==EventType.Repaint && target!=null)
                 {
                     LoadVisor();
-                    ReadoutStrip(640,490,"[E]  ·  "+target.Label,Parchment);
+                    ReadoutStrip(640,490,$"[{GameKeys.Label(KeyCode.F)}]  ·  "+target.Label,Parchment);
                 }
                 return;
             }
@@ -330,6 +330,7 @@ namespace Sector17
 
         void SettingsScreen()
         {
+            if(bindingMenu){KeybindingScreen();return;}
             if(worldDetailSettings){WorldDetailSettings();return;}
             Frame("Настройки", "ВИЗОР И УПРАВЛЕНИЕ");
             Label(122, 175, 300, 32, "Чувствительность мыши");
@@ -357,6 +358,7 @@ namespace Sector17
             }
             else Label(426,413,620,32,"Обычные тени  ·  DXR недоступна",small);
             DrawDisplayModeControls();
+            if(Button(822,517,272,37,"Назначение клавиш")){bindingMenu=true;bindingCapture=-1;bindingMessage="";return;}
             if(Button(121,513,270,37,started?"Открыть по сети":"Сетевая игра")){OpenLanPanel(Panel.Settings);return;}
             DrawDiscordPresence();
             if(Button(825,567,271,48,"Дальность прорисовки"))worldDetailSettings=true;
@@ -366,6 +368,7 @@ namespace Sector17
 
         void SaveSettings()
         {
+            if(CloseKeybindingLayer())return;
             PlayerPrefs.SetFloat("s17.sensitivity", sensitivity);
             PlayerPrefs.SetFloat("s17.volume", volume);
             PlayerPrefs.SetFloat("s17.grain", grain);
@@ -386,8 +389,8 @@ namespace Sector17
             if (Button(119, 320, 245, 40, "Химический цех", tracked == SiteKind.Factory)) Track(SiteKind.Factory);
             if (Button(374, 320, 245, 40, "Пост Сектора 17", tracked == SiteKind.None)) Track(SiteKind.None);
             Label(119, 386, 500, 48, "Сдано образцов " + state.secured + "   /   В рюкзаке " + state.pack[7], text, Moss);
-            Label(119, 433, 498, 65, "WASD · ходьба    E/G · взаимодействие и запись\nF · фонарь в руке    Tab · снаряжение    X · применить", body);
-            if (Button(119,504,500,40,"Карта Зоны [N]")) Open(Panel.Map);
+            Label(119, 433, 498, 65, $"{GameKeys.Label(KeyCode.W)}/{GameKeys.Label(KeyCode.A)}/{GameKeys.Label(KeyCode.S)}/{GameKeys.Label(KeyCode.D)} · ходьба    {GameKeys.Label(KeyCode.F)}/{GameKeys.Label(KeyCode.G)} · взаимодействие и запись\n{GameKeys.Label(KeyCode.E)} · фонарь в руке    {GameKeys.Label(KeyCode.Tab)} · снаряжение    {GameKeys.Label(KeyCode.X)} · применить", body);
+            if (Button(119,504,500,40,$"Карта Зоны [{GameKeys.Label(KeyCode.N)}]")) Open(Panel.Map);
 
             Label(669, 165, 490, 44, "Допуски", header);
             for (int i = 0; i < Interior.Departments.Length; i++)
@@ -397,7 +400,9 @@ namespace Sector17
                 Label(681, 222 + i * 47, 290, 28, Interior.Departments[i]);
                 Label(1013, 224 + i * 47, 125, 22, locked, small, state.clearance[i] ? Moss : Signal);
             }
-            if (Indoor && Button(669, 423, 477, 42, "Аварийный выход на предыдущий уровень"))
+            if (OnResearchFloor && Button(669, 423, 477, 42, "Выход через зал 01   /   Показать план"))
+                Open(Panel.Map);
+            else if (Indoor && !OnResearchFloor && Button(669, 423, 477, 42, "Аварийный выход на предыдущий уровень"))
             {
                 Leave();
                 Open(null);
@@ -405,7 +410,7 @@ namespace Sector17
             if (interior != null && interior.Feeds.Count > 0 && Button(669, 478, 477, 43, "Камеры наблюдения"))
                 Open(Panel.Security);
             if (Button(119, 567, 240, 49, "Закрыть планшет")) Open(null);
-            if (Button(374, 567, 245, 49, "Полевой журнал [L]")) Open(Panel.Journal);
+            if (Button(374, 567, 245, 49, $"Полевой журнал [{GameKeys.Label(KeyCode.L)}]")) Open(Panel.Journal);
             if (Button(669, 567, 477, 49, "Архив объектов", true))
             {
                 archiveFromTitle = false;
@@ -536,12 +541,12 @@ namespace Sector17
                 case 8: return "Редкий фазовый материал.";
                 case 9: return "Обездвиживает находящихся рядом существ.";
                 case 10: return "Скрывает исследователя на 20 секунд при наличии оптического допуска.";
-                case Supplies.Stone: return "Соберите камни на земле [E]. Два камня и две палки нужны для каменного топора.";
-                case Supplies.Stick: return "Подбирается с земли [E]. Вместе с камнями идёт на полевую сборку топора.";
+                case Supplies.Stone: return $"Соберите камни на земле [{GameKeys.Label(KeyCode.F)}]. Два камня и две палки нужны для каменного топора.";
+                case Supplies.Stick: return $"Подбирается с земли [{GameKeys.Label(KeyCode.F)}]. Вместе с камнями идёт на полевую сборку топора.";
                 case Supplies.Hatchet: return "Рубите по красной зарубке на стволе [ЛКМ].";
-                case Supplies.Workbench: return "На поясе: ЛКМ или Q — поставить в Зоне, ПКМ — повернуть. E — работать.";
+                case Supplies.Workbench: return $"На поясе: ЛКМ или {GameKeys.Label(KeyCode.Q)} — поставить в Зоне, ПКМ — повернуть. {GameKeys.Label(KeyCode.F)} — работать.";
                 case Supplies.Wood: return "Доски с поваленного дерева. Для костра нужна 1 древесина и 2 камня.";
-                case Supplies.Flashlight: return "Перетащите на хотбар и выберите слот. F включает свет. Батарея восполняет 52% заряда.";
+                case Supplies.Flashlight: return $"Перетащите на хотбар и выберите слот. {GameKeys.Label(KeyCode.E)} включает свет. Батарея восполняет 52% заряда.";
                 default: return "Усиливает удар в ближнем бою.";
             }
         }
@@ -581,7 +586,7 @@ namespace Sector17
                 ResearchRecipe(397,"Адреналин",1,7,1,6,"adrenaline");
                 ResearchRecipe(453,"Молекулярный клей",2,7,1,8,"glue");
                 ResearchRecipe(509,"Мультитул",3,6,3,7,"multitool");
-                Label(708, 219, 428, 28, "Развернуть в Зоне [Q]", text, Moss);
+                Label(708, 219, 428, 28, $"Развернуть в Зоне [{GameKeys.Label(KeyCode.Q)}]", text, Moss);
                 for (int i = 0; i < Interior.Departments.Length; i++)
                     if (Button(706, 252 + i * 44, 437, 39, "Камера · " + Interior.Departments[i], blueprint == i))
                         SelectBlueprint(i);
@@ -596,7 +601,7 @@ namespace Sector17
         void SelectBlueprint(int index)
         {
             blueprint = index;
-            Notice("Выберите ровное место и нажмите [Q]");
+            Notice($"Выберите ровное место и нажмите [{GameKeys.Label(KeyCode.Q)}]");
             Open(null);
         }
 

@@ -236,6 +236,7 @@ namespace Sector17
                 baseNode=IndustrialArt.Group(district,name,new Vector3(x,Height(px,pz),z)); return true;
             }
             if(type==SketchPlace.Lab){
+                if(central)return; // The staffed block has its own antenna array.
                 for(int n=0;n<2;n++)if(BuiltAt(8+n*32,33,1.8f,out var tower,"Мачта связи"))Tower(tower,7.8f+n*1.7f);
             } else if(type==SketchPlace.Power){
                 for(int n=0;n<2;n++)if(BuiltAt(n==0?8:40,34,4,out var tower,"Силовой узел")){

@@ -225,7 +225,7 @@ namespace Sector17
             TickLanVoice();
             if(panel==Panel.Lan&&!started)return;
             lanBlocks|=LanActive && Frozen;
-            FpsFrame(!lanBlocks&&Input.GetKeyDown(KeyCode.F3),Time.unscaledDeltaTime);
+            FpsFrame(!lanBlocks&&!bindingMenu&&GameKeys.Down(KeyCode.F3),Time.unscaledDeltaTime);
             if (!started)
             {
                 float t = Time.unscaledTime;
@@ -274,6 +274,7 @@ namespace Sector17
 
             if(!lanBlocks){if(!passengerRiding)TickRole(dt);Movement(dt);}
             else Running=false;
+            CrossResearchDoor(dt);
             Status(dt);
             if (panel == Panel.Lost) return;
             if (Indoor) interior.Tick(PlayerPosition, Night, !relayDown && blackout <= 0);
@@ -344,6 +345,7 @@ namespace Sector17
             ResetDriving();
             ResetNoclip();
             creativeMode = false;
+            openedBlock=null;
             Array.Clear(spent,0,spent.Length);
             if (generated != null)
             {
@@ -435,7 +437,7 @@ namespace Sector17
 
         void ArrivalNotice()
         {
-            Notice("Идите к лаборатории  ·  [N] Карта    [L] Задание    [K] Планшет");
+            Notice($"Идите к лаборатории  ·  [{GameKeys.Label(KeyCode.N)}] Карта    [{GameKeys.Label(KeyCode.L)}] Задание    [{GameKeys.Label(KeyCode.K)}] Планшет");
         }
 
         internal Interaction Attach(Transform parent, Vector3 pos, string label, ActionKind kind, string key,
@@ -474,11 +476,23 @@ namespace Sector17
         void MoveTo(Location destination, string key, int variant=0)
         {
             if(passengerRiding) ResetPassenger(true);
+            // The lifts and service hatch lead beneath this parcel. Unrelated
+            // anomalous spaces continue to use their separate simulation.
+            Vector3? anchor=null;
+            if(openedBlock&&((OnResearchFloor&&(destination==Location.Wing||destination==Location.Dungeon))||
+                (location==Location.Wing&&destination==Location.Vault&&previous.Count>0&&previous[previous.Count-1].Interior?.AttachedLab==true))){
+                float depth=destination==Location.Wing?12:destination==Location.Vault?23:38;
+                anchor=openedBlock.transform.position+new Vector3(0,-depth,destination==Location.Vault?-12:-5);
+            }
             previous.Add(new ReturnFrame { Interior = interior, Location = location, Position = PlayerPosition, Yaw = yaw });
             if (interior == null) { world.Show(false); outdoors.Show(false); }
-            else interior.Show(false);
+            else if(!anchor.HasValue){
+                if(OnResearchFloor){world.Show(false);outdoors.Show(false);}
+                else interior.Show(false);
+            }
             location = destination;
-            interior = new Interior(this, art, generated, destination, key, WorldLayout.TextSeed(state.seed + "/" + key),variant);
+            interior = new Interior(this, art, generated, destination, key, WorldLayout.TextSeed(state.seed + "/" + key),variant,anchor);
+            if(anchor.HasValue)RestoreSpatialDrops(interior);
             Physics.SyncTransforms();
             Teleport(interior.Entrance, interior.Facing);
             blackout = scanUntil = 0;
@@ -490,10 +504,10 @@ namespace Sector17
                 Discover("3008");
                 Sound(Night ? "store_close0" : "store_open0",.64f);
             }
-            else if (destination == Location.Wing) Notice("B2 · изучайте существ, сохраняя дистанцию. Сканер "+(LanActive?"[I]":"[T]"));
+            else if (destination == Location.Wing) Notice("B2 · изучайте существ, сохраняя дистанцию. Сканер "+(LanActive?$"[{GameKeys.Label(KeyCode.I)}]":$"[{GameKeys.Label(KeyCode.T)}]"));
             else if (destination == Location.Vault) Notice("Ищите кассету за грузовым шлюзом. Код есть у техника.");
             else if (destination == Location.Laboratory || destination == Location.Factory)
-                Notice("Камеры слева, терминалы справа · [N] карта");
+                Notice($"Камеры слева, терминалы справа · [{GameKeys.Label(KeyCode.N)}] карта");
             else if(destination==Location.Dungeon) Notice("Отметки над проходами ведут по отсекам. Резерв в глубине, подъём у входа.");
             else if (destination == Location.Maze) Notice("Красные стрелки ведут к выходу");
             else if (destination == Location.Pocket) Notice("Карманное пространство · по стрелкам к зелёной арке");
@@ -502,6 +516,7 @@ namespace Sector17
         void Leave()
         {
             if (previous.Count == 0 || interior == null) return;
+            if(OnResearchFloor){Notice("Выход на улицу через транспортный зал на первом этаже");return;}
             int index = previous.Count - 1;
             var frame = previous[index];
             previous.RemoveAt(index);
@@ -509,7 +524,8 @@ namespace Sector17
             interior = frame.Interior;
             location = frame.Location;
             noticeUntil = 0;
-            if (interior != null) interior.Show(true);
+            if(OnResearchFloor){world.Show(true);outdoors.Show(true);}
+            else if (interior != null) interior.Show(true);
             else { world.Show(true); outdoors.Show(true); }
             Physics.SyncTransforms();
             Teleport(frame.Position + Vector3.up * .02f, frame.Yaw);
@@ -557,11 +573,11 @@ namespace Sector17
             float dusk = (1 - Mathf.SmoothStep(0,1,(time-.17f)/.15f)) + Mathf.SmoothStep(0,1,(time-.51f)/.15f);
             dusk *= day;
             float clear=ClearSky(time,day);
-            Color fog = Indoor ? (location == Location.Store && !Night && !relayDown
+            Color fog = !FieldVisible ? (location == Location.Store && !Night && !relayDown
                 ? new Color(.24f,.253f,.248f) : new Color(.086f,.10f,.125f)) :
                 Color.Lerp(new Color(.113f,.146f,.192f),new Color(.535f,.582f,.594f),day);
-            eye.clearFlags = Indoor ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
-            if (!Indoor)
+            eye.clearFlags = FieldVisible ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+            if (FieldVisible)
             {
                 fog=Color.Lerp(fog,Color.Lerp(new Color(.603f,.755f,.826f),new Color(.83f,.69f,.54f),dusk*.62f),clear);
                 sky.SetFloat("_Clear",clear);
@@ -577,7 +593,7 @@ namespace Sector17
             }
             eye.backgroundColor = fog;
             RenderSettings.fogColor = fog;
-            if(!Indoor && world!=null)
+            if(FieldVisible && world!=null)
             {
                 eye.farClipPlane=world.DrawDistance(noclipActive);
                 float haze=Mathf.Lerp(3.85f,1.95f,clear);
@@ -591,9 +607,9 @@ namespace Sector17
             RenderSettings.ambientLight = Indoor ? (relayDown || blackout > 0 || location == Location.Store && Night
                 ? new Color(.072f,.082f,.112f) : location==Location.Laboratory || location==Location.Wing ? new Color(.115f,.144f,.177f) : new Color(.207f,.229f,.274f))
                 : Color.Lerp(new Color(.143f,.171f,.229f),new Color(.49f,.549f,.612f),day);
-            sun.enabled = !Indoor;
-            monitor.River=!Indoor && world!=null && world.IsSketch;
-            if(!Indoor)
+            sun.enabled = FieldVisible;
+            monitor.River=FieldVisible && world!=null && world.IsSketch;
+            if(FieldVisible)
             {
                 Vector4 light=eye.transform.position;
                 light.w=flash!=null && flash.isActiveAndEnabled ? 1f:0f;

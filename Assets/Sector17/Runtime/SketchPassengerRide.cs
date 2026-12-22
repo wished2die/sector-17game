@@ -50,7 +50,7 @@ namespace Sector17
 
         void PassengerMovement()
         {
-            if(Input.GetKeyDown(KeyCode.E)||Input.GetKeyDown(KeyCode.G))
+            if(GameKeys.Down(KeyCode.F)||GameKeys.Down(KeyCode.G))
                 if(TryExitTrain())return;
             if(!verifying)
             {
@@ -157,7 +157,7 @@ namespace Sector17
         string PassengerReadout()
         {
             if(!passengerRiding)return "";
-            if(passengerTraffic.TryBoardingStop(passengerTrain,out var stop))return stop.Name+"  ·  [E] ВЫЙТИ";
+            if(passengerTraffic.TryBoardingStop(passengerTrain,out var stop))return stop.Name+$"  ·  [{GameKeys.Label(KeyCode.F)}] ВЫЙТИ";
             return "В ПОЕЗДЕ  ·  СЛЕДУЮЩАЯ: "+passengerTraffic.NextStationName(passengerTrain);
         }
     }

@@ -50,8 +50,7 @@ namespace Sector17
         bool HandleConsoleEscape(bool pressed)
         {
             if (!pressed || panel != Panel.Console) return false;
-            Open(null);
-            return true;
+            return RouteMenuEscape(true);
         }
 
         void ObserveConsoleKeyRelease(Event e)

@@ -182,7 +182,7 @@ namespace Sector17
             if(!creativeMode){state.pack[bits]-=4;state.pack[cell]--;SyncPackSlots();}
             holding=target=null;interactionTime=0;
             Sound("relay",.62f);
-            Notice("Машина на ходу. Подойдите к двери и нажмите [E], чтобы сесть.");
+            Notice($"Машина на ходу. Подойдите к двери и нажмите [{GameKeys.Label(KeyCode.F)}], чтобы сесть.");
         }
     }
 }

@@ -87,6 +87,7 @@ namespace Sector17
                     state.lockerLampBelt=0;
                 }
             }
+            LockerNoiseTransfer(id,deposit);
             int units=deposit?1:-1;
             state.pack[id]-=units;
             state.storage[index]+=units;

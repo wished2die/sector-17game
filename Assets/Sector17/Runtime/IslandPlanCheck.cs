@@ -163,8 +163,7 @@ namespace Sector17
                 world.LoadAround(nearest,true);Physics.SyncTransforms();
                 var labDoor=Array.Find(generated.GetComponentsInChildren<Interaction>(),i=>i.Kind==ActionKind.Enter &&
                     i.Variant==(int)SiteKind.Laboratory && (FlatPoint(i.transform.position)-FlatPoint(nearest)).sqrMagnitude<30*30);
-                bool inside=labDoor!=null && DungeonProbeAround(labDoor,out var feet) && DungeonUse(labDoor,feet) &&
-                    location==Location.Laboratory && interior!=null;
+                bool inside=TestLabEntry(labDoor);
                 bool floorPlan=false,terminal=false;
                 if(inside){
                     Open(Panel.Map);floorPlan=labPlan && panel==Panel.Map &&
@@ -173,7 +172,7 @@ namespace Sector17
                     var pc=Array.Find(generated.GetComponentsInChildren<Interaction>(),i=>i.Kind==ActionKind.ArchiveRecord);
                     var wasDown=relayDown;var oldBlackout=blackout;relayDown=false;blackout=0;
                     if(pc!=null && DungeonProbeAround(pc,out var pcFeet))terminal=DungeonUse(pc,pcFeet)&&panel==Panel.Terminal;
-                    Open(null);relayDown=wasDown;blackout=oldBlackout;Leave();
+                    Open(null);relayDown=wasDown;blackout=oldBlackout;TestLabExit();
                 }
                 Check(inside&&floorPlan&&terminal,"mainland: actual extra bunker entrance, 16-room B1 floor map and powered terminal open");
                 Check(WriteCurrentCheckpoint()&&SelectFixtureWorld(1)&&SameSitePositions(before,SnapshotSites())&&

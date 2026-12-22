@@ -29,7 +29,12 @@ namespace Sector17
                 =>art.Box(h,name,new Vector3(x,y,z),new Vector3(w,height,d),m,solid);
             Box("Фундамент",0,-.18f,-10.5f,20,.36f,15,basalt,true);
             Box("Потолок",0,7.27f,-10.5f,20.2f,.54f,15,art.Beam,true);
-            Box("Лифтовая стена",0,3.5f,-18,20,7,.3f,art.Concrete,true);
+            if(AttachedLab){
+                foreach(int s in new[]{-1,1})
+                    Box("Бронестена",s*5.7f,3.5f,-18,8.6f,7,.3f,art.Concrete,true);
+                Box("Над входом",0,4.93f,-18,2.8f,4.14f,.3f,art.Concrete,true);
+            }
+            else Box("Лифтовая стена",0,3.5f,-18,20,7,.3f,art.Concrete,true);
             IndustrialArt.Sign(h,"01    /    ПОВЕРХНОСТЬ",new Vector3(0,3.2f,-17.8f),.16f,Color.black,180);
             Box("Балка",0,5.1f,-3,4.52f,4.22f,.34f,white,true);
             Box("Надвратная ферма",0,3.18f,-3.3f,5.5f,.39f,.48f,art.Beam);

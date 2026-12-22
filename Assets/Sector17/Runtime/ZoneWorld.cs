@@ -121,6 +121,18 @@ namespace Sector17
         {
             var position = new Vector3(x, 0, z);
             var coordinate = Coordinate(position);
+            var siteKind=IsSketch?SketchSite(coordinate.x,coordinate.y):WorldLayout.Site(seed,coordinate.x,coordinate.y);
+            if(siteKind==SiteKind.Laboratory){
+                var middle=SiteCenter(coordinate.x,coordinate.y);
+                float r=Mathf.Max(Mathf.Abs(x-middle.x),Mathf.Abs(z-middle.z));
+                if(r<=22.6f)return middle.y;
+                if(r<24)return Mathf.Lerp(middle.y,UnpaddedHeight(x,z,coordinate),Mathf.SmoothStep(0,1,(r-22.6f)/1.4f));
+            }
+            return UnpaddedHeight(x,z,coordinate);
+        }
+
+        float UnpaddedHeight(float x,float z,Vector2Int coordinate)
+        {
             if(TerrainVersion>=2){var p=new Vector2(x,z);float h=DetailedHeight(p,coordinate);
                 if(TerrainVersion>=3)h=SketchUrbanHeight(p,h);
                 return HasHiddenShops?RetailHeight(p,coordinate,h):h;}
@@ -270,7 +282,7 @@ namespace Sector17
             {
                 float x = 2 + (float)random.NextDouble() * 44;
                 float z = 2 + (float)random.NextDouble() * 44;
-                if ((home || kind != SiteKind.None) && Mathf.Abs(x - 24) < 15 && Mathf.Abs(z - 24) < 15) continue;
+                if (kind==SiteKind.Laboratory||ResearchApproach(coordinate,x,z)||((home || kind != SiteKind.None) && Mathf.Abs(x - 24) < 15 && Mathf.Abs(z - 24) < 15)) continue;
                 if(IsSketch && ExcludeSketch(origin.x+x,origin.z+z,2.4f))continue;
                 Vector3 pos = new Vector3(x, Height(origin.x + x, origin.z + z), z);
                 int biome = BiomeIndex(origin.x + x, origin.z + z);
@@ -300,7 +312,7 @@ namespace Sector17
             }
             else AddGrove(holder,origin,coordinate,home || kind!=SiteKind.None);
             AddForage(holder,origin,coordinate,home || kind!=SiteKind.None);
-            if(TerrainVersion>=2)BuildBerryBushes(holder,origin,coordinate);
+            if(TerrainVersion>=2&&kind!=SiteKind.Laboratory)BuildBerryBushes(holder,origin,coordinate);
             samplingTile=false;
         }
 

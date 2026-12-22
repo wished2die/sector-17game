@@ -29,37 +29,37 @@ namespace Sector17
                 pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * mouse, -83, 83);
             }
             pawn.rotation = Quaternion.Euler(0, yaw, 0);
-            float x = (Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0);
-            float z = (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0);
+            float x = (GameKeys.Held(KeyCode.D) ? 1 : 0) - (GameKeys.Held(KeyCode.A) ? 1 : 0);
+            float z = (GameKeys.Held(KeyCode.W) ? 1 : 0) - (GameKeys.Held(KeyCode.S) ? 1 : 0);
             if(noclipActive)
             {
-                float y=(Input.GetKey(KeyCode.Space)?1:0)-
-                    (Input.GetKey(KeyCode.LeftControl)||Input.GetKey(KeyCode.RightControl)?1:0);
-                ResetSprintCamera();StepNoclip(new Vector3(x,y,z),dt,Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift));
+                float y=(GameKeys.Held(KeyCode.Space)?1:0)-
+                    (GameKeys.Held(KeyCode.LeftControl)?1:0);
+                ResetSprintCamera();StepNoclip(new Vector3(x,y,z),dt,GameKeys.Held(KeyCode.LeftShift));
                 ReadHotbarInput(false);
-                UpdateHeldAction(dt,Input.GetKeyDown(KeyCode.R),false);
+                UpdateHeldAction(dt,GameKeys.Down(KeyCode.R),false);
                 PoseHeldHand(HandMotion(dt,false,0));
                 return;
             }
             ReadHotbarInput();
             bool armed=RangedCatalog.IsWeapon(HeldSupply);
-            bool pressedR=Input.GetKeyDown(KeyCode.R);
+            bool pressedR=GameKeys.Down(KeyCode.R);
             bool altR=Input.GetKey(KeyCode.LeftAlt)||Input.GetKey(KeyCode.RightAlt);
             Vector3 direction = Vector3.ClampMagnitude(pawn.right * x + pawn.forward * z, 1);
-            bool wantsCrouch = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.C);
+            bool wantsCrouch = GameKeys.Held(KeyCode.LeftControl) || GameKeys.Held(KeyCode.C);
             Vector3 clearance = pawn.position + Vector3.up * 1.53f;
             crouched = wantsCrouch || (crouched && Physics.CheckSphere(clearance, .32f, 1 << 8, QueryTriggerInteraction.Ignore));
             controller.height = crouched ? 1.14f : 1.76f;
             controller.center = Vector3.up * (controller.height * .5f);
             bool grounded = controller.isGrounded;
-            bool wantsSprint = !crouched && grounded && direction.sqrMagnitude > .2f && Input.GetKey(KeyCode.LeftShift)
+            bool wantsSprint = !crouched && grounded && direction.sqrMagnitude > .2f && GameKeys.Held(KeyCode.LeftShift)
                 && !(armed && Input.GetMouseButton(1));
             float regen=Mathf.Max(1,(7+Stat(1))*(1-trauma[1]*.59f));
             bool sprinting=StepSprintStamina(wantsSprint,dt,MaxStamina,regen,ref stamina,ref sprintRecovering);
             Running=sprinting;
             float speed=FootMoveSpeed(sprinting);
-            if (Input.GetKeyDown(KeyCode.B)) Blink();
-            if (Input.GetKeyDown(LanActive?KeyCode.I:KeyCode.T))
+            if (GameKeys.Down(KeyCode.B)) Blink();
+            if (GameKeys.Down(LanActive?KeyCode.I:KeyCode.T))
             {
                 if (energy < 16) Notice("Для сканирования нужно 16 энергии");
                 else
@@ -71,7 +71,7 @@ namespace Sector17
             }
             bool acrobat = Level(Perk.Roll)>0;
             int rollCost = acrobat ? 8 : 18;
-            if (Input.GetKeyDown(KeyCode.Y) && stamina >= rollCost && rollClock <= 0 && dashClock <= 0)
+            if (GameKeys.Down(KeyCode.Y) && stamina >= rollCost && rollClock <= 0 && dashClock <= 0)
             {
                 rollClock = acrobat ? .56f : .34f;
                 surge = direction.sqrMagnitude > .1f ? direction.normalized : pawn.forward;
@@ -80,7 +80,7 @@ namespace Sector17
             if (pressedR && (!armed||altR) && dashClock <= 0 && rollClock <= 0)
             {
                 int cost = 28 - Level(Perk.Economy)*3;
-                if (Level(Perk.Dash)==0) Notice("Изучите рывок в ветви ловкости [J]");
+                if (Level(Perk.Dash)==0) Notice($"Изучите рывок в ветви ловкости [{GameKeys.Label(KeyCode.J)}]");
                 else if (Time.time<dashAt) Notice("Рывок пока недоступен");
                 else if (!grounded) Notice("Рывок доступен на земле");
                 else if (stamina >= cost)
@@ -93,9 +93,9 @@ namespace Sector17
                 }
                 else Notice("Для рывка нужно " + cost + " выносливости");
             }
-            if (Input.GetKeyDown(KeyCode.H))
+            if (GameKeys.Down(KeyCode.H))
             {
-                if (Level(Perk.Pulse)==0) Notice("Изучите импульс в ветви интеллекта [J]");
+                if (Level(Perk.Pulse)==0) Notice($"Изучите импульс в ветви интеллекта [{GameKeys.Label(KeyCode.J)}]");
                 else if (Time.time<pulseAt) Notice("Импульс заряжается · " + Mathf.CeilToInt(pulseAt-Time.time) + " с");
                 else if (energy >= 25)
                 {
@@ -111,7 +111,7 @@ namespace Sector17
             if (grounded)
             {
                 vertical = -2.3f;
-                if (!crouched && Input.GetKeyDown(KeyCode.Space) && stamina > 7)
+                if (!crouched && GameKeys.Down(KeyCode.Space) && stamina > 7)
                 {
                     vertical = 4.7f;
                     stamina -= 7;
@@ -158,8 +158,8 @@ namespace Sector17
             {
                 if(placing && Input.GetMouseButtonDown(1) && impactAt<0)benchTurns=(benchTurns+1)%4;
                 UpdateWorkbenchPreview();
-                if(placing && (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Q)))Strike();
-                if(!placing && Input.GetKeyDown(KeyCode.Q))PlaceDevice();
+                if(placing && (Input.GetMouseButtonDown(0) || GameKeys.Down(KeyCode.Q)))Strike();
+                if(!placing && GameKeys.Down(KeyCode.Q))PlaceDevice();
             }
             else HideWorkbenchPreview();
             if(placing || rangedInHand)return;
@@ -533,17 +533,13 @@ namespace Sector17
                 return;
             }
 
-            bool pressing = Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.G);
-            bool pressed = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.G);
+            bool pressing = GameKeys.Held(KeyCode.F) || GameKeys.Held(KeyCode.G);
+            bool pressed = GameKeys.Down(KeyCode.F) || GameKeys.Down(KeyCode.G);
             var aim=FindInteraction();
             if(aim!=null && aim.Kind==ActionKind.DroppedItem && !DropInLineOfSight(aim))aim=FindInteraction(false);
-            if(pressing && aim!=null && aim.Kind==ActionKind.DroppedItem)
-            {
-                var native=FindInteraction(false);
-                AdvanceInteraction(native,pressed,pressing,dt);
-                if(native==null)target=aim;
-            }
-            else AdvanceInteraction(aim,pressed,pressing,dt);
+            // One target per press: a visible dropped object consumes the interaction.
+            // Never activate a second target (e.g. a door) behind the pickup.
+            AdvanceInteraction(aim,pressed,pressing,dt);
         }
 
         void AdvanceInteraction(Interaction aimed,bool pressed,bool pressing,float dt)
@@ -604,6 +600,9 @@ namespace Sector17
         {
             switch (action.Kind)
             {
+                case ActionKind.DroppedItem:
+                    TryPickDropped(action);
+                    break;
                 case ActionKind.DungeonEnter:
                     EnterDungeon(action);
                     break;
@@ -630,6 +629,10 @@ namespace Sector17
                         break;
                     }
                     var site = (SiteKind)action.Variant;
+                    if(site==SiteKind.Laboratory&&action.GetComponentInParent<ResearchBlock>() is ResearchBlock block){
+                        OpenResearchBlock(block);
+                        break;
+                    }
                     MoveTo(site == SiteKind.Store ? Location.Store : site == SiteKind.Factory ? Location.Factory : Location.Laboratory, action.Key);
                     break;
                 case ActionKind.Exit:
@@ -735,7 +738,7 @@ namespace Sector17
         void Upload()
         {
             if (Indoor && (relayDown || blackout > 0)) { Notice("Терминал обесточен"); return; }
-            if (tapes.Count == 0){Notice("Нет записей · удерживайте E у камеры");return;}
+            if (tapes.Count == 0){Notice($"Нет записей · удерживайте {GameKeys.Label(KeyCode.F)} у камеры");return;}
             int learned = 0;
             foreach (int record in tapes)
             {
@@ -746,7 +749,7 @@ namespace Sector17
                 learned++;
             }
             tapes.Clear();
-            if (learned > 0) Notice(AccessLevel==1 ? "Допуск открыт · дальше по коридору лифт B2 и записи [L]" :
+            if (learned > 0) Notice(AccessLevel==1 ? $"Допуск открыт · лифт B2 в архиве на 4-м этаже · записи [{GameKeys.Label(KeyCode.L)}]" :
                 "Новые допуски " + learned + "  ·  Очки навыка +" + learned);
             else Notice("Записи сверены с архивом");
             Sound("page");
@@ -795,7 +798,7 @@ namespace Sector17
                     else ClaimExhibitSupply(item.Key,"scrap",3);
                     break;
                 case "077":
-                    if (uses > 0 && Input.GetKey(KeyCode.LeftShift))
+                    if (uses > 0 && GameKeys.Held(KeyCode.LeftShift))
                     {
                         infection = 70;
                         Notice("Срабатывание рун · заражение");

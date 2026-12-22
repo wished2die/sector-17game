@@ -111,7 +111,7 @@ namespace Sector17
             var sign=IndustrialArt.Group(station,"Табло посадки",Local(boardPlace));
             sign.rotation=Quaternion.LookRotation(farSide,Vector3.up);
             art.Box(sign,"Стойка табло",new Vector3(0,.84f,0),new Vector3(.16f,1.68f,.18f),art.Beam,true);
-            Placard(sign,"ПОСАДКА   ·   [E]",new Vector3(0,1.89f,0),2.75f);
+            Placard(sign,"ЗОНА ПОСАДКИ",new Vector3(0,1.89f,0),2.75f);
 
             var foothill=land+farSide*(BoardingHalfWidth+4.0f);
             var ground=new Vector2(foothill.x,foothill.z);

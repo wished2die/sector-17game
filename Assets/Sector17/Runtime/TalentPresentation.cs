@@ -137,7 +137,7 @@ namespace Sector17
             Label(40,29,220,27,"СЕКТОР 17  /  "+RoleName(state.role),small);
             Label(490,27,340,29,"ТАЛАНТЫ ИССЛЕДОВАТЕЛЯ",centered,Ink);
             Fill(new Rect(533,67,252,3),gold);
-            if(Button(1115,28,119,29,"Закрыть [J]")) Open(null);
+            if(Button(1115,28,119,29,$"Закрыть [{GameKeys.Label(KeyCode.J)}]")) Open(null);
             for(int side=-1;side<=1;side+=2)
             {
                 float x=side<0?22:1257;

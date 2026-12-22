@@ -121,7 +121,7 @@ namespace Sector17
                     if(mode==1&&started){ok=StartWorldHost(27817,relay);}
                     else if(mode==2&&!started&&lan==null){
                         string endpoint="online:"+onlineRoom;if(endpoint!=lastEndpoint)joinTicket="";
-                        var s=NewLan();if(s.JoinRelay(relay,joinTicket)){lastEndpoint=endpoint;lan=s;lanStatus=s.Status;lanApplied.Clear();ok=true;}else s.Dispose();
+                        var s=NewLan();s.Nick=OnlineNick;if(s.JoinRelay(relay,joinTicket)){lastEndpoint=endpoint;lan=s;lanStatus=s.Status;lanApplied.Clear();ok=true;}else s.Dispose();
                     }
                     if(!ok){relay.Dispose();OnlineStop();onlineMessage="Не удалось открыть сетевой мир.";return;}
                     onlineMessage=mode==1?"Мир открыт для друзей через сервер.":"Вход в мир друга…";

@@ -39,8 +39,8 @@ namespace Sector17
 
         string SetNoclip(bool enable)
         {
-            if(enable && passengerRiding)return "Выход из вагона возможен только на станции [E].";
-            if(enable && driving)return "Сначала остановитесь и выйдите из машины [E].";
+            if(enable && passengerRiding)return $"Выход из вагона возможен только на станции [{GameKeys.Label(KeyCode.F)}].";
+            if(enable && driving)return $"Сначала остановитесь и выйдите из машины [{GameKeys.Label(KeyCode.F)}].";
             if(enable && (!started || Indoor || world==null || panel==Panel.Lost))
                 return "Ноуклип доступен снаружи, в Зоне.";
             if(enable && !noclipActive)
@@ -80,7 +80,7 @@ namespace Sector17
         }
 
         string NoclipStatus()=>noclipActive
-            ? "Ноуклип включён · WASD — полёт, Пробел / Ctrl — высота, Shift — ускорение.\nnoclip — приземлиться; flyspeed — скорость."
+            ? $"Ноуклип включён · {GameKeys.Label(KeyCode.W)}/{GameKeys.Label(KeyCode.A)}/{GameKeys.Label(KeyCode.S)}/{GameKeys.Label(KeyCode.D)} — полёт, {GameKeys.Label(KeyCode.Space)} / {GameKeys.Label(KeyCode.LeftControl)} — высота, {GameKeys.Label(KeyCode.LeftShift)} — ускорение.\nnoclip — приземлиться; flyspeed — скорость."
             : "Ноуклип: OFF · Обычное движение.";
 
         void ResetNoclip()

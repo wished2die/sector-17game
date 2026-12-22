@@ -117,7 +117,7 @@ namespace Sector17
             world.Register(device); state.devices.Add(device);
             // Creative makes the recipe free; each placed unit still consumes the held kit.
             state.pack[Supplies.Workbench]--;SyncPackSlots();RefreshHeldItem();HideWorkbenchPreview();
-            Sound("wood-set",.45f);Notice("Верстак I установлен · E — открыть");return true;
+            Sound("wood-set",.45f);Notice($"Верстак {GameKeys.Label(KeyCode.I)} установлен · {GameKeys.Label(KeyCode.F)} — открыть");return true;
         }
     }
 }

@@ -111,6 +111,7 @@ namespace Sector17
         {
             if(lanHadSession && !LanActive){bool was=lanChatOpen;ClearLanChat();if(was){lanInputFrame=Time.frameCount;SetCursor();}}
             lanHadSession=LanActive;
+            if(RouteMenuEscape(Input.GetKeyDown(KeyCode.Escape)) || RouteInventoryClose(GameKeys.Down(KeyCode.Tab)))return true;
             if(panel==Panel.Lan){
                 if(Input.GetKeyDown(KeyCode.Escape)){lanInputFrame=Time.frameCount;ExitLanPanel();}
                 return true;
@@ -118,14 +119,14 @@ namespace Sector17
             if(!started||!LanActive||panel.HasValue){if(lanChatOpen)CloseLanEditor();return lanInputFrame==Time.frameCount;}
             if(lanChatOpen){
                 if(!Application.isFocused||Input.GetKeyDown(KeyCode.Escape)){CloseLanEditor();return true;}
-                if(!Input.GetKey(KeyCode.T)){lanOpeningKey=false;lanHoldFrom=-1;}
+                if(!GameKeys.Held(KeyCode.T)){lanOpeningKey=false;lanHoldFrom=-1;}
                 else if(!lanOpeningKey){
                     if(lanHoldFrom<0)lanHoldFrom=Time.unscaledTime;
                     if(Time.unscaledTime-lanHoldFrom>=.45f)CloseLanEditor();
                 }
                 return true;
             }
-            if(Application.isFocused && (Input.GetKeyDown(KeyCode.T)) && lanInputFrame!=Time.frameCount){
+            if(Application.isFocused && (GameKeys.Down(KeyCode.T)) && lanInputFrame!=Time.frameCount){
                 lanChatOpen=lanOpeningKey=lanAutoScroll=true;lanInputFrame=Time.frameCount;lanDraft="";lanHoldFrom=-1;
                 ResetStrike();holding=null;interactionTime=0;Running=false;SetCursor();return true;
             }
@@ -160,7 +161,7 @@ namespace Sector17
                     if(Button(121,481,306,39,LanIsHost?"Закрыть мир для LAN":"Покинуть LAN")){
                         bool host=LanIsHost;LanStop();ClearLanChat();if(host && started)Time.timeScale=0;return;
                     }
-                    if(Button(449,481,423,39,LanVoiceMuted?"Снять заглушение голоса [F8]":"Заглушить голос [F8]"))ToggleLanVoiceMute();
+                    if(Button(449,481,423,39,LanVoiceMuted?$"Снять заглушение голоса [{GameKeys.Label(KeyCode.F8)}]":$"Заглушить голос [{GameKeys.Label(KeyCode.F8)}]"))ToggleLanVoiceMute();
                 } else {
                     Label(121,207,878,43,"Открыть текущую экспедицию для друзей",header);
                     Label(122,267,782,33,"Порт ведущего",small);lanPortInput=GUI.TextField(new Rect(123,303,165,44),lanPortInput,5,field);
@@ -188,16 +189,17 @@ namespace Sector17
             string status=!string.IsNullOrEmpty(lanUiError)?lanUiError:LanStatus;
             if(!string.IsNullOrEmpty(status))Label(122,529,1032,52,LanPlain(status,150),body,Signal);
             if(Button(121,595,187,40,"Назад"))ExitLanPanel();
-            if(started&&LanActive)Label(328,604,814,27,"[T] Чат   [V] Говорить   [F8] Звук   •   "+LanPlain(LanVoiceStatus,66),small,Muted);
+            if(started&&LanActive)Label(328,604,814,27,$"[{GameKeys.Label(KeyCode.T)}] Чат   [{GameKeys.Label(KeyCode.V)}] Говорить   [{GameKeys.Label(KeyCode.F8)}] Звук   •   "+LanPlain(LanVoiceStatus,66),small,Muted);
         }
 
         void DrawLanChat()
         {
+            DrawNoiseMaskOverlay();
             if(!LanActive||!started)return;
             if(lanMessageStyle==null){lanMessageStyle=new GUIStyle(small){wordWrap=true,richText=false,clipping=TextClipping.Clip};lanTagStyle=new GUIStyle(small){richText=false};}
             var e=Event.current;
             if(lanChatOpen && e.type==EventType.KeyDown){
-                if(lanOpeningKey && (e.keyCode==KeyCode.T||"tTеЕ".IndexOf(e.character)>=0)){e.Use();return;}
+                if(lanOpeningKey && GameKeys.Matches(KeyCode.T,e)){e.Use();return;}
                 if(e.keyCode==KeyCode.Return||e.keyCode==KeyCode.KeypadEnter){TrySendLanDraft();e.Use();return;}
                 if(e.keyCode==KeyCode.Escape){CloseLanEditor();e.Use();return;}
             }
@@ -208,8 +210,8 @@ namespace Sector17
                 while(first>0&&lanLines.Count-first<2&&Time.unscaledTime-lanLines[first-1].Received<7)first--;
                 float h=26+(lanLines.Count-first)*26;
                 Fill(new Rect(x,baseY-h,w,h),new Color(.023f,.047f,.045f,.84f));
-                string mic=LanVoiceTransmitting?"МИКРОФОН: ЭФИР":LanVoiceMuted?"ЗВУК ВЫКЛ":"[V] ГОЛОС";
-                Label(x+9,baseY-h+3,w-16,23,(OnlineActive?"ОНЛАЙН ":"LAN ")+LanRoster.Count+"/5   [T] ЧАТ   "+mic,lanTagStyle,LanVoiceTransmitting?Signal:Moss);
+                string mic=LanVoiceTransmitting?"МИКРОФОН: ЭФИР":LanVoiceMuted?"ЗВУК ВЫКЛ":$"[{GameKeys.Label(KeyCode.V)}] ГОЛОС";
+                Label(x+9,baseY-h+3,w-16,23,(OnlineActive?"ОНЛАЙН ":"LAN ")+LanRoster.Count+$"/5   [{GameKeys.Label(KeyCode.T)}] ЧАТ   "+mic,lanTagStyle,LanVoiceTransmitting?Signal:Moss);
                 for(int i=first;i<lanLines.Count;i++){
                     var row=lanLines[i];Label(x+9,baseY-h+26+(i-first)*26,w-16,24,row.Label+": "+row.Body,lanTagStyle,Ink);
                 }

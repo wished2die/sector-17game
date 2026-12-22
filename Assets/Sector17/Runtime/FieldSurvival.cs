@@ -121,7 +121,7 @@ namespace Sector17
             state.devices.Add(stove);
             state.pack[kit]--;HideWorkbenchPreview();Sound("wood-set",.64f);
             SyncPackSlots();RefreshHeldItem();
-            Notice(camp?"Возьмите камень и удерживайте ЛКМ или ПКМ у костра":"Печка установлена · [E] приготовить мясо");
+            Notice(camp?"Возьмите камень и удерживайте ЛКМ или ПКМ у костра":$"Печка установлена · [{GameKeys.Label(KeyCode.F)}] приготовить мясо");
         }
 
         void UseStove(Interaction action)
@@ -217,6 +217,7 @@ namespace Sector17
 
         internal static void Item(IndustrialArt art,Transform t,int id)
         {
+            if(NoiseProps.Kind(id)!=0){NoiseProps.Build(art,t,NoiseProps.Kind(id));return;}
             if(id==Supplies.Campfire){FireRing(art,t,false);return;}
             if(id==Supplies.Stove){Stove(art,t,false);return;}
             if(id==Supplies.Backpack)

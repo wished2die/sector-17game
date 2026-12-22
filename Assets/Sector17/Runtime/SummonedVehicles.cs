@@ -65,7 +65,7 @@ namespace Sector17
                 return "Уже вызваны 4 машины. despawn cars уберёт только тестовые машины.";
             if(!TrySummonCar(style,out var car))
                 return "Рядом нет сухой свободной площадки. Подойдите к ровному открытому месту.";
-            return "Вызван "+car.gameObject.name.ToLowerInvariant()+" · [E] сесть за руль. Тестовые машины не сохраняются.";
+            return "Вызван "+car.gameObject.name.ToLowerInvariant()+$" · [{GameKeys.Label(KeyCode.F)}] сесть за руль. Тестовые машины не сохраняются.";
         }
 
         string ClearSummonedCarCommand()

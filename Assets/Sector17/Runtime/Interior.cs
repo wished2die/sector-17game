@@ -40,7 +40,9 @@ namespace Sector17
         const int Rows = 8;
         const int Bay = 7;
 
-        internal Interior(SectorGame game, IndustrialArt art, Transform parent, Location kind, string key, int seed, int variant=0)
+        internal Transform Structure=>root;
+        internal bool AttachedLab {get;}
+        internal Interior(SectorGame game, IndustrialArt art, Transform parent, Location kind, string key, int seed, int variant=0,Vector3? anchor=null)
         {
             this.game = game;
             this.art = art;
@@ -52,7 +54,8 @@ namespace Sector17
                 root = IndustrialArt.Group(parent, "Существа Зоны", Vector3.zero);
                 return;
             }
-            root = IndustrialArt.Group(parent, kind.ToString(), new Vector3(0, -115, 0));
+            AttachedLab=anchor.HasValue&&kind==Location.Laboratory;
+            root = IndustrialArt.Group(parent, kind.ToString(), anchor??new Vector3(0, -115, 0));
             if (kind == Location.Laboratory || kind == Location.Factory) BuildLab();
             else if (kind == Location.Vault) BuildVault();
             else if (kind == Location.Retail) BuildRetailInterior();
@@ -147,16 +150,23 @@ namespace Sector17
             bool factory = kind == Location.Factory;
             Material floor = art.Paint(factory ? "#514741" : "#50565A");
             float length = Rows * Bay;
-            art.Box(root, "Пол коридора", new Vector3(0, -.17f, length * .5f - 1), new Vector3(4.5f, .34f, length + 4), floor, true);
-            art.Box(root, "Потолок коридора", new Vector3(0, 3.18f, length * .5f - 1), new Vector3(4.5f, .26f, length + 4), art.Concrete, true);
-            float back=factory?-2.95f:-18f;
-            if(factory)art.Box(root, "Шлюзовая стена", new Vector3(0,1.57f,back), new Vector3(4.7f,3.3f,.3f), art.Metal,true);
-            else BuildTransferHall();
-            art.Portal(root, new Vector3(0,.05f,back+.3f), art.Green);
-            var escape = game.Attach(root, new Vector3(0,1.05f,back+.42f), "Подняться в Зону", ActionKind.Exit, key);
-            escape.Hold = .75f;
-            art.Pipe(root, new Vector3(-1.64f, 2.81f, -2.92f), new Vector3(-1.64f, 2.81f, length), .29f, art.Amber);
-            art.Pipe(root, new Vector3(1.67f, 2.78f, -2.92f), new Vector3(1.67f, 2.78f, length), .22f, art.Metal);
+            if(AttachedLab)BuildResearchFloors(floor);
+            else
+            {
+                art.Box(root, "Пол коридора", new Vector3(0, -.17f, length * .5f - 1), new Vector3(4.5f, .34f, length + 4), floor, true);
+                art.Box(root, "Потолок коридора", new Vector3(0, 3.18f, length * .5f - 1), new Vector3(4.5f, .26f, length + 4), art.Concrete, true);
+                float back=factory?-2.95f:-18f;
+                if(factory)art.Box(root, "Шлюзовая стена", new Vector3(0,1.57f,back), new Vector3(4.7f,3.3f,.3f), art.Metal,true);
+                else BuildTransferHall();
+                art.Portal(root, new Vector3(0,.05f,back+.3f), art.Green);
+                var escape = game.Attach(root, new Vector3(0,1.05f,back+.42f), "Подняться в Зону", ActionKind.Exit, key);
+                escape.Hold = .75f;
+            }
+            if(!AttachedLab)
+            {
+                art.Pipe(root, new Vector3(-1.64f, 2.81f, -2.92f), new Vector3(-1.64f, 2.81f, length), .29f, art.Amber);
+                art.Pipe(root, new Vector3(1.67f, 2.78f, -2.92f), new Vector3(1.67f, 2.78f, length), .22f, art.Metal);
+            }
             TubeLight(root, new Vector3(0, 2.85f, -1.7f), factory ? new Color(1,.46f,.19f) : Tube, 8);
             var panel = IndustrialArt.Group(root, "Пульт питания", new Vector3(1.84f, 0, .6f));
             panel.localRotation = Quaternion.Euler(0, 64, 0);
@@ -204,28 +214,29 @@ namespace Sector17
                 for (int row = 0; row < 2; row++)
                 {
                     int number = section * 2 + row;
-                    float z = (number + .5f) * Bay;
-                    art.Arch(root, new Vector3(0, 0, z - 2.52f), 1.99f, 2.93f, art.Beam);
-                    art.ServiceBay(root,z,number,trim);
-                    TubeLight(root, new Vector3(0, 2.9f, z), factory ? new Color(1,.51f,.22f) : Tube, 7.6f);
-                    art.Cable(root, new Vector3(-1.22f, 2.98f, z - 2.52f), new Vector3(-1.22f, 2.98f, z + 4.48f),
+                    var level=AttachedLab?decks[section]:root;
+                    float z=((AttachedLab?row:number)+.5f)*Bay;
+                    art.Arch(level, new Vector3(0, 0, z - 2.52f), 1.99f, 2.93f, art.Beam);
+                    art.ServiceBay(level,z,number,trim);
+                    TubeLight(level, new Vector3(0, 2.9f, z), factory ? new Color(1,.51f,.22f) : Tube, 7.6f);
+                    art.Cable(level, new Vector3(-1.22f, 2.98f, z - 2.52f), new Vector3(-1.22f, 2.98f, z + 4.48f),
                         number % 2 == 0 ? .54f : .23f, .044f, art.Rubber);
                     for (int side = -1; side <= 1; side += 2)
                     {
-                        art.Box(root, "Жёлоб", new Vector3(side * 1.54f, .005f, z), new Vector3(.23f, .012f, 6.96f), art.Rubber);
-                        art.Drain(root,new Vector3(side*1.54f,.013f,z));
-                        art.Box(root, "Путевая полоса", new Vector3(side * 1.28f, .015f, z), new Vector3(.068f, .017f, 6.92f), trim);
-                        art.Box(root, "Сигнал секции", new Vector3(side * 1.99f, 1.94f, z - 2.68f), new Vector3(.091f, .51f, .068f), row == 0 ? art.White : art.Red);
+                        art.Box(level, "Жёлоб", new Vector3(side * 1.54f, .005f, z), new Vector3(.23f, .012f, 6.96f), art.Rubber);
+                        art.Drain(level,new Vector3(side*1.54f,.013f,z));
+                        art.Box(level, "Путевая полоса", new Vector3(side * 1.28f, .015f, z), new Vector3(.068f, .017f, 6.92f), trim);
+                        art.Box(level, "Сигнал секции", new Vector3(side * 1.99f, 1.94f, z - 2.68f), new Vector3(.091f, .51f, .068f), row == 0 ? art.White : art.Red);
                     }
-                    art.Box(root, "Полоса секции", new Vector3(0, .006f, z - 2.2f), new Vector3(3.9f, .016f, .17f), trim);
-                    art.Box(root, "Код отдела", new Vector3(0, 2.62f, z - 2.53f), new Vector3(2.46f, .37f, .17f), trim);
-                    IndustrialArt.Sign(root, Departments[department].ToUpperInvariant(), new Vector3(0, 2.62f, z - 2.625f),
+                    art.Box(level, "Полоса секции", new Vector3(0, .006f, z - 2.2f), new Vector3(3.9f, .016f, .17f), trim);
+                    art.Box(level, "Код отдела", new Vector3(0, 2.62f, z - 2.53f), new Vector3(2.46f, .37f, .17f), trim);
+                    IndustrialArt.Sign(level, Departments[department].ToUpperInvariant(), new Vector3(0, 2.62f, z - 2.625f),
                         .057f, new Color(.94f, .96f, .89f));
                     for (int side = 0; side < 2; side++)
                     {
                         int direction = side == 0 ? -1 : 1;
                         int index = (row * 2 + side) * 2;
-                        BuildRoom(direction, z, number, department, trim, floor, exhibits[index], exhibits[index + 1], random,
+                        BuildRoom(level,direction, z, number, department, trim, floor, exhibits[index], exhibits[index + 1], random,
                             gated: row == 1 && side == 1, recording: row == 0 && side == 0, station: row == 0 && side == 1);
                     }
                 }
@@ -235,7 +246,9 @@ namespace Sector17
 
         void BuildAnnex(float start, Material floor, Random random, bool factory)
         {
-            var annex = IndustrialArt.Group(root, "Хранилище протоколов", new Vector3(0, 0, start + 5.2f));
+            var annex = IndustrialArt.Group(AttachedLab?decks[3]:root, "Хранилище протоколов",
+                new Vector3(0,0,AttachedLab?-5.2f:start+5.2f));
+            if(AttachedLab)annex.localRotation=Quaternion.Euler(0,180,0);
             art.Box(annex, "Пол хранилища", new Vector3(0, -.16f, 0), new Vector3(13.45f, .33f, 10.36f), floor, true);
             art.Box(annex, "Потолок хранилища", new Vector3(0, 3.19f, 0), new Vector3(13.45f, .29f, 10.36f), art.Concrete, true);
             art.Box(annex, "Задняя стенка", new Vector3(0, 1.51f, 5.09f), new Vector3(13.45f, 3.4f, .3f), art.Metal, true);
@@ -272,13 +285,13 @@ namespace Sector17
             if (factory) Spawn(annex, new Vector3(1.6f, 0, 3.82f), "106");
         }
 
-        void BuildRoom(int side, float z, int row, int department, Material trim, Material floor,
+        void BuildRoom(Transform level,int side, float z, int row, int department, Material trim, Material floor,
             string first, string second, Random random, bool gated, bool recording, bool station)
         {
             float width = 8.7f + random.Next(3) * .65f;
             float far = side * (2.24f + width);
             float center = side * (2.24f + width * .5f);
-            var room = IndustrialArt.Group(root, key + " · " + row + " · " + side, new Vector3(0, 0, z));
+            var room = IndustrialArt.Group(level, key + " · " + row + " · " + side, new Vector3(0, 0, z));
             art.Box(room, "Пол камеры", new Vector3(center, -.16f, 0), new Vector3(width + .05f, .32f, Bay), floor, true);
             art.Box(room, "Панели потолка", new Vector3(center, 3.19f, 0), new Vector3(width + .05f, .28f, Bay), art.Concrete, true);
             art.Box(room, "Дальняя стена", new Vector3(far, 1.54f, 0), new Vector3(.28f, 3.34f, Bay), art.Concrete, true);
@@ -631,6 +644,7 @@ namespace Sector17
             }
             if (kind == Location.Laboratory || kind == Location.Factory)
             {
+                if(AttachedLab&&Mathf.Abs(a.y-b.y)>2.6f)return from;
                 float row = Mathf.Clamp(Mathf.Floor(a.z / Bay) * Bay + Bay * .5f, Bay * .5f, (Rows - .5f) * Bay);
                 if (Mathf.Abs(a.x) > 1.78f)
                 {

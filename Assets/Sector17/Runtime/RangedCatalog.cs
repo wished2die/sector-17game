@@ -103,8 +103,8 @@ namespace Sector17
         {
             int n=legacy.Length;
             string[] survival=codes
-                ? new[]{"leather","bone","raw_meat","cooked_meat","trophy_head","berries","bone_knife","stove","backpack","stone_knife","campfire","roast"}
-                : new[]{"Кожа","Кость","Сырое мясо","Жареное мясо","Трофейная голова","Ягоды","Костяной нож","Полевая печка","Простой рюкзак","Каменный нож","Костёр","Мясо на углях"};
+                ? new[]{"leather","bone","raw_meat","cooked_meat","trophy_head","berries","bone_knife","stove","backpack","stone_knife","campfire","roast","field_mask","respirator","glass_flask"}
+                : new[]{"Кожа","Кость","Сырое мясо","Жареное мясо","Трофейная голова","Ягоды","Костяной нож","Полевая печка","Простой рюкзак","Каменный нож","Костёр","Мясо на углях","Полевая маска","Усиленный респиратор","Стеклянная колба"};
             var all=new string[n+AmmoTypes+Weapons.Length+survival.Length];
             Array.Copy(legacy,all,n);
             Array.Copy(codes?AmmoCodes:AmmoNames,0,all,n,AmmoTypes);

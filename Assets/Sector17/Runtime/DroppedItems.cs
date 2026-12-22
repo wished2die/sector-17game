@@ -10,6 +10,7 @@ namespace Sector17
     {
         public string id,area;
         public int item,count,loaded;
+        public NoiseCondition soundCondition;
         public Vector3 position;
         public float yaw;
         // Missing in legacy saves: ordinary floor stack. A stuck arrow is always one paid shot.
@@ -90,7 +91,7 @@ namespace Sector17
                 id=Guid.NewGuid().ToString("N"),area=area,item=item,count=left,loaded=LoadedRanged(item),
                 position=ground,yaw=direction
             }:null;
-            if(fresh!=null)records.Add(fresh);
+            if(fresh!=null){if(NoiseProps.Kind(item)!=0)fresh.soundCondition=TakeCondition(item);records.Add(fresh);}
             foreach(var pair in merge)pair.drop.count+=pair.units;
             if(RangedCatalog.IsWeapon(item))SetLoadedRanged(item,0);
             state.pack[item]-=amount;
@@ -147,7 +148,23 @@ namespace Sector17
             return true;
         }
 
-        bool DropInLineOfSight(Interaction pickup)=>!Physics.Linecast(eye.transform.position,pickup.transform.position,out var occluder,DropFloorMask,QueryTriggerInteraction.Ignore) || occluder.collider==controller;
+        readonly RaycastHit[] dropSightHits=new RaycastHit[32];
+        bool DropInLineOfSight(Interaction pickup)
+        {
+            if(!pickup || !eye)return false;
+            var holder=pickup.transform.parent;
+            if(!holder)return false;
+            Vector3 from=eye.transform.position,delta=pickup.transform.position-from;
+            float distance=delta.magnitude;if(distance<=.0001f)return true;
+            int n=Physics.RaycastNonAlloc(from,delta/distance,dropSightHits,distance,DropFloorMask,QueryTriggerInteraction.Ignore);
+            if(n>=dropSightHits.Length)return false; // Never assume an omitted hit is clear.
+            for(int i=0;i<n;i++){
+                var c=dropSightHits[i].collider;
+                if(!c || c==controller || c.transform==holder || c.transform.IsChildOf(holder))continue;
+                return false; // A wall or another item's collider still blocks the interaction.
+            }
+            return true;
+        }
 
         internal int TryPickDropped(Interaction pickup)
         {
@@ -163,6 +180,7 @@ namespace Sector17
             int moved=Math.Min(record.count,PackAcceptable(id));
             if(moved<=0){Notice(RangedCatalog.IsWeapon(id) && state.pack[id]>0?"Такой предмет уже есть в рюкзаке.":"В рюкзаке нет места.");return 0;}
             state.pack[id]+=moved;
+            if(NoiseProps.Kind(id)!=0)PutCondition(id,record.soundCondition??new NoiseCondition());
             if(RangedCatalog.IsWeapon(id))SetLoadedRanged(id,record.loaded);
             record.count-=moved;
             if(record.count==0)state.droppedItems.Remove(record);
@@ -202,6 +220,7 @@ namespace Sector17
                         use=Attach(model,drop.stuckArrow?Vector3.back*(ShaftLength(drop.arrowBolt)*.56f):new Vector3(0,.13f,0),Supplies.Name[drop.item],ActionKind.DroppedItem,drop.id,item:drop.stuckArrow?"embedded_arrow":"");
                         use.GetComponent<SphereCollider>().radius=reach;
                         dropViews[drop.id]=use;
+                        if(drop.soundCondition!=null)SetDropNoiseArt(use,drop.soundCondition.wear);
                     }
                     use.Label=drop.stuckArrow?(drop.arrowBolt?"Забрать болт":"Забрать стрелу"):"Подобрать "+Supplies.Name[drop.item]+(CanStackOnGround(drop.item)?" ×"+drop.count:"");
                 }
@@ -222,7 +241,7 @@ namespace Sector17
 
         bool RoutePackDropKey(Event e)
         {
-            if(e==null || (e.keyCode!=KeyCode.Q && e.character!='й' && e.character!='Й'))return false;
+            if(e==null || !GameKeys.Matches(KeyCode.Q,e))return false;
             if(e.type==EventType.KeyUp){dropKeyHeld=false;return false;}
             if(panel!=Panel.Inventory || e.type!=EventType.KeyDown)return false;
             bool first=!dropKeyHeld;

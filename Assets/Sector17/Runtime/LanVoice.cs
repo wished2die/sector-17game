@@ -123,8 +123,8 @@ namespace Sector17
         double lanMicLastMoved,lanMicLastTick;
         internal bool LanVoiceTransmitting=>lanVoiceLive;
         internal bool LanVoiceMuted=>lanVoiceMuted;
-        internal string LanVoiceStatus=>lanVoiceMuted?"Голос выключен":lanVoiceLive?"Передача · V":
-            lanMic?"Подключение микрофона…":Time.unscaledTime<lanFaultUntil?lanVoiceFault:"V · говорить";
+        internal string LanVoiceStatus=>lanVoiceMuted?"Голос выключен":lanVoiceLive?"Передача · "+Mathf.RoundToInt(MicNoiseLevel*100)+"%":
+            lanMic?"Подключение микрофона…":Time.unscaledTime<lanFaultUntil?lanVoiceFault:GameKeys.Label(KeyCode.V)+" · говорить";
         internal bool LanVoiceHears(int peerId)=>lanSpeakers.TryGetValue(peerId,out var p) && AudioSettings.dspTime-p.LastPacket<.25;
         internal void ToggleLanVoiceMute(){
             lanVoiceMuted=!lanVoiceMuted;
@@ -147,14 +147,17 @@ namespace Sector17
             speaker.Offer(frame,AudioSettings.dspTime);
         }
         partial void TickLanVoice(){
-            if(!LanActive){if(lanMic || lanSpeakers.Count!=0 || lanVoiceArmed)StopLanVoice();return;}
+            NoiseTestTick();if(NoiseOnly)return;
+            TickNoiseEffects();
+            // Single-player may opt into local sound effects by holding the same PTT key. No audio leaves the PC.
+            if(!LanActive&&!started){if(lanMic || lanSpeakers.Count!=0 || lanVoiceArmed)StopLanVoice();return;}
             bool focused=Application.isFocused && !LanTyping;
-            if(focused && Input.GetKeyDown(KeyCode.F8))ToggleLanVoiceMute();
+            if(focused && started && !Frozen && panel!=Panel.Settings && GameKeys.Down(KeyCode.F8))ToggleLanVoiceMute();
             // The input edge must occur in gameplay, never while typing or while unfocused.
             bool canTalk=!verifying && !Application.isBatchMode && focused && started && !Frozen && !lanVoiceMuted;
-            bool held=canTalk && Input.GetKey(KeyCode.V);
+            bool held=canTalk && GameKeys.Held(KeyCode.V);
             if(!held){lanVoiceArmed=false;if(lanMic)EndLanMic();}
-            else if(Input.GetKeyDown(KeyCode.V)){lanVoiceArmed=true;BeginLanMic();}
+            else if(GameKeys.Down(KeyCode.V)){lanVoiceArmed=true;BeginLanMic();}
             if(lanVoiceArmed && lanMic)PumpLanMic();
             double now=AudioSettings.dspTime;lanVoiceExpired.Clear();
             foreach(var pair in lanSpeakers){
@@ -207,7 +210,7 @@ namespace Sector17
                     var buf=n==baseSize?lanPcmShort:lanPcmLong;
                     if(!lanMic.GetData(buf,lanMicRead)){VoiceFault("Не удалось прочитать микрофон");return;}
                     var packet=LanSpeech.Packet(lanVoiceSeq++,buf,n,lanMic.channels);
-                    LanSendVoice(packet);lanVoiceLive=true;
+                    NoiseLocalPacket(packet);if(LanActive)LanSendVoice(packet);lanVoiceLive=true;
                     lanMicRem=rem%50;lanMicRead=(lanMicRead+n)%cap;available-=n;
                 }
             }catch(Exception){VoiceFault("Микрофон недоступен");}

@@ -142,7 +142,7 @@ namespace Sector17
             ContactDust(p,true);
             fire.Device.lit=roll<.38f;
             if(fire.Device.lit)Spatial("sizzle",p,.7f,9);
-            Notice(fire.Device.lit?"Костёр горит · [E] жарить мясо":"Искры · продолжайте чиркать");
+            Notice(fire.Device.lit?$"Костёр горит · [{GameKeys.Label(KeyCode.F)}] жарить мясо":"Искры · продолжайте чиркать");
         }
     }
 }

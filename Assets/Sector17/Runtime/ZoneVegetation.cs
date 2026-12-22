@@ -45,12 +45,13 @@ namespace Sector17
 
         void AddGrove(Transform holder,Vector3 origin,Vector2Int cell,bool site)
         {
+            if(site&&ResearchParcel(cell))return;
             var rng=new Random((int)WorldLayout.Hash(seed,cell.x,cell.y,531));
             float Next() => (float)rng.NextDouble();
             int ordinal=0;
             void Place(float x,float z,int variant,float scale)
             {
-                if(IsSketch && ExcludeSketch(origin.x+x,origin.z+z,1.3f))return;
+                if(ResearchApproach(cell,x,z)||(IsSketch && ExcludeSketch(origin.x+x,origin.z+z,1.3f)))return;
                 var p=new Vector3(x,Ground(origin.x+x,origin.z+z),z);
                 float roll=(WorldLayout.Hash(seed,cell.x,cell.y,31072+ordinal)&65535)/65536f;
                 int biome=BiomeIndex(x+origin.x,z+origin.z);

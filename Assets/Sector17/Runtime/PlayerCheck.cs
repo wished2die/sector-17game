@@ -21,6 +21,38 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-lab-only")>=0){
+                Begin(371924,AntiMemory,newWorld:true,respawn:true);
+                var parcel=world.SiteCenter(1,1);
+                world.LoadAround(parcel,true);
+                yield return InspectResearchBlock(parcel);
+                if(OnResearchFloor){
+                    ValidateReach("B1");
+                    Open(Panel.Map);yield return CaptureFrame("laboratory-map");Open(null);
+                    var lab=interior;
+                    var labActions=lab.Structure.GetComponentsInChildren<Interaction>();
+                    var labRecording=Array.Find(labActions,i=>i.Kind==ActionKind.Camera);
+                    var terminal=Array.Find(labActions,i=>i.Kind==ActionKind.Station);
+                    CompleteHold(labRecording);CompleteHold(terminal);Upload();Open(null);
+                    var lift=Array.Find(labActions,i=>i.Kind==ActionKind.LowerLevel);
+                    if(DungeonProbeAround(lift,out var landing))DungeonUse(lift,landing);
+                    Check(location==Location.Wing&&lab.Structure.gameObject.activeInHierarchy&&
+                        Mathf.Abs(PlayerPosition.y-parcel.y+12)<1,"atrium: use the archive lift to reach B2 beneath this site");
+                    if(location==Location.Wing){
+                        ValidateReach("B2");
+                        var freight=Array.Find(interior.Structure.GetComponentsInChildren<Interaction>(),i=>i.Kind==ActionKind.Freight);
+                        if(DungeonProbeAround(freight,out var feet))DungeonUse(freight,feet);
+                        Check(location==Location.Vault&&Mathf.Abs(PlayerPosition.y-parcel.y+23)<1,"atrium: freight lift reaches B3 below the same building");
+                        if(location==Location.Vault){ValidateReach("B3");Leave();}
+                        Leave();
+                        Check(interior==lab&&Vector3.Distance(PlayerPosition,landing)<.2f,"atrium: lift returns to the same archive landing");
+                    }
+                    TestLabExit();
+                }
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 laboratory check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             bool onlineTestHost=Array.IndexOf(args,"-sector17-online-host-only")>=0;
             if(onlineTestHost||Array.IndexOf(args,"-sector17-online-guest-only")>=0){
                 yield return VerifyOnlinePair(onlineTestHost);Application.logMessageReceived-=CountCheckErrors;
@@ -297,11 +329,7 @@ namespace Sector17
             noticeUntil=0;
             yield return CaptureFrame("inventory-forest");
             ToggleInventory();
-            Teleport(site + new Vector3(0, .15f, -7.3f), 0);
-            yield return null;
-            var gate = FindInteraction();
-            Check(gate != null && gate.Kind == ActionKind.Enter, "lab entrance ray");
-            if (gate != null) Activate(gate);
+            yield return InspectResearchBlock(site);
             if (location != Location.Laboratory)
             {
                 Debug.LogError("Sector 17 check: unable to enter lab.");
@@ -319,7 +347,7 @@ namespace Sector17
             {
                 string code=i==0 ? "008" : "912";
                 Vector3 p=PlayerPosition+new Vector3(i==0 ? -.58f : .58f,0,2.81f);
-                p.y=-115;
+                p.y=interior.Structure.position.y;
                 var testSuit=Creature.Create(art,fitting,p,code,Array.Find(Profiles,s=>s.code==code));
                 testSuit.transform.rotation=Quaternion.Euler(0,i==0 ? 153 : 197,0);
             }
@@ -351,7 +379,7 @@ namespace Sector17
             skillZoom=1;
             Open(null);
             Check(interior.Feeds.Count == 4, "camera feeds");
-            var actions = generated.GetComponentsInChildren<Interaction>();
+            var actions = interior.Structure.GetComponentsInChildren<Interaction>();
             var fault=Array.Find(actions,i=>i.Kind==ActionKind.Exhibit && i.Variant==1 && (i.Code=="155"||i.Code=="261"));
             Check(fault!=null,"one disabled research device with a readable dossier");
             var crateUse=Array.Find(actions,i=>i.Kind==ActionKind.Supply);
@@ -480,7 +508,7 @@ namespace Sector17
             yield return CheckMazeRoute("SCP-167");
             Leave();
             Check(location == Location.Laboratory, "return to lab");
-            Leave();
+            TestLabExit();
             Check(!Indoor && controller.enabled, "return to zone");
             Dispatch();
             var saved = SaveDisk.Read(state.seed);
@@ -648,7 +676,7 @@ namespace Sector17
         void CheckObservation()
         {
             Vector3 p=PlayerPosition+Vector3.forward*3.1f;
-            p.y=-115;
+            p.y=interior.Structure.position.y;
             var mannequin=Creature.Create(art,generated,p,"096",Array.Find(Profiles,s=>s.code=="096"));
             Physics.SyncTransforms();
             Check(!mannequin.FaceVisible(this),"SCP-096 back of head");
@@ -789,7 +817,7 @@ namespace Sector17
         {
             Physics.SyncTransforms();
             int failed=0;
-            var candidates=generated.GetComponentsInChildren<Interaction>();
+            var candidates=(Indoor?interior.Structure:generated).GetComponentsInChildren<Interaction>();
             foreach(var item in candidates)
             {
                 if(Reachable(item)) continue;
@@ -806,7 +834,9 @@ namespace Sector17
             for(int n=0;n<16;n++)
             {
                 Vector3 point=p+Quaternion.Euler(0,n*22.5f,0)*Vector3.forward*radius;
-                point.y=Indoor?-115:world.Height(point.x,point.z);
+                point.y=Indoor?interior.Structure.position.y:world.Height(point.x,point.z);
+                // Cameras hang 2.22 m above the floor, higher than half a storey.
+                if(OnResearchFloor)point.y+=Interior.DeckRise*interior.Storey(p-Vector3.up*1.35f);
                 if (!Physics.Raycast(point+Vector3.up*.29f,Vector3.down,out var floor,.76f,~(1<<HoldLayer),QueryTriggerInteraction.Ignore)) continue;
                 if (Physics.CheckCapsule(floor.point+Vector3.up*.38f,floor.point+Vector3.up*1.48f,.31f,1<<8,QueryTriggerInteraction.Ignore)) continue;
                 Vector3 origin=floor.point + Vector3.up*1.58f;

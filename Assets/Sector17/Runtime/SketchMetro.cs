@@ -149,7 +149,7 @@ namespace Sector17
         }
         void EnterMetro(Interaction action)
         {
-            if(MetroControlInReach(action))Notice("Спуститесь по лестнице к платформе. Схема у колонны [E].");
+            if(MetroControlInReach(action))Notice($"Спуститесь по лестнице к платформе. Схема у колонны [{GameKeys.Label(KeyCode.F)}].");
         }
         void ExitMetro(){if(!Indoor)Notice("Выход в город по лестнице.");}
         void OpenMetroKiosk(Interaction action)
@@ -171,7 +171,7 @@ namespace Sector17
             CreateMetroCoach();
             PositionMetroCoach(metroAt,-22,metroDirection);
             Open(null);
-            Notice("Поезд подходит. Дождитесь остановки и нажмите [E] у края платформы.");
+            Notice($"Поезд подходит. Дождитесь остановки и нажмите [{GameKeys.Label(KeyCode.F)}] у края платформы.");
             return true;
         }
 
@@ -180,7 +180,7 @@ namespace Sector17
             if(metroDestination<0)return "Схема метро и выбор станции";
             float wait=metroBoardAt-Time.time;
             return wait>.01f?"До посадки: "+Mathf.CeilToInt(wait)+" с · "+MetroTitle(metroDestination):
-                "В вагон до станции «"+MetroTitle(metroDestination)+"» [E]";
+                "В вагон до станции «"+MetroTitle(metroDestination)+$"» [{GameKeys.Label(KeyCode.F)}]";
         }
         void CreateMetroCoach()
         {
@@ -261,8 +261,8 @@ namespace Sector17
             }
             if(metroStopped){
                 SeatInMetro(0);
-                if(allowInput&&!verifying && Input.GetKeyDown(KeyCode.E))LeaveMetroCoach();
-                else if(!verifying && Time.time>=metroLabelAt){Notice("[E] Выйти на платформу: "+MetroTitle(metroDestination));metroLabelAt=Time.time+4;}
+                if(allowInput&&!verifying && GameKeys.Down(KeyCode.F))LeaveMetroCoach();
+                else if(!verifying && Time.time>=metroLabelAt){Notice($"[{GameKeys.Label(KeyCode.F)}] Выйти на платформу: "+MetroTitle(metroDestination));metroLabelAt=Time.time+4;}
                 return;
             }
             metroElapsed=Mathf.Min(metroElapsed+Mathf.Clamp(dt,0,.2f),metroDuration);
@@ -280,7 +280,7 @@ namespace Sector17
             if(progress>=1){
                 metroStopped=true;world.LoadAround(world.MetroPlatformSpawn(metroDestination),true);
                 world.RefreshMetroTube(metroCoach.position);Physics.SyncTransforms();
-                Notice("«"+MetroTitle(metroDestination)+"». Поезд остановился. [E] Выйти на платформу.");metroLabelAt=Time.time+4;
+                Notice("«"+MetroTitle(metroDestination)+$"». Поезд остановился. [{GameKeys.Label(KeyCode.F)}] Выйти на платформу.");metroLabelAt=Time.time+4;
             }
         }
         bool LeaveMetroCoach()
@@ -317,7 +317,7 @@ namespace Sector17
         void ResetMetroSession()
         {
             if(metroRiding && controller!=null)controller.enabled=true;
-            if(metroDoor!=null)metroDoor.Label="Схема метро и выбор станции [E]";
+            if(metroDoor!=null)metroDoor.Label="Схема метро и выбор станции";
             ReleaseMetroCoach();metroDoor=null;metroRiding=metroStopped=false;
             metroAt=metroDestination=-1;metroBoardAt=metroPulloutAt=metroElapsed=0;
         }
@@ -351,7 +351,7 @@ namespace Sector17
                 if(Button(126,y,512,43,title)) { SelectMetroDestination(id);return; }
                 Label(665,y+4,390,34,info,small,Muted);
             }
-            Label(130,553,835,33,"Выберите станцию, дождитесь вагона справа и нажмите E.",small,Muted);
+            Label(130,553,835,33,$"Выберите станцию, дождитесь вагона справа и нажмите {GameKeys.Label(KeyCode.F)}.",small,Muted);
         }
     }
 }

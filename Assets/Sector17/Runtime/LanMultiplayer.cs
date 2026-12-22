@@ -26,11 +26,11 @@ namespace Sector17
         internal int LanPort=>lan?.Port??27817;
         internal string LanStatus=>lan?.Status??lanStatus;
         internal IReadOnlyList<LanPeer> LanRoster=>lan!=null?lan.Roster:NoLanPeers;
-        internal int LanLocalArea=>(int)location;
+        internal int LanLocalArea=>OnResearchFloor?(int)Location.Zone:(int)location;
         internal Vector3 LanLocalPosition=>pawn!=null?pawn.position:Vector3.zero;
         internal string LanLocalSpace{
             get{
-                if(!Indoor||interior==null){lanSpaceOf=null;return "0";}
+                if(FieldVisible||interior==null){lanSpaceOf=null;return "0";}
                 if(lanSpaceOf!=interior){
                     lanSpaceOf=interior;uint h=2166136261;
                     void Mix(string s){if(s!=null)foreach(char c in s){h=(h^c)*16777619;}}
@@ -47,7 +47,7 @@ namespace Sector17
         LanSession NewLan(){
             var s=new LanSession{Face=state?.dFace??intakeFace,Skin=state?.dSkin??intakeSkin,Hair=state?.dHair??intakeHair};
             s.Chat=(id,label,msg)=>OnLanChat(id,label,msg);s.Voice=(id,buf)=>{if(verifying)lanCheckVoiceCount++;OnLanVoice(id,buf);};
-            s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;return s;
+            s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;BindTeleport(s);return s;
         }
         internal bool LanHost(int port=27817)=>StartWorldHost(port,null);
         bool StartWorldHost(int port,OnlineTransport via){
@@ -57,7 +57,7 @@ namespace Sector17
                 Clock=clock,Shifts=state.shifts,Start=world.Base};
             foreach(var k in collected)if(k!=null&&k.StartsWith("forage/",StringComparison.Ordinal)&&k.Length<=80)d.Taken.Add(k);
             if(d.Taken.Count>8192){lanStatus="Этот мир превышает лимит общего журнала сбора";return false;}
-            var s=NewLan();if(!s.Host(d,state.role,port,Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-lan-host-only")>=0,via)){lanStatus=s.Status;s.Dispose();return false;}
+            var s=NewLan();if(via!=null)s.Nick=OnlineNick;if(!s.Host(d,state.role,port,Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-lan-host-only")>=0,via)){lanStatus=s.Status;s.Dispose();return false;}
             lan=s;SetLanBackground();lanStatus=s.Status;lanApplied.Clear();RefreshLanPickups();UpdateLanPose();return true;
         }
         internal bool LanJoin(string address,int port=27817){
@@ -80,7 +80,7 @@ namespace Sector17
             foreach(var b in lanBodies.Values)if(b){b.SetActive(false);Destroy(b);}
             lanBodies.Clear();lanPickups.Clear();lanApplied.Clear();lanSpaceOf=null;
         }
-        void UpdateLanPose(){if(started&&lan!=null)lan.SetPose(PlayerPosition,yaw,(int)location,LanLocalSpace);}
+        void UpdateLanPose(){if(started&&lan!=null)lan.SetPose(PlayerPosition,yaw,LanLocalArea,LanLocalSpace);}
         void TickLanNetwork(){
             TickOnline();
             if(lan==null)return;

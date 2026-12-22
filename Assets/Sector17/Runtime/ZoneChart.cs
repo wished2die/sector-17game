@@ -162,8 +162,8 @@ namespace Sector17
                     Chart();
                 }
             }
-            if (Button(826,569,154,46,"Планшет [K]")) Open(Panel.Tablet);
-            if (Button(990,569,158,46,"Закрыть [N]")) Open(null);
+            if (Button(826,569,154,46,$"Планшет [{GameKeys.Label(KeyCode.K)}]")) Open(Panel.Tablet);
+            if (Button(990,569,158,46,$"Закрыть [{GameKeys.Label(KeyCode.N)}]")) Open(null);
         }
     }
 }

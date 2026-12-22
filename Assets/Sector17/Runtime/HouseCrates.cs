@@ -9,6 +9,7 @@ namespace Sector17
     {
         public string key;
         public int[] slots, counts;
+        public NoiseCondition[] noiseContents;
     }
 
     internal sealed partial class SectorGame
@@ -33,6 +34,7 @@ namespace Sector17
                 art.Box(crate,"Крепёж",new Vector3(i*.386f,.48f,-.374f),new Vector3(.043f,.044f,.017f),art.Metal);
             }
             art.Box(crate,"Защёлка",new Vector3(0,.458f,-.352f),new Vector3(.114f,.15f,.063f),art.Metal);
+            RegisterNoiseScenery(crate,key,lootSeed);
             return Attach(crate,new Vector3(0,.55f,0),"Открыть ящик",ActionKind.HouseCrate,"house-crate/"+key,"","",lootSeed,body.GetComponent<Collider>());
         }
 
@@ -64,6 +66,7 @@ namespace Sector17
                         fresh.counts[1]=1;
                     }
                 }
+                if(!collected.Contains(key))AddNoiseCrateLoot(fresh,key,lootSeed);
                 state.houseCrates.Add(fresh);
                 return fresh;
             }
@@ -92,6 +95,7 @@ namespace Sector17
                     }
                 }
             }
+            AddNoiseCrateLoot(fresh,key,lootSeed);
             state.houseCrates.Add(fresh);return fresh;
         }
 
@@ -135,6 +139,7 @@ namespace Sector17
                 int count=crate.slots[cell]==0?0:crate.counts[cell];
                 int add=Math.Min(left,Math.Max(0,CrateStackLimit(id)-count));
                 if(add==0)return;
+                if(NoiseProps.Kind(id)!=0){EnsureNoiseCells(crate);crate.noiseContents[cell]=TakeCondition(id);}
                 crate.slots[cell]=encoded;crate.counts[cell]=count+add;left-=add;
             }
             if(only>=0)Put(only);
@@ -168,6 +173,7 @@ namespace Sector17
 
             if(!alreadyStocked)preferred[target]=encoded;
             state.pack[id]+=moved;
+            if(NoiseProps.Kind(id)!=0){EnsureNoiseCells(crate);PutCondition(id,crate.noiseContents[crateSlot]??new NoiseCondition());crate.noiseContents[crateSlot]=null;}
             crate.counts[crateSlot]-=moved;
             if(crate.counts[crateSlot]==0)crate.slots[crateSlot]=0;
             if(!string.IsNullOrEmpty(crate.key) && !crate.key.StartsWith("house-crate/",StringComparison.Ordinal))
@@ -188,6 +194,7 @@ namespace Sector17
                 if(crate.counts[from]==0)crate.slots[from]=0;
                 return moved;
             }
+            if(crate.noiseContents!=null){EnsureNoiseCells(crate);var old=crate.noiseContents[from];crate.noiseContents[from]=crate.noiseContents[to];crate.noiseContents[to]=old;}
             crate.slots[from]=crate.slots[to];crate.counts[from]=crate.counts[to];
             crate.slots[to]=encoded;crate.counts[to]=count;
             return count;
@@ -247,7 +254,7 @@ namespace Sector17
                 DrawIcon(packIcons[id],r.center+new Vector2(0,-2),49,Color.white);
                 PackText(new Rect(r.x+1,r.yMax-19,r.width-5,16),"×"+crate.counts[i],packAmount);
             }
-            string hint=hover>=0 && crate.slots[hover]>0?Supplies.Name[crate.slots[hover]-1]+"   ·   [H] забрать":"[H] забрать   •   Перетащить в рюкзак";
+            string hint=hover>=0 && crate.slots[hover]>0?Supplies.Name[crate.slots[hover]-1]+$"   ·   [{GameKeys.Label(KeyCode.H)}] забрать":$"[{GameKeys.Label(KeyCode.H)}] забрать   •   Перетащить в рюкзак";
             PackText(new Rect(RecipesX,380,346,21),hint,packTiny);
         }
     }

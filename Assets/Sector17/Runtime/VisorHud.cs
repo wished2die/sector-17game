@@ -76,7 +76,7 @@ namespace Sector17
             GaugeText(x,y,2,"Энергия",energy,power);
             if (Infected || cardiacAt >= 0)
             {
-                string warning = cardiacAt >= 0 ? "Сердечная недостаточность  [M]" : "Чума  ·  требуется сыворотка  [M]";
+                string warning = cardiacAt >= 0 ? $"Сердечная недостаточность  [{GameKeys.Label(KeyCode.M)}]" : $"Чума  ·  требуется сыворотка  [{GameKeys.Label(KeyCode.M)}]";
                 ReadoutStrip(x + 172,y + 111,warning,Critical);
             }
         }
@@ -112,7 +112,8 @@ namespace Sector17
                 location == Location.Maze ? "SCP-167 · лабиринт" : location == Location.Pocket ? "SCP-106 · карман" :
                 location == Location.Wing ? "B2 · Сектор содержания" : location == Location.Vault ? "B3 · Грузовой шлюз" :
                 location == Location.Factory ? "Химический цех" : location == Location.Retail ? "Городской магазин" :
-                location == Location.Dungeon ? "Подземные отсеки" : location==Location.Metro?"Метро · "+MetroTitle(metroAt): "B1 · Подземный комплекс";
+                location == Location.Dungeon ? "Подземные отсеки" : location==Location.Metro?"Метро · "+MetroTitle(metroAt):
+                OnResearchFloor?"B1 · Этаж 0"+(interior.Storey(PlayerPosition)+1):"B1 · Подземный комплекс";
             GUI.DrawTexture(new Rect(left,bottom-90,364,68),visorWing);
             DrawIcon(compassRose,new Vector2(left+47,bottom-56),52,Color.white);
             Label(left+80,bottom-85,266,31,region,text,Parchment);
@@ -124,7 +125,7 @@ namespace Sector17
             if(!driving && !passengerRiding && carried==Supplies.Flashlight)
             {
             Color charge = battery < 15 ? Critical : flashOn ? Signal : Muted;
-            Label(x,bottom-103,118,24,"[F] Фонарь",visorText,charge);
+            Label(x,bottom-103,118,24,$"[{GameKeys.Label(KeyCode.E)}] Фонарь",visorText,charge);
             for (int i=0;i<10;i++)
             {
                 float segment = Mathf.Clamp01(battery*.1f-i);
@@ -139,12 +140,12 @@ namespace Sector17
                 Label(x,bottom-103,272,24,Supplies.Name[weapon.Item],visorText,Parchment);
                 Label(x,bottom-78,272,24,RangedHudText(weapon),visorText,LoadedRanged(weapon.Item)>0?Signal:Critical);
                 string trigger=weapon.Mode==RangedMode.Charge?"[ЛКМ] Натянуть":"[ЛКМ] Огонь";
-                Label(x,bottom-53,280,24,trigger+"  [ПКМ] Прицел  [R] Зарядить",visorHint,Readout);
+                Label(x,bottom-53,280,24,trigger+$"  [ПКМ] Прицел  [{GameKeys.Label(KeyCode.R)}] Зарядить",visorHint,Readout);
             }
             else
             {
-                if(!driving && !passengerRiding) Label(x,bottom-78,280,24,carried<0 ? "[ЛКМ] Удар кулаком" : (UsableInPack(carried) ? "[X] " : "")+Supplies.Name[carried]+(CanStackOnGround(carried)?" ×"+state.pack[carried]:""),visorText,Parchment);
-                Label(x,bottom-53,280,24,"[K] Планшет  [J] Навыки  [Tab] Рюкзак",visorHint,Readout);
+                if(!driving && !passengerRiding) Label(x,bottom-78,280,24,carried<0 ? "[ЛКМ] Удар кулаком" : (UsableInPack(carried) ? $"[{GameKeys.Label(KeyCode.X)}] " : "")+Supplies.Name[carried]+(CanStackOnGround(carried)?" ×"+state.pack[carried]:""),visorText,Parchment);
+                Label(x,bottom-53,280,24,$"[{GameKeys.Label(KeyCode.K)}] Планшет  [{GameKeys.Label(KeyCode.J)}] Навыки  [{GameKeys.Label(KeyCode.Tab)}] Рюкзак",visorHint,Readout);
             }
         }
 
@@ -181,7 +182,7 @@ namespace Sector17
             if(driving) ReadoutStrip(640,top+(creativeMode?91:63),DrivingReadout(),Signal);
             if(passengerRiding) ReadoutStrip(640,top+(creativeMode?91:63),PassengerReadout(),Signal);
             if(metroRiding) ReadoutStrip(640,top+63,"МЕТРО · "+MetroTitle(metroDestination)+" · "+Mathf.Max(0,Mathf.CeilToInt(metroDuration-metroElapsed))+" с",Signal);
-            if(noclipActive) ReadoutStrip(640,top+(creativeMode?91:63),"NOCLIP · [ПРОБЕЛ] ВВЕРХ  [CTRL] ВНИЗ  [SHIFT] УСКОРЕНИЕ",Signal);
+            if(noclipActive) ReadoutStrip(640,top+(creativeMode?91:63),$"NOCLIP · [{GameKeys.Label(KeyCode.Space)}] ВВЕРХ  [{GameKeys.Label(KeyCode.LeftControl)}] ВНИЗ  [{GameKeys.Label(KeyCode.LeftShift)}] УСКОРЕНИЕ",Signal);
 
             if(!DrawRangedCrosshair())
             {
@@ -195,7 +196,7 @@ namespace Sector17
                 Label(1008-left,top+28,255,140,ActiveEffects(),small,Moss);
             if (target != null)
             {
-                string verb=target.Kind==ActionKind.DroppedItem?"[F]  ·  ":target.Hold>0?"[E/G] удерживать  ·  ":"[E]  ·  ";
+                string verb=target.Kind==ActionKind.DroppedItem?$"[{GameKeys.Label(KeyCode.F)}]  ·  ":target.Hold>0?$"[{GameKeys.Label(KeyCode.F)}/{GameKeys.Label(KeyCode.G)}] удерживать  ·  ":$"[{GameKeys.Label(KeyCode.F)}]  ·  ";
                 if(target.Kind==ActionKind.Stove && target.TryGetComponent<FieldStove>(out var hearth) &&
                     hearth.Device.campfire && !hearth.Device.lit)verb="";
                 ReadoutStrip(640,389,verb + target.Label,Parchment);
@@ -206,7 +207,7 @@ namespace Sector17
                 ReadoutStrip(640,389,"[ЛКМ]  ·  Разделать   "+Mathf.Min(3,carcass.Cuts)+" / 3",Parchment);
             if (blinkLeft < 6.99f)
             {
-                ReadoutStrip(640,456,"МОРГАНИЕ   [B]",Parchment);
+                ReadoutStrip(640,456,$"МОРГАНИЕ   [{GameKeys.Label(KeyCode.B)}]",Parchment);
                 Meter(548,495,184,4,blinkLeft/7f,Signal);
             }
             if (Time.unscaledTime <= noticeUntil) ReadoutStrip(640,553,notice,Signal);

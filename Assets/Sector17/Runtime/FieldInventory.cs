@@ -156,7 +156,7 @@ namespace Sector17
             }
             Sound("page",.45f);return true;
         }
-        static bool UsableInPack(int id)=> id>=0 && (id<=5 || id==9 || id==10 || id==Supplies.Berries || id==Supplies.CookedMeat || id==Supplies.Roast);
+        static bool UsableInPack(int id)=> id>=0 && (id<=5 || id==9 || id==10 || id==Supplies.Berries || id==Supplies.CookedMeat || id==Supplies.Roast || NoiseProps.Wearable(id));
         void DropPackArt()
         {
             if(packOperative!=null) Destroy(packOperative);
@@ -194,7 +194,7 @@ namespace Sector17
         }
         bool RouteHouseQuickKey(Event e)
         {
-            if(panel!=Panel.Inventory || e==null || (e.keyCode!=KeyCode.H && e.character!='р' && e.character!='Р'))return false;
+            if(panel!=Panel.Inventory || e==null || !GameKeys.Matches(KeyCode.H,e))return false;
             if(e.type==EventType.KeyUp){lastQuickCell=-1;return false;}
             if(e.type!=EventType.KeyDown)return false;
             SweepQuickPack(e.mousePosition);
@@ -220,7 +220,7 @@ namespace Sector17
 
         void OnApplicationFocus(bool focused)
         {
-            if(!focused)CancelPackDrag();
+            if(!focused){CancelPackDrag();SuspendNoiseCapture();}
         }
 
         // Coordinates are already in the scaled IMGUI canvas, including ultrawide margins.
@@ -256,9 +256,9 @@ namespace Sector17
             if(RouteHouseQuickKey(e) || RoutePackDropKey(e))return;
             if(e.type==EventType.Repaint)
             {
-                if(Input.GetKey(KeyCode.H))SweepQuickPack(mouse);
+                if(GameKeys.Held(KeyCode.H))SweepQuickPack(mouse);
                 else lastQuickCell=-1;
-                if(!Input.GetKey(KeyCode.Q))dropKeyHeld=false;
+                if(!GameKeys.Held(KeyCode.Q))dropKeyHeld=false;
             }
             int crate=HitHouseCrate(mouse),bag=HitPack(mouse,false),belt=HitPack(mouse,true);
             bool onBelt=belt>=0,onCrate=crate>=0; int cell=onCrate?crate:onBelt?belt:bag;
@@ -268,7 +268,7 @@ namespace Sector17
                 if(id>=0 && id<Supplies.Id.Length && (onCrate || state.pack[id]>0))
                 {
                     if(e.button==0){dragCell=cell;dragItem=id;dragBelt=onBelt;dragCrate=onCrate;dragOrigin=mouse;isDragging=false;}
-                    else if(e.button==1 && !onCrate && UsableInPack(id)){UseSupply(id);SyncPackSlots();}
+                    else if(e.button==1 && !onCrate && UsableInPack(id)){UseInventoryGear(id);SyncPackSlots();}
                 } else { detailId=-1; if(onBelt && e.button==0)SelectBelt(cell); }
                 e.Use();return;
             }
@@ -332,12 +332,12 @@ namespace Sector17
             Fill(r,new Color(.10f,.108f,.091f,.86f));
             DrawIcon(packIcons[detailId],new Vector2(r.x+33,r.y+41),52,Color.white);
             PackText(new Rect(r.x+68,r.y+8,254,26),Supplies.Name[detailId].ToUpperInvariant(),packName);
-            PackText(new Rect(r.x+68,r.y+37,258,58),ItemDescription(detailId),packInfo);
+            PackText(new Rect(r.x+68,r.y+37,258,58),NoiseDescription(detailId),packInfo);
             var use=new Rect(r.x+68,r.y+99,151,27);
             if(UsableInPack(detailId))
             {
                 Fill(use,new Color(.40f,.48f,.27f,.90f));PackText(new Rect(use.x+12,use.y,use.width-16,27),"ИСПОЛЬЗОВАТЬ",packTiny);
-                if(GUI.Button(use,GUIContent.none,GUIStyle.none)){UseSupply(detailId);SyncPackSlots();if(state.pack[detailId]<=0)detailId=-1;}
+                if(GUI.Button(use,GUIContent.none,GUIStyle.none)){UseInventoryGear(detailId);SyncPackSlots();if(state.pack[detailId]<=0)detailId=-1;}
             }
             var back=new Rect(r.xMax-84,r.y+99,75,27);Fill(back,new Color(.47f,.47f,.40f,.39f));
             PackText(new Rect(back.x+10,back.y,62,27),"СКРЫТЬ",packTiny);
@@ -406,7 +406,7 @@ namespace Sector17
                     PackText(new Rect(hint.x+8,hint.y+27,209,22),UsableInPack(pointed) ? "ЛКМ  Осмотр   ПКМ  Применить" : "ЛКМ  Осмотр   •   Перетащить",packTiny);
                 }
             }
-            PackText(new Rect(BagX,689,348,24),activeHouseCrate!=null?"[H] УБРАТЬ В ЯЩИК  •  УДЕРЖИВАЙТЕ И ВЕДИТЕ":"[H] ПЕРЕМЕСТИТЬ: РЮКЗАК ↔ ПОЯС",packTiny);
+            PackText(new Rect(BagX,689,348,24),activeHouseCrate!=null?$"[{GameKeys.Label(KeyCode.H)}] УБРАТЬ В ЯЩИК  •  УДЕРЖИВАЙТЕ И ВЕДИТЕ":$"[{GameKeys.Label(KeyCode.H)}] ПЕРЕМЕСТИТЬ: РЮКЗАК ↔ ПОЯС",packTiny);
             PackText(new Rect(86,648,374,24),"ПЕРЕТАЩИТЕ НА СВОБОДНЫЙ ФОН, ЧТОБЫ ВЫБРОСИТЬ",packTiny);
             PackText(new Rect(241,675,221,26),"Q  БРОСИТЬ  •  SHIFT+Q  ВСЁ",packTiny);
             var footer=new Rect(86,675,146,26);Fill(footer,new Color(.42f,.43f,.36f,.42f));
