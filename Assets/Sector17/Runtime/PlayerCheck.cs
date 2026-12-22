@@ -20,6 +20,23 @@ namespace Sector17
             Application.logMessageReceived += CountCheckErrors;
             yield return null;
             yield return null;
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-presence-live-only")>=0)
+            {
+                float until=Time.realtimeSinceStartup+9;
+                while(discordPresence!=null && discordPresence.Acknowledged==0 && Time.realtimeSinceStartup<until)yield return null;
+                Check(discordPresence!=null && discordPresence.Acknowledged>0,"presence: actual desktop client acknowledged the game activity");
+                discordPresence?.Dispose();discordPresence=null;
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 live Discord presence check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-presence-only")>=0)
+            {
+                yield return VerifyDiscordPresence();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 Discord presence check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-dxr-only")>=0)
             {
                 yield return VerifyDX12Launch();

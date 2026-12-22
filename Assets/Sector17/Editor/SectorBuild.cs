@@ -35,6 +35,7 @@ namespace Sector17
             File.Copy("CREDITS.md",Path.Combine(output,"CREDITS.md"),true);
             File.Copy("README.md",Path.Combine(output,"README.md"),true);
             File.Copy("Tools/Sector17-DX12.cmd",Path.Combine(output,"Sector17-DX12.cmd"),true);
+            File.Copy("DiscordApplicationId.txt",Path.Combine(output,"DiscordApplicationId.txt"),true);
             Debug.Log("Sector 17: " + Path.Combine(output,"Sector17.exe"));
         }
 

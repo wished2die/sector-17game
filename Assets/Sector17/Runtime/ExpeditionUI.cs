@@ -352,6 +352,7 @@ namespace Sector17
             }
             else Label(426,413,620,32,"Обычные тени  ·  DXR недоступна",small);
             DrawDisplayModeControls();
+            DrawDiscordPresence();
             if(Button(825,567,271,48,"Дальность прорисовки"))worldDetailSettings=true;
             if (Button(120, 567, 212, 48, "Готово", true))
                 SaveSettings();

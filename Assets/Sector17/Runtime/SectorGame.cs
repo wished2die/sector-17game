@@ -97,6 +97,7 @@ namespace Sector17
 
         void Awake()
         {
+            InitDiscordPresence();
             art = new IndustrialArt();
             var data = Resources.Load<TextAsset>("Sector17/Archive");
             catalog = data != null ? JsonUtility.FromJson<Catalog>(data.text) : new Catalog();
@@ -217,6 +218,7 @@ namespace Sector17
 
         void Update()
         {
+            UpdateDiscordPresence();
             if(landscapeRun || (verifying&&captureWeaponPose)) return;
             FpsFrame(Input.GetKeyDown(KeyCode.F3),Time.unscaledDeltaTime);
             if (!started)
@@ -614,6 +616,7 @@ namespace Sector17
 
         void OnDestroy()
         {
+            discordPresence?.Dispose();
             DisposeEffects();
             DropIntakePreview();
             if(metroLoop!=null)Destroy(metroLoop);
