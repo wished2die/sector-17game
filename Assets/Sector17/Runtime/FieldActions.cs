@@ -59,7 +59,7 @@ namespace Sector17
             Running=sprinting;
             float speed=FootMoveSpeed(sprinting);
             if (Input.GetKeyDown(KeyCode.B)) Blink();
-            if (Input.GetKeyDown(KeyCode.T))
+            if (Input.GetKeyDown(LanActive?KeyCode.I:KeyCode.T))
             {
                 if (energy < 16) Notice("Для сканирования нужно 16 энергии");
                 else
@@ -71,7 +71,7 @@ namespace Sector17
             }
             bool acrobat = Level(Perk.Roll)>0;
             int rollCost = acrobat ? 8 : 18;
-            if (Input.GetKeyDown(KeyCode.V) && stamina >= rollCost && rollClock <= 0 && dashClock <= 0)
+            if (Input.GetKeyDown(KeyCode.Y) && stamina >= rollCost && rollClock <= 0 && dashClock <= 0)
             {
                 rollClock = acrobat ? .56f : .34f;
                 surge = direction.sqrMagnitude > .1f ? direction.normalized : pawn.forward;
@@ -754,6 +754,7 @@ namespace Sector17
 
         void Dispatch()
         {
+            if(lanGuestWorld){Notice("Контрольная точка принадлежит хозяину мира");return;}
             int load = state.pack[7];
             bool ready = !state.submittedTape && state.notes.Contains(10);
             if (ready) state.submittedTape = true;

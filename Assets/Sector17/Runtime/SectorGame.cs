@@ -219,8 +219,13 @@ namespace Sector17
         void Update()
         {
             UpdateDiscordPresence();
+            TickLanNetwork();
             if(landscapeRun || (verifying&&captureWeaponPose)) return;
-            FpsFrame(Input.GetKeyDown(KeyCode.F3),Time.unscaledDeltaTime);
+            bool lanBlocks=PollLanUiInput();
+            TickLanVoice();
+            if(panel==Panel.Lan&&!started)return;
+            lanBlocks|=LanActive && Frozen;
+            FpsFrame(!lanBlocks&&Input.GetKeyDown(KeyCode.F3),Time.unscaledDeltaTime);
             if (!started)
             {
                 float t = Time.unscaledTime;
@@ -228,7 +233,7 @@ namespace Sector17
                 eye.transform.localPosition = Vector3.up * (1.42f + Mathf.Sin(t * .41f) * .024f);
                 eye.transform.localRotation = Quaternion.Euler(-3, -6 + Mathf.Sin(t * .167f) * .81f, -2.4f);
                 titleBeacon.intensity = Mathf.Sin(t * 2.34f) > .973f ? .38f : 2.74f + .66f * Mathf.Sin(t * 2.12f);
-                if (Input.GetKeyDown(KeyCode.Escape) && panel != Panel.Main)
+                if (!lanBlocks && Input.GetKeyDown(KeyCode.Escape) && panel != Panel.Main)
                 {
                     if (panel == Panel.Settings) SaveSettings();
                     else if(panel==Panel.Intake)CancelWorldIntake();
@@ -238,15 +243,15 @@ namespace Sector17
                 return;
             }
 
-            Windows();
+            if(!lanBlocks)Windows();
             if (panel == Panel.Security) RefreshSecurity();
             RefreshDroppedItems();
-            if (Frozen) return;
+            if (Frozen && (!LanActive || panel==Panel.Lost)) return;
             float dt = Mathf.Min(.05f, Time.deltaTime);
             StepEffects(dt);
             StepDeepMetroLifts(dt);
-            if(metroRiding){StepMetroRide(dt);UpdateAmbience();return;}
-            if(metroAt>=0)MetroPlatformTick();
+            if(metroRiding){StepMetroRide(dt,!lanBlocks);UpdateAmbience();return;}
+            if(!lanBlocks&&metroAt>=0)MetroPlatformTick();
             clock += dt;
             if (clock >= ShiftLength)
             {
@@ -267,8 +272,8 @@ namespace Sector17
             }
             lastNight = Night;
 
-            if(!passengerRiding) TickRole(dt);
-            Movement(dt);
+            if(!lanBlocks){if(!passengerRiding)TickRole(dt);Movement(dt);}
+            else Running=false;
             Status(dt);
             if (panel == Panel.Lost) return;
             if (Indoor) interior.Tick(PlayerPosition, Night, !relayDown && blackout <= 0);
@@ -287,7 +292,7 @@ namespace Sector17
                     landmarkAt = Time.time + 1;
                 }
             }
-            if(!noclipActive && !driving && !passengerRiding && Time.frameCount!=driveLeaveFrame && Time.frameCount!=passengerLeaveFrame) InteractionInput(dt);
+            if(!lanBlocks && !noclipActive && !driving && !passengerRiding && Time.frameCount!=driveLeaveFrame && Time.frameCount!=passengerLeaveFrame) InteractionInput(dt);
             UpdateAmbience();
             RefreshHeldItem();
         }
@@ -320,7 +325,11 @@ namespace Sector17
         {
             var previousAppearance=state;
             ExpeditionSave loaded=null;
-            if(newWorld){activeWorldSlot=0;activeWorldKey=null;}
+            if(lanGuestWorld && lan!=null){
+                activeWorldSlot=pendingWorldSlot=0;activeWorldKey=null;
+                loaded=GuestWorldState(lan.World.Seed,LanFind(lan.Self).Origin);
+            }
+            else if(newWorld){activeWorldSlot=0;activeWorldKey=null;}
             else if(activeWorldSlot>0)
             {
                 var slot=SaveDisk.ReadSlot(activeWorldSlot);
@@ -445,6 +454,7 @@ namespace Sector17
             interaction.Code = code;
             interaction.Variant = variant;
             interaction.Item = item;
+            TrackLanGather(interaction);
             return interaction;
         }
 
@@ -480,7 +490,7 @@ namespace Sector17
                 Discover("3008");
                 Sound(Night ? "store_close0" : "store_open0",.64f);
             }
-            else if (destination == Location.Wing) Notice("B2 · изучайте существ, сохраняя дистанцию. Сканер [T]");
+            else if (destination == Location.Wing) Notice("B2 · изучайте существ, сохраняя дистанцию. Сканер "+(LanActive?"[I]":"[T]"));
             else if (destination == Location.Vault) Notice("Ищите кассету за грузовым шлюзом. Код есть у техника.");
             else if (destination == Location.Laboratory || destination == Location.Factory)
                 Notice("Камеры слева, терминалы справа · [N] карта");
@@ -616,6 +626,7 @@ namespace Sector17
 
         void OnDestroy()
         {
+            if(lan!=null)EndLan("Мир закрыт");
             discordPresence?.Dispose();
             DisposeEffects();
             DropIntakePreview();

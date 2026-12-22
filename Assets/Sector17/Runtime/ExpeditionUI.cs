@@ -62,6 +62,7 @@ namespace Sector17
 
         void Open(Panel? choice)
         {
+            if(choice.HasValue && lanChatOpen)CloseLanEditor();
             if(choice!=panel&&(choice==Panel.Console||panel==Panel.Console))ResetConsoleCompletion();
             if (panel == Panel.Dossier && !choice.HasValue) ArrivalNotice();
             if (choice.HasValue) { ResetSprintCamera(); ResetStrike(); ClearTreeMark(); HideWorkbenchPreview(); }
@@ -75,7 +76,7 @@ namespace Sector17
             else if (wasInventory && viewArms != null) viewArms.gameObject.SetActive(started && !driving && !passengerRiding);
             if (started && !choice.HasValue) RefreshHeldItem();
             if (choice == Panel.Map){labPlan=location==Location.Laboratory;Chart();}
-            Time.timeScale = choice.HasValue && started ? 0 : 1;
+            Time.timeScale = choice.HasValue && started && !LanActive ? 0 : 1;
             holding = null;
             interactionTime = 0;
             if (roomTone != null) roomTone.mute = choice.HasValue || !Indoor;
@@ -84,7 +85,7 @@ namespace Sector17
 
         void SetCursor()
         {
-            bool free = verifying || !started || Frozen;
+            bool free = verifying || !started || Frozen || lanChatOpen;
             Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = free;
         }
@@ -129,7 +130,7 @@ namespace Sector17
         void OnGUI()
         {
             if(storePhotoMode && !storePhotoShowPrompt)return;
-            RouteConsoleGuiEvent(Event.current, Application.isFocused, Time.frameCount);
+            if(!LanTyping)RouteConsoleGuiEvent(Event.current, Application.isFocused, Time.frameCount);
             Styles();
             uiScale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
             uiPadX = (Screen.width - 1280 * uiScale) * .5f;
@@ -147,6 +148,7 @@ namespace Sector17
             if (!panel.HasValue)
             {
                 Hud();
+                DrawLanChat();
                 DrawFpsBadge();
                 return;
             }
@@ -166,6 +168,7 @@ namespace Sector17
                 case Panel.Workbench: BenchScreen(); break;
                 case Panel.RangedWorkbench: DrawRangedWorkbench(); break;
                 case Panel.Settings: SettingsScreen(); break;
+                case Panel.Lan: DrawLanPanel(); break;
                 case Panel.Vitals: VitalsScreen(); break;
                 case Panel.Lost: LostScreen(); break;
                 case Panel.Security: SecurityScreen(); break;
@@ -267,7 +270,8 @@ namespace Sector17
                 settingsBack = Panel.Main;
                 Open(Panel.Settings);
             }
-            if (MenuChoice(505, "Выйти")) Application.Quit();
+            if (MenuChoice(505, "Присоединиться по LAN"))OpenLanPanel(Panel.Main);
+            if (MenuChoice(558, "Выйти")) Application.Quit();
         }
 
         bool MenuChoice(float y, string caption, bool primary = false)
@@ -297,6 +301,7 @@ namespace Sector17
 
         void BackToTitle()
         {
+            if(lan!=null)EndLan("Мир закрыт");
             ResetMetroSession();
             ResetPassenger();
             ResetDriving();
@@ -352,6 +357,7 @@ namespace Sector17
             }
             else Label(426,413,620,32,"Обычные тени  ·  DXR недоступна",small);
             DrawDisplayModeControls();
+            if(Button(121,513,270,37,"Локальная сеть")){OpenLanPanel(Panel.Settings);return;}
             DrawDiscordPresence();
             if(Button(825,567,271,48,"Дальность прорисовки"))worldDetailSettings=true;
             if (Button(120, 567, 212, 48, "Готово", true))

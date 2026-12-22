@@ -110,6 +110,7 @@ namespace Sector17
         internal bool Harvested(string key)=>collected.Contains(key);
         void Gather(Interaction resource)
         {
+            if(LanActive && RequestLanGather(resource))return;
             if(!resource.gameObject.activeInHierarchy || collected.Contains(resource.Key) || Receive(resource.Item)!=1)return;
             collected.Add(resource.Key);Sound("page",.34f);
             var item=resource.transform.parent.gameObject;

@@ -88,8 +88,8 @@ namespace Sector17
             return archived;
         }
 
-        bool WriteCurrentCheckpoint()=>activeWorldSlot>0?
-            SaveDisk.WriteSlot(activeWorldSlot,activeWorldKey,state):SaveDisk.Write(state);
+        bool WriteCurrentCheckpoint()=>!lanGuestWorld && (activeWorldSlot>0?
+            SaveDisk.WriteSlot(activeWorldSlot,activeWorldKey,state):SaveDisk.Write(state));
 
         void DrawWorldSlots()
         {

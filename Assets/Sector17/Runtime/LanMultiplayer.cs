@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+namespace Sector17
+{
+    internal sealed partial class Interior {internal string LanRoomKey=>key;}
+    internal sealed partial class SectorGame
+    {
+        LanSession lan;
+        int lanCheckVoiceCount;
+        bool lanGuestWorld,lanWasBackground,lanBackgroundSet;
+        string lanStatus="",lastEndpoint="",joinTicket="",lanSpace="0";
+        Interior lanSpaceOf;
+        float lanReuseAt;
+        readonly Dictionary<int,GameObject> lanBodies=new Dictionary<int,GameObject>();
+        readonly List<int> lanGone=new List<int>();
+        readonly HashSet<string> lanApplied=new HashSet<string>(StringComparer.Ordinal);
+        readonly Dictionary<string,Interaction> lanPickups=new Dictionary<string,Interaction>(StringComparer.Ordinal);
+        static readonly LanPeer[] NoLanPeers=Array.Empty<LanPeer>();
+        internal bool LanActive=>lan!=null&&lan.Active;
+        internal bool LanIsHost=>LanActive&&lan.Hosting;
+        internal bool LanConnecting=>lan!=null&&lan.Connecting;
+        internal int LanSelfId=>lan?.Self??0;
+        internal int LanPort=>lan?.Port??27817;
+        internal string LanStatus=>lan?.Status??lanStatus;
+        internal IReadOnlyList<LanPeer> LanRoster=>lan!=null?lan.Roster:NoLanPeers;
+        internal int LanLocalArea=>(int)location;
+        internal Vector3 LanLocalPosition=>pawn!=null?pawn.position:Vector3.zero;
+        internal string LanLocalSpace{
+            get{
+                if(!Indoor||interior==null){lanSpaceOf=null;return "0";}
+                if(lanSpaceOf!=interior){
+                    lanSpaceOf=interior;uint h=2166136261;
+                    void Mix(string s){if(s!=null)foreach(char c in s){h=(h^c)*16777619;}}
+                    foreach(var f in previous){Mix(((int)f.Location).ToString());Mix(f.Interior?.LanRoomKey);}
+                    Mix(interior.LanRoomKey);lanSpace=((int)location).ToString()+":"+h.ToString("x8",CultureInfo.InvariantCulture);
+                }return lanSpace;
+            }
+        }
+        partial void OnLanChat(int senderId,string label,string text);
+        partial void OnLanVoice(int senderId,byte[] frame);
+        partial void TickLanVoice();
+        partial void StopLanVoice();
+
+        LanSession NewLan(){
+            var s=new LanSession{Face=state?.dFace??intakeFace,Skin=state?.dSkin??intakeSkin,Hair=state?.dHair??intakeHair};
+            s.Chat=(id,label,msg)=>OnLanChat(id,label,msg);s.Voice=(id,buf)=>{if(verifying)lanCheckVoiceCount++;OnLanVoice(id,buf);};
+            s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;return s;
+        }
+        internal bool LanHost(int port=27817){
+            if(lan!=null || !started || world==null || state==null || !ValidRole(state.role)){lanStatus="Сначала откройте свой мир";return false;}
+            var d=new LanWorldData{Seed=state.seed,Map=state.mapVersion,Terrain=state.terrainVersion,Shop=state.shopVersion,
+                Bridge=state.bridgeStyleVersion,Urban=state.urbanStyleVersion,Layout=state.worldLayoutVersion,
+                Clock=clock,Shifts=state.shifts,Start=world.Base};
+            foreach(var k in collected)if(k!=null&&k.StartsWith("forage/",StringComparison.Ordinal)&&k.Length<=80)d.Taken.Add(k);
+            if(d.Taken.Count>8192){lanStatus="Этот мир превышает лимит общего журнала сбора";return false;}
+            var s=NewLan();if(!s.Host(d,state.role,port,Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-lan-host-only")>=0)){lanStatus=s.Status;s.Dispose();return false;}
+            lan=s;SetLanBackground();lanStatus=s.Status;lanApplied.Clear();RefreshLanPickups();UpdateLanPose();return true;
+        }
+        internal bool LanJoin(string address,int port=27817){
+            if(started || lan!=null){lanStatus="Войдите из главного меню";return false;}
+            string endpoint=(address??"").Trim()+":"+port;
+            if(endpoint!=lastEndpoint)joinTicket="";
+            var s=NewLan();
+            if(!s.Join((address??"").Trim(),port,endpoint==lastEndpoint?joinTicket:"")){lanStatus=s.Status;s.Dispose();return false;}
+            lastEndpoint=endpoint;lan=s;SetLanBackground();lanStatus=s.Status;lanApplied.Clear();return true;
+        }
+        internal bool LanSendText(string text)=>lan!=null&&lan.SendText(text);
+        internal bool LanSendVoice(byte[] frame)=>lan!=null&&lan.SendVoice(frame);
+        internal void LanStop(){bool leave=lanGuestWorld;EndLan("Соединение закрыто");if(leave&&started)BackToTitle();}
+        void SetLanBackground(){if(!lanBackgroundSet){lanWasBackground=Application.runInBackground;lanBackgroundSet=true;}Application.runInBackground=true;}
+        void EndLan(string why){
+            if(lanBackgroundSet){Application.runInBackground=lanWasBackground;lanBackgroundSet=false;}
+            if(lan!=null&&!lan.Hosting&&lan.Active)joinTicket=lan.Ticket;
+            lan?.Dispose();lan=null;lanGuestWorld=false;lanStatus=why;StopLanVoice();
+            foreach(var b in lanBodies.Values)if(b){b.SetActive(false);Destroy(b);}
+            lanBodies.Clear();lanPickups.Clear();lanApplied.Clear();lanSpaceOf=null;
+        }
+        void UpdateLanPose(){if(started&&lan!=null)lan.SetPose(PlayerPosition,yaw,(int)location,LanLocalSpace);}
+        void TickLanNetwork(){
+            if(lan==null)return;
+            if((lan.Hosting||lanGuestWorld)&&!started){EndLan("Мир закрыт");return;}
+            if(lan.Hosting){lan.World.Clock=clock;lan.World.Shifts=state.shifts;}
+            UpdateLanPose();lan.Tick();
+            if(!lan.Active&&!lan.Connecting){
+                var why=lan.Status;bool leave=lanGuestWorld;EndLan(why);if(leave&&started){BackToTitle();Notice(why);}return;
+            }
+            if(!lan.Active)return;
+            if(!lan.Hosting&&!lanGuestWorld){
+                var p=LanFind(lan.Self);if(p==null)return;
+                lanGuestWorld=true;joinTicket=lan.Ticket;activeWorldSlot=pendingWorldSlot=0;activeWorldKey=null;
+                if(!Begin(lan.World.Seed,p.Origin,true,true)){EndLan("Не удалось открыть гостевой мир");return;}
+                var at=lan.World.Start+new Vector3((p.Id%3-1)*1.5f,0,1.5f);
+                at.y=world.Height(at.x,at.z)+.22f;Teleport(at,0);RefreshLanPickups();Open(null);
+            }
+            if(!started)return;
+            if(!lan.Hosting){
+                clock=lan.World.Clock;state.shifts=lan.World.Shifts;
+                if(lanApplied.Count!=lan.World.Taken.Count){foreach(var k in lan.World.Taken)if(lanApplied.Add(k)){collected.Add(k);HideLanGather(k);}}
+            }
+            UpdateLanBodies();
+        }
+        LanPeer LanFind(int id){foreach(var p in LanRoster)if(p.Id==id)return p;return null;}
+        ExpeditionSave GuestWorldState(int seed,int role){
+            var n=lan.World;return new ExpeditionSave{seed=seed,role=role,mapVersion=n.Map,terrainVersion=n.Terrain,shopVersion=n.Shop,
+                bridgeStyleVersion=n.Bridge,urbanStyleVersion=n.Urban,worldLayoutVersion=n.Layout,skills=new bool[Skills.Length],
+                found=new List<string>(n.Taken)};
+        }
+        void UpdateLanBodies(){
+            var peers=LanRoster;var mine=LanLocalSpace;
+            foreach(var p in peers){
+                if(p.Id==LanSelfId)continue;
+                bool visible=p.Area==LanLocalArea && p.Space==mine && (p.Position-PlayerPosition).sqrMagnitude<550*550;
+                if(!lanBodies.TryGetValue(p.Id,out var b)||!b){
+                    if(!visible)continue;
+                    b=DClassArt.Build(art,transform,p.Face,p.Skin,p.Hair);b.name="LAN · "+p.Label+" · SCP-"+RoleName(p.Origin);
+                    b.transform.SetPositionAndRotation(p.Position,Quaternion.Euler(0,p.Yaw,0));lanBodies[p.Id]=b;
+                }
+                if(b.activeSelf!=visible)b.SetActive(visible);if(!visible)continue;
+                var t=b.transform;float f=1-Mathf.Exp(-16*Mathf.Min(.15f,Time.unscaledDeltaTime));
+                t.position=(t.position-p.Position).sqrMagnitude>16*16?p.Position:Vector3.Lerp(t.position,p.Position,f);
+                t.rotation=Quaternion.Slerp(t.rotation,Quaternion.Euler(0,p.Yaw,0),f);
+            }
+            lanGone.Clear();foreach(var kv in lanBodies)if(LanFind(kv.Key)==null)lanGone.Add(kv.Key);
+            foreach(var id in lanGone){var b=lanBodies[id];if(b){b.SetActive(false);Destroy(b);}lanBodies.Remove(id);}
+        }
+        void RefreshLanPickups(){
+            lanPickups.Clear();if(!generated)return;
+            foreach(var a in generated.GetComponentsInChildren<Interaction>())TrackLanGather(a);
+        }
+        void TrackLanGather(Interaction a){
+            if(lan==null||a==null||a.Kind!=ActionKind.Gather||string.IsNullOrEmpty(a.Key)||!a.Key.StartsWith("forage/",StringComparison.Ordinal))return;
+            if(lanPickups.Count>=1200){var gone=new List<string>();foreach(var kv in lanPickups)if(!kv.Value)gone.Add(kv.Key);foreach(var k in gone)lanPickups.Remove(k);}
+            lanPickups[a.Key]=a;
+        }
+        bool RequestLanGather(Interaction a){
+            if(!LanActive || a.Key==null || !a.Key.StartsWith("forage/",StringComparison.Ordinal))return false;
+            if(!CanReceiveAll(a.Item,1)){Notice("В рюкзаке нет места");return true;}
+            if(!collected.Contains(a.Key)&&Time.unscaledTime>=lanReuseAt){lanReuseAt=Time.unscaledTime+.15f;UpdateLanPose();lan.Claim(a.Key);}
+            return true;
+        }
+        int ValidateLanGather(LanPeer peer,string key){
+            if(world==null||!started||collected.Contains(key)||peer.Area!=0||peer.Space!="0")return -1;
+            if(lanPickups.TryGetValue(key,out var real)&&real && real.gameObject.activeInHierarchy){
+                return (real.transform.position-peer.Position).sqrMagnitude<=6*6?Supplies.Slot(real.Item):-1;
+            }
+            // Outside the host's streaming bubble, replay the authoritative coordinate/seed rolls.
+            // A request carries only a stable key, never an item type, amount or claimed pickup position.
+            var v=key.Split('/');if(v.Length!=5||v[0]!="forage"||!int.TryParse(v[1],out int x)||!int.TryParse(v[2],out int z)||
+                !int.TryParse(v[4],out int n)||n<0||n>5||Math.Abs((long)x)>20000||Math.Abs((long)z)>20000)return -1;
+            if(key!="forage/"+WorldLayout.Key(x,z)+"/"+v[3]+"/"+n)return -1;
+            float dx=0,dz=0;int item;
+            if(v[3]=="start"&&x==0&&z==0&&n<4){
+                float[] xs={23.2f,24.76f,23.15f,25.22f},zs={13.55f,13.86f,15.46f,15.64f};
+                dx=xs[n];dz=zs[n];item=n==0||n==3?Supplies.Stone:Supplies.Stick;
+            }else if(v[3]=="wild"){
+                var r=new System.Random((int)WorldLayout.Hash(state.seed,x,z,2441));for(int i=0;i<=n;i++){dx=2+(float)r.NextDouble()*44;dz=2+(float)r.NextDouble()*44;r.Next(360);}
+                item=(n%2)==0?Supplies.Stone:Supplies.Stick;
+            }else return -1;
+            var pos=new Vector3(x*48f+dx,0,z*48f+dz);if((new Vector2(pos.x-peer.Position.x,pos.z-peer.Position.z)).sqrMagnitude>5*5)return -1;
+            if(v[3]=="wild"&&world.Sketch!=null&&(world.Sketch.Water(FlatPoint(pos))>-.3f||world.Sketch.Road(FlatPoint(pos))>-.3f||world.SketchOccupied(FlatPoint(pos))))return -1;
+            pos.y=world.Height(pos.x,pos.z);return (pos-peer.Position).sqrMagnitude<6*6?item:-1;
+        }
+        void HideLanGather(string key){if(lanPickups.TryGetValue(key,out var a)&&a){var parent=a.transform.parent.gameObject;parent.SetActive(false);Destroy(parent);}lanPickups.Remove(key);}
+        void ApplyLanGather(int winner,string key,int item){
+            collected.Add(key);lanApplied.Add(key);HideLanGather(key);
+            if(winner==LanSelfId){Receive(Supplies.Id[item],1);Sound("page",.34f);target=holding=null;}
+        }
+    }
+}

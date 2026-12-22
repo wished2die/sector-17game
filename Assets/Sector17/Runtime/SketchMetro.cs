@@ -252,16 +252,16 @@ namespace Sector17
             if(t>1-edge){float f=1-t;return 1-f*f/(2*edge*(1-edge));}
             return (t-.5f*edge)/(1-edge);
         }
-        internal void StepMetroRide(float dt)
+        internal void StepMetroRide(float dt,bool allowInput=true)
         {
             if(!metroRiding || metroCoach==null || world==null)return;
-            if(!verifying){
+            if(allowInput&&!verifying){
                 metroLook=Mathf.Clamp(metroLook+Input.GetAxisRaw("Mouse X")*sensitivity,-110,110);
                 pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sensitivity,-45,42);
             }
             if(metroStopped){
                 SeatInMetro(0);
-                if(!verifying && Input.GetKeyDown(KeyCode.E))LeaveMetroCoach();
+                if(allowInput&&!verifying && Input.GetKeyDown(KeyCode.E))LeaveMetroCoach();
                 else if(!verifying && Time.time>=metroLabelAt){Notice("[E] Выйти на платформу: "+MetroTitle(metroDestination));metroLabelAt=Time.time+4;}
                 return;
             }

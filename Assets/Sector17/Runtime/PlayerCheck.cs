@@ -20,6 +20,13 @@ namespace Sector17
             Application.logMessageReceived += CountCheckErrors;
             yield return null;
             yield return null;
+            var args=Environment.GetCommandLineArgs();bool lanHostTest=Array.IndexOf(args,"-sector17-lan-host-only")>=0;
+            if(lanHostTest||Array.IndexOf(args,"-sector17-lan-guest-only")>=0||Array.IndexOf(args,"-sector17-lan-only")>=0){
+                if(Array.IndexOf(args,"-sector17-lan-only")>=0)yield return VerifyLanTransport();else yield return VerifyLanTwoPlayers(lanHostTest);
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 LAN check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-presence-live-only")>=0)
             {
                 float until=Time.realtimeSinceStartup+9;
