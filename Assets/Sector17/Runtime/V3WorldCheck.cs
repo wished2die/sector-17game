@@ -226,7 +226,7 @@ namespace Sector17
             if(hit.collider.name!="Настил моста" || Mathf.Abs(hit.point.y-crossing.span.DeckHeight)>.25f)return false;
             string owner=crossing.rail?"Железнодорожный мост":"Мост";
             for(var p=hit.collider.transform.parent;p!=null;p=p.parent)
-                if(p.name==owner)return true;
+                if(p.name==StructureNames.Prefix+owner)return true;
             return false;
         }
 
@@ -373,7 +373,7 @@ namespace Sector17
         {
             int count=0;
             foreach(var node in generated.GetComponentsInChildren<Transform>())
-                if(node.name.StartsWith("Дом V3 · ",StringComparison.Ordinal) && node.GetComponentInChildren<MeshRenderer>()!=null &&
+                if(StructureNames.IsUrbanLot(node.name) && node.GetComponentInChildren<MeshRenderer>()!=null &&
                    Array.Exists(node.GetComponentsInChildren<Collider>(),c=>c.enabled&&!c.isTrigger))count++;
             return count;
         }
@@ -382,7 +382,7 @@ namespace Sector17
             Array.Find(home.GetComponentsInChildren<Transform>(),n=>n.name==label);
 
         Transform FindV3AccessibleHouse()=>Array.Find(generated.GetComponentsInChildren<Transform>(),n=>
-            n.name.StartsWith("Дом V3 · ",StringComparison.Ordinal)&&MarkerV3(n,"Открытый вход")!=null&&MarkerV3(n,"Доступный пол")!=null);
+            StructureNames.IsUrbanLot(n.name)&&MarkerV3(n,"Открытый вход")!=null&&MarkerV3(n,"Доступный пол")!=null);
 
         static UrbanStreet ChooseV3Avenue(SketchUrbanPlan plan)
         {

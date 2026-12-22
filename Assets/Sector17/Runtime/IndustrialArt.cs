@@ -97,7 +97,7 @@ namespace Sector17
 
         internal static Transform Group(Transform parent, string name, Vector3 position)
         {
-            var result = new GameObject(name).transform;
+            var result = new GameObject(StructureNames.ForGroup(name)).transform;
             result.SetParent(parent, false);
             result.localPosition = position;
             return result;

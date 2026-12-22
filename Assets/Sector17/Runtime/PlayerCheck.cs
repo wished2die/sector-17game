@@ -20,6 +20,13 @@ namespace Sector17
             Application.logMessageReceived += CountCheckErrors;
             yield return null;
             yield return null;
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-island-only")>=0)
+            {
+                yield return VerifySeedIslands();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 island check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             // Bounded optional smoke for development; the full player check exercises the same fixture.
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-fauna-only")>=0)
             {

@@ -12,6 +12,10 @@ namespace Sector17
         {
             const int aSeed=917331, bSeed=917332;
             Check(world==null || world.Sketch==null,"legacy diagnostic expeditions keep original layout");
+            Check(StructureNames.ForGroup("Laboratory")=="rt_Laboratory" && StructureNames.ForGroup("rt_Laboratory")=="rt_Laboratory" &&
+                  StructureNames.ForGroup("Дом V3 · School · 33")=="rt_Дом V3 · School · 33" &&
+                  StructureNames.ForGroup("Настил моста")=="Настил моста" && StructureNames.ForGroup("Дом V3 · Rubble · 33")=="Дом V3 · Rubble · 33",
+                  "RT names distinguish major structure roots from their collision children and debris");
             CheckRegionalSeeds();
             verifySketchWorld=true;
             Begin(aSeed, AntiMemory, newWorld:true, respawn:true);
@@ -66,7 +70,7 @@ namespace Sector17
                 var anchor=SketchSites.Points[index];
                 var city=world.SiteCenter(anchor.Cell.x,anchor.Cell.y);
                 world.LoadAround(city,true); Physics.SyncTransforms();
-                var district=Array.Find(generated.GetComponentsInChildren<Transform>(),n=>n.name=="Район · "+anchor.Name &&
+                var district=Array.Find(generated.GetComponentsInChildren<Transform>(),n=>n.name==StructureNames.Prefix+"Район · "+anchor.Name &&
                     n.GetComponentInChildren<MeshRenderer>()!=null && n.GetComponentInChildren<Collider>()!=null);
                 Check(district!=null,"real streamed settlement: "+anchor.Name);
                 if(index==3)

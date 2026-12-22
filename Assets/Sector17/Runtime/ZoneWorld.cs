@@ -54,7 +54,7 @@ namespace Sector17
             HasHiddenShops=TerrainVersion>=2 && shopVersion>=1;
             BridgeStyleVersion=TerrainVersion>=3?Mathf.Clamp(bridgeStyleVersion,0,1):0;
             UrbanStyleVersion=TerrainVersion>=3?Mathf.Clamp(urbanStyleVersion,0,2):0;
-            WorldLayoutVersion=TerrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,1):0;
+            WorldLayoutVersion=TerrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,2):0;
             if(sketch)Sketch=new SketchRegion(seed,TerrainVersion,BridgeStyleVersion,WorldLayoutVersion);
             root = IndustrialArt.Group(parent, "Зона отчуждения", Vector3.zero);
             offsetX = WorldLayout.Hash(seed, 0, 0, 20) % 30000 * .01f;
