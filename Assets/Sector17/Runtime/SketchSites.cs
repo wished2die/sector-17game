@@ -130,6 +130,7 @@ namespace Sector17
         }
         internal static bool IsCity(SketchPlace k)=>k==SketchPlace.City1||k==SketchPlace.City2||k==SketchPlace.City3;
         internal static bool Has(int x,int z)=>parcels.ContainsKey(new Vector2Int(x,z));
+        internal static IEnumerable<KeyValuePair<Vector2Int,int>> RtParcels=>parcels;
         internal static int Parcel(Vector2Int c)=>parcels.TryGetValue(c,out int i)?i:-1;
         internal static SiteKind Site(int x,int z)=>centers.TryGetValue(new Vector2Int(x,z),out int i)?Points[i].Kind:SiteKind.None;
         internal static Vector2Int CellFor(SiteKind role) {foreach(var p in Points)if(p.Kind==role)return p.Cell;return Vector2Int.zero;}
@@ -188,6 +189,7 @@ namespace Sector17
                 }
             }
         }
+        internal IEnumerable<KeyValuePair<Vector2Int,int>> RtParcels=>Procedural?parcels:SketchSites.RtParcels;
         internal int Parcel(Vector2Int c)=>!Procedural?SketchSites.Parcel(c):parcels.TryGetValue(c,out int i)?i:-1;
         internal bool Has(int x,int z)=>Parcel(new Vector2Int(x,z))>=0;
         internal SiteKind Site(int x,int z)=>!Procedural?SketchSites.Site(x,z):

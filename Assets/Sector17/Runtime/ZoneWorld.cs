@@ -57,6 +57,7 @@ namespace Sector17
             WorldLayoutVersion=TerrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,3):0;
             if(sketch)Sketch=new SketchRegion(seed,TerrainVersion,BridgeStyleVersion,WorldLayoutVersion);
             root = IndustrialArt.Group(parent, "Зона отчуждения", Vector3.zero);
+            root.gameObject.AddComponent<RtTrackingRoot>().World=this;
             offsetX = WorldLayout.Hash(seed, 0, 0, 20) % 30000 * .01f;
             offsetZ = WorldLayout.Hash(seed, 0, 0, 21) % 30000 * .01f;
             if(TerrainVersion>=2){PlanResearchSites();InitDetailedPads();}

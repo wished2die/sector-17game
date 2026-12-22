@@ -10,7 +10,7 @@ namespace Sector17
         const string ConsoleFieldName="mobCommand";
         const int ConsoleFieldLimit=64;
         static readonly string[] ConsoleVerbs={
-            "summon","despawn","players","tp","creative","noclip","flyspeed","help","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
+            "summon","despawn","players","tp","rt","creative","noclip","flyspeed","help","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
             "саммон","призвать","убрать","креатив","ноуклип","погода","спавн","мобы","арсенал","помощь","справка"
         };
         static readonly string[] ConsoleToggles={"on","off","status"};
@@ -20,6 +20,7 @@ namespace Sector17
         static readonly string[] WeatherEnglish={"sun","cloudy","auto"},WeatherRussian={"ясно","пасмурно","авто"};
 
         readonly List<string> consoleCompletion=new List<string>();
+        readonly HashSet<string> completionWords=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         IReadOnlyList<string> ConsoleCompletionChoices=>consoleCompletion;
         string completionOriginal,completionApplied;
         int completionStart,completionEnd,completionCaret,completionIndex=-1,completionTabFrame=-2;
@@ -30,7 +31,7 @@ namespace Sector17
         void ResetConsoleCompletion()
         {
             consoleTabCaret=-1;
-            consoleCompletion.Clear();completionEarlier.Clear();
+            consoleCompletion.Clear();completionWords.Clear();completionEarlier.Clear();
             completionOriginal=completionApplied=null;completionIndex=-1;completionNoMatch=false;
         }
 
@@ -92,9 +93,7 @@ namespace Sector17
                     line.Length-(last-first)+word.Length>ConsoleFieldLimit ||
                     !word.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)||
                     !word.EndsWith(suffix,StringComparison.OrdinalIgnoreCase))return;
-                foreach(string existing in consoleCompletion)
-                    if(string.Equals(existing,word,StringComparison.OrdinalIgnoreCase))return;
-                consoleCompletion.Add(word);
+                if(completionWords.Add(word))consoleCompletion.Add(word);
             }
             void OfferAll(string[] words){foreach(string word in words)Offer(word);}
             void Bilingual(string[] latin,string[] cyrillic,bool defaultRussian)
@@ -114,7 +113,10 @@ namespace Sector17
                     else if(ConsoleSpawnWord(verb))Bilingual(SummonEnglish,SummonRussian,ru);
                     else if(verb=="despawn"||verb=="убрать")Bilingual(DespawnEnglish,DespawnRussian,ru);
                     else if(ConsoleToggleWord(verb))OfferAll(ConsoleToggles);
-                    else if(verb=="tp"||verb=="тп"){foreach(var p in LanRoster)if(p.Id!=LanSelfId)Offer("#"+p.Id);}
+                    else if(verb=="tp"||verb=="тп"){
+                        foreach(var p in LanRoster)if(p.Id!=LanSelfId)Offer("#"+p.Id);
+                        foreach(var d in GetRtDestinations())Offer(d.Id);
+                    }else if(verb=="rt"){foreach(var d in GetRtDestinations())Offer(d.Id);}
                     else if(verb=="flyspeed")OfferAll(new[]{"15","40","70","100"});
                     else if(ConsoleWeatherWord(verb))Bilingual(WeatherEnglish,WeatherRussian,ru);
                     else if(verb=="give")OfferAll(Supplies.Id);
@@ -126,6 +128,8 @@ namespace Sector17
                         foreach(var p in Profiles)Offer(withScp?"scp-"+p.code:p.code);
                         foreach(var code in ExtraCodes)Offer(withScp?"scp-"+code:code);
                     }
+                } else if(slot==2&&(verb=="tp"||verb=="тп")&&completionEarlier[1]=="rt"){
+                    foreach(var d in GetRtDestinations())Offer(prefix.StartsWith("rt_",StringComparison.OrdinalIgnoreCase)?d.Id:d.Id.Substring(3));
                 } else if(slot==2&&(ConsoleSummonWord(verb)||ConsoleSpawnWord(verb))&&CarCommandTarget(completionEarlier[1])){
                     Bilingual(VehicleEnglish,VehicleRussian,ru);
                 }

@@ -97,9 +97,15 @@ namespace Sector17
 
         internal static Transform Group(Transform parent, string name, Vector3 position)
         {
-            var result = new GameObject(StructureNames.ForGroup(name)).transform;
+            var groupName=StructureNames.ForGroup(name);
+            var result = new GameObject(groupName).transform;
             result.SetParent(parent, false);
             result.localPosition = position;
+            if(groupName!=null && groupName.StartsWith(StructureNames.Prefix,System.StringComparison.Ordinal)){
+                result.gameObject.AddComponent<RtSpawnMarker>();
+                var tracker=parent?parent.GetComponentInParent<RtTrackingRoot>(true):null;
+                if(tracker!=null)tracker.World?.SawRt(result);
+            }
             return result;
         }
 
