@@ -18,9 +18,22 @@ namespace Sector17
         Vector3 paceAxis;
         static readonly RaycastHit[] shyOccluders=new RaycastHit[40];
 
+        // Sense only level geometry, not players, other NPCs, or triggers. A ceiling changes
+        // posture and the solid capsule, never the size of the actual body underneath.
+        void Sample096Ceiling(){
+            const float probe=.25f;
+            float clear=Shy096Rig.StandingHeight;
+            var origin=Position+Vector3.up*(probe+.09f);
+            if(Physics.SphereCast(origin,probe,Vector3.up,out var ceiling,clear+.22f,1<<8,QueryTriggerInteraction.Ignore))
+                clear=Mathf.Clamp(ceiling.point.y-Position.y-.055f,2*Shy096Rig.BodyRadius+.02f,Shy096Rig.StandingHeight);
+            rig096.Headroom=clear;
+            if(Mathf.Abs(body.height-clear)>.018f){
+                body.center=Vector3.up*(clear*.5f);body.height=clear;
+            }
+        }
         void BuildShy096(){
             rig096=Shy096Rig.Create(shell);shyVoice=Scp096Voice.Attach(gameObject);
-            shyVoice.Follow(rig096.Jaw);
+            shyVoice.Follow(rig096.Jaw); Sample096Ceiling();
             rig096.Pose(Shy096Rig.Motion.Idle,0,0);
         }
         // Physical presentation only: no reader, drawing, icon, minimap or off-screen feed calls this.
@@ -33,7 +46,7 @@ namespace Sector17
             if(towards.sqrMagnitude<.0004f||Vector3.Dot(face.forward,towards.normalized)<.22f)return false;
             Vector3 view=source.WorldToViewportPoint(at);
             if(view.z<source.nearClipPlane||view.z>source.farClipPlane||view.x<0||view.x>1||view.y<0||view.y>1)return false;
-            return Visible096Ray(source,origin,at)||Visible096Ray(source,origin,at+face.right*.035f)||Visible096Ray(source,origin,at-face.right*.035f);
+            return Visible096Ray(source,origin,at)||Visible096Ray(source,origin,face.TransformPoint(Vector3.right*.035f))||Visible096Ray(source,origin,face.TransformPoint(Vector3.left*.035f));
         }
         bool Visible096Ray(Camera source,Vector3 from,Vector3 at){
             var v=at-from;float dist=v.magnitude;if(dist<=.018f)return true;
@@ -71,7 +84,7 @@ namespace Sector17
         }
         void TickShy096(SectorGame simulation,Interior room,float dt){
             if(!simulation||!rig096||!(dt>=0)||float.IsInfinity(dt))return;
-            dt=Mathf.Min(dt,.25f);Restore096Rest(simulation,room);shyClock+=dt;
+            dt=Mathf.Min(dt,.25f);Sample096Ceiling();Restore096Rest(simulation,room);shyClock+=dt;
             if(ShyPhase==Shy096Phase.Calm){
                 if(simulation.ShyViewInWorld&&FaceVisible(simulation)&&ObserveShyViewer(simulation))return;
                 if(!paceSet){paceAxis=transform.right;paceAxis.y=0;paceAxis.Normalize();paceSet=true;}
@@ -84,7 +97,7 @@ namespace Sector17
                     if(body.enabled)body.Move((h.normalized*(.50f*alignment)+Vector3.down*.45f)*dt);
                 }
                 var moved=Position-before;moved.y=0;float speed=dt>0?Mathf.Min(.55f,moved.magnitude/dt):0;
-                shyStride=Mathf.Repeat(shyStride+moved.magnitude/Shy096Rig.WalkStride,1);
+                shyStride=Mathf.Repeat(shyStride+moved.magnitude/Shy096Rig.WorldStride,1);
                 shyPaceBlend=Mathf.MoveTowards(shyPaceBlend,Mathf.Clamp01(speed/.5f),dt*4.5f);
                 rig096.Pose(Shy096Rig.Motion.Pace,shyClock,shyPaceBlend,shyStride);
                 shyVoice.SetState(Scp096VoiceState.Idle,speed);return;
@@ -115,10 +128,10 @@ namespace Sector17
             // 096 alone ignores movement collision in the chase. Never open/destroy shared doors or move a bystander.
             transform.position=Vector3.MoveTowards(Position,target,speed096*dt);
             float range=Vector3.Distance(target,Position);
-            if(range<5.4f)rig096.Pose(Shy096Rig.Motion.Lunge,shyClock,Mathf.InverseLerp(5.4f,1.3f,range));
+            if(range<5.4f*Shy096Rig.WorldScale)rig096.Pose(Shy096Rig.Motion.Lunge,shyClock,Mathf.InverseLerp(5.4f*Shy096Rig.WorldScale,1.3f*Shy096Rig.WorldScale,range));
             else rig096.Pose(Shy096Rig.Motion.Pursuit,shyClock,Mathf.Clamp01(speed096/20));
             shyVoice.SetState(Scp096VoiceState.Chase,speed096);
-            if((target-Position).sqrMagnitude<=1.05f*1.05f){
+            if((target-Position).sqrMagnitude<=Shy096Rig.CatchReach*Shy096Rig.CatchReach){
                 var caught=ShyTarget;Set096Rest();caught.End096Encounter(this,room);
             }
         }

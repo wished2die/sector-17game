@@ -43,7 +43,7 @@ namespace Sector17
             entity.Code = code;
             entity.Profile = profile;
             entity.Home = node.position;
-            entity.height = code == "096" ? 2.38f : code == "173" ? 1.74f : code == "243" ? .69f : 2.05f;
+            entity.height = code == "096" ? Shy096Rig.StandingHeight : code == "173" ? 1.74f : code == "243" ? .69f : 2.05f;
             entity.HitPoints = code == "173" || code == "096" ? 175 : 65;
             if (profile != null && code!="096")
             {
@@ -53,7 +53,7 @@ namespace Sector17
             entity.maxHealth = entity.HitPoints;
             entity.body = node.gameObject.AddComponent<CharacterController>();
             entity.body.height = entity.height;
-            entity.body.radius = Mathf.Min(entity.height * .44f, profile == null || code=="096" ? .31f : Mathf.Clamp(profile.width * .45f, .14f, .48f));
+            entity.body.radius = code=="096" ? Shy096Rig.BodyRadius : Mathf.Min(entity.height * .44f, profile == null ? .31f : Mathf.Clamp(profile.width * .45f, .14f, .48f));
             entity.body.center = Vector3.up * (entity.height * .5f);
             entity.body.skinWidth=Mathf.Min(.035f,entity.body.radius*.12f);
             entity.body.slopeLimit = 51;

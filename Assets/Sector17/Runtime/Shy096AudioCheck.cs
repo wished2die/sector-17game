@@ -79,6 +79,9 @@ namespace Sector17
                         mark+value+" plays its approved resource through the actual moving audio cursor without restarting");
                 }
                 yield return Phase(Scp096VoiceState.Idle,0);
+                var rig=actor.GetComponentInChildren<Shy096Rig>();
+                Check(rig && Vector3.Distance(mouth.transform.position,rig.Jaw.position)<.035f &&
+                    Mathf.Abs(feet.transform.localPosition.y-.34f)<.005f,mark+"world-space voice follows the doubled jaw, footfalls stay at the doubled ankles");
                 yield return Phase(Scp096VoiceState.Distress,0);
                 yield return Phase(Scp096VoiceState.Chase,10);
                 Check(radii[0]>mouth.minDistance && radii[2]>radii[0] && radii[1]>=radii[0] && mouth.maxDistance>=radii[1],

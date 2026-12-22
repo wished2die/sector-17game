@@ -708,8 +708,9 @@ namespace Sector17
 
         void CheckObservation()
         {
-            Vector3 p=PlayerPosition+Vector3.forward*3.1f;
-            p.y=interior.Structure.position.y;
+            var originalEye=eye.transform.position; eye.transform.position+=Vector3.up*32;
+            Vector3 p=PlayerPosition+Vector3.up*32+Vector3.forward*4.4f;
+
             var mannequin=Creature.Create(art,generated,p,"096",Array.Find(Profiles,s=>s.code=="096"));
             Physics.SyncTransforms();
             var previousView=eye.transform.rotation;
@@ -722,7 +723,7 @@ namespace Sector17
             Blink();
             Check(!CanSee(mannequin.Eyes,.8f),"blink interrupts vision");
             blinkClock=0;
-            var wall=art.Box(generated,"Проверка обзора",p+new Vector3(0,1.3f,-1.7f),new Vector3(1,2.6f,.2f),art.Concrete,true);
+            var wall=art.Box(generated,"Проверка обзора",Vector3.Lerp(EyePosition,mannequin.Face,.58f),new Vector3(1.3f,2.25f,.2f),art.Concrete,true);
             Physics.SyncTransforms();
             Check(!CanSee(mannequin.Eyes,.8f) && !mannequin.FaceVisible(this),"wall blocks vision");
             Check(!mannequin.Watching(this),"wall blocks enemy gaze");
@@ -730,7 +731,7 @@ namespace Sector17
             mannequin.gameObject.SetActive(false);
             Destroy(wall);
             Destroy(mannequin.gameObject);
-            eye.transform.rotation=previousView;
+            eye.transform.SetPositionAndRotation(originalEye,previousView);
             CheckRoles();
         }
 

@@ -32,6 +32,7 @@ namespace Sector17
                 try{VerifyShy096Portraits();}catch(Exception e){ShyAssert(false,"portrait exception: "+e);}
                 yield return VerifyShy096LiveSkin();
                 yield return VerifyShyRecordedVoice();
+                yield return VerifyShyScaleInPhysics(stage);
                 try{VerifyShyActor(stage,joined?host:null,guest.Self);}catch(Exception e){ShyAssert(false,"controller exception: "+e);}
                 try{VerifyShyCctv();}catch(Exception e){ShyAssert(false,"CCTV exception: "+e);}
             }finally{
@@ -51,15 +52,15 @@ namespace Sector17
             rig.Pose(Shy096Rig.Motion.Pace,0,1,.04f);
             Vector3 footStart=foot.position;
             rig.Pose(Shy096Rig.Motion.Pace,.41f,1,.29f);
-            var slide=(foot.position-footStart)+rig.transform.forward*(.25f*Shy096Rig.WalkStride);
+            var slide=(foot.position-footStart)+rig.transform.forward*(.25f*Shy096Rig.WorldStride);
             rig.Pose(Shy096Rig.Motion.Pace,1.3f,1,.80f);
-            ShyAssert(slide.magnitude<.025f&&foot.position.y>footStart.y+.04f,"a planted foot counteracts travel before clearing the floor on the recovery step");
+            ShyAssert(slide.magnitude<.05f&&foot.position.y>footStart.y+.08f,"a planted foot counteracts travel before clearing the floor on the recovery step");
             rig.Pose(Shy096Rig.Motion.Idle,2.15f);
             var blink=lid.localScale.y;var jaw=rig.Jaw.localPosition;
             rig.Pose(Shy096Rig.Motion.Startle,.59f,1);
             float contact=Mathf.Max(Vector3.Distance(rig.LeftHand.position,rig.Face.position),Vector3.Distance(rig.RightHand.position,rig.Face.position));
             rig.Pose(Shy096Rig.Motion.Wail,2,1);
-            ShyAssert(blink<.22f&&contact<.20f&&jaw.y-rig.Jaw.localPosition.y>.11f,
+            ShyAssert(blink<.22f&&contact<.40f&&jaw.y-rig.Jaw.localPosition.y>.11f,
                 "lids close, both hands shield the face and the jaw drops on a cry");
             rig.Pose(Shy096Rig.Motion.Launch,3,.94f);
             var closed=finger.localRotation;
@@ -68,7 +69,67 @@ namespace Sector17
             ShyAssert(Quaternion.Angle(closed,finger.localRotation)>5&&reach.z>1,"fingers release and the arms reach ahead on the final lunge");
             rig.Pose(Shy096Rig.Motion.Sink,1.46f,1);var down=rig.Eyes.position;
             rig.Pose(Shy096Rig.Motion.Stand,2.1f,1);
-            ShyAssert(rig.Eyes.position.y>down.y+.78f,"the full recovery spans seated and standing heights");
+            ShyAssert(rig.Eyes.position.y>down.y+1.56f,"the full recovery spans seated and standing heights");
+        }
+
+        IEnumerator VerifyShyScaleInPhysics(Vector3 stage){
+            // A new native CharacterController is not guaranteed to publish its query shape in
+            // the creation frame. Use the same physical entry as the existing live ranged test:
+            // place, move onto a real deck, wait for a fixed player-loop step, then query.
+            GameObject deck=null;Creature who=null;
+            try{
+                var at=stage+Vector3.right*12f;
+                deck=art.Box(generated,"096 physical range floor",at+Vector3.down*.15f,new Vector3(7,.30f,8),art.Concrete,true);
+                who=Creature.Create(art,generated,at+Vector3.up*.21f,"096",Array.Find(Profiles,p=>p.code=="096"));
+                Physics.SyncTransforms();var cc=who.GetComponent<CharacterController>();cc.Move(Vector3.down*.32f);Physics.SyncTransforms();
+                yield return new WaitForFixedUpdate();yield return null;Physics.SyncTransforms();
+                CheckShyScale(who,who.GetComponentInChildren<Shy096Rig>(),Encounter);
+            }finally{
+                if(who){who.gameObject.SetActive(false);Destroy(who.gameObject);}
+                if(deck){deck.SetActive(false);Destroy(deck);}
+            }
+        }
+
+        void CheckShyScale(Creature who,Shy096Rig rig,Interior room){
+            var capsule=who.GetComponent<CharacterController>();var mesh=new Mesh();GameObject roof=null;
+            var savedEye=eye.transform.rotation;
+            eye.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(EyePosition-who.Position,Vector3.up).normalized);
+            Physics.SyncTransforms();
+            try{
+                rig.Pose(Shy096Rig.Motion.Idle,0,0);
+                var sk=rig.GetComponent<SkinnedMeshRenderer>();sk.BakeMesh(mesh,true);mesh.RecalculateBounds();
+                var points=mesh.vertices;
+                Vector3 Aligned(Vector3 v)=>Quaternion.Inverse(sk.transform.rotation)*(sk.transform.TransformPoint(v)-who.Position);
+                var bounds=new Bounds(Aligned(points[0]),Vector3.zero);
+                foreach(var p in points)bounds.Encapsulate(Aligned(p));
+                var src=mesh.bounds.size;var dst=bounds.size;
+                Debug.Log($"096 size / baked (compensated) = {src:F3}, world = {dst:F3}, sole = {bounds.min.y:F3}, scale = {sk.transform.lossyScale:F3}");
+                ShyAssert(Mathf.Abs(dst.x-2*src.x)<.035f&&Mathf.Abs(dst.z-2*src.z)<.035f&&
+                    Mathf.Abs(dst.y-2*src.y)<.045f&&dst.y>4.42f&&dst.y<4.88f&&
+                    Mathf.Abs(bounds.min.y)<.19f,"actual baked skin is doubled on all three axes and stands on its feet");
+                var from=who.Position+Vector3.up*4.13f+Vector3.back*2.35f;
+                bool bodyHit=RangedRay(from,Vector3.forward,3.35f,out var hit) && hit.collider==capsule;
+                // PhysX broadphase AABB can include its skin/contact margin: assert the *geometry* and also
+                // measure the published bounds and an actual in-game high shot at 4.13 m. A central
+                // axial ray is informational: the native CCT query proxy can be smaller than its moving capsule.
+                bool topHit=RangedRay(who.Position+Vector3.up*5.32f+Vector3.right*.08f,Vector3.down,3.8f,out var crownHit) && crownHit.collider==capsule;
+                float top=topHit?crownHit.point.y-who.Position.y:-1;
+                bool shapeHit=capsule.Raycast(new Ray(capsule.bounds.center+Vector3.back*2.35f,Vector3.forward),out _,3.35f);
+                Debug.Log($"096 native / center from feet = {capsule.bounds.center-who.Position:F3}, enabled = {capsule.enabled}, active = {who.gameObject.activeInHierarchy}, detectCollisions = {capsule.detectCollisions}, layer = {who.gameObject.layer}, collider ray = {shapeHit}, start = {from:F3}, world = {who.Position:F3}");
+                Debug.Log($"096 size / capsule = {capsule.height:F3}x{capsule.radius:F3}, bounds = {capsule.bounds.size:F3}, center = {capsule.center:F3}, contact = {capsule.skinWidth:F3}, headroom = {rig.Headroom:F3}, high hit = {bodyHit}, nearest = {hit.collider?.name}, physical top = {top:F3}");
+                bool outsideHit=RangedRay(from+Vector3.right*.90f,Vector3.forward,3.35f,out var outside) && outside.collider==capsule;
+                ShyAssert(Mathf.Abs(capsule.height-4.76f)<.012f && Mathf.Abs(capsule.radius-.62f)<.012f &&
+                    Mathf.Abs(capsule.center.y-2.38f)<.012f && Mathf.Abs(capsule.bounds.size.y-4.76f)<.025f && Mathf.Abs(capsule.bounds.size.x-1.24f)<.025f && bodyHit && !outsideHit,
+                    "4.76 m standing collision capsule accepts a real ray hit above the old head");
+                roof=art.Box(generated,"096 low gallery",who.Position+Vector3.up*3.14f,new Vector3(3.2f,.18f,3.2f),art.Concrete,true);
+                Physics.SyncTransforms();who.Tick(this,room,false,0);Physics.SyncTransforms();
+                sk.BakeMesh(mesh,true);float maxY=float.NegativeInfinity;
+                foreach(var p in mesh.vertices)maxY=Mathf.Max(maxY,sk.transform.TransformPoint(p).y-who.Position.y);
+                Debug.Log($"096 size / gallery = {rig.Headroom:F3}, capsule = {capsule.height:F3}x{capsule.radius:F3}, eyes = {rig.Eyes.position.y-who.Position.y:F3}, mesh top = {maxY:F3}, phase = {who.ShyPhase}, rig scale = {rig.transform.lossyScale:F3}");
+                ShyAssert(rig.Eyes.position.y-who.Position.y<3f && maxY<3.08f && capsule.height<3.05f &&
+                    Mathf.Abs(capsule.radius-.62f)<.012f && rig.transform.lossyScale.x>1.99f,
+                    "in a real 3.05 m gallery the same full-size body bends below the roof with its collision capsule and face");
+            }finally{if(roof){roof.SetActive(false);Destroy(roof);}Destroy(mesh);Physics.SyncTransforms();who.Tick(this,room,false,0);Physics.SyncTransforms();eye.transform.rotation=savedEye;}
         }
 
         void VerifyShyActor(Vector3 stage,LanSession host,int guestId){
@@ -88,9 +149,9 @@ namespace Sector17
                 Vector3 seatedEyes=rig.Eyes.position,hand=rig.LeftHand.position;
                 float seated=seatedEyes.y-shy.Position.y,leftNear=Vector3.Distance(hand,rig.Face.position),rightNear=Vector3.Distance(rig.RightHand.position,rig.Face.position);
                 rig.Pose(Shy096Rig.Motion.Pursuit,.33f);
-                ShyAssert(Shy096Rig.StandingHeight>=2.30f&&Shy096Rig.StandingHeight<=2.45f&&seated<1.46f&&
-                    rig.Eyes.position.y>seatedEyes.y+.3f&&leftNear<.55f&&rightNear<.55f&&(rig.LeftHand.position-hand).sqrMagnitude>.045f,
-                    "2.38 m figure changes from seated hands-at-face to an upright, independently articulated pursuit silhouette");
+                ShyAssert(Mathf.Abs(Shy096Rig.StandingHeight-4.76f)<.001f&&seated<2.92f&&
+                    rig.Eyes.position.y>seatedEyes.y+.6f&&leftNear<1.1f&&rightNear<1.1f&&(rig.LeftHand.position-hand).sqrMagnitude>.045f,
+                    "4.76 m figure changes from seated hands-at-face to an upright, independently articulated pursuit silhouette");
                 rig.Pose(Shy096Rig.Motion.Seated,0);
                 void Step(float dt,bool sync=true){shy.Tick(this,room,false,dt);if(sync)Physics.SyncTransforms();}
                 void FaceAway()=>eye.transform.rotation=Quaternion.LookRotation(Vector3.back,Vector3.up);
@@ -161,8 +222,11 @@ namespace Sector17
                     "only active pursuit passes the intact barrier without dropping its target, damaging geometry, or causing a distant contact");
                 DisposeObj(screen);screen=null;Physics.SyncTransforms();
                 if(shy.ShyPhase!=Shy096Phase.Chase)return;
-                Teleport(shy.Position+(PlayerPosition-shy.Position).normalized*.7f+Vector3.up*.025f,180);
-                damageGrace=0;Physics.SyncTransforms();for(int i=0;i<5&&shy.ShyPhase==Shy096Phase.Chase;i++)Step(.04f);
+                var reachDir=Vector3.ProjectOnPlane(PlayerPosition-shy.Position,Vector3.up).normalized;
+                Teleport(shy.Position+reachDir*2.26f+Vector3.up*.025f,180);Step(0);
+                ShyAssert(shy.ShyPhase==Shy096Phase.Chase&&health>0,"outside the new 2.10 m reach contact is not registered");
+                Teleport(shy.Position+reachDir*1.82f+Vector3.up*.025f,180);
+                damageGrace=0;Physics.SyncTransforms();Step(0);
                 ShyAssert(health<=0&&panel==Panel.Lost&&shy.ShyPhase==Shy096Phase.Recover&&shy.ShyTarget==null&&shy.ShyRemaining>=120,
                     "reaching the designated viewer invokes normal player loss, clears only that target and starts a multi-minute cooldown");
                 if(shy.ShyPhase!=Shy096Phase.Recover)return;

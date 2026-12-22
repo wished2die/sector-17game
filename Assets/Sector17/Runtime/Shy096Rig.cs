@@ -8,7 +8,10 @@ namespace Sector17
     internal sealed partial class Shy096Rig : MonoBehaviour
     {
         internal enum Motion { Seated, Distress, Pursuit, Idle, Pace, Startle, Wail, Launch, Lunge, Sink, Stand }
-        internal const float StandingHeight=2.38f;
+        // Bones and mesh stay in authored metres. The rig (never the parent room or actor) scales once.
+        internal const float WorldScale=2f, StandingHeight=2.38f*WorldScale, BodyRadius=.31f*WorldScale;
+        internal const float WorldStride=WalkStride*WorldScale, CatchReach=1.05f*WorldScale;
+        internal float Headroom {get;set;}=StandingHeight;
         internal const float UpperArm=.576f, Forearm=.582f;
         internal Transform LeftMiddleFingertip {get; private set;}
         internal Transform Face {get; private set;}
@@ -28,7 +31,7 @@ namespace Sector17
         internal static Shy096Rig Create(Transform parent)
         {
             var r=new GameObject("SCP-096 | sculpted figure").AddComponent<Shy096Rig>();
-            r.transform.SetParent(parent,false); r.Assemble();r.Pose(Motion.Idle,0);return r;
+            r.transform.SetParent(parent,false);r.transform.localScale=Vector3.one*WorldScale; r.Assemble();r.Pose(Motion.Idle,0);return r;
         }
         Transform Pivot(Transform parent,string label,Vector3 position)
         {

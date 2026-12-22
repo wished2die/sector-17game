@@ -27,11 +27,11 @@ namespace Sector17
                 skin.updateWhenOffscreen=true;
                 var lens=new GameObject("096 live camera");lens.transform.SetParent(stage.transform,false);
                 cam=lens.AddComponent<Camera>();cam.targetTexture=rt;cam.cullingMask=1<<layer;cam.orthographic=true;
-                cam.enabled=false;cam.orthographicSize=1.42f;cam.aspect=(float)w/h;
+                cam.enabled=false;cam.orthographicSize=1.42f*Shy096Rig.WorldScale;cam.aspect=(float)w/h;
                 cam.allowHDR=false;cam.allowMSAA=false;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Color.clear;
                 var axis=new Vector3(.26f,.03f,1).normalized;
-                cam.transform.SetPositionAndRotation(rig.transform.position+Vector3.up*1.15f+axis*4,
-                    Quaternion.LookRotation(-axis,Vector3.up));cam.nearClipPlane=.1f;cam.farClipPlane=8;
+                cam.transform.SetPositionAndRotation(rig.transform.position+(Vector3.up*1.15f+axis*4)*Shy096Rig.WorldScale,
+                    Quaternion.LookRotation(-axis,Vector3.up));cam.nearClipPlane=.1f;cam.farClipPlane=8*Shy096Rig.WorldScale;
                 Color32[] ReadFrame(){
                     cam.Render();var prior=RenderTexture.active;
                     try{RenderTexture.active=rt;shot.ReadPixels(new Rect(0,0,w,h),0,0);shot.Apply(false,false);return shot.GetPixels32();}
@@ -102,7 +102,8 @@ namespace Sector17
                     var skin=rig.GetComponent<SkinnedMeshRenderer>();
                     // Camera.Render in one frame may reuse a previous skinning upload. Bake the CURRENT
                     // production pose, then draw that very mesh, with the original material, as a still.
-                    var baked=new Mesh();skin.BakeMesh(baked);baked.RecalculateBounds();
+                    var baked=new Mesh();skin.BakeMesh(baked,true); // strip renderer scale; the child snapshot reapplies it once
+                    baked.RecalculateBounds();
                     var still=new GameObject("096 posed mesh snapshot");still.layer=layer;
                     still.transform.SetParent(skin.transform,false);
                     still.AddComponent<MeshFilter>().sharedMesh=baked;
@@ -111,7 +112,7 @@ namespace Sector17
                     try{
                     cam.transform.rotation=Quaternion.LookRotation(-axis,Vector3.up);
                     Vector3 center=rig.Face.position;float extent=.5f;
-                    if(close){center=rig.Face.position-Vector3.up*.11f;extent=.355f;}
+                    if(close){center=rig.Face.position-Vector3.up*(.11f*Shy096Rig.WorldScale);extent=.355f*Shy096Rig.WorldScale;}
                     else{
                         // A skinned character uses conservative culling bounds for every pose. Fit this
                         // pose's actual deforming vertices instead, or the long arms make the portrait tiny.
@@ -126,7 +127,7 @@ namespace Sector17
                         center+=cam.transform.right*((minX+maxX)*.5f)+cam.transform.up*((minY+maxY)*.5f);
                         extent=Mathf.Max((maxY-minY)*.5f,(maxX-minX)*.5f/cam.aspect)*1.12f;
                     }
-                    cam.transform.position=center+axis*5.2f;cam.orthographicSize=extent;cam.Render();
+                    cam.transform.position=center+axis*(5.2f*Shy096Rig.WorldScale);cam.orthographicSize=extent;cam.Render();
                     RenderTexture.active=rt;shot.ReadPixels(new Rect(0,0,w,h),0,0);shot.Apply(false,false);
                     var pix=shot.GetPixels32();int visible=0,lo=255,hi=0,clipped=0,washed=0;
                     for(int y=0;y<h;y++)for(int x=0;x<w;x++){

@@ -16,6 +16,7 @@ namespace Sector17
             Directory.CreateDirectory(dir);
             var stage=new GameObject("B3 | 096 motion study").transform;
             stage.position=new Vector3(0,600,0);
+            stage.localScale=Vector3.one*Shy096Rig.WorldScale; // scale the studio set, lights and framing, not the actor twice
             var prior=RenderTexture.active;
             var fog=RenderSettings.fog;var ambient=RenderSettings.ambientLight;
             var oldMode=RenderSettings.ambientMode;
@@ -30,6 +31,7 @@ namespace Sector17
                 RenderSettings.ambientLight=new Color(.21f,.226f,.26f);
                 QualitySettings.pixelLightCount=8;
                 var subject=Creature.Create(art,stage,Vector3.down*.03f,"096",Array.Find(Profiles,p=>p.code=="096"));
+                subject.transform.localScale=Vector3.one/Shy096Rig.WorldScale;
                 var rig=subject.GetComponentInChildren<Shy096Rig>();
                 var skin=rig.GetComponent<SkinnedMeshRenderer>();skin.forceRenderingOff=true;
                 var view=IndustrialArt.Group(rig.transform,"096 skin sample",Vector3.zero).gameObject;
@@ -38,7 +40,7 @@ namespace Sector17
                 cam=IndustrialArt.Group(stage,"Observation",Vector3.zero).gameObject.AddComponent<Camera>();
                 cam.enabled=false;cam.cullingMask=1<<layer;cam.targetTexture=rt;cam.aspect=width/(float)height;
                 cam.allowHDR=false;cam.clearFlags=CameraClearFlags.SolidColor;
-                cam.backgroundColor=new Color(.016f,.026f,.034f);cam.nearClipPlane=.042f;cam.farClipPlane=46;
+                cam.backgroundColor=new Color(.016f,.026f,.034f);cam.nearClipPlane=.042f;cam.farClipPlane=46*Shy096Rig.WorldScale;
                 var wall=art.Paint("#4D5755",.87f,0,Stock.Masonry);
                 var paint=art.Paint("#88502D",.76f);var glow=art.Paint("#CEEBFF",.04f,1.8f);
                 void Box(float x,float y,float z,float a,float b,float c,Material m)=>art.Box(stage,"B3",V(x,y,z),V(a,b,c),m);
@@ -66,7 +68,7 @@ namespace Sector17
                 }
                 var tracking=IndustrialArt.Group(stage,"Tracking lights",Vector3.zero);
                 void LightAt(Vector3 p,Color tint,float power,float radius,bool shadow=false){
-                    var light=art.Lamp(tracking,p,tint,radius,power,shadow);
+                    var light=art.Lamp(tracking,p,tint,radius*Shy096Rig.WorldScale,power,shadow);
                     light.cullingMask=1<<layer;
                 }
                 LightAt(V(-2.31f,3.51f,1.53f),new Color(.82f,.91f,1),5.65f,6.6f,true);
@@ -80,7 +82,7 @@ namespace Sector17
                     float z=0;
                     void See(Vector3 at,Vector3 from,float fov){
                         cam.fieldOfView=fov;
-                        cam.transform.SetPositionAndRotation(stage.position+from+Vector3.forward*z,Quaternion.LookRotation(at-from,Vector3.up));
+                        cam.transform.SetPositionAndRotation(stage.TransformPoint(from+Vector3.forward*z),Quaternion.LookRotation(at-from,Vector3.up));
                     }
                     if(t<3){
                         z=.50f*t;
@@ -114,7 +116,7 @@ namespace Sector17
                     }
                     subject.transform.localPosition=V(0,0,z);
                     tracking.localPosition=V(0,0,z);
-                    skin.BakeMesh(posed);posed.RecalculateBounds();
+                    skin.BakeMesh(posed,true);posed.RecalculateBounds();
                     cam.Render();RenderTexture.active=rt;
                     shot.ReadPixels(new Rect(0,0,width,height),0,0);shot.Apply(false,false);
                     File.WriteAllBytes(Path.Combine(dir,frame.ToString("D4")+".jpg"),shot.EncodeToJPG(96));

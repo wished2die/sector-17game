@@ -63,6 +63,19 @@ namespace Sector17
             joints[head].localRotation=Quaternion.Euler(-8+alarm*(3+3*heave+shake)+5*crouch-6*run-10*reach-8*shout-10*flinch,
                  quiet*(5*Mathf.Sin(.84f*t)+19*look)+run*stride*13+alarm*(4*Mathf.Sin(t*4.7f)+shake),
                  quiet*(-5+7*look)+alarm*(6*Mathf.Sin(3.1f*t)-shake)+6*crouch+5*reach);
+            // Keep the full-size mesh and arm/leg lengths in low B1/B2 galleries.
+            // Lower the hips, lean at the spine and let the existing foot and hand IK place the limbs.
+            if(Headroom<StandingHeight-.06f){
+                float limit=(Headroom-.08f)/WorldScale;
+                float Crown()=>transform.InverseTransformPoint(joints[head].TransformPoint(V(0,.31f,-.015f))).y+.025f;
+                float dip=Mathf.Max(0,Crown()-limit);
+                if(dip>.001f){
+                    float bend=Mathf.Min(46f,dip*53f);
+                    joints[chest].localRotation*=Quaternion.Euler(bend,0,0);
+                    joints[neck].localRotation*=Quaternion.Euler(-bend*.54f,0,0);
+                    joints[pelvis].localPosition-=Vector3.up*Mathf.Max(0,Crown()-limit);
+                }
+            }
             float gape=Mathf.Clamp01(.018f+.018f*breath+.23f*heave+.15f*alarm+.71f*shout+.18f*flinch+
                                      run*(.90f+.061f*Mathf.Sin(t*8.9f))+.032f*crouch);
             joints[jaw].localPosition=V(.003f*shake,.109f-.158f*gape,-.014f-.012f*gape);

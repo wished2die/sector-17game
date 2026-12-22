@@ -22,6 +22,11 @@ namespace Sector17
                 int selected=room.Feeds.FindIndex(f=>f.Label=="Галерея · изолятор 02");
                 Check(inmate && selected>0,tag+"freight vault contains a live SCP-096 and an optional corridor channel");
                 if(!inmate || selected<=0)return;
+                Physics.SyncTransforms();
+                var capsule=inmate.GetComponent<CharacterController>(); var rig=inmate.GetComponentInChildren<Shy096Rig>();
+                Check(capsule && rig && capsule.height>4.70f && inmate.Face.y-inmate.Position.y>3.9f &&
+                    Physics.Raycast(inmate.Position+Vector3.up*.3f,Vector3.up,out var ceiling,7f,1<<8,QueryTriggerInteraction.Ignore) &&
+                    ceiling.point.y-inmate.Position.y>4.92f,tag+"raised isolation bay clears the full standing 4.76 m figure and its face");
                 relayDown=false;blackout=0;
                 void FrameNow(){nextFeed=0;Physics.SyncTransforms();RefreshSecurity();}
                 bool Calm()=>inmate.ShyPhase==Shy096Phase.Calm && inmate.ShyTarget==null;

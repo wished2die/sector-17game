@@ -38,7 +38,18 @@ namespace Sector17
             var oxidised = art.Paint("#79402D",.46f);
             var orange = new Color(1,.41f,.19f);
             art.Box(root,"Стяжка",new Vector3(0,-.16f,10),new Vector3(13,.32f,26),art.Metal,true);
-            art.Box(root,"Перекрытие",new Vector3(0,3.54f,10),new Vector3(13,.32f,26),art.Concrete,true);
+            // A raised, enclosed bay over 096 and its viewing lens. The opposite isolation
+            // room, the rest of the freight deck, the doorways and player-scale props stay unchanged.
+            const float bayLow=3.38f,bayLid=5.68f,bayX=1.35f;
+            void Slab(float x0,float x1,float z0,float z1,float y)=>art.Box(root,"Перекрытие",
+                new Vector3((x0+x1)*.5f,y,(z0+z1)*.5f),new Vector3(x1-x0,.32f,z1-z0),art.Concrete,true);
+            Slab(-6.5f,bayX,-3,23,3.54f);Slab(bayX,6.5f,-3,3.20f,3.54f);
+            Slab(bayX,6.5f,9.78f,23,3.54f);Slab(bayX,6.5f,3.20f,9.78f,bayLid);
+            float top=bayLid+.16f,mid=(top+bayLow)*.5f,wallH=top-bayLow;
+            foreach(float x in new[]{bayX,6.48f})
+                art.Box(root,"Стена верхнего света",new Vector3(x,mid,6.49f),new Vector3(.13f,wallH,6.64f),art.Concrete,true);
+            foreach(float z in new[]{3.21f,9.77f})
+                art.Box(root,"Стена верхнего света",new Vector3(3.92f,mid,z),new Vector3(5.2f,wallH,.13f),art.Concrete,true);
             art.Box(root,"Стена входа",new Vector3(0,1.67f,-2.91f),new Vector3(13,3.44f,.24f),art.Metal,true);
             art.Box(root,"Транзитная камера",new Vector3(0,1.67f,22.94f),new Vector3(13,3.44f,.24f),pale,true);
             art.Portal(root,new Vector3(0,0,-2.54f),art.Green);
@@ -59,10 +70,10 @@ namespace Sector17
                 for (int i = 0; i < 12; i++)
                 {
                     float z = 3.68f + i*.50f;
-                    art.Box(root, "Прутья", new Vector3(side * 2.15f, 1.7f, z), new Vector3(.085f,3.43f,.085f), art.Beam, true);
+                    art.Box(root, "Прутья", new Vector3(side * 2.15f, side==1?2.75f:1.7f, z), new Vector3(.085f,side==1?5.53f:3.43f,.085f), art.Beam, true);
                 }
                 art.Box(root,"Поручень",new Vector3(side*2.15f,1.03f,6.45f),new Vector3(.14f,.104f,6.22f),art.Beam);
-                TubeLight(root,new Vector3(side*4,3.16f,6.41f),orange,5);
+                TubeLight(root,new Vector3(side*4,side==1?5.26f:3.16f,6.41f),orange,5);
                 var inmate = Creature.Create(art,root,new Vector3(side*4.3f,.04f,6.15f),side == 1 ? "096" : "049");
                 inmate.transform.localRotation = Quaternion.Euler(0,side * -90,0);
                 Creatures.Add(inmate);
@@ -75,7 +86,8 @@ namespace Sector17
             art.Arch(root,new Vector3(0,0,11.72f),1.37f,3.21f,art.Beam);
             for(int i=0;i<4;i++)
             {
-                art.Truss(root,new Vector3(0,3.01f,.4f+i*5.8f),12.8f);
+                if(i==1){art.Truss(root,new Vector3(-2.58f,3.01f,6.2f),7.68f);art.Truss(root,new Vector3(3.92f,5.22f,6.2f),5.08f);}
+                else art.Truss(root,new Vector3(0,3.01f,.4f+i*5.8f),12.8f);
                 foreach(int side in new[]{-1,1})
                     art.Chain(root,new Vector3(side*1.84f,3.1f,.4f+i*5.8f),1.3f+i*.21f);
             }
@@ -108,7 +120,7 @@ namespace Sector17
             if(shy){
                 Vector3 face=root.InverseTransformPoint(shy.Face);
                 var cellCamera=IndustrialArt.Group(root,"Камера изолятора 02",
-                    new Vector3(1.82f,Mathf.Clamp(face.y-.15f,1.34f,2.12f),6.44f));
+                    new Vector3(1.82f,Mathf.Clamp(face.y-.20f,1.34f,5.06f),6.44f));
                 cellCamera.LookAt(shy.Face);
                 art.Box(cellCamera,"Корпус",new Vector3(0,0,-.06f),new Vector3(.21f,.16f,.19f),art.Beam);
                 var cellLens=IndustrialArt.Group(cellCamera,"Объектив",new Vector3(0,0,.065f));

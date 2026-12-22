@@ -47,7 +47,7 @@ namespace Sector17
         }
         AudioSource Emitter(string label,float height,float radius,int priority){
             var child=new GameObject(label);child.transform.SetParent(transform,false);
-            child.transform.localPosition=Vector3.up*height;
+            child.transform.localPosition=Vector3.up*(height*Shy096Rig.WorldScale);
             var a=child.AddComponent<AudioSource>();a.playOnAwake=false;a.loop=false;a.spatialBlend=1;
             a.rolloffMode=AudioRolloffMode.Linear;a.minDistance=1.6f;a.maxDistance=radius;
             a.dopplerLevel=0;a.priority=priority;a.spread=0;return a;
@@ -82,7 +82,7 @@ namespace Sector17
             }
             bool chase=state==Scp096VoiceState.Chase,distress=state==Scp096VoiceState.Distress;
             if(voiceAnchor)mouth.position=voiceAnchor.position;
-            else mouth.localPosition=Vector3.up*(chase?2.16f:distress?1.7f:1.04f);
+            else mouth.localPosition=Vector3.up*(Shy096Rig.WorldScale*(chase?2.16f:distress?1.7f:1.04f));
             if(now>=nextVoice){
                 // The AI warning lasts 60–120 s. Alternate breaths and moans rather than looping
                 // a full-volume scream for the whole warning. By ~55 s it has reached its peak.
