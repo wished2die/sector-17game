@@ -39,6 +39,7 @@ namespace Sector17
             File.Copy("DiscordApplicationId.txt",Path.Combine(output,"DiscordApplicationId.txt"),true);
             BuildDx12Launcher(output);
             PackageWindows(output);
+            BuildSetup(output);
             Debug.Log("Sector 17: " + Path.Combine(output,"Sector17.exe"));
         }
 
@@ -51,18 +52,22 @@ namespace Sector17
             if(!File.Exists(csc))throw new FileNotFoundException("Windows x64 .NET Framework compiler is required to build the DX12 launcher.",csc);
             string path=Path.GetFullPath(Path.Combine(output,"Sector17-DX12.exe"));
             string source=Path.GetFullPath("Tools/Sector17Dx12Launcher.cs");
+            // Compile away from the destination so a running build is never truncated.
+            string scratch=Path.Combine(Path.GetTempPath(),"Sector17-launcher-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(scratch);
+            string next=Path.Combine(scratch,"Sector17-DX12.exe");
             string icon=Path.Combine(Path.GetTempPath(),"Sector17-"+Guid.NewGuid().ToString("N")+".ico");
             try {
                 WriteLauncherIcon(icon);
                 var info=new System.Diagnostics.ProcessStartInfo(csc,
-                    "/nologo /target:winexe /platform:anycpu /optimize+ /utf8output /reference:System.Windows.Forms.dll /win32icon:\""+icon+"\" /out:\""+path+"\" \""+source+"\"") {
+                    "/nologo /target:winexe /platform:anycpu /optimize+ /utf8output /reference:System.Windows.Forms.dll /win32icon:\""+icon+"\" /out:\""+next+"\" \""+source+"\"") {
                     UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true
                 };
                 using(var p=System.Diagnostics.Process.Start(info)){
                     string log=p.StandardOutput.ReadToEnd();p.WaitForExit();
-                    if(p.ExitCode!=0||!File.Exists(path))throw new InvalidOperationException("DX12 launcher build failed: "+log);
+                    if(p.ExitCode!=0||!File.Exists(next))throw new InvalidOperationException("DX12 launcher build failed: "+log);
                 }
-            }finally{if(File.Exists(icon))File.Delete(icon);}
+                if(File.Exists(path))File.Replace(next,path,null);else File.Move(next,path);
+            }finally{if(File.Exists(next))File.Delete(next);if(Directory.Exists(scratch))Directory.Delete(scratch,false);if(File.Exists(icon))File.Delete(icon);}
         }
 
         static void WriteLauncherIcon(string path)
@@ -97,6 +102,32 @@ namespace Sector17
                 if(File.Exists(zip))File.Replace(tmp,zip,null);else File.Move(tmp,zip);
                 Debug.Log("Sector 17 Windows package: "+zip);
             }finally{if(File.Exists(tmp))File.Delete(tmp);}
+        }
+
+        // The installer embeds exactly the release ZIP, not the output folder (which may also
+        // contain previous packages). No user profile, private configuration or server access.
+        static void BuildSetup(string output)
+        {
+            string root=Path.GetFullPath(output),zip=Path.Combine(root,"Sector17-Windows-x64.zip");
+            var csc=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),@"Microsoft.NET\Framework64\v4.0.30319\csc.exe");
+            string id=Guid.NewGuid().ToString("N"),final=Path.Combine(root,"Sector17-Setup.exe");
+            string tmp=Path.Combine(root,".Sector17-Setup-"+id+".exe");
+            string hash=Path.Combine(Path.GetTempPath(),"Sector17-"+id+".sha256"),icon=Path.ChangeExtension(hash,"ico");
+            try{
+                using(var f=File.OpenRead(zip))using(var sha=System.Security.Cryptography.SHA256.Create())
+                    File.WriteAllText(hash,BitConverter.ToString(sha.ComputeHash(f)).Replace("-",""),System.Text.Encoding.ASCII);
+                WriteLauncherIcon(icon);
+                var info=new System.Diagnostics.ProcessStartInfo(csc,
+                    "/nologo /target:winexe /platform:x64 /optimize+ /utf8output /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll "+
+                    "/win32icon:\""+icon+"\" /resource:\""+zip+"\",Sector17.Game.zip /resource:\""+hash+"\",Sector17.Game.sha256 /out:\""+tmp+"\" \""+Path.GetFullPath("Tools/Sector17Setup.cs")+"\""){
+                    CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true
+                };
+                using(var p=System.Diagnostics.Process.Start(info)){
+                    string log=p.StandardOutput.ReadToEnd();p.WaitForExit();if(p.ExitCode!=0||!File.Exists(tmp))throw new InvalidOperationException("Windows setup compile failed: "+log);
+                }
+                if(File.Exists(final))File.Replace(tmp,final,null);else File.Move(tmp,final);
+                Debug.Log("Sector 17 standalone setup: "+final);
+            }finally{if(File.Exists(tmp))File.Delete(tmp);if(File.Exists(hash))File.Delete(hash);if(File.Exists(icon))File.Delete(icon);}
         }
 
         static void SetBadge()
