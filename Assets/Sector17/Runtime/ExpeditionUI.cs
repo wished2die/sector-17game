@@ -270,7 +270,7 @@ namespace Sector17
                 settingsBack = Panel.Main;
                 Open(Panel.Settings);
             }
-            if (MenuChoice(505, "Присоединиться по LAN"))OpenLanPanel(Panel.Main);
+            if (MenuChoice(505, "Сетевая игра и друзья"))OpenLanPanel(Panel.Main);
             if (MenuChoice(558, "Выйти")) Application.Quit();
         }
 
@@ -357,7 +357,7 @@ namespace Sector17
             }
             else Label(426,413,620,32,"Обычные тени  ·  DXR недоступна",small);
             DrawDisplayModeControls();
-            if(Button(121,513,270,37,"Локальная сеть")){OpenLanPanel(Panel.Settings);return;}
+            if(Button(121,513,270,37,started?"Открыть по сети":"Сетевая игра")){OpenLanPanel(Panel.Settings);return;}
             DrawDiscordPresence();
             if(Button(825,567,271,48,"Дальность прорисовки"))worldDetailSettings=true;
             if (Button(120, 567, 212, 48, "Готово", true))

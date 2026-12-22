@@ -28,7 +28,7 @@ namespace Sector17
         const int Revision=1,MaxFrame=16384,MaxQueue=98304;
         enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye}
         sealed class Link{
-            internal Socket Sock;internal LanPeer Peer;internal string Ticket;
+            internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
             internal readonly byte[] Rx=new byte[MaxFrame+2];internal int N,Offset,Bytes;
             internal readonly Queue<byte[]> Tx=new Queue<byte[]>();
             internal long Since,Last,RateStart,LastText,LastClaim;
@@ -41,6 +41,7 @@ namespace Sector17
         readonly List<LanPeer> peers=new List<LanPeer>();
         internal IReadOnlyList<LanPeer> Roster=>peers;
         readonly Stopwatch time=Stopwatch.StartNew();
+        OnlineTransport relay;
         Socket listener,pending;IAsyncResult dialing;long began,nextRoster,nextPose;int serial=1;
         string ticket;Link upstream;
         internal bool Hosting,Connecting,Active;
@@ -81,20 +82,21 @@ namespace Sector17
             using(var m=new MemoryStream())using(var w=new BinaryWriter(m)){w.Write((ushort)0);w.Write((byte)op);payload?.Invoke(w);int n=(int)m.Length-2;if(n>MaxFrame)throw new IOException();m.Position=0;w.Write((ushort)n);return m.ToArray();}
         }
         static void Enqueue(Link l,byte[] b,bool lossy=false){
-            if(l==null||l.Sock==null)return;if(lossy&&l.Bytes>8192)return;
+            if(l==null||(l.Sock==null&&l.Channel<0))return;if(lossy&&l.Bytes>8192)return;
             if(l.Bytes+b.Length>MaxQueue){l.Closing=true;return;}l.Tx.Enqueue(b);l.Bytes+=b.Length;
         }
         void Broadcast(byte[] b,bool lossy=false){foreach(var l in links)if(l.Peer!=null&&!l.Closing)Enqueue(l,b,lossy);}
         LanPeer Find(int id)=>peers.Find(x=>x.Id==id);
         static LanPeer Person(int id,int role,Vector3 p,int face,int skin,int hair)=>new LanPeer{Id=id,Origin=role,Position=p,Label="Игрок "+id,Face=Mathf.Clamp(face,0,2),Skin=Mathf.Clamp(skin,0,5),Hair=Mathf.Clamp(hair,0,3)};
         static void Close(Socket s){try{s?.Dispose();}catch(SocketException){}}
-        internal bool Host(LanWorldData data,int role,int port,bool loopback=false){
+        internal bool Host(LanWorldData data,int role,int port,bool loopback=false,OnlineTransport via=null){
             if(Active||Connecting||data==null||role<3||role>7||!AllowedPort(port))return false;
-            try{
+            relay=via;
+            if(relay==null)try{
                 listener=new Socket(AddressFamily.InterNetwork,SocketType.Stream,ProtocolType.Tcp);listener.ExclusiveAddressUse=true;
                 listener.Bind(new IPEndPoint(loopback?IPAddress.Loopback:IPAddress.Any,port));listener.Listen(6);listener.Blocking=false;
             }catch(SocketException){Close(listener);listener=null;Status="Не удалось открыть TCP-порт";return false;}
-            World=data;Port=port;Active=Hosting=true;Self=1;peers.Add(Person(1,role,data.Start,Face,Skin,Hair));Status="Мир открыт для локальной сети";
+            World=data;Port=port;Active=Hosting=true;Self=1;peers.Add(Person(1,role,data.Start,Face,Skin,Hair));Status=via==null?"Мир открыт для локальной сети":"Мир открыт для друзей через сервер";
             return true;
         }
         internal bool Join(string ip,int port,string previous=""){
@@ -104,23 +106,45 @@ namespace Sector17
                 Connecting=true;Address=addr.ToString();Port=port;ticket=previous??"";began=time.ElapsedMilliseconds;Status="Подключение…";return true;
             }catch(SocketException){Close(pending);pending=null;Status="Не удалось подключиться";return false;}
         }
+        internal bool JoinRelay(OnlineTransport via,string previous){
+            if(via==null||!via.Open||Active||Connecting)return false;relay=via;Connecting=true;ticket=previous??"";
+            upstream=AddChannel(0);SendHello();began=time.ElapsedMilliseconds;Status="Подключение к миру друга…";return true;
+        }
+        void SendHello(){Enqueue(upstream,Frame(Op.Hello,w=>{w.Write(Revision);Str(w,ticket,40);w.Write((byte)Face);w.Write((byte)Skin);w.Write((byte)Hair);}));}
+        Link AddChannel(int c){var l=new Link{Channel=c,Since=time.ElapsedMilliseconds,Last=time.ElapsedMilliseconds};links.Add(l);return l;}
+        bool PumpRelay(long now){
+            if(relay.Closed){Fail("Связь с сервером потеряна");return false;}
+            for(int i=0;i<192&&relay.TryRead(out var msg);i++){
+                int c=OnlineTransport.Channel(msg);if(c<0||(!Hosting&&c!=0)){Fail("Некорректный канал сервера");return false;}
+                var l=links.Find(x=>x.Channel==c);
+                if(msg[0]==1&&Hosting&&c>0){if(l==null&&links.Count<4)AddChannel(c);else relay.Send(4,c);continue;}
+                if(msg[0]==2&&Hosting){if(l!=null)Remove(l);continue;}
+                if(msg[0]!=3||l==null||l.Closing)continue;
+                try{using(var m=new MemoryStream(msg,7,msg.Length-7,false))using(var r=new BinaryReader(m)){
+                    Handle(l,(Op)r.ReadByte(),r,now);if(m.Position!=m.Length)throw new IOException();}l.Last=now;}
+                catch(Exception e) when(e is IOException||e is ArgumentException||e is OverflowException){
+                    if(!Hosting){Fail("Несовместимый ответ мира");return false;}relay.Send(4,c);Remove(l);
+                }
+            }return true;
+        }
         Link Add(Socket s){s.NoDelay=true;s.Blocking=false;var l=new Link{Sock=s,Since=time.ElapsedMilliseconds,Last=time.ElapsedMilliseconds};links.Add(l);return l;}
         internal void Tick(){
             long now=time.ElapsedMilliseconds;
+            if(relay!=null&&!PumpRelay(now))return;
             if(Connecting&&pending!=null){
                 if(now-began>6000){Fail("Хост не отвечает");return;}
                 if(dialing.IsCompleted)try{pending.EndConnect(dialing);upstream=Add(pending);pending=null;
-                    Enqueue(upstream,Frame(Op.Hello,w=>{w.Write(Revision);Str(w,ticket,40);w.Write((byte)Face);w.Write((byte)Skin);w.Write((byte)Hair);}));
+                    SendHello();
                 }catch(SocketException){Fail("Не удалось подключиться к хосту");return;}
             }
-            if(Hosting)try{for(int i=0;i<3&&listener.Poll(0,SelectMode.SelectRead);i++){
+            if(Hosting&&listener!=null)try{for(int i=0;i<3&&listener.Poll(0,SelectMode.SelectRead);i++){
                 var s=listener.Accept();if(!Local(((IPEndPoint)s.RemoteEndPoint).Address)||links.Count>=9){Close(s);continue;}Add(s);
             }}catch(SocketException){}
             for(int i=links.Count-1;i>=0;i--){
                 var l=links[i];bool keep=true;
                 try{
                     int calls=0;
-                    while(!l.Closing && calls++<48){
+                    while(l.Sock!=null && !l.Closing && calls++<48){
                         if(l.N>=3){int size=l.Rx[0]|(l.Rx[1]<<8);if(size<1||size>MaxFrame)throw new IOException();
                             if(l.N>=size+2){
                                 using(var m=new MemoryStream(l.Rx,2,size,false))using(var r=new BinaryReader(m)){
@@ -138,15 +162,15 @@ namespace Sector17
                         if(end==l.Snapshot.Length)l.Snapshot=null;
                     }
                     int budget=24576;
-                    while(l.Tx.Count>0 && budget>0 && l.Sock.Poll(0,SelectMode.SelectWrite)){
-                        var b=l.Tx.Peek();int n=l.Sock.Send(b,l.Offset,Math.Min(b.Length-l.Offset,budget),SocketFlags.None);
+                    while(l.Tx.Count>0 && budget>0 && (l.Channel>=0||l.Sock.Poll(0,SelectMode.SelectWrite))){
+                        var b=l.Tx.Peek();if(l.Channel>=0){if(!relay.Send(3,l.Channel,b)){keep=false;break;}l.Tx.Dequeue();l.Bytes-=b.Length;budget-=b.Length;continue;}int n=l.Sock.Send(b,l.Offset,Math.Min(b.Length-l.Offset,budget),SocketFlags.None);
                         if(n<=0){keep=false;break;}l.Offset+=n;l.Bytes-=n;budget-=n;if(l.Offset==b.Length){l.Tx.Dequeue();l.Offset=0;}
                     }
                 }catch(SocketException e){if(e.SocketErrorCode!=SocketError.WouldBlock)keep=false;}
                  catch(Exception e) when(e is IOException||e is ArgumentException||e is ObjectDisposedException){keep=false;}
                 if(l.Closing&&l.Tx.Count==0)keep=false;
                 if(now-l.Last>(Hosting&&l.Peer==null||!Hosting&&Connecting?6500:30000))keep=false;
-                if(!keep){if(!Hosting){Fail(Status.StartsWith("Отказ")?Status:"Связь с хостом потеряна");return;}Remove(l);}
+                if(!keep){if(Hosting&&l.Channel>=0)relay.Send(4,l.Channel);if(!Hosting){Fail(Status.StartsWith("Отказ")?Status:"Связь с хостом потеряна");return;}Remove(l);}
             }
             if(Hosting&&now>=nextRoster){nextRoster=now+100;Broadcast(PackRoster(),true);}
         }
@@ -244,6 +268,6 @@ namespace Sector17
             int item=ValidateGather?.Invoke(p,key)??-1;if(item!=Supplies.Stone&&item!=Supplies.Stick)return;
             World.Taken.Add(key);Gathered?.Invoke(p.Id,key,item);Broadcast(Frame(Op.Award,w=>{w.Write(p.Id);Str(w,key,80);w.Write(item);}));}
         internal bool Claim(string key){if(!Active||string.IsNullOrEmpty(key)||key.Length>80)return false;if(Hosting)Grant(Find(Self),key);else Enqueue(upstream,Frame(Op.Claim,w=>Str(w,key,80)));return true;}
-        public void Dispose(){foreach(var l in links)Close(l.Sock);links.Clear();Close(listener);Close(pending);listener=pending=null;upstream=null;peers.Clear();prior.Clear();Active=Connecting=Hosting=false;Self=0;}
+        public void Dispose(){relay?.Dispose();relay=null;foreach(var l in links)Close(l.Sock);links.Clear();Close(listener);Close(pending);listener=pending=null;upstream=null;peers.Clear();prior.Clear();Active=Connecting=Hosting=false;Self=0;}
     }
 }

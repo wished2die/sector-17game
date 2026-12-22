@@ -49,14 +49,15 @@ namespace Sector17
             s.Chat=(id,label,msg)=>OnLanChat(id,label,msg);s.Voice=(id,buf)=>{if(verifying)lanCheckVoiceCount++;OnLanVoice(id,buf);};
             s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;return s;
         }
-        internal bool LanHost(int port=27817){
+        internal bool LanHost(int port=27817)=>StartWorldHost(port,null);
+        bool StartWorldHost(int port,OnlineTransport via){
             if(lan!=null || !started || world==null || state==null || !ValidRole(state.role)){lanStatus="Сначала откройте свой мир";return false;}
             var d=new LanWorldData{Seed=state.seed,Map=state.mapVersion,Terrain=state.terrainVersion,Shop=state.shopVersion,
                 Bridge=state.bridgeStyleVersion,Urban=state.urbanStyleVersion,Layout=state.worldLayoutVersion,
                 Clock=clock,Shifts=state.shifts,Start=world.Base};
             foreach(var k in collected)if(k!=null&&k.StartsWith("forage/",StringComparison.Ordinal)&&k.Length<=80)d.Taken.Add(k);
             if(d.Taken.Count>8192){lanStatus="Этот мир превышает лимит общего журнала сбора";return false;}
-            var s=NewLan();if(!s.Host(d,state.role,port,Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-lan-host-only")>=0)){lanStatus=s.Status;s.Dispose();return false;}
+            var s=NewLan();if(!s.Host(d,state.role,port,Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-lan-host-only")>=0,via)){lanStatus=s.Status;s.Dispose();return false;}
             lan=s;SetLanBackground();lanStatus=s.Status;lanApplied.Clear();RefreshLanPickups();UpdateLanPose();return true;
         }
         internal bool LanJoin(string address,int port=27817){
@@ -72,6 +73,7 @@ namespace Sector17
         internal void LanStop(){bool leave=lanGuestWorld;EndLan("Соединение закрыто");if(leave&&started)BackToTitle();}
         void SetLanBackground(){if(!lanBackgroundSet){lanWasBackground=Application.runInBackground;lanBackgroundSet=true;}Application.runInBackground=true;}
         void EndLan(string why){
+            ClearOnlineRoom();
             if(lanBackgroundSet){Application.runInBackground=lanWasBackground;lanBackgroundSet=false;}
             if(lan!=null&&!lan.Hosting&&lan.Active)joinTicket=lan.Ticket;
             lan?.Dispose();lan=null;lanGuestWorld=false;lanStatus=why;StopLanVoice();
@@ -80,6 +82,7 @@ namespace Sector17
         }
         void UpdateLanPose(){if(started&&lan!=null)lan.SetPose(PlayerPosition,yaw,(int)location,LanLocalSpace);}
         void TickLanNetwork(){
+            TickOnline();
             if(lan==null)return;
             if((lan.Hosting||lanGuestWorld)&&!started){EndLan("Мир закрыт");return;}
             if(lan.Hosting){lan.World.Clock=clock;lan.World.Shifts=state.shifts;}

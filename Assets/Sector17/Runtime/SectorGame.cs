@@ -626,6 +626,7 @@ namespace Sector17
 
         void OnDestroy()
         {
+            ClearOnlineRoom();
             if(lan!=null)EndLan("Мир закрыт");
             discordPresence?.Dispose();
             DisposeEffects();

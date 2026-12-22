@@ -83,7 +83,7 @@ namespace Sector17
 
         void OpenLanPanel(Panel back)
         {
-            lanBack=back;lanUiError="";lanLocalAddresses=started?LanAddresses():"";Open(Panel.Lan);
+            BeginCoopMenu(back);
         }
         void ClearLanChat()
         {
@@ -92,8 +92,7 @@ namespace Sector17
         }
         void ExitLanPanel()
         {
-            if(LanConnecting)LanStop();
-            Open(started ? (lanBack==Panel.Main?Panel.Settings:lanBack) : (lanBack==Panel.Settings?Panel.Settings:Panel.Main));
+            CoopBack();
         }
         void CloseLanEditor()
         {
@@ -144,6 +143,7 @@ namespace Sector17
 
         void DrawLanPanel()
         {
+            if(CoopDispatch())return;
             Frame(started?"Локальная сеть":"Присоединиться по LAN","ЭКСПЕДИЦИЯ   /   ДО 5 ИГРОКОВ");
             Label(120,151,1020,28,"Одна локальная сеть • ведущий занимает одно из пяти мест • у каждого своё происхождение.",small);
             if(started){
@@ -209,7 +209,7 @@ namespace Sector17
                 float h=26+(lanLines.Count-first)*26;
                 Fill(new Rect(x,baseY-h,w,h),new Color(.023f,.047f,.045f,.84f));
                 string mic=LanVoiceTransmitting?"МИКРОФОН: ЭФИР":LanVoiceMuted?"ЗВУК ВЫКЛ":"[V] ГОЛОС";
-                Label(x+9,baseY-h+3,w-16,23,"LAN "+LanRoster.Count+"/5   [T] ЧАТ   "+mic,lanTagStyle,LanVoiceTransmitting?Signal:Moss);
+                Label(x+9,baseY-h+3,w-16,23,(OnlineActive?"ОНЛАЙН ":"LAN ")+LanRoster.Count+"/5   [T] ЧАТ   "+mic,lanTagStyle,LanVoiceTransmitting?Signal:Moss);
                 for(int i=first;i<lanLines.Count;i++){
                     var row=lanLines[i];Label(x+9,baseY-h+26+(i-first)*26,w-16,24,row.Label+": "+row.Body,lanTagStyle,Ink);
                 }

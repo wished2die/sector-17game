@@ -20,7 +20,14 @@ namespace Sector17
             Application.logMessageReceived += CountCheckErrors;
             yield return null;
             yield return null;
-            var args=Environment.GetCommandLineArgs();bool lanHostTest=Array.IndexOf(args,"-sector17-lan-host-only")>=0;
+            var args=Environment.GetCommandLineArgs();
+            bool onlineTestHost=Array.IndexOf(args,"-sector17-online-host-only")>=0;
+            if(onlineTestHost||Array.IndexOf(args,"-sector17-online-guest-only")>=0){
+                yield return VerifyOnlinePair(onlineTestHost);Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 online check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            bool lanHostTest=Array.IndexOf(args,"-sector17-lan-host-only")>=0;
             if(lanHostTest||Array.IndexOf(args,"-sector17-lan-guest-only")>=0||Array.IndexOf(args,"-sector17-lan-only")>=0){
                 if(Array.IndexOf(args,"-sector17-lan-only")>=0)yield return VerifyLanTransport();else yield return VerifyLanTwoPlayers(lanHostTest);
                 Application.logMessageReceived-=CountCheckErrors;
