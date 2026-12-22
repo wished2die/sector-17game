@@ -362,8 +362,8 @@ namespace Sector17
             weatherOverride=-1;
             bool reuseAppearance=!newWorld && respawn && previousAppearance!=null && previousAppearance.seed==seed;
             state=loaded??FreshWorldState(seed,role,reuseAppearance?previousAppearance:null);
-            if(newWorld) { state.dFace=intakeFace; state.dSkin=intakeSkin; state.dHair=intakeHair; }
-            else if(reuseAppearance)
+            if(!lanGuestWorld && newWorld) { state.dFace=intakeFace; state.dSkin=intakeSkin; state.dHair=intakeHair; }
+            else if(!lanGuestWorld && reuseAppearance)
             {
                 state.dFace=previousAppearance.dFace;state.dSkin=previousAppearance.dSkin;state.dHair=previousAppearance.dHair;
             }

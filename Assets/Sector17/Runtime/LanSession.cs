@@ -93,7 +93,7 @@ namespace Sector17
         }
         void Broadcast(byte[] b,bool lossy=false){foreach(var l in links)if(l.Peer!=null&&!l.Closing)Enqueue(l,b,lossy);}
         LanPeer Find(int id)=>peers.Find(x=>x.Id==id);
-        static LanPeer Person(int id,int role,Vector3 p,int face,int skin,int hair)=>new LanPeer{Id=id,Origin=role,Position=p,Label="Игрок "+id,Face=Mathf.Clamp(face,0,2),Skin=Mathf.Clamp(skin,0,5),Hair=Mathf.Clamp(hair,0,3)};
+        static LanPeer Person(int id,int role,Vector3 p,int face,int skin,int hair)=>new LanPeer{Id=id,Origin=role,Position=p,Label="Игрок "+id,Face=Mathf.Clamp(face,0,DClassArt.FaceCount-1),Skin=Mathf.Clamp(skin,0,DClassArt.SkinCount-1),Hair=Mathf.Clamp(hair,0,DClassArt.HairCount-1)};
         static void Close(Socket s){try{s?.Dispose();}catch(SocketException){}}
         internal bool Host(LanWorldData data,int role,int port,bool loopback=false,OnlineTransport via=null){
             if(Active||Connecting||data==null||role<3||role>7||!AllowedPort(port))return false;

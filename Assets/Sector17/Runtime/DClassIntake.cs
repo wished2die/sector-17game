@@ -68,7 +68,8 @@ namespace Sector17
             dWorld.SetActive(true);
             DressViewArm(state.dSkin);
         }
-        static readonly string[] FaceNames={"Овальное","Угловатое","Вытянутое"};
+        static readonly string[] FaceNames={"Овальное","Угловатое","Вытянутое","True Adam"};
+        internal static string IntakeFaceName(int face)=>FaceNames[Mathf.Clamp(face,0,FaceNames.Length-1)];
         static readonly string[] HairNames={"Без волос","Короткая стрижка","С пробором","Кудри"};
         void DrawIntake()
         {
@@ -96,7 +97,7 @@ namespace Sector17
                 if(Button(1094,y+22,48,42,"‹")) ChangeIntake(index,-1);
                 if(Button(1154,y+22,48,42,"›")) ChangeIntake(index,1);
             }
-            Row(0,249,"ЧЕРТЫ ЛИЦА",FaceNames[intakeFace]);
+            Row(0,249,"ЧЕРТЫ ЛИЦА",IntakeFaceName(intakeFace));
             Row(1,340,"ТОН КОЖИ",(intakeSkin+1).ToString("00")+"  /  "+DClassArt.SkinCount.ToString("00"));
             for(int i=0;i<DClassArt.SkinCount;i++)
             {

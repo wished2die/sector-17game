@@ -5,9 +5,9 @@ namespace Sector17
 {
     // One original, vertex-painted portrait mesh: no imported characters, atlas or gameplay colliders.
     // The preview and inventory can destroy/rebuild it without leaking native mesh allocations.
-    internal sealed class DClassArt : MonoBehaviour
+    internal sealed partial class DClassArt : MonoBehaviour
     {
-        internal const int FaceCount=3, SkinCount=5, HairCount=4;
+        internal const int TrueAdamFace=3, FaceCount=TrueAdamFace+1, SkinCount=5, HairCount=4;
         static readonly string[] Tones={"#EDBA95","#D4A17A","#B78361","#935F45","#694634"};
         internal static string SkinHex(int skin) => Tones[Mathf.Clamp(skin,0,SkinCount-1)];
         Mesh owned;
@@ -19,7 +19,8 @@ namespace Sector17
             var go=IndustrialArt.Group(parent,"Sector 17 | Class D",Vector3.zero).gameObject;
             var model=go.AddComponent<DClassArt>(); var b=new Sculpt();
             var pigment=Hex(SkinHex(skin)); Body(b,pigment); Head(b,pigment,face,hair);
-            model.owned=b.Make(); go.AddComponent<MeshFilter>().sharedMesh=model.owned;
+            model.owned=b.Make(); if(face==TrueAdamFace) model.owned.name="D-17 | True Adam";
+            go.AddComponent<MeshFilter>().sharedMesh=model.owned;
             var dye=a.Paint("#FFFFFE",.10f,0,Stock.Canvas); dye.SetFloat("_TintByVertex",1);
             go.AddComponent<MeshRenderer>().sharedMaterial=dye;
             return go;
@@ -35,7 +36,7 @@ namespace Sector17
         }
         static Section R(float x,float y,float z,float w,float d) => new Section(x,y,z,w,d);
 
-        sealed class Sculpt
+        sealed partial class Sculpt
         {
             readonly List<Vector3> v=new List<Vector3>(4200);
             readonly List<Color32> colors=new List<Color32>(4200);
@@ -99,7 +100,7 @@ namespace Sector17
                 Vector3 n=new Vector3(a.y-b.y,b.x-a.x,0).normalized*(w*.5f);
                 Panel(col,front,a-n,b-n,b+n,a+n);
             }
-            internal void Scalp(int style,float width,Color pigment)
+            internal void Scalp(int style,float width,Color pigment,bool adam=false)
             {
                 const int sides=32, rings=7;int start=v.Count;
                 for(int ring=0;ring<rings;ring++)
@@ -118,7 +119,7 @@ namespace Sector17
                         float rad=Mathf.Cos(ang);float frill=style==3?1+.030f*Mathf.Sin(7*a+.5f)*rad:1;
                         float drift=style==2?-.021f*f:0;
                         Vector3 point=P(drift+s*(width+.0045f)*rad*frill,1.652f+(top-1.652f)*Mathf.Sin(ang),.001f+c*.107f*rad*frill);
-                        V(point,(ring==0 && style==1)?Shade(pigment,1.31f):pigment);
+                        V(adam?FitAdamHair(point):point,(ring==0 && style==1)?Shade(pigment,1.31f):pigment);
                         if(ring>0){int lo=start+(ring-1)*sides+i,ln=start+(ring-1)*sides+(i+1)%sides;T(lo,ln,lo+sides);T(ln,ln+sides,lo+sides);}
                     }
                 }
@@ -242,12 +243,13 @@ namespace Sector17
 
         static void Head(Sculpt b,Color skin,int face,int hair)
         {
+            if(face==TrueAdamFace){TrueAdamHead(b,skin,hair);return;}
             float jaw=face==0?.066f:face==1?.079f:.058f;
             float w=face==0?.087f:face==1?.095f:.084f;
             float chin=face==2?1.531f:1.541f;
             float eyeY=face==1?1.664f:1.670f;
             Color lip=Color.Lerp(skin,Hex("#904C46"),.42f), crease=Shade(skin,.67f);
-            Color hairCol=hair==1?Hex("#3D352E"):hair==2?Hex("#523A31"):hair==3?Hex("#302B29"):Hex("#544335");
+            Color hairCol=HairPigment(hair);
             Color brow=Color.Lerp(hairCol,skin,.18f);
             b.Shell(skin,24,R(0,chin,.037f,.031f,.037f),R(0,chin+.008f,.026f,.046f,.054f),
                 R(0,1.566f,.008f,jaw*.87f,.075f),R(0,1.592f,.002f,jaw*1.04f,.084f),
@@ -292,8 +294,13 @@ namespace Sector17
                 P(m*.95f,y-.0004f,.0846f),P(m*.41f,y-.0053f,.0913f),P(0,y-.0061f,.092f),P(-m*.41f,y-.0053f,.0913f));
             b.Line(crease,.0015f,P(-m*.96f,y,.085f),P(0,y-.0004f,.094f));
             b.Line(crease,.0015f,P(0,y-.0004f,.094f),P(m*.96f,y,.085f));
+            Hair(b,hair,w,hairCol);
+        }
+        static Color HairPigment(int hair)=>hair==1?Hex("#3D352E"):hair==2?Hex("#523A31"):hair==3?Hex("#302B29"):Hex("#544335");
+        static void Hair(Sculpt b,int hair,float w,Color hairCol,bool adam=false)
+        {
             if(hair==0) return; // Genuinely shaved, leaving an uninterrupted skull silhouette.
-            b.Scalp(hair,w,hairCol);
+            b.Scalp(hair,w,hairCol,adam);
             if(hair==1) return; // Short, even crop with a contoured hairline.
             if(hair==2)
             {

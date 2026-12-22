@@ -21,6 +21,12 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-face-only")>=0){
+                yield return VerifyTrueAdamRegression();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 True Adam check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-lab-only")>=0){
                 Begin(371924,AntiMemory,newWorld:true,respawn:true);
                 var parcel=world.SiteCenter(1,1);

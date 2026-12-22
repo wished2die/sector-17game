@@ -15,6 +15,7 @@ namespace Sector17
         Interior lanSpaceOf;
         float lanReuseAt;
         readonly Dictionary<int,GameObject> lanBodies=new Dictionary<int,GameObject>();
+        readonly Dictionary<int,int> lanBodyLooks=new Dictionary<int,int>();
         readonly List<int> lanGone=new List<int>();
         readonly HashSet<string> lanApplied=new HashSet<string>(StringComparer.Ordinal);
         readonly Dictionary<string,Interaction> lanPickups=new Dictionary<string,Interaction>(StringComparer.Ordinal);
@@ -45,7 +46,10 @@ namespace Sector17
         partial void StopLanVoice();
 
         LanSession NewLan(){
-            var s=new LanSession{Face=state?.dFace??intakeFace,Skin=state?.dSkin??intakeSkin,Hair=state?.dHair??intakeHair};
+            // Hosts wear their world-slot appearance. A guest may join straight from a fresh title screen,
+            // or after cancelling an intake edit: announce the last confirmed profile, not that draft.
+            UnpackLook(DefaultLook,out int face,out int skin,out int hair);
+            var s=new LanSession{Face=started&&state!=null?state.dFace:face,Skin=started&&state!=null?state.dSkin:skin,Hair=started&&state!=null?state.dHair:hair};
             s.Chat=(id,label,msg)=>OnLanChat(id,label,msg);s.Voice=(id,buf)=>{if(verifying)lanCheckVoiceCount++;OnLanVoice(id,buf);};
             s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;BindTeleport(s);return s;
         }
@@ -78,7 +82,7 @@ namespace Sector17
             if(lan!=null&&!lan.Hosting&&lan.Active)joinTicket=lan.Ticket;
             lan?.Dispose();lan=null;lanGuestWorld=false;lanStatus=why;StopLanVoice();
             foreach(var b in lanBodies.Values)if(b){b.SetActive(false);Destroy(b);}
-            lanBodies.Clear();lanPickups.Clear();lanApplied.Clear();lanSpaceOf=null;
+            lanBodies.Clear();lanBodyLooks.Clear();lanPickups.Clear();lanApplied.Clear();lanSpaceOf=null;
         }
         void UpdateLanPose(){if(started&&lan!=null)lan.SetPose(PlayerPosition,yaw,LanLocalArea,LanLocalSpace);}
         void TickLanNetwork(){
@@ -107,7 +111,7 @@ namespace Sector17
         }
         LanPeer LanFind(int id){foreach(var p in LanRoster)if(p.Id==id)return p;return null;}
         ExpeditionSave GuestWorldState(int seed,int role){
-            var n=lan.World;return new ExpeditionSave{seed=seed,role=role,mapVersion=n.Map,terrainVersion=n.Terrain,shopVersion=n.Shop,
+            var n=lan.World;return new ExpeditionSave{seed=seed,role=role,dFace=lan.Face,dSkin=lan.Skin,dHair=lan.Hair,mapVersion=n.Map,terrainVersion=n.Terrain,shopVersion=n.Shop,
                 bridgeStyleVersion=n.Bridge,urbanStyleVersion=n.Urban,worldLayoutVersion=n.Layout,skills=new bool[Skills.Length],
                 found=new List<string>(n.Taken)};
         }
@@ -116,10 +120,13 @@ namespace Sector17
             foreach(var p in peers){
                 if(p.Id==LanSelfId)continue;
                 bool visible=p.Area==LanLocalArea && p.Space==mine && (p.Position-PlayerPosition).sqrMagnitude<550*550;
-                if(!lanBodies.TryGetValue(p.Id,out var b)||!b){
+                int look=LookKey(p.Face,p.Skin,p.Hair);
+                lanBodies.TryGetValue(p.Id,out var b);
+                if(b&&(!lanBodyLooks.TryGetValue(p.Id,out int oldLook)||oldLook!=look)){b.SetActive(false);Destroy(b);b=null;}
+                if(!b){
                     if(!visible)continue;
                     b=DClassArt.Build(art,transform,p.Face,p.Skin,p.Hair);b.name="LAN · "+p.Label+" · SCP-"+RoleName(p.Origin);
-                    b.transform.SetPositionAndRotation(p.Position,Quaternion.Euler(0,p.Yaw,0));lanBodies[p.Id]=b;
+                    b.transform.SetPositionAndRotation(p.Position,Quaternion.Euler(0,p.Yaw,0));lanBodies[p.Id]=b;lanBodyLooks[p.Id]=look;
                 }
                 if(b.activeSelf!=visible)b.SetActive(visible);if(!visible)continue;
                 var t=b.transform;float f=1-Mathf.Exp(-16*Mathf.Min(.15f,Time.unscaledDeltaTime));
@@ -127,7 +134,7 @@ namespace Sector17
                 t.rotation=Quaternion.Slerp(t.rotation,Quaternion.Euler(0,p.Yaw,0),f);
             }
             lanGone.Clear();foreach(var kv in lanBodies)if(LanFind(kv.Key)==null)lanGone.Add(kv.Key);
-            foreach(var id in lanGone){var b=lanBodies[id];if(b){b.SetActive(false);Destroy(b);}lanBodies.Remove(id);}
+            foreach(var id in lanGone){var b=lanBodies[id];if(b){b.SetActive(false);Destroy(b);}lanBodies.Remove(id);lanBodyLooks.Remove(id);}
         }
         void RefreshLanPickups(){
             lanPickups.Clear();if(!generated)return;
