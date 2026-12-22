@@ -101,7 +101,7 @@ export function compose(event, eventName, expectedSha) {
   }
   const lines = [...new Set(bullets)].slice(0,8).map(s=>'• '+charLimit(s,205));
   if (bullets.length > 8) lines.push('Остальные изменения доступны по ссылке на ревизию.');
-  return {allowed_mentions:{parse:[]}, embeds:[{title:charLimit('Сектор 17 · '+title,200), description:lines.join('\n'), color:0x66886e,
+  return {allowed_mentions:{parse:[]}, embeds:[{title:charLimit('Сектор 17 · '+title,200), description:lines.join('\n\n'), color:0x66886e,
     url:'https://github.com/'+REPO+'/commit/'+head, footer:{text:'main · '+head.slice(0,8)}}]};
 }
 
