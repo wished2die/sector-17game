@@ -50,6 +50,7 @@ namespace Sector17
                 far.Voice=(id,bytes)=>vf++;room.Voice=(id,bytes)=>vr++;h.Voice=(id,bytes)=>vh++;
                 bool invalid=!a.SendVoice(new byte[8]);a.SendVoice(LanSyntheticVoiceFrame(20,false));yield return Wait(()=>vb>0&&vh>0);
                 Check(invalid&&vb==1&&vh==1&&va==0&&vf==0&&vr==0,"LAN: synthetic voice reaches nearby peers, never self, beyond 45 m, or a different physical space");
+                yield return VerifyFactionReplication(h,a,b,room,Wait,pos=>places[a]=(pos,0,"0"));
                 a.Claim(key);b.Claim(key);yield return Wait(()=>a.World.Taken.Contains(key)&&b.World.Taken.Contains(key));
                 Check(won==1&&(recipient==a.Self||recipient==b.Self)&&w.Taken.Contains(key),"LAN: simultaneous claims are awarded once by host and broadcast to both peers");
                 int rid=room.Self,oldOrigin=0;foreach(var p in room.Roster)if(p.Id==rid)oldOrigin=p.Origin;
@@ -57,6 +58,9 @@ namespace Sector17
                 var back=Add(ticket);yield return Wait(()=>back.Active&&back.Roster.Count==5&&back.World.Taken.Contains(key),12);
                 int resumed=0;foreach(var p in back.Roster)if(p.Id==back.Self)resumed=p.Origin;
                 Check(back.Self==rid&&resumed==oldOrigin&&back.World.Taken.Contains(key),"LAN: disconnect frees a seat, valid ticket restores available origin/ID and shared world state");
+                yield return Wait(()=>back.FactionSnapshot!=null,5);
+                Check(back.FactionSnapshot!=null && back.FactionSnapshot.bases[1].owner==FactionId.Foundation && back.FactionSnapshot.squads[3].hp==91,
+                    "LAN factions: reconnect receives the current host state, not the initial generated campaign");
                 var nonlocal=new LanSession();Check(!nonlocal.Join("8.8.8.8",port)&&!new LanSession().Join("127.0.0.1",80),"LAN: public destinations and invalid gameplay ports are refused");nonlocal.Dispose();
                 h.Dispose();yield return Wait(()=>!a.Active&&!b.Active);
                 Check(!a.Active&&!b.Active,"LAN: host shutdown releases clients instead of leaving a frozen session");

@@ -250,6 +250,8 @@ namespace Sector17
             float dt = Mathf.Min(.05f, Time.deltaTime);
             StepEffects(dt);
             StepDeepMetroLifts(dt);
+            StepFactionWorld(dt);
+            if(panel==Panel.Lost)return;
             if(metroRiding){StepMetroRide(dt,!lanBlocks);UpdateAmbience();return;}
             if(!lanBlocks&&metroAt>=0)MetroPlatformTick();
             clock += dt;
@@ -319,7 +321,7 @@ namespace Sector17
             int urban=carry?.urbanStyleVersion??(terrain>=3?(verifying?verifyUrbanStyleVersion:2):0);
             int layout=carry?.worldLayoutVersion??(terrain>=3?(verifying?verifyWorldLayoutVersion:3):0);
             return new ExpeditionSave{seed=seed,role=role,mapVersion=map,terrainVersion=terrain,shopVersion=shop,
-                bridgeStyleVersion=bridge,urbanStyleVersion=urban,worldLayoutVersion=layout,skills=new bool[Skills.Length]};
+                bridgeStyleVersion=bridge,urbanStyleVersion=urban,worldLayoutVersion=layout,factionWar=carry?.factionWar,skills=new bool[Skills.Length]};
         }
 
         bool Begin(int seed, int role, bool newWorld = false, bool respawn = false)
@@ -423,6 +425,7 @@ namespace Sector17
             if (state.devices == null) state.devices = new List<FieldDevice>();
             RestoreLocker();
             foreach (var device in state.devices) world.Register(device);
+            BeginFactions();
             world.LoadAround(world.Base, true);
             world.InitializeVehicles(state);
             Physics.SyncTransforms();

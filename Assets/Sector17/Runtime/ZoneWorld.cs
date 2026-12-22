@@ -117,7 +117,7 @@ namespace Sector17
             return IsSketch ? Sketch.Surface(new Vector2(x,z),low,detail):low+detail;
         }
 
-        internal float Height(float x, float z)
+        float UnshapedFactionHeight(float x, float z)
         {
             var position = new Vector3(x, 0, z);
             var coordinate = Coordinate(position);

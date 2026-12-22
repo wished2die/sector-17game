@@ -260,9 +260,10 @@ namespace Sector17
                     float edge=Mathf.SmoothStep(0,1,(hit.distance/item.Range-.56f)/.44f);
                     float falloff=item.Family==RangedFamily.Sniper?0:item.Pellets>1?.49f:.24f;
                     float damage=item.Damage*power*(1-falloff*edge);
+                    bool soldier=HitFactionCollider(hit.collider,damage,origin);
                     bool animal=HitWildlife(hit.collider,damage,origin,false);
-                    struck|=animal || RangedHurt(target,damage,origin);
-                    if(!target&&!animal&&(FiresBrass(item)||item.Family==RangedFamily.Shotgun||item.Family==RangedFamily.Nail))
+                    struck|=soldier || animal || RangedHurt(target,damage,origin);
+                    if(!target&&!animal&&!soldier&&(FiresBrass(item)||item.Family==RangedFamily.Shotgun||item.Family==RangedFamily.Nail))
                         BulletMark(item,hit,i==0);
                     if(i==0 && target==null && !animal)ImpactSparks(hit.point,hit.normal,false);
                 }
@@ -425,7 +426,7 @@ namespace Sector17
                         f.Position=rangedLastImpact=hit.point;f.Remaining=0;
                         var victim=hit.collider.GetComponentInParent<Creature>();
                         if(arrow)EmbedArrow(hit.point,unit,hit.collider,f.Kind==RangedFamily.Crossbow);
-                        bool direct=!f.Spent && (HitWildlife(hit.collider,f.Power,f.Start,false)||RangedHurt(victim,f.Power,f.Start));
+                        bool direct=!f.Spent && (HitFactionCollider(hit.collider,f.Power,f.Start)||HitWildlife(hit.collider,f.Power,f.Start,false)||RangedHurt(victim,f.Power,f.Start));
                         bool blast=f.Kind==RangedFamily.Launcher;
                         if(blast)
                         {

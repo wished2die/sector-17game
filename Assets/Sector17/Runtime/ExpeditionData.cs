@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Sector17
 {
-    internal enum ActionKind { Enter, Exit, Door, Camera, Station, Relay, Workbench, Dispatch, Exhibit, Supply, Sample, ArchiveRecord, LowerLevel, Note, Freight, Keypad, Release, Gather, Vehicle, HouseCrate, DungeonEnter, DungeonDoor, TrainDoor, MetroEntrance, MetroSchedule, MetroBoard, MetroExit, DroppedItem, MetroLift, Stove, Newspaper }
+    internal enum ActionKind { Enter, Exit, Door, Camera, Station, Relay, Workbench, Dispatch, Exhibit, Supply, Sample, ArchiveRecord, LowerLevel, Note, Freight, Keypad, Release, Gather, Vehicle, HouseCrate, DungeonEnter, DungeonDoor, TrainDoor, MetroEntrance, MetroSchedule, MetroBoard, MetroExit, DroppedItem, MetroLift, Stove, Newspaper, FactionContact }
     internal enum Panel { Main, Dossier, Pause, Tablet, Archive, Inventory, Talents, Workbench, Settings, Vitals, Lost, Security, Journal, Keypad, Debrief, Map, Console, Intake, Metro, WorldSlots, WorldSlotArchive, RangedWorkbench, Newspaper, Terminal, Lan }
 
     internal sealed class Interaction : MonoBehaviour
@@ -67,6 +67,7 @@ namespace Sector17
     [Serializable]
     internal sealed class ExpeditionSave
     {
+        public FactionWarSave factionWar;
         public bool backpackEquipped;
         public int noiseWornItem;
         public NoiseCondition[] noiseKit;

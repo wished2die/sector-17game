@@ -92,7 +92,7 @@ namespace Sector17
             }
         }
 
-        void MapScreen()
+        void TerrainMapScreen()
         {
             if(location==Location.Laboratory && interior!=null)
             {
@@ -103,7 +103,7 @@ namespace Sector17
             Frame("Карта Зоны","МАСШТАБ   /   "+340*mapMeters+" × "+226*mapMeters+" м");
             GUI.DrawTexture(MapBox,mapImage);
             var me=ExteriorPoint;
-            var dest=tracked==SiteKind.None?world.Post:landmark;
+            var dest=NavigationPoint;
             Vector2 line=Plot(dest)-MapBox.center;
             if (line.magnitude>7)
             {
@@ -127,12 +127,13 @@ namespace Sector17
                 Label(p.x-14,p.y-14,27,26,Symbols[index],centered,selected?Dark:Marks[index]);
                 if (GUI.Button(area,GUIContent.none,GUIStyle.none))
                 {
-                    pinned=true;
+                    pinnedWarBase=-1;pinned=true;
                     tracked=mark.Kind;
                     landmark=mark.World;
                     Sound("relay",.27f);
                 }
             }
+            DrawWarBaseMarkers(false);
             float angle=(previous.Count==0 ? yaw : previous[0].Yaw)*Mathf.Deg2Rad;
             Vector2 nose = new Vector2(Mathf.Sin(angle),-Mathf.Cos(angle));
             Vector2 side = new Vector2(-nose.y,nose.x);
@@ -143,7 +144,7 @@ namespace Sector17
             Label(127,168,28,32,"С",centered);
             Fill(new Rect(138,580,96,3),Ink);
             Label(136,585,109,23,48*mapMeters+" м",small,Ink);
-            Label(827,161,320,31,"Цель    "+SiteLabels[(int)tracked],text,Signal);
+            Label(827,161,320,31,"Цель    "+NavigationText,text,Signal);
             Label(827,199,320,27,"X "+Mathf.RoundToInt(me.x)+"   Z "+Mathf.RoundToInt(me.z)+
                 "    /    "+Mathf.RoundToInt(line.magnitude*.5f*mapMeters)+" м",small);
             Label(827,236,328,52,"Нажмите на метку, чтобы закрепить её на визоре.",body);

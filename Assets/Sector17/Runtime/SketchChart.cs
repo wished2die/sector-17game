@@ -16,8 +16,8 @@ namespace Sector17
         Vector2 AtlasOverview=>world?.Sketch?.Island!=null?world.Sketch.Island.Center:SketchRegion.FromPixel(504,383);
         float AtlasInitialScale(int zoom)=>zoom==0?(world?.Sketch?.Island!=null?52f:3.72f*SketchRegion.MetersPerPixel):zoom==1?3.64f:.86f;
         float AtlasMpp => atlasManual?atlasScale:AtlasInitialScale(atlasZoom);
-        Vector3 NavigationPoint => world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinPosition : tracked==SiteKind.None ? world.Post:landmark;
-        string NavigationText => world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinLabel:world.HasHiddenShops && tracked==SiteKind.Store ? world.Sites.Points[1].Name : SiteLabels[(int)tracked];
+        Vector3 NavigationPoint => TryFactionPinLabel(out _)?landmark:world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinPosition : tracked==SiteKind.None ? world.Post:landmark;
+        string NavigationText => TryFactionPinLabel(out var warLabel)?warLabel:world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinLabel:world.HasHiddenShops && tracked==SiteKind.Store ? world.Sites.Points[1].Name : SiteLabels[(int)tracked];
         readonly struct AtlasSpot
         {
             public readonly string Name,Badge; public readonly Vector2 P; public readonly Color Color;public readonly SiteKind Kind;
@@ -136,7 +136,7 @@ namespace Sector17
 
         void SetAtlasPin(Vector2 point,string name,SiteKind kind)
         {
-            atlasPinLabel=name;
+            pinnedWarBase=-1;atlasPinLabel=name;
             atlasPinPosition=new Vector3(point.x,world.Height(point.x,point.y),point.y);
             landmark=atlasPinPosition;tracked=kind;pinned=true;
             Sound("relay",.27f);
@@ -233,6 +233,7 @@ namespace Sector17
                 Segment(at,tip,1.5f,light);
             }
             string hoverMetro=DrawMetroAtlasStops(out var metroHoverPosition);
+            DrawWarBaseMarkers(true);
             var player=AtlasGui(me);
             if(pinned && atlasPinLabel!=null)
             {

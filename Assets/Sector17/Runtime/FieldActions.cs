@@ -291,6 +291,9 @@ namespace Sector17
             }
             bool knife=Supplies.Knife(swingItem);
             bool connected=MeleeTrace(out var strike);
+            if(connected&&HitFactionCollider(strike.collider,(knife?KnifePower(swingItem):14+(swingItem==Supplies.Hatchet?10:0))+Stat(0)*3,PlayerPosition)){
+                if(knife)BladeContact(strike);else Spatial("thud",strike.point,.48f,10);return;
+            }
             if(connected && strike.collider.TryGetComponent<WildlifeHitbox>(out var animal)){
                 if(knife)BladeContact(strike);
                 else Spatial("thud",strike.point,.48f,10);
@@ -600,6 +603,8 @@ namespace Sector17
         {
             switch (action.Kind)
             {
+                case ActionKind.FactionContact:
+                    ActivateFactionContact(action);break;
                 case ActionKind.DroppedItem:
                     TryPickDropped(action);
                     break;

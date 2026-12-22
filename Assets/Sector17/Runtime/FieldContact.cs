@@ -13,7 +13,7 @@ namespace Sector17
             const float reach=2.5f;
             float limit=reach;
             if(RangedRay(p,f,reach,out contact)){
-                if(contact.collider.GetComponent<WildlifeHitbox>() || contact.collider.GetComponentInParent<Creature>())return true;
+                if(contact.collider.GetComponent<WildlifeHitbox>() || contact.collider.GetComponent<FactionSoldier>() || contact.collider.GetComponentInParent<Creature>())return true;
                 limit=contact.distance;
             }
             // Only widen the search for living targets or carcasses. Recast to the
@@ -23,7 +23,7 @@ namespace Sector17
             bool found=false;
             for(int i=0;i<count;i++){
                 var h=bladeHits[i];
-                if(h.collider==controller || !h.collider.GetComponent<WildlifeHitbox>() && !h.collider.GetComponentInParent<Creature>())continue;
+                if(h.collider==controller || !h.collider.GetComponent<WildlifeHitbox>() && !h.collider.GetComponent<FactionSoldier>() && !h.collider.GetComponentInParent<Creature>())continue;
                 var d=h.point-p;
                 if(d.magnitude>=limit || !RangedRay(p,d.normalized,d.magnitude+.04f,out var ray) ||
                     ray.collider.transform!=h.collider.transform)continue;

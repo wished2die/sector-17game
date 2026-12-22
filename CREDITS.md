@@ -4,6 +4,8 @@
 
 Планировка и назначение помещений основаны на [справочнике объектов Фонда](https://scp-wiki.wikidot.com/secure-facilities-locations) и досье [Зоны 81](https://scp-wiki.wikidot.com/secure-facility-dossier-site-81) и [Зоны 43](https://scp-wiki.wikidot.com/secure-facility-dossier-site-43). Записи смены и аварии в терминале написаны для игры. Адаптация распространяется на тех же условиях CC BY-SA 3.0.
 
+Конфликт фракций — самостоятельная игровая адаптация общих концепций [Связанных организаций SCP Wiki](https://scp-wiki.wikidot.com/groups-of-interest), включая [ГОК](https://scp-wiki.wikidot.com/goc-hub-page), [Повстанцев Хаоса](https://scp-wiki.wikidot.com/chaos-insurgency-hub) и [Длань Змея](https://scp-wiki.wikidot.com/serpent-s-hand-hub). Игровые модели и эмблемы созданы средствами проекта, без копирования сторонних 3D-ассетов; правила войны и базы вымышлены для игры.
+
 - [SCP-049](https://scp-wiki.wikidot.com/scp-049) · Чумной доктор
 - [SCP-063](https://scp-wiki.wikidot.com/scp-063) · Голубая щётка
 - [SCP-096](https://scp-wiki.wikidot.com/scp-096) · «Скромник». Автор исходной статьи: **Dr Dan**, SCP Wiki. Для «Сектора 17» созданы собственные модель, анимации и синтезированные шаги; реакция на просмотр лица и преследование адаптированы для игры. Эта адаптация, как и статья, распространяется по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

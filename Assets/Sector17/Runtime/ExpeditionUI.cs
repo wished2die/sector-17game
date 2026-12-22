@@ -77,7 +77,7 @@ namespace Sector17
             if (choice == Panel.Inventory) { PrepPack(); if (viewArms != null) viewArms.gameObject.SetActive(false); }
             else if (wasInventory && viewArms != null) viewArms.gameObject.SetActive(started && !driving && !passengerRiding);
             if (started && !choice.HasValue) RefreshHeldItem();
-            if (choice == Panel.Map){labPlan=location==Location.Laboratory;Chart();}
+            if (choice == Panel.Map){factionBoard=false;labPlan=location==Location.Laboratory;Chart();}
             Time.timeScale = choice.HasValue && started && !LanActive ? 0 : 1;
             holding = null;
             interactionTime = 0;

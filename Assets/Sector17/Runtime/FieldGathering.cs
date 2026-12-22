@@ -58,6 +58,7 @@ namespace Sector17
             "tree/"+WorldLayout.Key(cell.x,cell.y)+"/"+group+"/"+ordinal;
         void GrowTree(Transform holder,Vector3 p,float size,int yaw,int variant,string key)
         {
+            if(FactionGroundReserved(holder.position.x+p.x,holder.position.z+p.z,2f))return;
             forageObstacles.Add(new Vector2(p.x,p.z));
             if(game.Harvested(key)) return;
             art.Woodland(holder,p,size,yaw,variant,true).GetComponent<FellableTree>().Key=key;

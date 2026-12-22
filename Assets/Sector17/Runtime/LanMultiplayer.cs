@@ -51,7 +51,7 @@ namespace Sector17
             UnpackLook(DefaultLook,out int face,out int skin,out int hair);
             var s=new LanSession{Face=started&&state!=null?state.dFace:face,Skin=started&&state!=null?state.dSkin:skin,Hair=started&&state!=null?state.dHair:hair};
             s.Chat=(id,label,msg)=>OnLanChat(id,label,msg);s.Voice=(id,buf)=>{if(verifying)lanCheckVoiceCount++;OnLanVoice(id,buf);};
-            s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;BindTeleport(s);return s;
+            s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;BindTeleport(s);BindLanFactions(s);return s;
         }
         internal bool LanHost(int port=27817)=>StartWorldHost(port,null);
         bool StartWorldHost(int port,OnlineTransport via){
@@ -105,6 +105,7 @@ namespace Sector17
             if(!started)return;
             if(!lan.Hosting){
                 clock=lan.World.Clock;state.shifts=lan.World.Shifts;
+                state.factionWar=lan.FactionSnapshot; // A guest starts empty; only the host owns this world's war.
                 if(lanApplied.Count!=lan.World.Taken.Count){foreach(var k in lan.World.Taken)if(lanApplied.Add(k)){collected.Add(k);HideLanGather(k);}}
             }
             UpdateLanBodies();UpdateRemoteCarSounds();
@@ -113,7 +114,7 @@ namespace Sector17
         ExpeditionSave GuestWorldState(int seed,int role){
             var n=lan.World;return new ExpeditionSave{seed=seed,role=role,dFace=lan.Face,dSkin=lan.Skin,dHair=lan.Hair,mapVersion=n.Map,terrainVersion=n.Terrain,shopVersion=n.Shop,
                 bridgeStyleVersion=n.Bridge,urbanStyleVersion=n.Urban,worldLayoutVersion=n.Layout,skills=new bool[Skills.Length],
-                found=new List<string>(n.Taken)};
+                found=new List<string>(n.Taken),factionWar=lan.FactionSnapshot};
         }
         void UpdateLanBodies(){
             var peers=LanRoster;var mine=LanLocalSpace;

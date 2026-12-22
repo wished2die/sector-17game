@@ -26,7 +26,7 @@ namespace Sector17
     // LAN only. Bounded nonblocking IO drained on the game thread, so admission and shared claims are atomic.
     internal sealed partial class LanSession:IDisposable
     {
-        const int Revision=3,MaxFrame=16384,MaxQueue=98304;
+        const int Revision=4,MaxFrame=16384,MaxQueue=98304;
         enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye}
         sealed class Link{
             internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
@@ -34,7 +34,7 @@ namespace Sector17
             internal readonly Queue<byte[]> Tx=new Queue<byte[]>();
             internal long Since,Last,RateStart,LastText,LastClaim;
             internal int Messages,Voices,Poses,TpTarget;internal bool Closing;
-            internal uint TpSeq;internal long TpUntil,LastTp;internal Vector3 TpAnchor;
+            internal uint TpSeq,FactionRequestSeq;internal long TpUntil,LastTp,LastFactionRequest;internal Vector3 TpAnchor,FactionGate;internal long FactionGateUntil;
             internal string[] Snapshot;internal int SnapshotAt;
             internal KeyValuePair<string,ushort>[] NoiseSnapshot;internal int NoiseAt;
         }
@@ -188,6 +188,7 @@ namespace Sector17
                 if(!keep){if(Hosting&&l.Channel>=0)relay.Send(4,l.Channel);if(!Hosting){Fail(Status.StartsWith("Отказ")?Status:"Связь с хостом потеряна");return;}Remove(l);}
             }
             if(Hosting&&now>=nextRoster){nextRoster=now+100;Broadcast(PackRoster(),true);}
+            if(Hosting)TickFactionSnapshots(now);
         }
         void Reject(Link l,string reason){Enqueue(l,Frame(Op.Reject,w=>Str(w,reason,240)));l.Closing=true;}
         void Remove(Link l){Close(l.Sock);links.Remove(l);if(l.Peer!=null){peers.Remove(l.Peer);
@@ -245,7 +246,7 @@ namespace Sector17
             }
             if(Hosting){var p=l.Peer;
                 if(op==Op.Pose){
-                    int type=r.ReadByte();if(type!=0){HostTp(l,type,r,now);return;}
+                    int type=r.ReadByte();if(type==FactionActionKind){ReadFactionRequest(l,r,now);return;}if(type!=0){HostTp(l,type,r,now);return;}
                     if(++l.Poses>35)throw new IOException();var candidate=new LanPeer();Pose(r,candidate);
                     int area=candidate.Area;var pos=candidate.Position;bool changed=p.Space!=candidate.Space;
                     if(changed){
@@ -256,10 +257,12 @@ namespace Sector17
                             if(area==p.Area || pos.y> -55 || pos.y< -240 || Mathf.Abs(pos.x)>550 || Mathf.Abs(pos.z)>550)return;
                             if(p.Area==0){p.Outside=p.Position;p.HadOutside=true;}
                         }else if(!p.HadOutside || ((p.Outside-pos).sqrMagnitude>80*80 && (World.Start-pos).sqrMagnitude>12*12))return;
-                        p.LastTransition=now;
+                        p.LastTransition=now;l.FactionGateUntil=0;
                     }else{
                         float limit=18+Mathf.Min(8,Mathf.Max(0,now-p.LastPose)/1000f)*95;
-                        if((p.Position-pos).sqrMagnitude>limit*limit && (area!=0||(pos-World.Start).sqrMagnitude>12*12))return;
+                        bool gate=area==0&&l.FactionGateUntil>0&&now<=l.FactionGateUntil&&(pos-l.FactionGate).sqrMagnitude<=9;
+                        if(!gate&&(p.Position-pos).sqrMagnitude>limit*limit && (area!=0||(pos-World.Start).sqrMagnitude>12*12))return;
+                        if(gate)l.FactionGateUntil=0;
                     }
                     p.Position=pos;p.Space=candidate.Space;p.Area=area;p.Yaw=candidate.Yaw;p.LastPose=now;
                     // The owner supplies the initial saved wear only when equipping a different physical item.
@@ -273,7 +276,7 @@ namespace Sector17
                 if(op==Op.Claim){var k=Str(r,80);if(l.LastClaim==0||now-l.LastClaim>=100){l.LastClaim=now;Grant(p,k);}return;}
                 if(op==Op.Bye){l.Closing=true;return;}throw new IOException();
             }
-            if(op==Op.Pose){GuestTp(r.ReadByte(),r);return;}
+            if(op==Op.Pose){int kind=r.ReadByte();if(kind==FactionEffectKind)ReadFactionEffect(r);else GuestTp(kind,r);return;}
             if(op==Op.Roster){
                 float clock=r.ReadSingle();int shifts=r.ReadInt32(),n=r.ReadByte();if(n<1||n>5||!Finite(clock)||shifts<0)throw new IOException();
                 World.Clock=clock;World.Shifts=shifts;var fresh=new List<LanPeer>(n);int roles=0;
@@ -283,7 +286,7 @@ namespace Sector17
             }
             if(op==Op.Text){int id=r.ReadInt32();string msg=Clean(Str(r,720));if(msg.Length>0)Chat?.Invoke(id,Find(id)?.Label??("Игрок "+id),msg);return;}
             if(op==Op.Voice){int id=r.ReadInt32();if(r.BaseStream.Length-r.BaseStream.Position!=LanSpeech.Bytes)throw new IOException();var b=r.ReadBytes(LanSpeech.Bytes);if(!LanSpeech.Valid(b))throw new IOException();Voice?.Invoke(id,b);return;}
-            if(op==Op.SyncTaken){int n=r.ReadByte();if(n==255){n=r.ReadByte();if(n<1||n>12)throw new IOException();for(int i=0;i<n;i++){
+            if(op==Op.SyncTaken){int n=r.ReadByte();if(n==FactionSnapshotKind){ReadFactionSnapshot(r);return;}if(n==255){n=r.ReadByte();if(n<1||n>12)throw new IOException();for(int i=0;i<n;i++){
                     string k=Str(r,100);ushort wear=r.ReadUInt16();if(!NoiseKeys.Valid(k)||wear<1||wear>1000||NoiseWorldDamage.Count>=8192&&!NoiseWorldDamage.ContainsKey(k))throw new IOException();
                     NoiseWorldDamage.TryGetValue(k,out var old);if(wear>old)NoiseWorldDamage[k]=wear;}return;}if(n>96)throw new IOException();for(int i=0;i<n;i++){string key=Str(r,80);if(World.Taken.Count>=8192&&!World.Taken.Contains(key))throw new IOException();World.Taken.Add(key);}return;}
             if(op==Op.Award){int winner=r.ReadInt32();string k=Str(r,80);int item=r.ReadInt32();if(item!=Supplies.Stone&&item!=Supplies.Stick)throw new IOException();
@@ -303,6 +306,6 @@ namespace Sector17
             int item=ValidateGather?.Invoke(p,key)??-1;if(item!=Supplies.Stone&&item!=Supplies.Stick)return;
             World.Taken.Add(key);Gathered?.Invoke(p.Id,key,item);Broadcast(Frame(Op.Award,w=>{w.Write(p.Id);Str(w,key,80);w.Write(item);}));}
         internal bool Claim(string key){if(!Active||string.IsNullOrEmpty(key)||key.Length>80)return false;if(Hosting)Grant(Find(Self),key);else Enqueue(upstream,Frame(Op.Claim,w=>Str(w,key,80)));return true;}
-        public void Dispose(){relay?.Dispose();relay=null;foreach(var l in links)Close(l.Sock);links.Clear();Close(listener);Close(pending);listener=pending=null;upstream=null;peers.Clear();prior.Clear();NoiseWorldDamage.Clear();Active=Connecting=Hosting=false;Self=0;}
+        public void Dispose(){relay?.Dispose();relay=null;foreach(var l in links)Close(l.Sock);links.Clear();Close(listener);Close(pending);listener=pending=null;upstream=null;peers.Clear();prior.Clear();NoiseWorldDamage.Clear();ClearFactionTransport();Active=Connecting=Hosting=false;Self=0;}
     }
 }
