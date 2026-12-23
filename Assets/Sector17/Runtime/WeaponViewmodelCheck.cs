@@ -8,12 +8,12 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
-        IEnumerator VerifyViewmodels(bool preview)
+        IEnumerator VerifyViewmodels()
         {
             if (!SaveDisk.TestMode || started || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
             { Check(false, "FPS checks need an isolated GPU player"); yield break; }
 
-            string folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "FPS-check", preview ? "preview" : "default");
+            string folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "FPS-check", "default");
             Directory.CreateDirectory(folder);
             var prior = SaveDisk.SlotTestDirectory;
             SaveDisk.SlotTestDirectory = Path.Combine(Application.temporaryCachePath, "Viewmodels-" + Guid.NewGuid().ToString("N"));
@@ -37,18 +37,17 @@ namespace Sector17
                     PoseHeldHand(0);
                     var held = heldObjects[item.Item];
                     var rig = held.GetComponent<FieldWeaponRig>();
-                    bool imported = preview || Resources.Load<GameObject>(WeaponViewmodel.Folder + code);
-                    Check(imported == (bool)rig.View && activeView == rig.View, "FPS " + code + " correct source");
+                    // A missing prefab falls back to procedural art in play, but must fail this check.
+                    Check(rig.View && activeView == rig.View && rig.View.Valid() &&
+                        (item.Family != RangedFamily.Pistol || rig.View.Magazine), "FPS " + code + " default prefab active");
+                    if (!rig.View) continue;
                     Check(held.GetComponentsInChildren<Renderer>().All(r => r.gameObject.layer == 11) &&
                         !held.GetComponentsInChildren<Collider>(true).Any(c => c.enabled), "FPS " + code + " isolated layer");
-                    if (rig.View)
-                    {
-                        var palm = heldSocket.TransformPoint(GripFor(item.Item).contact);
-                        var left = leadPalm.TransformPoint(rig.View.SupportContact);
-                        Check(Vector3.Distance(palm,rig.View.RightHandGrip.position) < .002f &&
-                            Vector3.Distance(left,rig.View.LeftHandGrip.position) < .002f &&
-                            Vector3.Distance(rig.Front.position,rig.View.MuzzlePoint.position) < .002f, "FPS " + code + " two grips and muzzle");
-                    }
+                    var palm = heldSocket.TransformPoint(GripFor(item.Item).contact);
+                    var support = leadPalm.TransformPoint(rig.View.SupportContact);
+                    Check(Vector3.Distance(palm,rig.View.RightHandGrip.position) < .002f &&
+                        Vector3.Distance(support,rig.View.LeftHandGrip.position) < .002f &&
+                        Vector3.Distance(rig.Front.position,rig.View.MuzzlePoint.position) < .002f, "FPS " + code + " two grips and muzzle");
 
                     void Photo(string label)
                     {
@@ -74,22 +73,22 @@ namespace Sector17
                     if (item.Family != RangedFamily.Sniper) Photo("ads");
                     int shots = rangedShotsFired, cases = nextCase;
                     RangedTestInput(down:true, held:true, aim:true);
-                    if (rig.View && item.Family == RangedFamily.Pistol)
+                    if (item.Family == RangedFamily.Pistol)
                         Check(brass[cases % brass.Length].Body &&
                             Vector3.Distance(brass[cases % brass.Length].Body.position, rig.View.ShellEjection.position) < .002f,
                             "FPS case starts at ejection marker");
-                    var slide = rig.View ? rig.View.Slide : null;
+                    var slide = rig.View.Slide;
                     var rest = slide ? slide.localPosition : Vector3.zero;
                     RangedTestWait(item.Interval * .18f);
                     PoseHeldHand(0);
-                    if (preview) Check(slide && Vector3.Distance(slide.localPosition,rest) > .001f, "FPS " + code + " moving bolt");
+                    Check(slide && Vector3.Distance(slide.localPosition,rest) > .001f, "FPS " + code + " moving bolt");
                     RangedTestWait(.5f);
                     Check(rangedShotsFired == shots + 1 && LoadedRanged(item.Item) == item.Capacity - 1 &&
                         nextCase == cases + 1 && Voice(item).A && Voice(item).B, "FPS " + code + " fire, brass and audio");
                     RangedTestWait(item.Interval);
                     ClearEffects();
                     foreach (var trace in rangedTraces) if (trace) trace.enabled = false;
-                    var magazine = rig.View ? rig.View.Magazine : null;
+                    var magazine = rig.View.Magazine;
                     var seated = magazine ? magazine.localPosition : Vector3.zero;
                     RangedTestInput(reload:true);
                     RangedTestWait(item.Reload * .48f);

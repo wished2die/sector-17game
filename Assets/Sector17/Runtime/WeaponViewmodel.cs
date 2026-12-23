@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 namespace Sector17
@@ -24,17 +23,6 @@ namespace Sector17
 
         Vector3 slideRest, magazineRest, magazineCenter;
         Quaternion magazineRotation;
-        static readonly bool PreviewFlag = Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-viewmodels-preview") >= 0;
-#if UNITY_EDITOR
-        public static bool EditorPreview
-        {
-            get => UnityEditor.SessionState.GetBool("Sector17.WeaponPreview", false);
-            set => UnityEditor.SessionState.SetBool("Sector17.WeaponPreview", value);
-        }
-        static bool Preview => EditorPreview || PreviewFlag;
-#else
-        static bool Preview => PreviewFlag;
-#endif
 
         public bool Valid()
         {
@@ -63,8 +51,7 @@ namespace Sector17
         {
             if (!RangedCatalog.TryGet(id, out var item) || item.Family == RangedFamily.Bow ||
                 item.Family == RangedFamily.Crossbow) return false;
-            var asset = Preview ? Resources.Load<GameObject>(Folder + "Preview/" + item.Code) : null;
-            if (!asset) asset = Resources.Load<GameObject>(Folder + item.Code);
+            var asset = Resources.Load<GameObject>(Folder + item.Code);
             if (!asset) return false;
             if (!asset.TryGetComponent<WeaponViewmodel>(out var prefab) || !prefab.Valid())
             {

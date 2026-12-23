@@ -11,30 +11,19 @@ namespace Sector17.Editor
     public static class WeaponSamples
     {
         const string Pistol = "service_pistol", Rifle = "bolt_action_rifle_7_62";
-        internal const string Preview = WeaponPrefabMigrator.Destination + "Preview/";
-        const string Toggle = "Sector 17/Weapons/Preview in Play Mode";
-
-        [MenuItem(Toggle)]
-        static void TogglePreview() => WeaponViewmodel.EditorPreview = !WeaponViewmodel.EditorPreview;
-
-        [MenuItem(Toggle, true)]
-        static bool PreviewAvailable()
-        {
-            Menu.SetChecked(Toggle, WeaponViewmodel.EditorPreview);
-            return !EditorApplication.isPlayingOrWillChangePlaymode;
-        }
+        const string Folder = WeaponPrefabMigrator.Destination;
         static string PathFor(string id) => WeaponMaskPacker.Root + "/" + id + "/";
         static T Load<T>(string file) where T : Object =>
             AssetDatabase.LoadAssetAtPath<T>(file) ?? throw new FileNotFoundException(file);
 
-        [MenuItem("Sector 17/Weapons/Prepare Poly Haven previews")]
+        [MenuItem("Sector 17/Weapons/Prepare Poly Haven viewmodels")]
         public static void Prepare()
         {
             WeaponMaskPacker.PackFolder(PathFor(Pistol).TrimEnd('/'));
             WeaponMaskPacker.PackFolder(PathFor(Rifle).TrimEnd('/'));
-            if (!AssetDatabase.IsValidFolder(Preview.TrimEnd('/')))
+            if (!AssetDatabase.IsValidFolder(Folder.TrimEnd('/')))
             {
-                Directory.CreateDirectory(Preview);
+                Directory.CreateDirectory(Folder);
                 AssetDatabase.Refresh();
             }
             Make(Pistol, "pistol_service", ConfigurePistol);
@@ -45,7 +34,7 @@ namespace Sector17.Editor
 
         static void Make(string id, string code, Action<WeaponViewmodel,Transform> configure)
         {
-            string path = Preview + code + ".prefab";
+            string path = Folder + code + ".prefab";
             if (File.Exists(path)) return; // Do not overwrite tuned points.
             var model = Load<GameObject>(PathFor(id) + id + "_2k.fbx");
             var material = Load<Material>(PathFor(id) + "Generated/" + id + "_2k.mat");
@@ -111,13 +100,13 @@ namespace Sector17.Editor
             view.LeftHandGrip.localPosition = pistol ? new Vector3(-.008f, -.028f, .021f) : new Vector3(0, .068f, .12f);
         }
 
-        [MenuItem("Sector 17/Weapons/Verify previews")]
+        [MenuItem("Sector 17/Weapons/Verify viewmodels")]
         public static void Verify()
         {
             foreach (string code in new[] { "pistol_service", "sniper_field" })
             {
-                var view = Load<GameObject>(Preview + code + ".prefab").GetComponent<WeaponViewmodel>();
-                if (!view.Valid() || !view.Slide || (code == "pistol_service" && !view.Magazine))
+                var view = Load<GameObject>(Folder + code + ".prefab").GetComponent<WeaponViewmodel>();
+                if (!view || !view.Valid() || !view.Slide || (code == "pistol_service" && !view.Magazine))
                     throw new InvalidDataException(code);
                 foreach (var r in view.GetComponentsInChildren<MeshRenderer>())
                 foreach (var m in r.sharedMaterials)
@@ -127,7 +116,7 @@ namespace Sector17.Editor
                         !m.GetTexture("_MaskMap") || !m.IsKeywordEnabled("_MASKMAP") || m.GetTexture("_MaskMap").isDataSRGB)
                         throw new InvalidDataException("HDRP · " + r.name);
                 }
-                Debug.Log("FPS preview verified · " + code);
+                Debug.Log("FPS viewmodel verified · " + code);
             }
             CheckMigration();
         }
@@ -139,7 +128,7 @@ namespace Sector17.Editor
             try
             {
                 string file = scratch + "/Old.prefab";
-                if (!AssetDatabase.CopyAsset(Preview + "pistol_service.prefab", file)) throw new IOException(file);
+                if (!AssetDatabase.CopyAsset(Folder + "pistol_service.prefab", file)) throw new IOException(file);
                 using (var scope = new PrefabUtility.EditPrefabContentsScope(file))
                 {
                     var root = scope.prefabContentsRoot;

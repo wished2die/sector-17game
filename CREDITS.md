@@ -1,6 +1,6 @@
 # Сектор 17 • атрибуция
 
-## Оружие для предпросмотра от первого лица
+## Оружие от первого лица
 
 [Service Pistol](https://polyhaven.com/a/service_pistol) и [Bolt Action Rifle 7.62](https://polyhaven.com/a/bolt_action_rifle_7_62) — Mateusz Sadek, Poly Haven, [CC0](https://polyhaven.com/license). Для «Сектора 17» настроены варианты деталей, точки хвата и материалы HDRP.
 

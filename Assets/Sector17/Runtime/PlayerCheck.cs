@@ -22,7 +22,7 @@ namespace Sector17
             yield return null;
             var args=Environment.GetCommandLineArgs();
             if(Array.IndexOf(args,"-sector17-viewmodels-only")>=0){
-                yield return VerifyViewmodels(Array.IndexOf(args,"-sector17-viewmodels-preview")>=0);
+                yield return VerifyViewmodels();
                 Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("FPS viewmodels complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
