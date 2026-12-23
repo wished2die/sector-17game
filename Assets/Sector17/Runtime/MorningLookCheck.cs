@@ -96,7 +96,10 @@ namespace Sector17
                         Check(fog.enabled.value && RenderSettings.sun && RenderSettings.sun.enabled,"Morning look: exterior sun and HDRP fog");
                         var sun=RenderSettings.sun;
                         Check(sun && Mathf.Abs(Mathf.DeltaAngle(sun.transform.eulerAngles.x,14f)) < 1f &&
-                            Mathf.Abs(sun.intensity-23500f) < 800f,"Morning look: 07:14 low physical sun angle and illuminance");
+                            sun.lightUnit==LightUnit.Lux && Mathf.Abs(sun.intensity-90000f) < 800f,"Morning look: 07:14 low physical sun angle and illuminance");
+                        Check(vs.GetComponent<ScreenSpaceReflection>().enabled.value && fog.enableVolumetricFog.value &&
+                            vs.GetComponent<ContactShadows>().enable.value && sun.shadows==LightShadows.Soft,
+                            "Morning look: reflections, volumetric fog, soft and contact shadows");
                         var amb=vs.GetComponent<IndirectLightingController>();
                         Check(Mathf.Abs(amb.indirectDiffuseLightingMultiplier.value-.65f)<.06f &&
                             Mathf.Abs(fog.meanFreePath.value-130f)<12f,"Morning look: controlled ambient bounce and aerial depth");

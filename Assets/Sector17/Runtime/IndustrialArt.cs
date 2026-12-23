@@ -317,7 +317,10 @@ namespace Sector17
         }
         void ApplyAA(){
             if(!hd)return;
-            hd.antialiasing=edgeAA?UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing:UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.None;
+            // Orthographic instrument panels need stable texel edges without temporal jitter.
+            hd.antialiasing=!edgeAA?UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.None:
+                GetComponent<Camera>().orthographic?UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing:
+                UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing;
             hd.TAAQuality=UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.TAAQualityLevel.Medium;
             hd.taaSharpenStrength=.16f;
         }

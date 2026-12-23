@@ -12,9 +12,11 @@ namespace Sector17
             var p=new Vector2(x,z); Sketch.Sample(p,out float w,out float r,out float t);
             return RadtownReserved(p,margin) || FactionGroundReserved(x,z,margin) || LoadedWildernessReserved(p,margin) || w > -margin || r > -margin || t > -(margin+1.4f) || SketchOccupied(p) || (TerrainVersion>=3 && SketchUrbanObstacle(p,margin)) || RoadWreckReserved(p,margin) || (MetroAvailable && MetroEntranceReserved(p,margin));
         }
-        Color SketchTint(Vector2 p,Color soil)
+        Color SketchTint(Vector2 p,Color soil)=>SketchTint(p,soil,out _);
+        Color SketchTint(Vector2 p,Color soil,out float bare)
         {
             Sketch.Sample(p,out float w,out float r,out float t);
+            bare=Mathf.InverseLerp(-2.2f,0,Mathf.Max(w,Mathf.Max(r,t+1)));
             float mountain=TerrainVersion<2?Sketch.Mountain(p):0;
             if(TerrainVersion<2)soil=Color.Lerp(soil,new Color(.42f,.42f,.39f),Mathf.Clamp01((mountain-.42f)*2));
             if(w> -2.5f) soil=Color.Lerp(soil,new Color(.36f,.34f,.23f),Mathf.Clamp01((w+2.5f)*.7f));

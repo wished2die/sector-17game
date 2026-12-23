@@ -90,6 +90,7 @@ namespace Sector17
         {
             foreach(var pair in chunks)
             {
+                if(pair.Value.Surface)pair.Value.Surface.drawTreesAndFoliage=CanopyRing(current,pair.Key)<=GrassRange;
                 if(pair.Value.Cover==null)continue;
                 var plants=pair.Value.Root.Find("Ярус трав и подлеска");
                 if(plants)plants.gameObject.SetActive(CanopyRing(current,pair.Key)<=GrassRange);
@@ -103,6 +104,8 @@ namespace Sector17
             if(coverMaterial==null) coverMaterial=new Material(Resources.Load<Shader>("Sector17/Heath"));
             var batch=thicket;
             var fieldScan=new FieldSurveyPatch(WorldLayout.Hash(seed,tile.x,tile.y,74017));
+            var surface=chunks[tile].Surface;
+            var details=surface?new FieldDetails():null;
             batch.Reset(WorldLayout.Hash(seed,tile.x,tile.y,50713),groundSamples);
             bool home=tile==Vector2Int.zero;
             bool lab=site&&ResearchParcel(tile),entrance=ResearchParcel(tile+Vector2Int.up);
@@ -154,6 +157,7 @@ namespace Sector17
                 leaf=Color.Lerp(leaf,Thicket.Straw,Mathf.SmoothStep(0,.66f,(fleck-.47f)*3.2f));
                 if(slope>.75f || roll<.046f+w.z*.06f)
                 {
+                    if(!verge && roll<.035f && slope<.75f)details?.Offer(foot,true);
                     if(slope<.75f || batch.N()<.31f)
                         batch.Scree(foot,(.16f+.28f*batch.N())*(verge?.56f:1),leaf);
                     continue;
@@ -181,6 +185,7 @@ namespace Sector17
                     continue;
                 }
                 if(w.z>.53f && fleck<.44f)continue;
+                if(!verge && vigor>.56f && roll<.42f)details?.Offer(foot,false);
                 fieldScan.Offer(i+count*j,foot,size,vigor,w.x,Mathf.Max(shoreWet,w.y*.89f),verge);
                 batch.Clump(foot,size*(1+.28f*w.y-.18f*w.z),leaf,verge);
                 if(roll>.836f && vigor>.34f)
@@ -211,6 +216,7 @@ namespace Sector17
             renderer.shadowCastingMode=ShadowCastingMode.Off;
             renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
             fieldScan.Bake(plants.transform);
+            if(surface)details.Apply(surface.terrainData);
             return detail;
         }
 

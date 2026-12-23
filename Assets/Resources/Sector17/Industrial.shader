@@ -258,7 +258,8 @@ Shader "Sector17/Industrial"
     #pragma shader_feature_local_raytracing _ _REFRACTION_PLANE _REFRACTION_SPHERE _REFRACTION_THIN
 
     #pragma shader_feature_local_fragment _ _EMISSIVE_MAPPING_PLANAR _EMISSIVE_MAPPING_TRIPLANAR _EMISSIVE_MAPPING_BASE
-    #pragma shader_feature_local _ _MAPPING_PLANAR _MAPPING_TRIPLANAR
+    // Runtime stock always uses triplanar PBR. No serialized material references these variants.
+    #define _MAPPING_TRIPLANAR 1
     #pragma shader_feature_local_raytracing _ _EMISSIVE_MAPPING_PLANAR _EMISSIVE_MAPPING_TRIPLANAR _EMISSIVE_MAPPING_BASE
     #pragma shader_feature_local_raytracing _NORMALMAP_TANGENT_SPACE
 
@@ -510,16 +511,16 @@ Shader "Sector17/Industrial"
             #pragma shader_feature_local_fragment _EMISSIVE_COLOR_MAP
             #pragma shader_feature_local_fragment _TANGENTMAP
             #pragma shader_feature_local_fragment _ANISOTROPYMAP
-            #pragma shader_feature_local_fragment _DETAIL_MAP
+            #define _DETAIL_MAP 1
             #pragma shader_feature_local_fragment _SUBSURFACE_MASK_MAP
             #pragma shader_feature_local_fragment _TRANSMISSION_MASK_MAP
             #pragma shader_feature_local_fragment _THICKNESSMAP
             #pragma shader_feature_local_fragment _IRIDESCENCE_THICKNESSMAP
             #pragma shader_feature_local_fragment _SPECULARCOLORMAP
             #pragma shader_feature_local_fragment _TRANSMITTANCECOLORMAP
-            #pragma shader_feature_local_fragment _MASKMAP
-            #pragma shader_feature_local _NORMALMAP
-            #pragma shader_feature_local_fragment _NORMALMAP_TANGENT_SPACE
+            #define _MASKMAP 1
+            #define _NORMALMAP 1
+            #define _NORMALMAP_TANGENT_SPACE 1
 
         #ifndef DEBUG_DISPLAY
             // When we have alpha test, we will force a depth prepass so we always bypass the clip instruction in the GBuffer
@@ -580,16 +581,16 @@ Shader "Sector17/Industrial"
             #pragma shader_feature_local_fragment _EMISSIVE_COLOR_MAP
             #pragma shader_feature_local_fragment _TANGENTMAP
             #pragma shader_feature_local_fragment _ANISOTROPYMAP
-            #pragma shader_feature_local_fragment _DETAIL_MAP
+            #define _DETAIL_MAP 1
             #pragma shader_feature_local_fragment _SUBSURFACE_MASK_MAP
             #pragma shader_feature_local_fragment _TRANSMISSION_MASK_MAP
             #pragma shader_feature_local_fragment _THICKNESSMAP
             #pragma shader_feature_local_fragment _IRIDESCENCE_THICKNESSMAP
             #pragma shader_feature_local_fragment _SPECULARCOLORMAP
             #pragma shader_feature_local_fragment _TRANSMITTANCECOLORMAP
-            #pragma shader_feature_local_fragment _MASKMAP
-            #pragma shader_feature_local _NORMALMAP
-            #pragma shader_feature_local_fragment _NORMALMAP_TANGENT_SPACE
+            #define _MASKMAP 1
+            #define _NORMALMAP 1
+            #define _NORMALMAP_TANGENT_SPACE 1
 
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature _SURFACE_TYPE_TRANSPARENT
@@ -695,9 +696,9 @@ Shader "Sector17/Industrial"
 
             #pragma shader_feature_local_fragment _ENABLE_GEOMETRIC_SPECULAR_AA
 
-            #pragma shader_feature_local_fragment _MASKMAP
-            #pragma shader_feature_local _NORMALMAP
-            #pragma shader_feature_local_fragment _NORMALMAP_TANGENT_SPACE
+            #define _MASKMAP 1
+            #define _NORMALMAP 1
+            #define _NORMALMAP_TANGENT_SPACE 1
 
             #pragma shader_feature_local _ALPHATEST_ON
 
@@ -758,8 +759,8 @@ Shader "Sector17/Industrial"
 
             #pragma shader_feature_local_fragment _BENTNORMALMAP
             #pragma shader_feature_local_fragment _TANGENTMAP
-            #pragma shader_feature_local_fragment _DETAIL_MAP
-            #pragma shader_feature_local_fragment _MASKMAP
+            #define _DETAIL_MAP 1
+            #define _MASKMAP 1
 
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature _SURFACE_TYPE_TRANSPARENT
@@ -819,9 +820,9 @@ Shader "Sector17/Industrial"
 
             #pragma shader_feature_local_fragment _MATERIAL_FEATURE_CLEAR_COAT
 
-            #pragma shader_feature_local_fragment _MASKMAP
-            #pragma shader_feature_local _NORMALMAP
-            #pragma shader_feature_local_fragment _NORMALMAP_TANGENT_SPACE
+            #define _MASKMAP 1
+            #define _NORMALMAP 1
+            #define _NORMALMAP_TANGENT_SPACE 1
 
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature _SURFACE_TYPE_TRANSPARENT
@@ -912,16 +913,16 @@ Shader "Sector17/Industrial"
             #pragma shader_feature_local_fragment _EMISSIVE_COLOR_MAP
             #pragma shader_feature_local_fragment _TANGENTMAP
             #pragma shader_feature_local_fragment _ANISOTROPYMAP
-            #pragma shader_feature_local_fragment _DETAIL_MAP
+            #define _DETAIL_MAP 1
             #pragma shader_feature_local_fragment _SUBSURFACE_MASK_MAP
             #pragma shader_feature_local_fragment _TRANSMISSION_MASK_MAP
             #pragma shader_feature_local_fragment _THICKNESSMAP
             #pragma shader_feature_local_fragment _IRIDESCENCE_THICKNESSMAP
             #pragma shader_feature_local_fragment _SPECULARCOLORMAP
             #pragma shader_feature_local_fragment _TRANSMITTANCECOLORMAP
-            #pragma shader_feature_local_fragment _MASKMAP
-            #pragma shader_feature_local _NORMALMAP
-            #pragma shader_feature_local_fragment _NORMALMAP_TANGENT_SPACE
+            #define _MASKMAP 1
+            #define _NORMALMAP 1
+            #define _NORMALMAP_TANGENT_SPACE 1
 
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature _SURFACE_TYPE_TRANSPARENT
@@ -1040,16 +1041,16 @@ Shader "Sector17/Industrial"
             #pragma shader_feature_local_fragment _EMISSIVE_COLOR_MAP
             #pragma shader_feature_local_fragment _TANGENTMAP
             #pragma shader_feature_local_fragment _ANISOTROPYMAP
-            #pragma shader_feature_local_fragment _DETAIL_MAP
+            #define _DETAIL_MAP 1
             #pragma shader_feature_local_fragment _SUBSURFACE_MASK_MAP
             #pragma shader_feature_local_fragment _TRANSMISSION_MASK_MAP
             #pragma shader_feature_local_fragment _THICKNESSMAP
             #pragma shader_feature_local_fragment _IRIDESCENCE_THICKNESSMAP
             #pragma shader_feature_local_fragment _SPECULARCOLORMAP
             #pragma shader_feature_local_fragment _TRANSMITTANCECOLORMAP
-            #pragma shader_feature_local_fragment _MASKMAP
-            #pragma shader_feature_local _NORMALMAP
-            #pragma shader_feature_local_fragment _NORMALMAP_TANGENT_SPACE
+            #define _MASKMAP 1
+            #define _NORMALMAP 1
+            #define _NORMALMAP_TANGENT_SPACE 1
 
             // Needed for transparent objects, we could remove if this pass was opaque only
             #pragma shader_feature_local _ALPHATEST_ON

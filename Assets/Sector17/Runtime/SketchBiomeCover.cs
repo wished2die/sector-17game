@@ -269,7 +269,7 @@ namespace Sector17
             go.AddComponent<MeshFilter>().sharedMesh=canopyProxies[variant];
             var renderer=go.AddComponent<MeshRenderer>();renderer.sharedMaterial=Boughs;renderer.shadowCastingMode=ShadowCastingMode.Off;
             if(MountSurveyLOD(stem,renderer,variant))return;
-            var lod=stem.AddComponent<LODGroup>();
+            var lod=CrossFade(stem);
             lod.SetLODs(new[]{new LOD(.177f,new Renderer[]{stem.GetComponent<Renderer>()}),new LOD(.018f,new Renderer[]{renderer})});
             lod.RecalculateBounds();
         }

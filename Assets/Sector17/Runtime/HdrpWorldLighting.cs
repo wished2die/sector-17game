@@ -56,9 +56,7 @@ namespace Sector17
             key.shadows=LightShadows.Soft; hdSun.angularDiameter=.8f; hdSun.lightAngle=.8f;
             hdSun.interactsWithSky=true; hdSun.SetShadowDimmer(.89f,.88f);
             hdSun.useContactShadow.useOverride=true; hdSun.useContactShadow.@override=true;
-            // Per cascade: 512 / 1024 / 2048 for Performant / Balanced / High Fidelity.
-            // Previously every tier used HDRP's 512px per-light default override.
-            hdSun.SetShadowResolutionOverride(false); hdSun.SetShadowResolutionLevel(2);
+            hdSun.SetShadowResolutionOverride(false); hdSun.SetShadowResolutionLevel(3);
             RenderSettings.sun=key;
             // Low diffuse-only ceiling/wall bounce for procedural, unbaked powered interiors.
             // No cast shadows, specular hot spot, fog illumination or second solar disc.
@@ -176,12 +174,12 @@ namespace Sector17
                 // One chromatic adjustment at golden hour, not a warm tint multiplied by another warm temperature.
                 key.useColorTemperature=morning<.999f;
                 key.color=Color.Lerp(Color.white,RustMorningLight.SunColor,morning*Mathf.Lerp(.48f,1f,clear));
-                float lux=.6f+Mathf.Pow(day,2.4f)*Mathf.Lerp(39000f,90000f,clear)*Mathf.Lerp(1f,.34f,Mathf.Clamp01(dusk));
+                float lux=Mathf.Lerp(.6f,Mathf.Lerp(39000f,RustMorningLight.SunLux,clear),Mathf.Pow(day,2.4f))*Mathf.Lerp(1f,.34f,Mathf.Clamp01(dusk));
                 lux=Mathf.Lerp(lux,RustMorningLight.SunLux*Mathf.Lerp(.60f,1f,clear),morning);
                 key.intensity=lux;
-                ev=Mathf.Clamp(13f+Mathf.Log(lux/90000f,2),1.85f,13f);
-                // Meter for the shaded field facade, not only the direct solar disc; ACES keeps sky highlights soft.
-                if(!indoor) ev-=1.65f*morning;
+                ev=Mathf.Clamp(RustMorningLight.DaylightEV+Mathf.Log(lux/RustMorningLight.SunLux,2),1.85f,RustMorningLight.DaylightEV);
+                // Meter for the shadowed facade as the low sun grazes the forest.
+                if(!indoor)ev-=(RustMorningLight.DaylightEV-RustMorningLight.MorningEV)*morning;
                 if(indoor) ev=Mathf.Min(ev,9.85f); // daylight through windows on above-ground playable research floors
             }
             else ev=isStore&&!powerless&&!storeNight?6.75f:powerless||storeNight?6.65f:6.1f;

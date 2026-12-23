@@ -15,7 +15,7 @@ namespace Sector17
             if (!mesh) mesh = new Builder().Make();
             if (!surface)
             {
-                surface=new Material(IndustrialArt.PortTemplate("Wood")) { name="S17 - salvaged bench finishes" };
+                surface=IndustrialArt.StockInstance("Wood","S17 - salvaged bench finishes");
                 surface.SetFloat("_PortBench",1);surface.SetFloat("_TintByVertex",1);
                 surface.enableInstancing=true;
             }

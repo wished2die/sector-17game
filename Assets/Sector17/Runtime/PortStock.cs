@@ -14,6 +14,20 @@ namespace Sector17
             }
             return value;
         }
+        // Only procedural props require vertex pigments, moving branches and emissive stock IDs.
+        internal static Material StockInstance(string set,string label){
+            var m=new Material(PortTemplate(set)){name=label,enableInstancing=true};
+            m.shader=Resources.Load<Shader>("Sector17/Industrial");
+            m.shaderKeywords=System.Array.Empty<string>();
+            // The field template also supplies bark and road surfaces. These are solid.
+            m.SetFloat("_AlphaCutoffEnable",0);
+            m.SetFloat("_DoubleSidedEnable",0);
+            m.SetFloat("_MaterialID",1);
+            m.SetFloat("_CullMode",2);
+            m.SetFloat("_CullModeForward",2);
+            m.renderQueue=2225;
+            return m;
+        }
         static string PortKind(Stock kind,float wear){
             switch(kind){
                 case Stock.Steel:return wear>.51f?"RustSteel":"Steel";
@@ -25,7 +39,7 @@ namespace Sector17
         }
         Material CreatePortStock(string hex,Color tint,float wear,float glow,Stock kind){
             string set=PortKind(kind,wear);
-            var m=new Material(PortTemplate(set)){name=hex,enableInstancing=true};
+            var m=StockInstance(set,hex);
             m.SetColor("_BaseColor",tint);m.SetColor("_Color",tint);m.SetFloat("_Wear",Mathf.Clamp01(wear));
             m.SetFloat("_Stock",(int)kind);m.SetFloat("_Glow",Mathf.Max(0,glow));m.SetTexture("_StockMap",stockMask);
             FinishStock(m,kind,wear);return m;
@@ -66,8 +80,7 @@ namespace Sector17
                 m.SetFloat("_DetailAlbedoScale",source.GetFloat("_DetailAlbedoScale"));
                 m.SetFloat("_DetailNormalScale",source.GetFloat("_DetailNormalScale"));
                 m.SetFloat("_DetailSmoothnessScale",source.GetFloat("_DetailSmoothnessScale"));
-                m.EnableKeyword("_DETAIL_MAP");
-            } else m.DisableKeyword("_DETAIL_MAP");
+            } else m.SetTexture("_DetailMap",Texture2D.grayTexture);
             if(scan=="rough_plaster_brick_02"){
                 // Preserve the brick relief's photographed colour; its authored 0.17 relief is stored as linear RGB, not Unity NormalMap.
                 m.SetTexture("_BaseColorMap",m.GetTexture("_Finish"));

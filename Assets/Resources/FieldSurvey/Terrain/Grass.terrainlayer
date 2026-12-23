@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1953259897 &8574412962073106934
+TerrainLayer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Grass
+  m_DiffuseTexture: {fileID: 2800000, guid: 4e0ef7cd8c684ffeb80259f5c638259e, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: 31e5cfa4b12efb921e24a71f2745a57f, type: 3}
+  m_MaskMapTexture: {fileID: 2800000, guid: 97180a8babc16db48b35782a547c4304, type: 2}
+  m_TileSize: {x: 3, y: 3}
+  m_TileOffset: {x: 0, y: 0}
+  m_Specular: {r: 0, g: 0, b: 0, a: 0}
+  m_Metallic: 0
+  m_Smoothness: 0
+  m_NormalScale: 0.65
+  m_DiffuseRemapMin: {x: 0, y: 0, z: 0, w: 0}
+  m_DiffuseRemapMax: {x: 1, y: 1, z: 1, w: 1}
+  m_MaskMapRemapMin: {x: 0, y: 0.15, z: 0, w: 0.055}
+  m_MaskMapRemapMax: {x: 0, y: 1, z: 1, w: 0.18}
+  m_SmoothnessSource: 1

@@ -7,7 +7,8 @@ namespace Sector17
     public static class RustMorningLight
     {
         public const float DayFraction = (7f * 60f + 14f) / 1440f;
-        public const float SunPitch = 14f, SunYaw = 58f, SunLux = 23500f;
+        public const float SunPitch = 14f, SunYaw = 58f, SunLux = 90000f;
+        public const float DaylightEV = 13f, MorningEV = 11.25f;
         public const float Ambient = .65f, LegacyFogDensity = .01f;
         public const float FogMeanFreePath = 130f, FogHeight = 85f, FogDepth = 190f;
         public static Color SunColor => new Color32(255,230,194,255);

@@ -23,10 +23,12 @@ namespace Sector17
         readonly float offsetX, offsetZ;
         const int Size = WorldLayout.ChunkSize;
         const int Grid = 32;
+        readonly float[] bareGround = new float[(Grid+1)*(Grid+1)];
 
         sealed class Chunk
         {
             internal Transform Root;
+            internal UnityEngine.Terrain Surface;
             internal Vector3[] Samples;
             internal float[] Rim;
             internal Vector4[] Blend;
@@ -210,6 +212,7 @@ namespace Sector17
                 chunk.Root.gameObject.SetActive(false);
                 Object.Destroy(chunk.Root.gameObject);
                 Object.Destroy(chunk.Mesh);
+                if(chunk.Surface) Object.Destroy(chunk.Surface.terrainData);
                 if(chunk.Cover!=null)Object.Destroy(chunk.Cover);
                 if(chunk.Water!=null)Object.Destroy(chunk.Water);if(chunk.Track!=null)Object.Destroy(chunk.Track);
                 if(chunk.UrbanPavement!=null)Object.Destroy(chunk.UrbanPavement);
@@ -242,6 +245,7 @@ namespace Sector17
             foreach (var chunk in chunks.Values)
             {
                 Object.Destroy(chunk.Mesh);
+                if(chunk.Surface) Object.Destroy(chunk.Surface.terrainData);
                 if(chunk.Cover!=null)Object.Destroy(chunk.Cover);
                 if(chunk.Water!=null)Object.Destroy(chunk.Water);if(chunk.Track!=null)Object.Destroy(chunk.Track);
                 if(chunk.UrbanPavement!=null)Object.Destroy(chunk.UrbanPavement);
@@ -265,12 +269,13 @@ namespace Sector17
             for(int i=0;i<16*16*2;i++) random.NextDouble();
             if(MetroWalkable)CutMetroMouths(mesh,origin);
             terrain.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-            terrain.gameObject.AddComponent<MeshRenderer>().sharedMaterial = terrainMaterial;
+            var surface=BuildFieldSurface(terrain,mesh,origin,coordinate);
+            if(!surface)terrain.gameObject.AddComponent<MeshRenderer>().sharedMaterial = terrainMaterial;
             terrain.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
             terrain.gameObject.AddComponent<BenchGround>();
             bool hasSite=coordinate==Vector2Int.zero || kind!=SiteKind.None;
             // The outer ring remains gameplay-ready. Fine vegetation streams one ring closer.
-            chunks.Add(coordinate,new Chunk{Root=holder,Mesh=mesh,Samples=groundSamples,Rim=KeepRim(groundSamples),Blend=meadowWeights,Site=hasSite});
+            chunks.Add(coordinate,new Chunk{Root=holder,Surface=surface,Mesh=mesh,Samples=groundSamples,Rim=KeepRim(groundSamples),Blend=meadowWeights,Site=hasSite});
             if(TerrainVersion>=3){chunks[coordinate].RegionalPavement=BuildRegionalPavement(holder,coordinate,origin);
                 chunks[coordinate].UrbanPavement=BuildUrbanStreet(holder,coordinate,origin);}
             if(IsSketch)BuildSketchTerrain(coordinate,origin,holder,mesh,chunks[coordinate]);
@@ -368,7 +373,7 @@ namespace Sector17
                 if(detailedColors!=null){
                     var p=new Vector2(origin.x+vertex.x,origin.z+vertex.z);
                     Vector4 bio=Weights(vertex.x,vertex.z);
-                    detailedColors[k]=SketchTint(p,Sketch.ReliefSoil(p,vertex.y,bio));
+                    detailedColors[k]=SketchTint(p,Sketch.ReliefSoil(p,vertex.y,bio),out bareGround[k]);
                     cover[k]=new Vector2(bio.x+.51f*bio.y,bio.z);
                 }
             }

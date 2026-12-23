@@ -10,15 +10,15 @@ namespace Sector17
     {
         const string SurveyDir="FieldSurvey/";
         static readonly Mesh[] surveyTreeMesh=new Mesh[TreeVariants*2];
-        static readonly Material[][] surveyTreeMats=new Material[3][];
+        static readonly Material[][] surveyTreeMats=new Material[4][];
         static Material surveyBoulderMat;static Mesh surveyBoulderNear,surveyBoulderMid;
         static T Survey<T>(string id) where T:UObject
         {var v=Resources.Load<T>(SurveyDir+id);if(!v)throw new InvalidOperationException("Missing foliage resource: "+id);return v;}
-        static bool SurveyKind(int v)=>v<4||v==PineTree||v==Larch||v==Birch;
+        static bool SurveyKind(int v)=>v<4||v>=PineTree;
         static Material[] SurveyPalette(int v){
-            int k=v==Birch?1:v==Larch?2:0;if(surveyTreeMats[k]!=null)return surveyTreeMats[k];
+            int k=v==Birch?1:v==Larch?2:v>Birch?3:0;if(surveyTreeMats[k]!=null)return surveyTreeMats[k];
             return surveyTreeMats[k]=k==1?new[]{Survey<Material>("BirchBark"),Survey<Material>("BirchLeaves")}:
-                new[]{Survey<Material>("SurveyBark"),Survey<Material>(k==2?"SparseEvergreen":"SurveyFoliage")};}
+                new[]{Survey<Material>("SurveyBark"),Survey<Material>(k==2?"SparseEvergreen":k==3?"BirchLeaves":"SurveyFoliage")};}
         static Vector3 Along(Vector3[] path,float t){
             float q=Mathf.Clamp01(t)*(path.Length-1);int i=Mathf.Min(path.Length-2,(int)q);
             return Vector3.LerpUnclamped(path[i],path[i+1],q-i);
@@ -29,7 +29,7 @@ namespace Sector17
         }
         Mesh SurveyCrown(int v,bool far){
             int cache=v+(far?TreeVariants:0);if(surveyTreeMesh[cache])return surveyTreeMesh[cache];
-            bool birch=v==Birch;int which=v==PineTree?1:v==Larch?2:v%4;
+            bool birch=v>=Birch;int which=v==PineTree?1:v==Larch?2:v%4;
             string source=(birch?"Birch_0":"Conifer_"+which)+(far?"_LOD1":"_LOD0");
             var input=Survey<Mesh>(source);
             var vertices=input.vertices;var normals=input.normals;
@@ -55,7 +55,16 @@ namespace Sector17
                 float core=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.81f,new Vector2(off.x,off.z).magnitude)))*
                            (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.25f,.47f,t)));
                 float fx=Mathf.Lerp(sx,rr,core),fz=Mathf.Lerp(sz,rr,core);
-                vertices[i]=new Vector3(dest.x+off.x*fx,target[0].y+srcH*t*sy,dest.z+off.z*fz);
+                // Deform both LODs in trunk space, keeping branch junctions and the harvest axis fixed.
+                float radius=new Vector2(off.x,off.z).magnitude;
+                float branch=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.4f,2.4f,radius));
+                float ripple=branch*(Mathf.PerlinNoise(pos.x*.6f+v,pos.z*.6f+pos.y*.16f)-.5f);
+                float width=1+ripple*.29f;
+                if(v==Poplar)width*=1-.37f*branch;
+                if(v==Oak)width*=1+.19f*branch;
+                fx*=width;fz*=width;
+                float droop=v==Willow?branch*Mathf.Min(1.9f,radius*.48f):0;
+                vertices[i]=new Vector3(dest.x+off.x*fx,target[0].y+srcH*t*sy+ripple*.57f-droop,dest.z+off.z*fz);
                 var n=normals[i];normals[i]=new Vector3(n.x/fx,n.y/sy,n.z/fz).normalized;
             }
             var shape=UObject.Instantiate(input);shape.name="Field survey calibrated "+source;
@@ -74,7 +83,13 @@ namespace Sector17
             var p=SurveyPalette(variant);var near=SurveyRenderer(stem.transform,variant==Birch?"Field survey | near birch":"Field survey | near conifer",SurveyCrown(variant,false),p,true);
             var mid=SurveyRenderer(stem.transform,variant==Birch?"Field survey | mid birch":"Field survey | mid conifer",SurveyCrown(variant,true),p,true);
             stem.GetComponent<Renderer>().enabled=false; // Retain original root mesh for measuring/felling and a separate original bark MeshCollider.
-            var group=stem.AddComponent<LODGroup>();group.SetLODs(new[]{new LOD(.245f,new[]{near}),new LOD(.077f,new[]{mid}),new LOD(.018f,new[]{proxy})});group.RecalculateBounds();return true;
+            var group=CrossFade(stem);group.SetLODs(new[]{new LOD(.245f,new[]{near}),new LOD(.038f,new[]{mid}),new LOD(.018f,new[]{proxy})});group.RecalculateBounds();return true;
+        }
+        static LODGroup CrossFade(GameObject root){
+            var group=root.AddComponent<LODGroup>();
+            group.fadeMode=LODFadeMode.CrossFade;
+            group.animateCrossFading=true;
+            return group;
         }
         static readonly Material[] surveyStonePalette=new Material[1];
         internal static void MountSurveyStone(GameObject body){
@@ -83,7 +98,7 @@ namespace Sector17
             var rootR=body.GetComponent<Renderer>();
             var near=SurveyRenderer(body.transform,"Field survey | near boulder",surveyBoulderNear,surveyStonePalette,true);
             var mid=SurveyRenderer(body.transform,"Field survey | mid boulder",surveyBoulderMid,surveyStonePalette,true);
-            var lod=body.AddComponent<LODGroup>();lod.SetLODs(new[]{new LOD(.077f,new[]{near}),new LOD(.022f,new[]{mid}),new LOD(.006f,new[]{rootR})});lod.RecalculateBounds();
+            var lod=CrossFade(body);lod.SetLODs(new[]{new LOD(.077f,new[]{near}),new LOD(.022f,new[]{mid}),new LOD(.006f,new[]{rootR})});lod.RecalculateBounds();
         }
     }
 }

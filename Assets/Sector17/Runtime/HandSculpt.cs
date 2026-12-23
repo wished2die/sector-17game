@@ -167,7 +167,9 @@ namespace Sector17
             ColorUtility.TryParseHtmlString(DClassArt.SkinHex(tone),out var color);
             var shader=Resources.Load<Shader>("Sector17/HandSkin");
             var template=Resources.Load<Material>("Sector17/DClassHandSurface");
-            var flesh=template?new Material(template):new Material(shader); flesh.name="Skin "+tone;flesh.SetColor("_Color",color);
+            var flesh=new Material(shader){name="Skin "+tone};
+            if(template)flesh.SetFloat("_Smoothness",template.GetFloat("_Smoothness"));
+            flesh.SetColor("_Color",color);
             var nail=new Material(flesh){name="Nail "+tone};nail.SetColor("_Color",Color.Lerp(color,new Color(.96f,.75f,.69f),.42f));
             nail.SetFloat("_Mode",1f); // slightly wetter, smoother keratin in HDRP.
             return pigments[tone]=new[]{flesh,nail};

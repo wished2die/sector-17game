@@ -56,7 +56,6 @@ namespace Sector17
         IEnumerator VerifyCleanView(){
             if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null){Check(false,"Clean view: a real GPU is required");yield break;}
             var host=new GameObject("QA monitor camera");var c=host.AddComponent<Camera>();c.enabled=false;
-            var fx=host.AddComponent<MonitorEffect>();fx.UseRays=false;fx.Pixels=0;fx.EdgeAA=true;
             const int w=384,h=128;
             var pattern=new Texture2D(w,h,TextureFormat.RGB24,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
             var p=new Color32[w*h];for(int y=0;y<h;y++)for(int x=0;x<w;x++){
@@ -72,6 +71,7 @@ namespace Sector17
             card.transform.localScale=new Vector3(3,1,1);
             c.transform.SetPositionAndRotation(new Vector3(2400,600,2400),Quaternion.identity);
             c.orthographic=true;c.orthographicSize=.5f;c.aspect=3;c.cullingMask=1<<29;
+            var fx=host.AddComponent<MonitorEffect>();fx.UseRays=false;fx.Pixels=0;fx.EdgeAA=true;
             c.nearClipPlane=.1f;c.farClipPlane=2;c.clearFlags=CameraClearFlags.SolidColor;c.backgroundColor=Color.black;
             SectorCapture.SetupStudio(c,true);
             var shader=Shader.Find("HDRP/Unlit");

@@ -26,7 +26,7 @@ namespace Sector17
             string key="item/"+finish+"/"+hex+"/"+vertexColor;
             if(palette.TryGetValue(key,out var cached))return cached;
             bool stone=finish==LooseFinish.Stone,wood=finish==LooseFinish.Wood,hide=finish==LooseFinish.Hide;
-            var m=new Material(PortTemplate(stone?"Rock":wood?"Wood":hide?"Cloth":"Paint")){name=key,enableInstancing=true};
+            var m=StockInstance(stone?"Rock":wood?"Wood":hide?"Cloth":"Paint",key);
             ColorUtility.TryParseHtmlString(hex,out var tint);
             m.SetColor("_BaseColor",tint);m.SetColor("_Color",tint);
             m.SetFloat("_TintByVertex",vertexColor?1:0);

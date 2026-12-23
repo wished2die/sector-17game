@@ -191,7 +191,7 @@ namespace Sector17.EditorTools
                 hd.interactsWithSky = true;
                 hd.angularDiameter = .65f;
                 hd.SetShadowResolutionOverride(false);
-                hd.SetShadowResolutionLevel(2);
+                hd.SetShadowResolutionLevel(3);
                 hd.useContactShadow.useOverride = true;
                 hd.useContactShadow.@override = true;
                 Dirty(sun); Dirty(hd);

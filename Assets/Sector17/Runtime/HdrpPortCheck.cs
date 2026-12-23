@@ -98,6 +98,22 @@ namespace Sector17
    var f=new Vector3(candidate.x,world.Height(candidate.x,candidate.y)+.22f,candidate.y);
    world.LoadAround(f,true);Physics.SyncTransforms();Teleport(f,35);pitch=0;eye.transform.localRotation=Quaternion.identity;weatherOverride=1;clock=ShiftLength*.36f;UpdateAmbience();PoseHeldHand(0);
    yield return SaveSettledCleanView("00-gameplay-forest");
+   var tiles=Terrain.activeTerrains;
+   int surfaces=0,tufts=0,stones=0;
+   foreach(var terrain in tiles){
+    var data=terrain.terrainData;
+    var mat=terrain.materialTemplate;
+    if(!terrain.drawInstanced||!mat||mat.shader.name!="HDRP/TerrainLit"||
+       !mat.IsKeywordEnabled("_TERRAIN_BLEND_HEIGHT")||data.terrainLayers.Length!=3||
+       data.detailPrototypes.Length!=2||!Array.TrueForAll(data.detailPrototypes,d=>d.useInstancing)){
+     Debug.LogError($"Invalid field tile: instancing={terrain.drawInstanced}, shader={mat?.shader.name}, keywords={string.Join(",",mat?.shaderKeywords??Array.Empty<string>())}, layers={data.terrainLayers.Length}, details={data.detailPrototypes.Length}");
+     continue;
+    }
+    surfaces++;
+    foreach(int n in data.GetDetailLayer(0,0,data.detailWidth,data.detailHeight,0))tufts+=n;
+    foreach(int n in data.GetDetailLayer(0,0,data.detailWidth,data.detailHeight,1))stones+=n;
+   }
+   Check(surfaces==tiles.Length&&surfaces>0&&tufts>0&&stones>0,$"Port: TerrainLit tiles={surfaces}/{tiles.Length}, instanced tufts={tufts}, scree={stones}");
    yield return VerifyFieldSurveyPhoto();
    yield return VerifyCleanView();
   }
