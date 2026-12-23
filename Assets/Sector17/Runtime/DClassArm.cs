@@ -47,19 +47,19 @@ namespace Sector17
         }
         void DressViewArm(int tone)
         {
-            Material skin=art.Paint(DClassArt.SkinHex(tone),.08f,.095f,Stock.Hide);
+            Material skin=art.Paint(DClassArt.SkinHex(tone),.08f,0f,Stock.Hide);
             if(freePalm==null)
             {
                 forearm=viewArms.GetChild(0);
-                upperCloth=art.Round(viewArms,Vector3.zero,Vector3.one,art.Paint("#BF5529",.56f,.12f,Stock.Canvas));
+                upperCloth=art.Round(viewArms,Vector3.zero,Vector3.one,art.Paint("#BF5529",.56f,0f,Stock.Canvas));
                 upperCloth.name="D-class upper sleeve";
-                elbowCloth=art.Round(viewArms,Vector3.zero,Hv(.144f,.130f,.143f),art.Paint("#B34E28",.54f,.11f,Stock.Canvas));
+                elbowCloth=art.Round(viewArms,Vector3.zero,Hv(.144f,.130f,.143f),art.Paint("#B34E28",.54f,0f,Stock.Canvas));
                 elbowCloth.name="Elbow fold";
                 sleeveMesh=IndustrialArt.Group(forearm,"Tapered lower sleeve",Vector3.zero);
                 sleeveProfile=TailoredSleeve();sleeveMesh.gameObject.AddComponent<MeshFilter>().sharedMesh=sleeveProfile;
-                sleeveMesh.gameObject.AddComponent<MeshRenderer>().sharedMaterials=new[]{art.Paint("#C15B31",.50f,.14f,Stock.Canvas),
-                    art.Paint("#AD522E",.48f,.14f,Stock.Canvas),art.Paint("#DC8951",.40f,.13f,Stock.Canvas),
-                    art.Paint("#362B28",.68f,.09f,Stock.Canvas),art.Paint("#9E7149",.62f,.09f,Stock.Canvas)};
+                sleeveMesh.gameObject.AddComponent<MeshRenderer>().sharedMaterials=new[]{art.Paint("#C15B31",.50f,0f,Stock.Canvas),
+                    art.Paint("#AD522E",.48f,0f,Stock.Canvas),art.Paint("#DC8951",.40f,0f,Stock.Canvas),
+                    art.Paint("#362B28",.68f,0f,Stock.Canvas),art.Paint("#9E7149",.62f,0f,Stock.Canvas)};
                 skinBridge=art.Round(forearm,Vector3.zero,Vector3.one,skin);skinBridge.name="Exposed wrist";
                 freePalm=IndustrialArt.Group(heldSocket,"Right hand · anatomical wrist",WristJoint);
                 handSkin=freePalm.gameObject.AddComponent<HandSculpt>();handSkin.Make(flexBase,flexTip,tipPoint);

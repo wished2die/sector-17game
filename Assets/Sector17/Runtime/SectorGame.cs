@@ -596,7 +596,7 @@ namespace Sector17
             eye.farClipPlane=outdoorsVisible&&world!=null?world.DrawDistance(noclipActive):92f;
             eye.clearFlags=outdoorsVisible?CameraClearFlags.Skybox:CameraClearFlags.SolidColor;
             s17Lighting.Apply(outdoorsVisible,Indoor,location==Location.Store,relayDown||blackout>0,nightVision>0,
-                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane);
+                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride);
             monitor.NightVision=nightVision>0;
             monitor.River=FieldVisible && world!=null && world.IsSketch;
             if(FieldVisible)
