@@ -5,7 +5,7 @@ Shader "Sector17/Monitor"
  #pragma vertex Vert
  #include "Packages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/RenderPass/CustomPass/CustomPassCommon.hlsl"
  float4 _S17Visor, _S17Viewport, _S17SourceSize;
- float _S17Focus;
+ float _S17Focus, _S17Vhs;
  TEXTURE2D_X(_S17Source);
  // RGB is premultiplied; no camera copy, grain or temporal operator for ocular state alone.
  float4 Seal(float2 uv) {
@@ -38,6 +38,17 @@ Shader "Sector17/Monitor"
      if(_S17Visor.w>.5){
          float lum=dot(max(0,c),float3(.2126,.7152,.0722));
          c=(1-exp2(-4.4*sqrt(lum+.0008)))*float3(.36,.88,.57);
+     }
+     if(_S17Vhs>0){
+         float frame=floor(_Time.y*18);
+         float2 pixel=floor(input.positionCS.xy/2);
+         float noise=frac(sin(dot(pixel+frame,float2(12.9898,78.233)))*43758.5453)-.5;
+         float scan=sin(input.positionCS.y*1.5708+frame*.15);
+         float shift=_S17Vhs*.0012;
+         float3 fringe=float3(ReadVisor(uv+float2(shift,0)).r,c.g,ReadVisor(uv-float2(shift,0)).b);
+         c=lerp(c,fringe,_S17Vhs*.45);
+         c+=noise*.065*_S17Vhs;
+         c*=1-scan*.035*_S17Vhs;
      }
      float4 seal=Seal(uv);
      return float4(c*(1-seal.a)+seal.rgb,1);

@@ -146,6 +146,7 @@ namespace Sector17
             eye.layerCullSpherical=true;
             cameraObject.AddComponent<AudioListener>();
             monitor = cameraObject.AddComponent<MonitorEffect>();
+            monitor.Vhs=Mathf.Clamp01(PlayerPrefs.GetFloat("s17.vhs",.55f));
             // Old grain/visor-width settings belonged to the pixelated style. Keep those
             // preferences untouched but begin the clean renderer at native resolution.
             int selected=PlayerPrefs.GetInt("s17.cleanViewWidth",MonitorEffect.StandardWidth);

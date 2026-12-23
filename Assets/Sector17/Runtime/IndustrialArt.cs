@@ -295,7 +295,7 @@ namespace Sector17
         internal const int StandardWidth=0,MaxWidth=2560;
         internal static int ResolvedWidth(int source,int selected)=>selected<=0?source:Mathf.Min(source,Mathf.Clamp(selected,300,MaxWidth));
         internal int Pixels=StandardWidth;
-        internal float Blink,Stress;
+        internal float Blink,Stress,Vhs;
         internal bool Helmet,PackFocus,NightVision;
         bool edgeAA=true;
         internal bool EdgeAA {get=>edgeAA;set{edgeAA=value;ApplyAA();}}

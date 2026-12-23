@@ -373,7 +373,10 @@ namespace Sector17
             if(Button(822,517,272,37,"Назначение клавиш")){bindingMenu=true;bindingCapture=-1;bindingMessage="";return;}
             if(Button(121,513,270,37,started?"Открыть по сети":"Сетевая игра")){OpenLanPanel(Panel.Settings);return;}
             DrawDiscordPresence();
-            if(Button(121,622,975,34,"Микрофон и голосовой чат")){voiceSettings=true;return;}
+            if(Button(121,622,270,34,"Микрофон и голосовой чат")){voiceSettings=true;return;}
+            Label(426,622,160,32,"Эффект VHS");
+            monitor.Vhs=GUI.HorizontalSlider(new Rect(590,630,323,24),monitor.Vhs,0,1);
+            Label(949,622,136,25,Mathf.RoundToInt(monitor.Vhs*100)+"%",small);
             if(Button(825,567,271,48,"Дальность прорисовки"))worldDetailSettings=true;
             if (Button(120, 567, 212, 48, "Готово", true))
                 SaveSettings();
@@ -384,6 +387,7 @@ namespace Sector17
             if(CloseVoiceSettings()||CloseKeybindingLayer())return;
             PlayerPrefs.SetFloat("s17.sensitivity", sensitivity);
             PlayerPrefs.SetFloat("s17.volume", volume);
+            PlayerPrefs.SetFloat("s17.vhs",monitor.Vhs);
             PlayerPrefs.SetInt("s17.cleanEdgeAA",monitor.EdgeAA?1:0);
             PlayerPrefs.SetInt("s17.cleanViewWidth",monitor.Pixels);
             if(monitor.CanTrace) PlayerPrefs.SetInt("s17.dxr",monitor.UseRays?1:0);

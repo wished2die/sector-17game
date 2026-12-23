@@ -24,7 +24,7 @@ namespace Sector17
         [System.NonSerialized] internal MonitorEffect owner;
         Material mat; RTHandle copy;int lastW,lastH;
         static readonly int State=Shader.PropertyToID("_S17Visor"),Size=Shader.PropertyToID("_S17Viewport"),
-            Source=Shader.PropertyToID("_S17Source"),SourceSize=Shader.PropertyToID("_S17SourceSize"),Focus=Shader.PropertyToID("_S17Focus");
+            Source=Shader.PropertyToID("_S17Source"),SourceSize=Shader.PropertyToID("_S17SourceSize"),Focus=Shader.PropertyToID("_S17Focus"),Vhs=Shader.PropertyToID("_S17Vhs");
         protected override void Setup(ScriptableRenderContext renderContext,CommandBuffer cmd){
             var s=Resources.Load<Shader>("Sector17/Monitor");
             if(s && s.isSupported)mat=CoreUtils.CreateEngineMaterial(s);
@@ -34,11 +34,12 @@ namespace Sector17
             if(!owner || !mat || ctx.hdCamera.camera!=owner.GetComponent<Camera>())return;
             int w=ctx.hdCamera.actualWidth,h=ctx.hdCamera.actualHeight;
             if(w<1||h<1)return;
-            int subW=MonitorEffect.ResolvedWidth(w,owner.Pixels);bool needsSource=owner.PackFocus||owner.NightVision||subW<w;
+            int subW=MonitorEffect.ResolvedWidth(w,owner.Pixels);bool needsSource=owner.PackFocus||owner.NightVision||subW<w||owner.Vhs>0;
             if(!needsSource && !owner.Helmet && owner.Blink<=0 && owner.Stress<=0)return;
             var pb=ctx.propertyBlock;
             pb.SetVector(State,new Vector4(Mathf.Clamp01(owner.Blink),Mathf.Clamp01(owner.Stress),owner.Helmet?1:0,owner.NightVision?1:0));
             pb.SetVector(Size,new Vector4(w,h,1f/w,1f/h));
+            pb.SetFloat(Vhs,Mathf.Clamp01(owner.Vhs));
             if(needsSource){
                 if(owner.PackFocus)subW=Mathf.Max(1,subW/2);
                 int subH=Mathf.Max(1,Mathf.RoundToInt((float)subW*h/w));
