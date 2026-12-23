@@ -104,7 +104,17 @@ namespace Sector17
             }
             if(!started)return;
             if(!lan.Hosting){
+                bool wasNight=Night;float oldClock=clock;int oldShift=state.shifts;
                 clock=lan.World.Clock;state.shifts=lan.World.Shifts;
+                // Ordinary snapshots come every 100 ms. A discontinuous same-shift seek is
+                // presentation, not simulated elapsed time: don't replay the nightly anomaly.
+                // Compare circularly so a normal wrap/new shift still uses the normal lifecycle.
+                float seekDelta=Mathf.Repeat(clock-oldClock+ShiftLength*.5f,ShiftLength)-ShiftLength*.5f;
+                bool seek=oldShift==state.shifts&&Mathf.Abs(seekDelta)>2f;
+                if(seek){
+                    if(wasNight!=Night)relayDown=Night;
+                    lastNight=Night;
+                }else if(wasNight&&!Night){relayDown=false;lastNight=false;}
                 state.factionWar=lan.FactionSnapshot; // A guest starts empty; only the host owns this world's war.
                 if(lanApplied.Count!=lan.World.Taken.Count){foreach(var k in lan.World.Taken)if(lanApplied.Add(k)){collected.Add(k);HideLanGather(k);}}
             }

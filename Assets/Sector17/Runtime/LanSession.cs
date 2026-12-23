@@ -96,6 +96,13 @@ namespace Sector17
             if(l.Bytes+b.Length>MaxQueue){l.Closing=true;return;}l.Tx.Enqueue(b);l.Bytes+=b.Length;
         }
         void Broadcast(byte[] b,bool lossy=false){foreach(var l in links)if(l.Peer!=null&&!l.Closing)Enqueue(l,b,lossy);}
+        // An administrative clock seek is published promptly over the existing authoritative roster.
+        // Reliable queueing avoids dropping the first update on either a LAN or online connection.
+        internal void PublishHostClock(float value,int shifts){
+            if(!Active||!Hosting||World==null||!Finite(value)||value<0f||shifts<0)return;
+            World.Clock=value;World.Shifts=shifts;
+            Broadcast(PackRoster());nextRoster=time.ElapsedMilliseconds+100;
+        }
         LanPeer Find(int id)=>peers.Find(x=>x.Id==id);
         static LanPeer Person(int id,int role,Vector3 p,int face,int skin,int hair)=>new LanPeer{Id=id,Origin=role,Position=p,Label="Игрок "+id,Face=Mathf.Clamp(face,0,DClassArt.FaceCount-1),Skin=Mathf.Clamp(skin,0,DClassArt.SkinCount-1),Hair=Mathf.Clamp(hair,0,DClassArt.HairCount-1)};
         static void Close(Socket s){try{s?.Dispose();}catch(SocketException){}}

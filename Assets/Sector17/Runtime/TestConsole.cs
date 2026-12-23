@@ -18,7 +18,7 @@ namespace Sector17
             Fill(new Rect(92,72,1096,340),new Color(.025f,.04f,.045f,.98f));
             Fill(new Rect(92,72,1096,3),Signal);
             Label(120,92,1020,38,"СЕКТОР 17   /   КОНСОЛЬ ИСПЫТАНИЙ",header);
-            Label(120,144,551,26,"noclip   ·   creative   ·   summon car   ·   help",small,Signal);
+            Label(120,144,551,26,"noclip   ·   creative   ·   time   ·   help",small,Signal);
             Label(695,144,482,26,"[Tab] Дополнить  ·  [Enter] Выполнить  ·  [F1 / Ё / Esc] Закрыть",small,Signal);
             Label(120,180,1020,145,consoleResult,body);
             var e=Event.current;
@@ -91,10 +91,42 @@ namespace Sector17
             return "Выдано: " + Supplies.Name[slot] + " ×" + granted + ". В рюкзаке и на поясе всего: " + state.pack[slot];
         }
 
+        string TimeCommand(string[] args)
+        {
+            const string usage="time HH:MM — 00:00–23:59; morning, noon или night. Без аргументов — текущее время.";
+            if(!started||world==null||state==null)return "Сначала откройте мир.";
+            if(args.Length==1)return "Текущее время: "+ClockLabel()+". Смена "+(state.shifts+1)+".\n"+usage;
+            if(args.Length!=2)return usage;
+            int minutes;
+            switch(args[1]){
+                case "morning": minutes=7*60+14;break;
+                case "noon": minutes=12*60;break;
+                case "night": minutes=0;break;
+                default:
+                    string text=args[1];
+                    if(text.Length!=5||text[2]!=':'||text[0]<'0'||text[0]>'9'||text[1]<'0'||text[1]>'9'||
+                        text[3]<'0'||text[3]>'9'||text[4]<'0'||text[4]>'9')return usage;
+                    int hour=(text[0]-'0')*10+text[1]-'0',minute=(text[3]-'0')*10+text[4]-'0';
+                    if(hour>=24||minute>=60)return usage;
+                    minutes=hour*60+minute;break;
+            }
+            if(lanGuestWorld||(lan!=null&&!lan.Hosting))return "Время может изменить только хозяин мира.";
+            if(!creativeMode)return "Смена времени отключена. Введите creative on.";
+            bool wasNight=Night;
+            // Seeking the current shift is not elapsed gameplay: do not advance the shift counter,
+            // replay its scripted anomaly, consume resources, or overwrite the save.
+            clock=ShiftLength*(minutes/1440f);
+            if(wasNight!=Night)relayDown=Night;
+            lastNight=Night;
+            UpdateAmbience();
+            if(LanIsHost)lan.PublishHostClock(clock,state.shifts);
+            return "Время изменено: "+ClockLabel()+". Номер смены сохранён.";
+        }
+
         string RunCommand(string line)
         {
             var args = line.ToLowerInvariant().Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries);
-            const string help = "streamdebug on/off/status - диагностика визуального стриминга.\nplayers — участники. tp <имя или #ID> — к игроку (хозяин: creative on).\nrt [фильтр] [страница] — список крупных построек. tp rt_<id> или tp rt <id> — к постройке.\nspawn <номер> [количество] — вызвать от 1 до 20 существ. Пример: spawn 049-2 3\nmobs — список номеров. despawn — убрать тестовых существ в текущей локации.\ncreative on / off / status — бесплатный крафт и установка приборов.\nnoclip — переключить полёт. flyspeed <1–100> — скорость в м/с.\nitems / arsenal — списки предметов. give <код> [1–999] — выдача в креативе.\nsummon car [jeep|pickup] — вызвать машину. despawn cars — убрать тестовые машины.\nweather sun / cloudy / auto — ясно, пасмурно или смена погоды.\nsummon <животное> - вызвать перед собой; summon и пробел, затем Tab для перебора. despawn animals - убрать только тестовых животных.\nwildlife [roe|deer|boar|wolf|fox|hare|sheep|ram|pig|cow|goat|chicken|rooster|hen] - показать животное или место обитания на карте.\nruins [camp|house|farm|shelter|substation|car] — метка ближайших развалин или сломанной машины.";
+            const string help = "streamdebug on/off/status - диагностика визуального стриминга.\nplayers — участники. tp <имя или #ID> — к игроку (хозяин: creative on).\nrt [фильтр] [страница] — список крупных построек. tp rt_<id> или tp rt <id> — к постройке.\nspawn <номер> [количество] — вызвать от 1 до 20 существ. Пример: spawn 049-2 3\nmobs — список номеров. despawn — убрать тестовых существ в текущей локации.\ncreative on / off / status — бесплатный крафт и установка приборов.\nnoclip — переключить полёт. flyspeed <1–100> — скорость в м/с.\nitems / arsenal — списки предметов. give <код> [1–999] — выдача в креативе.\nsummon car [jeep|pickup] — вызвать машину. despawn cars — убрать тестовые машины.\ntime HH:MM — время суток (creative on, хозяин). time — текущее время.\nweather sun / cloudy / auto — ясно, пасмурно или смена погоды.\nsummon <животное> - вызвать перед собой; summon и пробел, затем Tab для перебора. despawn animals - убрать только тестовых животных.\nwildlife [roe|deer|boar|wolf|fox|hare|sheep|ram|pig|cow|goat|chicken|rooster|hen] - показать животное или место обитания на карте.\nruins [camp|house|farm|shelter|substation|car] — метка ближайших развалин или сломанной машины.";
             if (args.Length == 0) return help;
             switch (args[0])
             {
@@ -108,6 +140,7 @@ namespace Sector17
                 case "noclip": case "ноуклип": return NoclipCommand(args);
                 case "no": return args.Length==2&&args[1]=="clip"?SetNoclip(!noclipActive):help;
                 case "flyspeed": return FlySpeedCommand(args);
+                case "time": case "время": return TimeCommand(args);
                 case "weather": case "погода":
                     if(args.Length!=2)return "weather sun / cloudy / auto";
                     switch(args[1])

@@ -10,13 +10,14 @@ namespace Sector17
         const string ConsoleFieldName="mobCommand";
         const int ConsoleFieldLimit=64;
         static readonly string[] ConsoleVerbs={
-            "summon","despawn","players","tp","rt","streamdebug","creative","noclip","flyspeed","help","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
+            "summon","despawn","players","tp","rt","streamdebug","creative","noclip","flyspeed","help","time","время","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
             "саммон","призвать","убрать","креатив","ноуклип","погода","спавн","мобы","арсенал","помощь","справка"
         };
         static readonly string[] ConsoleToggles={"on","off","status"};
         static readonly string[] SummonEnglish={"car"},SummonRussian={"машину","машина","машины","машин","авто"};
         static readonly string[] DespawnEnglish={"cars","animals"},DespawnRussian={"животных","машины","машин","авто","машину","машина"};
         static readonly string[] VehicleEnglish={"jeep","pickup"},VehicleRussian={"джип","пикап","внедорожник"};
+        static readonly string[] ConsoleTimes={"00:00","07:14","12:00","18:00","morning","noon","night"};
         static readonly string[] WeatherEnglish={"sun","cloudy","auto"},WeatherRussian={"ясно","пасмурно","авто"};
 
         readonly List<string> consoleCompletion=new List<string>();
@@ -44,6 +45,7 @@ namespace Sector17
         static bool ConsoleSpawnWord(string word)=>word=="spawn"||word=="спавн";
         static bool ConsoleToggleWord(string word)=>word=="streamdebug"||word=="creative"||word=="креатив";
         static bool ConsoleWeatherWord(string word)=>word=="weather"||word=="погода";
+        static bool ConsoleTimeWord(string word)=>word=="time"||word=="время";
 
         // This is the same KeyDown route called by DrawConsole before the text edit control.
         // Tab cannot enter the command dispatcher and is ignored by other panels.
@@ -119,6 +121,7 @@ namespace Sector17
                     }else if(verb=="rt"){foreach(var d in GetRtDestinations())Offer(d.Id);}
                     else if(verb=="flyspeed")OfferAll(new[]{"15","40","70","100"});
                     else if(ConsoleWeatherWord(verb))Bilingual(WeatherEnglish,WeatherRussian,ru);
+                    else if(ConsoleTimeWord(verb))OfferAll(ConsoleTimes);
                     else if(verb=="give")OfferAll(Supplies.Id);
                     else if(verb=="arsenal"||verb=="арсенал")OfferAll(ArsenalGroups);
                     else if(verb=="wildlife")OfferAll(FaunaTokens);
@@ -149,7 +152,7 @@ namespace Sector17
         {
             string word=consoleCompletion[completionIndex];
             int slot=completionEarlier.Count;
-            bool next=slot==0&&(ConsoleSummonWord(word)||ConsoleSpawnWord(word)||ConsoleToggleWord(word)||ConsoleWeatherWord(word)||
+            bool next=slot==0&&(ConsoleSummonWord(word)||ConsoleSpawnWord(word)||ConsoleToggleWord(word)||ConsoleWeatherWord(word)||ConsoleTimeWord(word)||
                 word=="despawn"||word=="убрать"||word=="give"||word=="arsenal"||word=="арсенал")||
                 slot==1&&(ConsoleSummonWord(completionEarlier[0])||ConsoleSpawnWord(completionEarlier[0]))||
                 slot==1&&completionEarlier[0]=="give";

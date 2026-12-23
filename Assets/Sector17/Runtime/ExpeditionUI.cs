@@ -724,9 +724,9 @@ namespace Sector17
 
         string ClockLabel()
         {
-            int hour = Mathf.FloorToInt(clock / ShiftLength * 24);
-            int minute = Mathf.FloorToInt(clock / ShiftLength * 1440) % 60;
-            return hour.ToString("00") + ":" + minute.ToString("00");
+            // Keep an exact requested HH:MM from falling one minute short through float rounding.
+            int total=Mathf.Clamp(Mathf.FloorToInt(clock / ShiftLength * 1440f+.0002f),0,1439);
+            return (total/60).ToString("00") + ":" + (total%60).ToString("00");
         }
 
         static void Meter(float x, float y, float w, float h, float value, Color fill)
