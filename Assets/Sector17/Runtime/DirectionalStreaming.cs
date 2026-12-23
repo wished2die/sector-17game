@@ -185,6 +185,9 @@ namespace Sector17
         {
             if(!immediate)DrainVisualPass(start);
             TickFocusVisuals(StreamPosition,StreamDirection,immediate?0:Mathf.Max(0,StreamBudgetMs-Elapsed(start)),immediate);
+            // A small one-time route budget prevents the long forest queue starving the panorama mask.
+            if(!immediate && !VistaRoutesReady && Elapsed(start)<StreamBudgetMs-.08f)TickVistaRoutes(Mathf.Min(.50f,StreamBudgetMs-Elapsed(start)));
+            TickVistaCanopy(Mathf.Max(0,StreamBudgetMs-Elapsed(start)),immediate);
             StreamWorkMs=Elapsed(start);spentBeforeTick=StreamWorkMs;
             if(!immediate)
             {

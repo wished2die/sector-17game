@@ -28,7 +28,7 @@ namespace Sector17
    }
    Debug.Log("OFFICIAL_HDRP "+installed.version+" actual imported shaders=4/4");
    EditorSceneManager.OpenScene(scene);
-   string[] names={"GroundHDRP","Industrial","Lettering","Vista","DistrictVista","Heath","SketchWater","Monitor","HandSkin","Shy096Dermis","ResearchGlass","VehicleGlass","Ember","Workbench"};
+   string[] names={"GroundHDRP","Industrial","Lettering","Vista","VistaCanopy","DistrictVista","Heath","SketchWater","Monitor","HandSkin","Shy096Dermis","ResearchGlass","VehicleGlass","Ember","Workbench"};
    int errors=0;
    foreach(string n in names){var sh=Resources.Load<Shader>("Sector17/"+n);Debug.Log("GAMEPORT_SHADER "+n+" = "+(sh==null?"null":sh.name)+" supported="+(sh!=null&&sh.isSupported));if(sh==null||!sh.isSupported){errors++;continue;} foreach(var m in ShaderUtil.GetShaderMessages(sh))if(m.severity.ToString()=="Error"){errors++;Debug.LogError("GAMEPORT_SHADER_ERROR "+n+": "+m.message+" file="+m.file+" line="+m.line);}}
    if(errors!=0) throw new BuildFailedException("Gameport preflight shader errors: "+errors);

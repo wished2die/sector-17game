@@ -12,6 +12,52 @@ namespace Sector17
         readonly List<int> indices = new List<int>();
         internal int Count => vertices.Count;
         internal bool WindMask;
+        // Vista pages reuse a native mesh and one managed builder; templates
+        // supply flat normals once instead of recalculating a page on every upload.
+        List<Vector3> normals;
+        internal DetailMesh() { }
+        internal DetailMesh(int reserve)
+        {
+            vertices.Capacity=colors.Capacity=indices.Capacity=reserve;
+        }
+
+        /// <summary>Reset geometry while retaining all list capacity for the next page.</summary>
+        internal void Clear()
+        {
+            vertices.Clear(); colors.Clear(); indices.Clear(); normals?.Clear(); WindMask=false;
+        }
+
+        /// <summary>Cache outward flat normals once for an immutable triangular template.</summary>
+        internal void CacheFaceNormals()
+        {
+            normals??=new List<Vector3>(vertices.Count);
+            normals.Clear();
+            for(int i=0;i<vertices.Count;i+=3)
+            {
+                var n=Vector3.Cross(vertices[i+1]-vertices[i],vertices[i+2]-vertices[i]).normalized;
+                normals.Add(n); normals.Add(n); normals.Add(n);
+            }
+        }
+
+        /// <summary>Append a uniform-scale, yaw-rotated template; no array allocation per tree.</summary>
+        internal void AppendRigid(DetailMesh source,Vector3 position,float scale,float yaw)
+        {
+            int first=vertices.Count;
+            float a=yaw*Mathf.Deg2Rad,c=Mathf.Cos(a),s=Mathf.Sin(a);
+            // The caller uses CacheFaceNormals on the immutable source. Mixed
+            // builders still fall back to Unity normals if they also emitted raw Tri.
+            if(normals==null)normals=new List<Vector3>(Mathf.Max(vertices.Capacity,source.Count));
+            for(int i=0;i<source.vertices.Count;i++)
+            {
+                var v=source.vertices[i];
+                vertices.Add(position+new Vector3(c*v.x+s*v.z,v.y,c*v.z-s*v.x)*scale);
+                var n=source.normals[i];
+                normals.Add(new Vector3(c*n.x+s*n.z,n.y,c*n.z-s*n.x));
+            }
+            colors.AddRange(source.colors);
+            for(int i=0;i<source.indices.Count;i++) indices.Add(first+source.indices[i]);
+        }
+
 
         // Encode bend once. Painted alpha is zero on buildings, planters and bark
         // near the striking area. Bark colliders are never deformed.
@@ -79,17 +125,33 @@ namespace Sector17
         internal Mesh Finish(string name)
         {
             var mesh=new Mesh {name=name};
-            if(vertices.Count>65535) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
+            Upload(mesh);
+            return mesh;
+        }
+        /// <summary>Replaces a pooled, writable native mesh's contents in place.</summary>
+        internal void Upload(Mesh mesh)
+        {
+            mesh.Clear();
+            if(vertices.Count==0)
+            {
+                mesh.subMeshCount=1;
+                mesh.bounds=new Bounds(Vector3.zero,Vector3.zero);
+                return;
+            }
+            if(vertices.Count>65535 && mesh.indexFormat!=UnityEngine.Rendering.IndexFormat.UInt32)
+                mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(vertices); mesh.SetColors(colors);
-            mesh.SetTriangles(indices,0); mesh.RecalculateNormals();
+            mesh.SetTriangles(indices,0);
+            if(normals!=null && normals.Count==vertices.Count) mesh.SetNormals(normals);
+            else mesh.RecalculateNormals();
             if(WindMask)
             {
                 var bounds=mesh.bounds;
                 bounds.Expand(new Vector3(1.7f,0,1.7f));
                 mesh.bounds=bounds;
             }
-            return mesh;
         }
+
     }
 
     internal sealed partial class IndustrialArt
@@ -98,6 +160,22 @@ namespace Sector17
         readonly Mesh[] trees=new Mesh[TreeVariants], barkCollisions=new Mesh[TreeVariants];
         readonly Vector3[][] barkAxes=new Vector3[TreeVariants][];
         Material boughs;
+        Material vistaBoughs;
+        /// <summary>Opaque, texture-free HDRP surface shared by every canopy page.</summary>
+        internal Material VistaBoughs
+        {
+            get
+            {
+                if(!vistaBoughs)
+                {
+                    var shader=Resources.Load<Shader>("Sector17/VistaCanopy");
+                    if(!shader || !shader.isSupported)return Boughs;
+                    vistaBoughs=new Material(shader){name="Sector 17 | Matte horizon foliage",enableInstancing=true};
+                }
+                return vistaBoughs;
+            }
+        }
+
         internal Material Boughs
         {
             get

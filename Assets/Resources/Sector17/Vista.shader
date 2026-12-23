@@ -6,6 +6,8 @@ Shader "Sector17/Vista"
         _Earth("Soil macro",2D)="gray" {}
         _Slope("Slope",2D)="gray" {}
         _Herbage("Herbage",2D)="gray" {}
+        [HideInInspector] _VistaRouteMask("Regional route coverage",2D)="black" {}
+        [HideInInspector] _VistaRouteRect("Route coverage world origin and inverse extent",Vector)=(0,0,0,0)
         _Finish("Field",2D)="gray" {}
         _FinishN("Field relief",2D)="bump" {}
         _Forest("Litter",2D)="gray" {}

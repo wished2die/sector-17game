@@ -21,6 +21,12 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-vista-only")>=0){
+                yield return VerifyElevatedVista();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Elevated vista: targeted checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-bounds-only")>=0){
                 yield return VerifyBoundedWorld();
                 Application.logMessageReceived-=CountCheckErrors;

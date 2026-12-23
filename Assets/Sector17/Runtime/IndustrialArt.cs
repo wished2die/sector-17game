@@ -74,6 +74,7 @@ namespace Sector17
             foreach(var mesh in bevels.Values) Object.Destroy(mesh);
             foreach(var tree in trees) if(tree!=null) Object.Destroy(tree);
             if(boughs!=null) Object.Destroy(boughs);
+            if(vistaBoughs!=null) Object.Destroy(vistaBoughs);
             foreach(var proxy in canopyProxies) if(proxy!=null) Object.Destroy(proxy);
             foreach(var bark in barkCollisions) if(bark!=null) Object.Destroy(bark);
             foreach(var mesh in new[]{pennant,rose,gantry,drain}) if(mesh!=null) Object.Destroy(mesh);

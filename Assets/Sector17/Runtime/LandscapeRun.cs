@@ -15,6 +15,7 @@ namespace Sector17
         {
             landscapeRun=verifying=verifySketchWorld=SaveDisk.TestMode=true;
             bool latestRoute=Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-landscape-current")>=0;
+            bool warmVista=Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-vista-warm")>=0;
             verifyTerrainVersion=latestRoute?4:3;
             verifyShopVersion=verifyBridgeStyleVersion=verifyUrbanStyleVersion=verifyWorldLayoutVersion=1;
             if(latestRoute){verifyWorldLayoutVersion=SketchRegion.CurrentLayout;verifyUrbanStyleVersion=3;}
@@ -89,6 +90,17 @@ namespace Sector17
                 long triSum=0,batchSum=0,baseSum=0,extraSum=0;
                 int renderSamples=0,batchSamples=0,submittedMax=0,nearFrames=0;
                 double maxStream=0; int maxChunks=0;
+                int vistaPages=0,vistaTrees=0,vistaFar=0,vistaResident=0,vistaRoutes=0;
+                float vistaRange=0;
+                void SampleVista()
+                {
+                    vistaPages=Math.Max(vistaPages,world.VistaCanopyPages);
+                    vistaTrees=Math.Max(vistaTrees,world.VistaCanopyTrees);
+                    vistaFar=Math.Max(vistaFar,world.VistaCanopyFarTrees);
+                    vistaResident=Math.Max(vistaResident,world.VistaCanopyResident);
+                    vistaRange=Mathf.Max(vistaRange,world.VistaCanopyRange);
+                    if(world.VistaRoutesReady)vistaRoutes++;
+                }
                 var times=new double[600];
                 timer.Restart();
                 double prev=0;
@@ -112,6 +124,7 @@ namespace Sector17
                     submittedMax=Mathf.Max(submittedMax,world.FocusRenderedInstances);
                     maxStream=Math.Max(maxStream,world.StreamWorkMs);
                     maxChunks=Mathf.Max(maxChunks,world.StreamChunkCount);
+                    SampleVista();
                 }
                 Array.Sort(times);
                 if(stage==0)
@@ -171,6 +184,36 @@ namespace Sector17
                 }
                 Debug.Log($"HEATH {names[stage]} {place} far={eye.farClipPlane:F0} | load {loaded:F0} ms | {times.Length*1000/prev:F1} fps median={times[300]:F2}ms p95={times[570]:F2}ms");
                 Debug.Log($"FOCUS_BENCH route={(latestRoute?"v4-travel":"legacy-rotate")} stage={names[stage]} n={times.Length} maxFrameMs={times[599]:F2} p99Ms={times[593]:F2} streamMaxMs={maxStream:F2} residentChunksPeak={maxChunks} nearFrames={nearFrames} nearAnchorAvg={baseSum/(double)times.Length:F1} nearExtraAvg={extraSum/(double)times.Length:F1} nearPlacementRatio={(baseSum>0?(baseSum+extraSum)/(double)baseSum:-1d):F2} drawnFocusPeak={submittedMax} trisAvg={(renderSamples>0?triSum/renderSamples:-1)} batchesAvg={(batchSamples>0?batchSum/batchSamples:-1)} unityAllocatedMiB={Profiler.GetTotalAllocatedMemoryLong()/1048576d:F1} unityReservedMiB={Profiler.GetTotalReservedMemoryLong()/1048576d:F1} lodBias={QualitySettings.lodBias:F2}");
+                Debug.Log($"VISTA_BENCH route={(latestRoute?"v4-travel":"legacy-rotate")} stage={names[stage]} pagesPeak={vistaPages} treesPeak={vistaTrees} farTrees800Peak={vistaFar} residentPeak={vistaResident} rangeM={vistaRange:F0} roadMaskFrames={vistaRoutes}");
+                if(stage==3 && warmVista)
+                {
+                    // Independent quality capture with a stationary 123m viewpoint. The timed
+                    // 600-frame cross-version path above has already finished and is unchanged.
+                    float until=Time.realtimeSinceStartup+2f,deadline=until+3f;
+                    int warmFrames=0;
+                    while(Time.realtimeSinceStartup<until ||
+                          (Time.realtimeSinceStartup<deadline && (!world.VistaRoutesReady || world.VistaCanopyFarTrees==0)))
+                    {
+                        if((warmFrames++&7)==0) world.LoadAround(pawn.position,false);
+                        else world.TickStreamVisualFrame(pawn.position);
+                        DrawView();yield return endFrame;
+                    }
+                    Shot("vista-lookout-warm");
+                    var warmTimes=new double[300];
+                    vistaPages=vistaTrees=vistaFar=vistaResident=vistaRoutes=0;vistaRange=0;maxStream=0;
+                    timer.Restart();prev=0;
+                    for(int i=0;i<warmTimes.Length;i++)
+                    {
+                        if((i&7)==0)world.LoadAround(pawn.position,false);
+                        else world.TickStreamVisualFrame(pawn.position);
+                        DrawView();yield return endFrame;
+                        double now=timer.Elapsed.TotalMilliseconds;
+                        warmTimes[i]=now-prev;prev=now;
+                        SampleVista();maxStream=Math.Max(maxStream,world.StreamWorkMs);
+                    }
+                    Array.Sort(warmTimes);
+                    Debug.Log($"VISTA_BENCH route=warm-stationary stage=lookout n={warmTimes.Length} warmFrames={warmFrames} medianMs={warmTimes[150]:F2} p95Ms={warmTimes[285]:F2} maxFrameMs={warmTimes[299]:F2} streamMaxMs={maxStream:F2} pagesPeak={vistaPages} treesPeak={vistaTrees} farTrees800Peak={vistaFar} residentPeak={vistaResident} rangeM={vistaRange:F0} roadMaskFrames={vistaRoutes}");
+                }
             }
             eye.targetTexture=null;
             RenderTexture.ReleaseTemporary(target);

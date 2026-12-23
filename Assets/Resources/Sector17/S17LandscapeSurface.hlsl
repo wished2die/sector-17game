@@ -11,6 +11,10 @@ TEXTURE2D(_FinishN); TEXTURE2D(_Forest); TEXTURE2D(_ForestN);
 TEXTURE2D(_Cliff); TEXTURE2D(_CliffN); TEXTURE2D(_Gravel); TEXTURE2D(_GravelN);
 TEXTURE2D(_Earth); SAMPLER(sampler_Earth); TEXTURE2D(_Slope); TEXTURE2D(_Herbage);
 float4 _Origin; float _Rows[5]; float _S17Waterline;
+#if defined(S17_VISTA)
+TEXTURE2D(_VistaRouteMask); SAMPLER(sampler_VistaRouteMask);
+float4 _VistaRouteRect;
+#endif
 #define S17MAP(t,uv) SAMPLE_TEXTURE2D(t,sampler_Finish,uv)
 #define S17LOD(t,uv) SAMPLE_TEXTURE2D(t,sampler_Earth,uv)
 bool S17Loaded(float2 tile)
@@ -85,6 +89,34 @@ void GetSurfaceAndBuiltinData(FragInputs f,float3 V,inout PositionInputs pi,out 
     float detail=lerp(S17LOD(_Herbage,p.xz*.052).g,S17LOD(_Slope,(p.xz+p.y*.41)*.036).r,steep);
     float fleck=S17LOD(_Earth,p.xz*.011).g;
     albedo=NaturalSlopeColor(tint,n,p.y)*clamp(.76+detail*1.65+fleck*.16,.66,1.34);
+    // Mipped world-space grain and colour patches stay visible from a summit
+    // without building physical detail sectors or changing normal/smoothness.
+    // Sample existing textures, fading fine grain before its projected size vanishes.
+    float2 turned=float2(.83*p.x+.56*p.z,-.56*p.x+.83*p.z);
+    float midGrain=S17LOD(_Herbage,turned*.187).g;
+    float fineGrain=S17LOD(_Slope,(p.xz+p.y*.41)*.105).r;
+    float middleFade=smoothstep(45,180,d)*(1-smoothstep(1700,4800,d));
+    float highFade=middleFade*(1-smoothstep(350,1600,d));
+    float vegetation=(1-steep)*smoothstep(.88,1.14,tint.g/(tint.r+.001))*
+        (1-smoothstep(185,345,p.y));
+    float field=saturate(.58*detail+.32*fleck+.38*midGrain);
+    float3 pigment=lerp(float3(.99,.88,.73),float3(.79,1.19,.84),smoothstep(.10,.52,field));
+    albedo*=lerp(1,pigment,middleFade*vegetation*.78);
+    albedo*=1+middleFade*clamp((midGrain-.25)*.37,-.13,.14)+
+        highFade*clamp((fineGrain-.24)*.29,-.06,.08);
+
+    // Independent regional road coverage is rasterized from the real routes
+    // onto a single world-space texture. Mip coverage keeps tracks readable
+    // even when a 24-96 m panorama grid has no vertex on the road.
+    if(_VistaRouteRect.z>0)
+    {
+        float2 routeUV=(p.xz-_VistaRouteRect.xy)*_VistaRouteRect.zw;
+        float route=SAMPLE_TEXTURE2D(_VistaRouteMask,sampler_VistaRouteMask,routeUV).r;
+        float roadBlend=saturate(route*1.46)*smoothstep(65,180,d)*(1-smoothstep(5500,9000,d));
+        float3 roadColor=lerp(SRGBToLinear(float3(.483,.403,.311)),SRGBToLinear(float3(.32,.326,.316)),
+            smoothstep(.64,.95,route));
+        albedo=lerp(albedo,roadColor*clamp(.87+.53*midGrain,.81,1.13),roadBlend);
+    }
     float wet=smoothstep(.40,.95,1-f.color.a);
     albedo=lerp(albedo,float3(.026,.078,.086),wet);
     float2 waves=RiverSlope(p.xz,_TimeParameters.x)*(1-smoothstep(130,345,d));
@@ -108,6 +140,11 @@ void GetSurfaceAndBuiltinData(FragInputs f,float3 V,inout PositionInputs pi,out 
         }
         if(bay.y<.045||bay.x<.025||uv.y<.32)albedo*=.76;
     }
+#elif defined(S17_VISTA_CANOPY)
+    // Vertex-painted closed canopy mesh. Air scattering and lighting remain in
+    // HDRP; there are no texture lookups, plastic highlights or alpha cutouts.
+    albedo=tint;
+    ao=.95; smoothness=.085;
 #elif defined(S17_HEATH)
     float strand=saturate(f.color.a*1.63);
     albedo=tint*lerp(float3(.78,.87,.82),float3(1.05,1.07,.91),strand);

@@ -184,7 +184,7 @@ namespace Sector17
                 var mesh=node.AddComponent<MeshFilter>();
                 mesh.sharedMesh=silhouettes.Finish("Лес · общий силуэт");
                 var renderer=node.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial=art.Boughs;
+                renderer.sharedMaterial=art.VistaBoughs;renderer.receiveShadows=false;
                 renderer.shadowCastingMode=ShadowCastingMode.Off;
                 renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
                 distantCanopy.Add(key,mesh);
@@ -211,20 +211,137 @@ namespace Sector17
     {
         internal static void AddCanopySilhouette(DetailMesh mesh,Vector3 p,float scale,float yaw,int variant)
         {
-            bool conifer=variant<4||variant==PineTree||variant==Larch;
-            float height=(conifer?9.8f:8.6f)*scale;
-            Color leaf=variant==Larch?new Color(.69f,.482f,.126f):conifer?new Color(.176f,.348f,.261f):
-                variant==Oak?new Color(.295f,.394f,.109f):new Color(.344f,.442f,.212f);
-            var lean=Quaternion.Euler(0,yaw,0)*new Vector3(.35f,0,.13f)*scale;
-            mesh.Stem(p,p+Vector3.up*height+lean,.22f*scale,.035f*scale,TreeBark(variant),5);
-            for(int i=0;i<3;i++)
+            AddVistaCanopy(mesh,p,scale,yaw,variant,1);
+        }
+        // Bounded CPU templates. A page repeats these vertices into a single mesh; a
+        // change of view never creates a renderer, material or collider for a tree.
+        static readonly DetailMesh[,] vistaCrowns=new DetailMesh[TreeVariants,2];
+
+        /// <summary>Appends a visual-only, matte crown in page space. Yaw is in
+        /// degrees; both distance levels reuse the same silhouette and species palette.</summary>
+        internal static void AddVistaCanopy(DetailMesh mesh,Vector3 position,float scale,float yaw,int variant,int quality)
+        {
+            variant=Mathf.Clamp(variant,0,TreeVariants-1);
+            int level=quality<=0?0:1;
+            var src=vistaCrowns[variant,level];
+            if(src==null)
             {
-                float t=.38f+.17f*i;
-                var center=p+Vector3.up*(t*height)+lean*t;
-                mesh.Stem(center,center+Vector3.up*(height*.31f),scale*(1.85f-i*.39f),
-                    conifer?.08f*scale:.58f*scale,leaf*(.85f+i*.11f),6);
+                src=new DetailMesh(384);
+                MakeVistaCrown(src,variant,level!=0);
+                src.CacheFaceNormals();
+                vistaCrowns[variant,level]=src;
+            }
+            mesh.AppendRigid(src,position,scale,yaw);
+        }
+
+        // Two irregular rings let the crown edge form sleeves and hanging branches.
+        // Windward shoulder, shaded underside and offset tip are visible from above
+        // as well as below; unlike crossed cards they stay solid when the camera turns.
+        static void VistaLobe(DetailMesh m,Vector3 center,float rx,float rz,float up,float down,
+            float lean,float phase,int sides,Color leaf,float shoulder=.67f)
+        {
+            var top=center+new Vector3(lean,up,.12f*rz);
+            var low=center+new Vector3(-lean*.4f,-down,0);
+            void Ring(int i,out Vector3 skirt,out Vector3 ridge)
+            {
+                // Use the identical first point at the seam (no sliver triangles).
+                i%=sides;
+                float a=phase+6.2831853f*i/sides;
+                float rag=.91f+.10f*Mathf.Sin(3.21f*i+phase)+.055f*Mathf.Cos(5.41f*i+phase);
+                var dir=new Vector3(rx*Mathf.Cos(a),0,rz*Mathf.Sin(a));
+                skirt=center+dir*rag+Vector3.up*(Mathf.Sin(i*2.39f+phase)*down*.32f);
+                ridge=center+dir*((.77f+.08f*Mathf.Cos(phase+i*3.1f))*rag)
+                    +new Vector3(lean*.53f,(shoulder+.08f*Mathf.Sin(a*1.72f))*up,.072f*rz);
+            }
+            Ring(0,out var a0,out var a1);
+            for(int i=1;i<=sides;i++)
+            {
+                Ring(i,out var b0,out var b1);
+                var side=leaf*(.83f+.08f*Mathf.Sin(i*2.03f+phase));
+                m.Tri(a0,b0,low,leaf*.68f);
+                m.Tri(a0,a1,b0,side); m.Tri(b0,a1,b1,side);
+                m.Tri(a1,top,b1,leaf*(1.025f+.07f*Mathf.Cos(i*2.18f+phase)));
+                a0=b0;a1=b1;
             }
         }
+
+        static void MakeVistaCrown(DetailMesh m,int v,bool rich)
+        {
+            var u=Vector3.up;
+            bool fir=v<4, pine=v==PineTree,larch=v==Larch;
+            bool snag=v==4||v==5||v==8,autumn=v==6||v==7;
+            bool oak=v==Oak,willow=v==Willow,poplar=v==Poplar;
+            float h=pine?12.4f:larch||v==Birch?10.4f:poplar?11.8f:willow?6.6f:oak?8.2f:
+                fir?9.35f+.48f*v:7.45f+.21f*(v-4);
+            if(v<PineTree)
+            {
+                var rng=new System.Random(271+v*101);
+                rng.NextDouble(); // MakeTree's foliage tint draw precedes height.
+                h=Mathf.Lerp(fir?8.7f:6.7f,fir?11.8f:9.2f,(float)rng.NextDouble());
+            }
+            var lean=new Vector3(.26f+.18f*Mathf.Sin(v*1.71f),0,.19f*Mathf.Cos(v*2.45f));
+            var wood=TreeBark(v)*1.13f;
+            m.Stem(u*(-.28f),u*h+lean,oak?.38f:poplar?.26f:.275f,.02f,wood,rich?4:3);
+
+            if(snag)
+            {
+                for(int i=0;i<(rich?7:4);i++)
+                {
+                    float t=(i%4)*.115f, a=i*2.39996f+v;
+                    var dir=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+                    var start=u*(h*(.35f+t)) + lean*(.35f+t);
+                    var elbow=start+dir*(1.6f-t)+u*(.65f+.2f*i);
+                    m.Stem(start,elbow,.16f-.16f*t,.065f,wood,3);
+                    m.Stem(elbow,elbow+dir*.62f+u*(1.2f-t),.07f,0,wood*1.13f,3);
+                }
+                return;
+            }
+
+            Color leaf=fir?new Color(.239f+.011f*v,.365f+.009f*v,.301f+.009f*v):
+                pine?new Color(.248f,.427f,.347f):larch?new Color(.63f,.50f,.235f):
+                autumn?new Color(.59f,.344f,.176f):oak?new Color(.386f,.474f,.228f):
+                willow?new Color(.423f,.49f,.273f):poplar?new Color(.385f,.503f,.247f):
+                new Color(.536f,.59f,.292f);
+            int sides=rich?6:4;
+            if(fir||larch)
+            {
+                // Stagger distinct whorls, narrower at the top. Keeping two
+                // common main envelopes makes LOD handoff preserve tree volume.
+                float w=larch?2.15f:2.16f+.065f*v;
+                var c=lean*.45f+u*(h*.415f);
+                VistaLobe(m,c,w,w*.86f,h*.31f,.62f,.34f,.7f+v,sides,leaf*.92f,.27f);
+                c=lean*.82f+u*(h*.678f);
+                VistaLobe(m,c,w*.74f,w*.72f,h*.329f,.62f,.18f,2.1f+v,sides,leaf,.25f);
+                if(rich)VistaLobe(m,lean*.57f+new Vector3(-.44f,h*.55f,.34f),
+                    w*.78f,w*.82f,h*.245f,.55f,.16f,1.56f+v,5,leaf*.99f,.35f);
+            }
+            else if(pine)
+            {
+                // Scots pine: bare stem and a high, irregular flattened canopy.
+                VistaLobe(m,lean+new Vector3(-.68f,h*.68f,.24f),1.96f,1.84f,h*.146f,
+                    .72f,.41f,1.3f,sides,leaf*.88f);
+                VistaLobe(m,lean+new Vector3(.57f,h*.83f,-.21f),1.75f,1.85f,h*.17f,
+                    .59f,.04f,3.8f,sides,leaf);
+                if(rich)VistaLobe(m,new Vector3(1.0f,h*.64f,.51f),1.31f,1.24f,
+                    h*.135f,.58f,-.16f,2.4f,5,leaf*.93f);
+            }
+            else
+            {
+                // Broadleaf lower/upper lobes are not concentric: birch tapers
+                // upward, willow hangs low, oak grows wide, poplar stays columnar.
+                float w=poplar?1.12f:willow?2.83f:oak?3.05f:autumn?1.78f:1.75f;
+                float lower=willow?.51f:poplar?.46f:.55f;
+                VistaLobe(m,lean*.54f+new Vector3(-w*.24f,h*lower,.18f*w),
+                    w*.87f,w*.84f,h*(poplar?.33f:.26f),h*(willow?.29f:poplar?.16f:.13f),
+                    .21f,1.29f+v,sides,leaf*.92f);
+                VistaLobe(m,lean+new Vector3(w*.18f,h*.77f,-.11f*w),
+                    w*.76f,w*.71f,h*.23f,h*.15f,.14f,3.57f+v,sides,leaf);
+                if(rich)VistaLobe(m,lean*.67f+new Vector3(.49f*w,h*(lower+.018f),.27f*w),
+                    w*.66f,w*.61f,h*.19f,h*(willow?.24f:.12f),
+                    -.19f,2.7f+v,5,leaf*.97f);
+            }
+        }
+
         readonly Mesh[] canopyProxies=new Mesh[TreeVariants];
         // Six/eight-sided crown proxies hold silhouette at distance without paying for each needle spray.
         internal void CanopyDistance(GameObject stem,int variant){

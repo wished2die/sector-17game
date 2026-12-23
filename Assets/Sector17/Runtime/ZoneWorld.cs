@@ -193,6 +193,8 @@ namespace Sector17
         internal void Dispose()
         {
             DisposeFocusVisuals();
+            DisposeVistaCanopy();
+            DisposeVistaRoutes();
             expiredCanopy.Clear();
             expiredCanopy.AddRange(distantCanopy.Keys);
             foreach(var key in expiredCanopy)RemoveDistantCanopy(key);
