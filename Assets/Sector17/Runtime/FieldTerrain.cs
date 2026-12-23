@@ -18,8 +18,38 @@ namespace Sector17
         float MeadowClimate(float x,float z,float h,Vector4 biome)
         {
             float band=.76f*Noise(x,z,.026f,185)+.24f*Noise(x,z,.087f,519)+.048f*biome.w-.065f*biome.z;
-            return Mathf.SmoothStep(0,1,Mathf.InverseLerp(.29f,.48f,band))*
-                (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(85,240,h)));
+            // Seed-jittered soil pockets with a soft boundary well inside each 64 m cell.
+            const float size=64;
+            int ix=Mathf.FloorToInt(x/size),iz=Mathf.FloorToInt(z/size);
+            uint hash=WorldLayout.Hash(seed,ix,iz,6851);
+            float cx=(ix+.24f+.52f*(hash&1023u)/1023f)*size;
+            float cz=(iz+.24f+.52f*((hash>>10)&1023u)/1023f)*size;
+            float core=5.1f+1.4f*((hash>>20)&255u)/255f;
+            float distance=Mathf.Sqrt((x-cx)*(x-cx)+(z-cz)*(z-cz));
+            float sod=Mathf.SmoothStep(0,1,Mathf.InverseLerp(core,core+3,distance));
+            return sod*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.26f,band))*
+                (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(180,360,h)));
+        }
+
+        // Non-pigment structural exclusions shared by the renderer and regression probe.
+        bool MeadowStructuresReserved(Vector2 p)
+        {
+            return FactionGroundReserved(p.x,p.y,1.3f) || (IsSketch && (TerrainVersion<2 ?
+                ExcludeSketch(p.x,p.y,1.3f) :
+                SketchOccupied(p) || (TerrainVersion>=3 && SketchUrbanObstacle(p,1.3f)) ||
+                RadtownReserved(p,1.3f) || RoadWreckReserved(p,1.3f) ||
+                (MetroAvailable && MetroEntranceReserved(p,1.3f))));
+        }
+
+        // Test probes actual soil/grass only, not paved or intentionally bare building pads.
+        internal bool MeadowNaturalProbe(Vector3 point)
+        {
+            var cell=Coordinate(point);
+            var p=new Vector2(point.x,point.z);
+            bool site=cell==Vector2Int.zero || (IsSketch?SketchSite(cell.x,cell.y):WorldLayout.Site(seed,cell.x,cell.y))!=SiteKind.None;
+            if(site && Mathf.Abs(point.x-cell.x*Size-24)<14 && Mathf.Abs(point.z-cell.y*Size-24)<14)return false;
+            if(TryWildernessRuin(cell,out var hut) && (hut.Center-p).sqrMagnitude<(hut.Radius+1.5f)*(hut.Radius+1.5f))return false;
+            return !MeadowStructuresReserved(p);
         }
 
         // Built once while streaming. Both the ground and the blade colours sample this grid.
@@ -48,12 +78,7 @@ namespace Sector17
                 float rise=Mathf.Abs(hx-v.y)+Mathf.Abs(hz-v.y);
                 s*=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.46f,1.08f,rise));
                 if(s<.5f/255)continue;
-                if(FactionGroundReserved(px,pz,1.3f))continue;
-                if(IsSketch && (TerrainVersion<2 ?
-                    ExcludeSketch(px,pz,1.3f) :
-                    SketchOccupied(p) || (TerrainVersion>=3 && SketchUrbanObstacle(p,1.3f)) ||
-                    RadtownReserved(p,1.3f) || RoadWreckReserved(p,1.3f) ||
-                    (MetroAvailable && MetroEntranceReserved(p,1.3f))))continue;
+                if(MeadowStructuresReserved(p))continue;
                 freshMeadow[k]=(byte)Mathf.RoundToInt(255*s);
             }
         }

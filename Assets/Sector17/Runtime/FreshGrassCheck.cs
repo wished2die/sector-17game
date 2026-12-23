@@ -19,7 +19,7 @@ namespace Sector17
                 verifyUrbanStyleVersion=3;verifyWorldLayoutVersion=4;
                 if(!OpenWildFixture(1,781433)){Check(false,"Fresh grass: real world opens");yield break;}
                 yield return null;
-                int tiles=0,invalid=0,cells=0,green=0,dry=0,bare=0,rocky=0,masks=0,geometry=0,lowland=0,dominant=0;
+                int tiles=0,invalid=0,cells=0,green=0,dry=0,bare=0,rocky=0,masks=0,geometry=0,lowland=0,dominant=0,natural=0,naturalGreen=0,naturalBrown=0,anchors=0,greenAnchors=0;
                 float normError=0,maskError=0,meshError=0,greenPeak=0,barePeak=0,rockPeak=0;
                 void Inspect()
                 {
@@ -57,7 +57,17 @@ namespace Sector17
                             normError=Mathf.Max(normError,Mathf.Abs(1-sum));
                             maskError=Mathf.Max(maskError,Mathf.Abs(fresh-expected));masks++;
                             if(expected>.08f&&fresh>.06f){green++;greenPeak=Mathf.Max(greenPeak,fresh);}
-                            if(soilBare<.02f&&stone<.15f&&v[i].y<85f){lowland++;if(fresh>.50f)dominant++;}
+                            if(soilBare<.02f&&stone<.15f&&v[i].y<85f){
+                                lowland++;if(fresh>.50f)dominant++;
+                                if((x%2==0)&&(z%2==0)){
+                                    var center=collider.transform.TransformPoint((v[i]+v[i+1]+v[i+2]+v[i+5])*.25f);
+                                    if(world.MeadowNaturalProbe(center)){
+                                        natural++;
+                                        if(fresh>.50f)naturalGreen++;
+                                        if(fresh<.06f)naturalBrown++;
+                                    }
+                                }
+                            }
                             if(raw<.001f&&weights[z,x,0]>.10f&&fresh<=.0041f)dry++;
                             if(soilBare>=.999f){bare++;barePeak=Mathf.Max(barePeak,fresh);}
                             if(stone>=.97f){rocky++;rockPeak=Mathf.Max(rockPeak,fresh);}
@@ -66,6 +76,20 @@ namespace Sector17
                                 float colliderY=collider.transform.TransformPoint(v[i]).y;
                                 meshError=Mathf.Max(meshError,Mathf.Abs(rendered-colliderY));geometry++;
                             }
+                        }
+                        // Real instanced grass anchors, not a threshold-dependent synthetic mask.
+                        int dw=data.detailWidth,dh=data.detailHeight;
+                        var tufts=data.GetDetailLayer(0,0,dw,dh,0);
+                        for(int j=0;j<dh;j++)for(int k=0;k<dw;k++){
+                            if(tufts[j,k]==0)continue;
+                            int x=Mathf.Min((int)((k+.5f)*w/dw),w-1),z=Mathf.Min((int)((j+.5f)*h/dh),h-1);
+                            int i=(z*w+x)*6;
+                            float soilBare=Mathf.Max(Mask(v[i]),Mathf.Max(Mask(v[i+1]),Mask(v[i+2])));
+                            if(soilBare>=.02f || weights[z,x,2]>=.15f || v[i].y>=180f)continue;
+                            var center=collider.transform.TransformPoint((v[i]+v[i+1]+v[i+2]+v[i+5])*.25f);
+                            if(!world.MeadowNaturalProbe(center))continue;
+                            anchors+=tufts[j,k];
+                            if(weights[z,x,3]>.50f)greenAnchors+=tufts[j,k];
                         }
                     }
                 }
@@ -86,7 +110,9 @@ namespace Sector17
                 Check(cells>0&&normError<.022f,"Fresh grass: normalized actual alphamaps "+cells+" cells max error="+normError);
                 Check(masks>0&&maskError<.022f,"Fresh grass: fourth alphamap agrees with existing mesh's vegetation mask and soil/rock exclusion max error="+maskError);
                 Check(green>0&&greenPeak>.08f,"Fresh grass: green ground exists under the green vegetation field cells="+green+" max="+greenPeak);
-                Check(lowland>0&&dominant>lowland*.5f,"Fresh grass: fresh sod is the dominant layer on most sampled gentle lowland cells "+dominant+"/"+lowland);
+                Check(natural>0&&naturalGreen>=natural*.90f,"Fresh grass: green in natural gentle lowland "+naturalGreen+"/"+natural+" (including deliberately bare pads: "+dominant+"/"+lowland+")");
+                Check(naturalBrown>0&&naturalBrown<=natural*.12f,"Fresh grass: actual natural brown soil occurs in sparse patches "+naturalBrown+"/"+natural);
+                Check(anchors>0&&greenAnchors>=anchors*.90f,"Fresh grass: actual eligible grass anchors sit mostly over green sod "+greenAnchors+"/"+anchors);
                 Check(dry>0,"Fresh grass: dry grass remains without fresh pigment cells="+dry);
                 Check(bare>0&&barePeak<.008f,"Fresh grass: road/rail/water bare cells have no fresh pigment cells="+bare+" max="+barePeak);
                 Check(rocky>0&&rockPeak<.038f,"Fresh grass: steep rocky cells remain principally rock cells="+rocky+" max="+rockPeak);
