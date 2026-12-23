@@ -1,0 +1,132 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Sector17
+{
+    internal sealed partial class SketchRegion
+    {
+        internal const int CurrentLayout=4;
+        // New-world plan only. The first and third entries refer to existing, functional sites.
+        // 0 city, 1 depot, 2 SCP laboratories, 3 woodland reserve, 4 upland post.
+        internal Vector2 PrototypeAnchor(int index)=>Island.ReferenceSites[index];
+        internal bool IsPrototypeRoad(int index)=>WorldLayoutVersion>=4 && index>=Island.Roads.Length && index<Island.Roads.Length+3;
+    }
+
+    internal sealed partial class IslandPlan
+    {
+        internal readonly bool ReferenceLayout;
+        internal Vector2[] ReferenceSites {get;private set;}
+        internal bool ReferenceReady=>ReferenceSites!=null;
+
+        internal Vector2[][] PlanReferenceSites()
+        {
+            var sites=new Vector2[5];
+            sites[0]=CellCenter(Cells[1]);sites[2]=CellCenter(Cells[7]);
+            var network=new List<Vector2[]>(Roads);
+            // Join the existing road network instead of drawing decorative lines over it.
+            // X is east, Z is north. Small seed offsets vary the itinerary within each sector.
+            var lab=sites[2]-Center;
+            var depot=Center+new Vector2(Mathf.Min(-axes.x*.39f,lab.x-140),lab.y*.40f+170*(Roll(49030)-.5f));
+            var wood=Center+new Vector2(axes.x*(.52f+.09f*Roll(49031)),axes.y*(.15f+.12f*Roll(49032)));
+            var pass=Center+new Vector2(axes.x*(.43f+.09f*Roll(49033)),-axes.y*(.46f+.10f*Roll(49034)));
+            Place(1,depot);Place(3,wood);Place(4,pass);
+            ReferenceSites=sites;
+            return network.ToArray();
+
+            void Place(int id,Vector2 ideal)
+            {
+                float best=float.PositiveInfinity;Vector2[] bestRoute=null;Vector2 chosen=default;
+                // The broad rescue search stays deterministic when a town, river or station occupies the ideal plot.
+                for(int attempt=0;attempt<3 && bestRoute==null;attempt++){
+                    int count=attempt==0?81:196;float reach=attempt==0?725:attempt==1?1480:2400;
+                    for(int i=0;i<count;i++){
+                        float a=i*2.39996323f+Phase(49200+id);
+                        var candidate=CellCenter(Cell(ideal+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(reach*Mathf.Sqrt(i/(float)count))));
+                        var rel=candidate-Center;
+                        if(id==1 && rel.x>=-280 || id==3 && (rel.x<=280 || rel.y<=0) || id==4 && (rel.x<=280 || rel.y>=-280))continue;
+                        float initial=Vector2.Distance(ideal,candidate);
+                        if(initial>=best)continue;
+                        if(WaterClearance(candidate)<75 || StandingWater(candidate)>-65 || (candidate-Closest(candidate,Rail)).sqrMagnitude<90*90)continue;
+                        bool free=true;
+                        for(int j=0;j<Cells.Length;j++){
+                            float avoid=j>=1&&j<=3?650:150;
+                            if((candidate-CellCenter(Cells[j])).sqrMagnitude<avoid*avoid){free=false;break;}
+                        }
+                        if(!free || id>=3 && (candidate-sites[1]).sqrMagnitude<280*280 || id==4 && (candidate-sites[3]).sqrMagnitude<400*400)continue;
+                        var shoulder=candidate-Vector2.up*74;
+                        float nearest=float.PositiveInfinity;Vector2 gate=default;
+                        foreach(var road in network){
+                            var hit=Closest(shoulder,road);float d=(hit-shoulder).sqrMagnitude;
+                            if(d<nearest){nearest=d;gate=hit;}
+                            if((candidate-Closest(candidate,road)).sqrMagnitude<53*53){free=false;break;}
+                        }
+                        if(!free)continue;
+                        var door=candidate-Vector2.up*20;
+                        // When joining from the north, go past one side of the compound before
+                        // turning into the southern entrance. The approach never cuts through a building.
+                        Vector2[] path;
+                        if(gate.y>shoulder.y && Mathf.Abs(gate.x-shoulder.x)<90){
+                            float sign=gate.x>=shoulder.x?1:-1;
+                            path=new[]{gate,new Vector2(shoulder.x+sign*90,gate.y),shoulder+Vector2.right*(sign*90),shoulder,door};
+                        }else if(gate.y>candidate.y-25){
+                            float sign=gate.x>=shoulder.x?1:-1;
+                            path=new[]{gate,shoulder+Vector2.right*(sign*70),shoulder,door};
+                        }else path=new[]{gate,shoulder,door};
+                        float score=initial;
+                        for(int s=1;s<path.Length;s++){
+                            score+=.31f*Vector2.Distance(path[s-1],path[s]);
+                            // New roads must go around, not through, established parcels.
+                            for(int j=0;j<Cells.Length;j++){
+                                var p=CellCenter(Cells[j]);float margin=j>=1&&j<=3?(Districts?370:110):32;
+                                if(SegmentDistance(p,path[s-1],path[s])<margin){free=false;break;}
+                            }
+                            if(!free)break;
+                        }
+                        if(!free || score>=best)continue;
+                        chosen=candidate;best=score;bestRoute=path;
+                    }
+                }
+                // Outside the old footprint the V4 mainland is still playable and generated.
+                // This covers exceptional seeds where every surveyed cell had existing infrastructure.
+                if(bestRoute==null){
+                    var dir=(ideal-Center).normalized;
+                    // Last sample is geometrically beyond *all* old basins, rivers, rails and parcels.
+                    // This bounds the search and provides dry land even on extreme seeds.
+                    float bound=Vector2.Distance(Center,Lake)+Mathf.Max(LakeRadii.x,LakeRadii.y);
+                    foreach(var c in Cells)bound=Mathf.Max(bound,Vector2.Distance(Center,CellCenter(c))+720);
+                    foreach(var basin in Outlets)bound=Mathf.Max(bound,Vector2.Distance(Center,basin.Center)+720);
+                    foreach(var line in Rivers)foreach(var p in line)bound=Mathf.Max(bound,Vector2.Distance(Center,p)+140);
+                    foreach(var p in Rail)bound=Mathf.Max(bound,Vector2.Distance(Center,p)+100);
+                    foreach(var line in network)foreach(var p in line)bound=Mathf.Max(bound,Vector2.Distance(Center,p)+160);
+                    for(int k=0;k<=48;k++){
+                        chosen=CellCenter(Cell(ideal+dir*(2600+k*96)+new Vector2(-dir.y,dir.x)*(Mathf.Sin(k*.9f)*320)));
+                        if(k==48)chosen=CellCenter(Cell(Center+dir*(bound+1400)));
+                        bool reserved=false;
+                        for(int j=0;j<Cells.Length;j++)if((CellCenter(Cells[j])-chosen).sqrMagnitude<700*700){reserved=true;break;}
+                        if(reserved || Vector2.Distance(chosen,Lake)<130+Mathf.Max(LakeRadii.x,LakeRadii.y) || StandingWater(chosen)>-75 || Vector2.Distance(chosen,Closest(chosen,Rail))<95)continue;
+                        float riverDistance=float.PositiveInfinity;
+                        foreach(var river in Rivers)riverDistance=Mathf.Min(riverDistance,Vector2.Distance(chosen,Closest(chosen,river)));
+                        if(riverDistance<100)continue;
+                        var shoulder=chosen-Vector2.up*74;var gate=Closest(shoulder,Roads[0]);
+                        bestRoute=new[]{gate,new Vector2(chosen.x+(gate.x>=chosen.x?90:-90),shoulder.y),shoulder,chosen-Vector2.up*20};break;
+                    }
+                }
+                if(bestRoute==null)throw new System.InvalidOperationException("Reference survey failed outside the drainage envelope");
+                sites[id]=chosen;
+                // Subdivide long road spans so the existing crossing, grading and streaming indices remain local.
+                var samples=new List<Vector2>{bestRoute[0]};
+                for(int j=1;j<bestRoute.Length;j++){
+                    var a=bestRoute[j-1];var b=bestRoute[j];
+                    if((a-b).sqrMagnitude<.01f)continue;
+                    int n=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(a,b)/24));
+                    for(int k=1;k<=n;k++)samples.Add(Vector2.Lerp(a,b,k/(float)n));
+                }
+                network.Add(samples.ToArray());
+            }
+        }
+
+        static float SegmentDistance(Vector2 p,Vector2 a,Vector2 b){
+            var v=b-a;return Vector2.Distance(p,a+v*Mathf.Clamp01(Vector2.Dot(p-a,v)/Mathf.Max(.001f,v.sqrMagnitude)));
+        }
+    }
+}

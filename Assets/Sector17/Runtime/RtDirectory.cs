@@ -40,6 +40,25 @@ namespace Sector17
         }
     }
 
+    // Only the three new physical landmarks. The western city and SCP laboratory
+    // are existing places with their own markers and travel commands.
+    internal readonly struct PrototypeMapPlace
+    {
+        internal readonly int Anchor;
+        internal readonly string Raw, Name, ShortName, Badge;
+        internal readonly Color32 Ink;
+        PrototypeMapPlace(int anchor,string raw,string name,string shortName,string badge,Color32 ink){
+            Anchor=anchor;Raw=raw;Name=name;ShortName=shortName;Badge=badge;Ink=ink;
+        }
+        internal static readonly PrototypeMapPlace[] All={
+            new PrototypeMapPlace(1,"proto_depot","Западный грузовой склад","Склад","Ск",new Color32(233,196,141,255)),
+            new PrototypeMapPlace(3,"proto_forest","Восточный лесной кордон","Кордон","К",new Color32(158,207,167,255)),
+            new PrototypeMapPlace(4,"proto_ridge","Горный наблюдательный пост","Горный пост","Г",new Color32(207,217,225,255))
+        };
+        // Map routes and console travel both end outside the southern opening.
+        internal static Vector2 Approach(Vector2 center)=>center+Vector2.down*20f;
+    }
+
     // Added only to an rt_ group; there are no per-frame callbacks or scene-wide searches.
     internal sealed class RtSpawnMarker : MonoBehaviour {}
     internal sealed class RtTrackingRoot : MonoBehaviour {internal ZoneWorld World;}
@@ -104,7 +123,7 @@ namespace Sector17
                     }
                     if(MetroAvailable){
                         PlanMetroSurface();foreach(var kv in metroSurface){
-                            var stop=kv.Value;string place=Sites.Points[stop.Id].Name,raw=(MetroWalkable?"МЕТРО • ":"Метро · ")+place;
+                            var stop=kv.Value;string place=MetroStopName(stop.Id),raw=(MetroWalkable?"МЕТРО • ":"Метро · ")+place;
                             c.Add("rt_metro_"+stop.Id,"Метро · "+place+" (вход)",stop.Center,stop.Street,raw);
                         }
                         if(MetroWalkable){
@@ -115,6 +134,12 @@ namespace Sector17
                                 c.Add("rt_tunnel_"+CellId(b.Key),"Перегон метро · "+b.Key,origin,walk,"Перегон метро · "+b.Key,true);
                             }
                         }
+                    }
+                    if(WorldLayoutVersion==4)foreach(var place in PrototypeMapPlace.All){
+                        var center=Sketch.PrototypeAnchor(place.Anchor);var approach=PrototypeMapPlace.Approach(center);
+                        var origin=new Vector3(center.x,Ground(center.x,center.y),center.y);
+                        var gate=new Vector3(approach.x,Ground(approach.x,approach.y),approach.y);
+                        c.Add("rt_"+place.Raw,place.Name,origin,gate,place.Raw);
                     }
                     AddRtBridges(c);
                 }

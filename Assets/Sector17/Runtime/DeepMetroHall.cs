@@ -66,7 +66,7 @@ namespace Sector17
 
         Transform BuildContinuousEntrance(Transform holder,Vector3 origin,MetroSurface s)
         {
-            string label=Sites.Points[s.Id].Name;
+            string label=MetroStopName(s.Id);
             Transform h=IndustrialArt.Group(holder,"МЕТРО • "+label,s.Center-origin);h.localRotation=Quaternion.Euler(0,s.Yaw,0);
             float top=s.StreetY-s.Landing,bot=DeepFloor;
             var trim=new DeepBoxes(h);

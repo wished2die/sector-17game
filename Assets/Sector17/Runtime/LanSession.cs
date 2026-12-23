@@ -26,7 +26,7 @@ namespace Sector17
     // LAN only. Bounded nonblocking IO drained on the game thread, so admission and shared claims are atomic.
     internal sealed partial class LanSession:IDisposable
     {
-        const int Revision=8,MaxFrame=16384,MaxQueue=98304;
+        const int Revision=9,MaxFrame=16384,MaxQueue=98304;
         enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye}
         sealed class Link{
             internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
@@ -243,7 +243,7 @@ namespace Sector17
                 if(op!=Op.Welcome||r.ReadInt32()!=Revision)throw new IOException();
                 Self=r.ReadInt32();int role=r.ReadByte();ticket=Str(r,40);
                 var w=new LanWorldData{Seed=r.ReadInt32(),Map=r.ReadByte(),Terrain=r.ReadByte(),Shop=r.ReadByte(),Bridge=r.ReadByte(),Urban=r.ReadByte(),Layout=r.ReadByte(),Start=Vec(r),Clock=r.ReadSingle(),Shifts=r.ReadInt32()};
-                if(role<3||role>7||Self<2||w.Map>1||w.Layout>3||w.Terrain>4||w.Shop>1||w.Bridge>1||w.Urban>4||!Finite(w.Clock)||w.Shifts<0)throw new IOException();
+                if(role<3||role>7||Self<2||w.Map>1||w.Layout>SketchRegion.CurrentLayout||w.Terrain>4||w.Shop>1||w.Bridge>1||w.Urban>4||!Finite(w.Clock)||w.Shifts<0)throw new IOException();
                 World=w;peers.Add(Person(Self,role,w.Start,Face,Skin,Hair));Active=true;Connecting=false;Status="Подключено к миру";return;
             }
             if(Hosting){var p=l.Peer;

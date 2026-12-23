@@ -208,6 +208,7 @@ namespace Sector17
         internal SketchSitePlan Sites=>sitePlan??(sitePlan=SketchSitePlan.For(Sketch));
         internal SiteKind SketchSite(int x,int z)=>researchCells.Contains(new Vector2Int(x,z))?SiteKind.Laboratory:Sites.Site(x,z);
         internal bool SketchOccupied(Vector2 v){
+            if(WorldLayoutVersion>=4 && PrototypeParcelReserved(v))return true;
             var cell=new Vector2Int(Mathf.FloorToInt(v.x/48),Mathf.FloorToInt(v.y/48));
             foreach(var st in Sites.Stops)if(StationGroundReserved(st,v))return true;
             int parcel=Sites.Parcel(cell);
@@ -221,6 +222,7 @@ namespace Sector17
             return Mathf.Abs(v.x-48*cell.x-24)<21 && Mathf.Abs(v.y-48*cell.y-24)<21;
         }
         void BuildSketchLandmark(Transform holder,Vector2Int cell,Vector3 origin) {
+            if(WorldLayoutVersion>=4)BuildPrototypeParcel(holder,cell,origin);
             if(TerrainVersion>=3)BuildUrbanDistrict(holder,cell,origin);
             BuildAtlasPlatforms(holder,cell,origin);int id=Sites.Parcel(cell);
             if(id<0){BuildRadtownAnnex(holder,cell,origin);return;}

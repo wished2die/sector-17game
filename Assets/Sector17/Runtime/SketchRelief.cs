@@ -91,6 +91,11 @@ namespace Sector17
             west=Blend(-.11f,.88f,Ellipse(p-Western,1440,1060,.37f)+shape);
             north=Blend(-.13f,.87f,Ellipse(p-Northern,1750,840,-.7f)+shape*.87f);
             east=Blend(-.08f,.96f,Ellipse(p-EastHills,978,1290,.34f)+shape*.63f)*.38f;
+            if(region.WorldLayoutVersion>=4 && region.Island.ReferenceReady){
+                // A local spur above the new observation post. Keep the three historical ranges intact.
+                var d=p-region.PrototypeAnchor(4)-new Vector2(115,82);
+                east=Mathf.Max(east,.76f*Blend(.03f,.95f,Ellipse(d,575,395,.42f)+shape*.18f));
+            }
         }
         internal float Mountain(Vector2 p){Range(p,out float a,out float b,out float c);return Mathf.Max(Mathf.Max(a,Mathf.Max(b*.84f,c)),CentralRock(p)/625);}
         internal float CentralRock(Vector2 p)
@@ -271,6 +276,7 @@ namespace Sector17
                 AddPad(site.Cell,home,site.Kind!=SiteKind.None);
             }
             foreach(var extra in ResearchSites) AddPad(extra,false,true);
+            if(WorldLayoutVersion>=4)InitPrototypePads();
             void AddPad(Vector2Int cell,bool home,bool facility)
             {
                 var p=new Vector2((cell.x+.5f)*Size,(cell.y+.5f)*Size);

@@ -25,7 +25,7 @@ namespace Sector17
                 return false;
             }
             for(int r=0;r<Sketch.Roads.Length;r++){
-                var route=Sketch.Roads[r];bool paved=r<5;
+                var route=Sketch.Roads[r];bool paved=r<5 || Sketch.IsPrototypeRoad(r);
                 float width=Sketch.RoadHalfWidth(r),run=0;
                 for(int i=1;i<route.Length;i++)
                 {

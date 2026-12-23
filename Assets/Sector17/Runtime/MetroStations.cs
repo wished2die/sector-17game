@@ -75,12 +75,15 @@ namespace Sector17
             if(metroSurfaceReady)return;
             metroSurfaceReady=true;
             if(!MetroAvailable)return;
-            foreach(int id in SketchMetro.SiteIndices){
-                var cell=Sites.Points[id].Cell;
-                var center=new Vector2((cell.x+.5f)*Size,(cell.y+.5f)*Size);
+            foreach(int id in SketchMetro.Placement(WorldLayoutVersion)){
+                bool extra=id==SketchMetro.DepotStop || id==SketchMetro.RidgeStop;
+                Vector2 center;Vector2Int cell;
+                if(extra){center=Sketch.PrototypeAnchor(id==SketchMetro.DepotStop?1:4);cell=SketchUrbanPlan.Cell(center);}
+                else {cell=Sites.Points[id].Cell;center=new Vector2((cell.x+.5f)*Size,(cell.y+.5f)*Size);}
                 uint draw=WorldLayout.Hash(seed,cell.x,cell.y,94251+id);
                 bool chose=false;
                 foreach(float radius in MetroPlotRadii){
+                    if(WorldLayoutVersion>=4 && (extra || id==SketchMetro.LabStop) && radius<52f)continue;
                     float best=float.PositiveInfinity;
                     MetroSurface chosen=default;
                     for(int i=0;i<24;i++){
@@ -97,7 +100,7 @@ namespace Sector17
                     if(!metroByChunk.TryGetValue(chosen.Cell,out var list)){list=new List<MetroSurface>();metroByChunk.Add(chosen.Cell,list);}
                     list.Add(chosen);chose=true;break;
                 }
-                if(!chose)Debug.LogWarning("Metro: no safe exterior for station "+Sites.Points[id].Name);
+                if(!chose)Debug.LogWarning("Metro: no safe exterior for station "+MetroStopName(id));
             }
         }
 
@@ -132,7 +135,7 @@ namespace Sector17
             if(!metroByChunk.TryGetValue(cell,out var stations))return;
             foreach(var stop in stations){
                 if(MetroWalkable)continue; // Streamed by RefreshMetroTube for walkers and passing trains.
-                var node=IndustrialArt.Group(holder,"Метро · "+Sites.Points[stop.Id].Name,stop.Center-origin);
+                var node=IndustrialArt.Group(holder,"Метро · "+MetroStopName(stop.Id),stop.Center-origin);
                 node.localRotation=Quaternion.Euler(0,stop.Yaw,0);
                 var tile=art.Paint("#56625B");
                 var steel=art.Paint("#586A66");
@@ -168,7 +171,7 @@ namespace Sector17
                 art.Box(node,"Крыша",new Vector3(0,2.93f,-.062f),new Vector3(5.92f,.26f,5.55f),art.Beam,true);
                 art.Box(node,"Портал • фриз",new Vector3(0,2.56f,-2.55f),new Vector3(5.48f,.42f,.29f),art.Paint("#344F48"));
                 IndustrialArt.Sign(node,"МЕТРО",new Vector3(0,2.58f,-2.73f),.174f,new Color(.87f,.95f,.84f));
-                IndustrialArt.Sign(node,Sites.Points[stop.Id].Name.ToUpperInvariant(),new Vector3(0,2.13f,-2.57f),.066f,new Color(.86f,.91f,.80f));
+                IndustrialArt.Sign(node,MetroStopName(stop.Id).ToUpperInvariant(),new Vector3(0,2.13f,-2.57f),.066f,new Color(.86f,.91f,.80f));
                 art.Portal(node,new Vector3(0,.06f,1.75f),art.Green);
                 var shutter=art.Box(node,"Дверь в метро",new Vector3(0,1.15f,1.86f),new Vector3(1.67f,2.24f,.20f),art.Metal,true);
                 game.Attach(node,new Vector3(0,1.25f,1.58f),"Спуститься на станцию",ActionKind.MetroEntrance,SketchMetro.Prefix+stop.Id,"","",stop.Id,shutter.GetComponent<Collider>());

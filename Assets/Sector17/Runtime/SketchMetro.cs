@@ -8,7 +8,15 @@ namespace Sector17
     {
         internal const string Prefix="metro/";
         internal static readonly int[] SiteIndices={2,8,14,16,1,9,3};
-        internal static bool Serves(int site)=>Array.IndexOf(SiteIndices,site)>=0;
+        // Transit-only ids do not index the story site's array.
+        internal const int LabStop=7,DepotStop=17,CityStop=1,RidgeStop=18;
+        // The seven original stations keep their cyclic order. Register their surfaces first.
+        static readonly int[] PrototypeRing={2,8,14,16,LabStop,DepotStop,CityStop,RidgeStop,9,3};
+        static readonly int[] PrototypePlacement={2,8,14,16,1,9,3,LabStop,DepotStop,RidgeStop};
+        internal static int[] Route(int version)=>version>=4?PrototypeRing:SiteIndices;
+        internal static int[] Placement(int version)=>version>=4?PrototypePlacement:SiteIndices;
+        internal static int SpineIndex(int site)=>site==LabStop?0:site==DepotStop?1:site==CityStop?2:site==RidgeStop?3:-1;
+        internal static bool Serves(int version,int site)=>Array.IndexOf(Route(version),site)>=0;
         internal const float BayLength=8;
     }
 
@@ -20,10 +28,13 @@ namespace Sector17
         internal readonly int[] Stops;
         readonly float[] chain,list;
         readonly float length;
+        internal readonly int SpineFirst=-1,SpineLast=-1;
+        internal bool HasSpine=>SpineFirst>=0 && SpineLast>SpineFirst;
+        internal bool UsesSpine(int from,int to)=>HasSpine && SketchMetro.SpineIndex(from)>=0 && SketchMetro.SpineIndex(to)>=0;
         internal MetroNetwork(ZoneWorld w)
         {
             var valid=new List<int>();
-            foreach(int id in SketchMetro.SiteIndices)if(w.TryMetroEntry(id,out _))valid.Add(id);
+            foreach(int id in SketchMetro.Route(w.WorldLayoutVersion))if(w.TryMetroEntry(id,out _))valid.Add(id);
             Stops=valid.ToArray();list=new float[Stops.Length];
             var pts=new List<Vector3>();var hall=new List<bool>();var stopIdx=new int[Stops.Length];
             Vector3 At(int n)=>w.MetroRailCentre(Stops[(n+Stops.Length)%Stops.Length]);
@@ -48,6 +59,9 @@ namespace Sector17
                     outer.Add(u*u*u*first+3*u*u*t*h0+3*u*t*t*h1+t*t*t*last);
                 }
                 outer.Add(last);
+                int ix=SketchMetro.SpineIndex(Stops[i]);
+                if(w.WorldLayoutVersion>=4 && ix>=0 && ix<3 && SketchMetro.SpineIndex(Stops[next])==ix+1)
+                    outer=MetroApproachRouting.SketchLeg(first,last,f,g,outer);
                 for(int n=0;n<Stops.Length;n++)outer=MetroApproachRouting.Around(outer,At(n));
                 void TubePoint(Vector3 p){p.y=Mathf.Min(p.y,w.Height(p.x,p.z)-13f);Add(p,false);}
                 for(int j=1;j<5;j++)TubePoint(Vector3.Lerp(h,first,j/5f));
@@ -79,11 +93,18 @@ namespace Sector17
                 if(i>0)chain[i]=chain[i-1]+Vector3.Distance(Nodes[i-1],Nodes[i]);}
             for(int i=0;i<Stops.Length;i++)list[i]=chain[stopIdx[i]];
             length=chain.Length>0?chain[chain.Length-1]:0;
+            int firstStop=Array.IndexOf(Stops,SketchMetro.LabStop);
+            if(w.WorldLayoutVersion>=4 && firstStop>=0 && firstStop+3<Stops.Length &&
+               Stops[firstStop+1]==SketchMetro.DepotStop && Stops[firstStop+2]==SketchMetro.CityStop && Stops[firstStop+3]==SketchMetro.RidgeStop){
+                SpineFirst=stopIdx[firstStop];SpineLast=stopIdx[firstStop+3];
+            }
         }
         internal bool HasStop(int site)=>Array.IndexOf(Stops,site)>=0;
         float Arc(int site)=>list[Mathf.Max(0,Array.IndexOf(Stops,site))];
         internal float Distance(int from,int to,out int direction){
             if(length<1 || !HasStop(from)||!HasStop(to)){direction=1;return 0;}
+            // Regional tickets follow the published service even if the old ring would be a shortcut.
+            if(UsesSpine(from,to)){float delta=Arc(to)-Arc(from);direction=delta<0?-1:1;return Mathf.Abs(delta);}
             float c=Mathf.Repeat(Arc(to)-Arc(from),length);direction=c<=length*.5f?1:-1;return direction==1?c:length-c;
         }
         internal Vector3 Point3(int from,float metres,int direction){
@@ -104,6 +125,8 @@ namespace Sector17
         internal bool MetroAvailable=>WorldLayoutVersion>=1;
         internal MetroNetwork Metro=>MetroAvailable?(metro ??= new MetroNetwork(this)):null;
         internal Vector2[] MetroLine=>Metro?.Line ?? Array.Empty<Vector2>();
+        internal string MetroStopName(int id)=>WorldLayoutVersion>=4 && id==SketchMetro.DepotStop?"Складская":
+            WorldLayoutVersion>=4 && id==SketchMetro.RidgeStop?"Горный пост":id>=0 && id<Sites.Points.Length?Sites.Points[id].Name:"Служебная линия";
     }
 
     internal sealed partial class Interior
@@ -135,7 +158,7 @@ namespace Sector17
         internal int MetroStationId=>metroAt;
         internal int MetroTargetId=>metroDestination;
 
-        internal string MetroTitle(int site)=>world!=null && site>=0 && site<world.Sites.Points.Length?world.Sites.Points[site].Name:"Служебная линия";
+        internal string MetroTitle(int site)=>world?.MetroStopName(site)??"Служебная линия";
         internal Vector3 MetroMapPosition=>metroCoach!=null && metroRiding?metroCoach.position:pawn.position;
 
         // Only retained for loading a legacy diagnostic interior, never used by a playable route.
@@ -144,7 +167,7 @@ namespace Sector17
         bool MetroControlInReach(Interaction action)
         {
             return action!=null && world!=null && world.MetroWalkable && !Indoor && !Frozen && !driving &&
-                !passengerRiding && !noclipActive && !metroRiding && SketchMetro.Serves(action.Variant) &&
+                !passengerRiding && !noclipActive && !metroRiding && SketchMetro.Serves(world.WorldLayoutVersion,action.Variant) &&
                 Vector3.SqrMagnitude(EyePosition-action.transform.position)<4.3f*4.3f;
         }
         void EnterMetro(Interaction action)
@@ -339,18 +362,22 @@ namespace Sector17
 
         void MetroScheduleScreen()
         {
-            Frame("Метро · кольцевая линия","СТАНЦИЯ: "+MetroTitle(metroAt));
+            bool regional=world?.Metro?.HasSpine==true;
+            Frame(regional?"Метро · выбор станции":"Метро · кольцевая линия","СТАНЦИЯ: "+MetroTitle(metroAt));
             if(world?.Metro==null){Label(150,205,900,32,"Метро недоступно в этой экспедиции.");return;}
-            int row=0;
+            bool compact=world.Metro.Stops.Length>7;int row=0;
             foreach(int id in world.Metro.Stops){
-                float y=170+row++*52;
+                float y=(compact?147:170)+row++*(compact?37:52);
                 string title=MetroTitle(id);
                 if(id==metroAt){Label(130,y+4,850,33,title+"  ·  ВЫ ЗДЕСЬ",text,Moss);continue;}
-                float distance=world.Metro.Distance(metroAt,id,out _);
+                float distance=world.Metro.Distance(metroAt,id,out int direction);
+                bool branch=world.Metro.UsesSpine(metroAt,id);
                 string info=Mathf.RoundToInt(MetroNetwork.Seconds(distance))+" с  ·  "+(distance*.001f).ToString("0.0")+" км";
-                if(Button(126,y,512,43,title)) { SelectMetroDestination(id);return; }
-                Label(665,y+4,390,34,info,small,Muted);
+                if(Button(126,y,512,compact?34:43,title)) { SelectMetroDestination(id);return; }
+                Label(665,y+4,420,32,branch?(direction>0?"Жёлтая · ":"Синяя · ")+info:info,small,
+                    branch?(direction>0?(Color)MetroYellow:(Color)MetroBlue):Muted);
             }
+            if(regional)Label(130,520,960,27,"Жёлтая: лаборатория → склад → город → горный пост. Синяя идёт обратно.",small,Color.white);
             Label(130,553,835,33,$"Выберите станцию, дождитесь вагона справа и нажмите {GameKeys.Label(KeyCode.F)}.",small,Muted);
         }
     }

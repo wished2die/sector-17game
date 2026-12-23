@@ -43,9 +43,9 @@ namespace Sector17
         Vector2 At(float a,float r)=>Center+new Vector2(axes.x*Mathf.Cos(a),axes.y*Mathf.Sin(a))*r;
         static Vector2 CellCenter(Vector2Int c)=>new Vector2((c.x+.5f)*WorldLayout.ChunkSize,(c.y+.5f)*WorldLayout.ChunkSize);
         static Vector2Int Cell(Vector2 v)=>new Vector2Int(Mathf.FloorToInt(v.x/48),Mathf.FloorToInt(v.y/48));
-        internal IslandPlan(int seed,bool mainland=false)
+        internal IslandPlan(int seed,bool mainland=false,bool referenceLayout=false)
         {
-            this.seed=seed;Mainland=mainland;
+            this.seed=seed;Mainland=mainland;ReferenceLayout=referenceLayout;
             Center=new Vector2(-1750+420*Roll(0),2180+380*Roll(1));
             axes=new Vector2(4640+430*Roll(2),4210+340*Roll(3));
             float p=Phase(5),q=Phase(6),s=Phase(7),h=Phase(8);
@@ -96,6 +96,7 @@ namespace Sector17
                 // Spread important destinations among sectors; within each pick dry ground
                 // with room for its whole footprint, rather than snapping an entrance into a river.
                 float sector=Phase(41)+Tau*i*.381966011f;
+                if(ReferenceLayout){if(i==1)sector=2.30f;else if(i==7)sector=4.02f;}
                 float best=float.NegativeInfinity;Vector2Int chosen=default;
                 for(int k=0;k<32;k++){
                     float a=sector+(Roll(210+i*75+2*k)-.5f)*1.12f;

@@ -61,7 +61,7 @@ namespace Sector17
                     bool mutual=Array.Exists(OnlineFriends,x=>x.id==friend&&x.room==room);
                     Check(mutual,"online: friend list exposes the accessible room only after acceptance");if(!mutual)yield break;
                     OnlineJoin(room);yield return Wait(()=>OnlineActive&&started&&lanBodies.Count==1,25);
-                    Check(OnlineActive&&started&&lanGuestWorld&&state.seed==seed&&state.worldLayoutVersion==3&&lanBodies.Count==1&&!WriteCurrentCheckpoint(),
+                    Check(OnlineActive&&started&&lanGuestWorld&&state.seed==seed&&state.worldLayoutVersion==SketchRegion.CurrentLayout&&lanBodies.Count==1&&!WriteCurrentCheckpoint(),
                         "online: real second EXE entered same layout, rendered host and cannot overwrite a personal slot");
                     if(!OnlineActive||!started)yield break;
                     LanSendText(first);for(ushort seq=0;seq<5;seq++)LanSendVoice(LanSyntheticVoiceFrame(seq,false));

@@ -102,7 +102,7 @@ namespace Sector17
                 verifyShopVersion=defaults.shopVersion;verifyBridgeStyleVersion=defaults.bridgeStyleVersion;
                 verifyUrbanStyleVersion=defaults.urbanStyleVersion;verifyWorldLayoutVersion=defaults.worldLayoutVersion;
                 bool ok=SelectFixtureWorld(1)&&CreateWorldInSlot(1,sample);
-                Check(ok&&started&&world.Sketch.Island!=null&&state.worldLayoutVersion==3,"mainland: a fresh slot opens the mainland generator through character intake");
+                Check(ok&&started&&world.Sketch.Island!=null&&state.worldLayoutVersion==SketchRegion.CurrentLayout,"mainland: a fresh slot opens the mainland generator through character intake");
                 if(!ok||world?.Sketch?.Island==null)yield break;
                 VerifyAirborneShots();
                 var sc=world.Sketch;var camp=FlatPoint(world.Post);
@@ -176,7 +176,7 @@ namespace Sector17
                 }
                 Check(inside&&floorPlan&&terminal,"mainland: actual extra bunker entrance, 16-room B1 floor map and powered terminal open");
                 Check(WriteCurrentCheckpoint()&&SelectFixtureWorld(1)&&SameSitePositions(before,SnapshotSites())&&
-                    state.worldLayoutVersion==3 && world.Sketch.Water(wet)>0 && world.Sketch.Water(outside)<0,"mainland: save and reload preserves mainland geography and landmarks");
+                    state.worldLayoutVersion==SketchRegion.CurrentLayout && world.Sketch.Water(wet)>0 && world.Sketch.Water(outside)<0,"mainland: save and reload preserves mainland geography and landmarks");
                 // Actual historical slot with the same seed: never reinterpret its saved positions.
                 var savedIsland=FreshWorldState(sample,AntiMemory);savedIsland.worldLayoutVersion=2;
                 Check(SaveDisk.CreateSlot(3,savedIsland)&&SelectFixtureWorld(3)&&world.WorldLayoutVersion==2&&

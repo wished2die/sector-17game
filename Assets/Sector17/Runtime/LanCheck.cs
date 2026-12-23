@@ -92,7 +92,7 @@ namespace Sector17
                     LanSendText("пост подтверждает");yield return Wait(()=>LanRoster.Count==1,16);Check(LanRoster.Count==1,"LAN process host: guest leaving removes its avatar and frees the slot");
                 }else{
                     bool join=LanJoin("127.0.0.1",port);yield return Wait(()=>LanActive&&started&&lanBodies.Count>0,18);
-                    Check(join&&started&&LanActive&&lanGuestWorld&&state.seed==seed&&state.worldLayoutVersion==3&&LanRoster.Count==2&&lanBodies.Count==1,
+                    Check(join&&started&&LanActive&&lanGuestWorld&&state.seed==seed&&state.worldLayoutVersion==SketchRegion.CurrentLayout&&LanRoster.Count==2&&lanBodies.Count==1,
                         "LAN process guest: enters host seed/layout, sees host avatar and an assigned unique role");
                     if(!started||!LanActive)yield break;
                     bool noSave=activeWorldSlot==0&&!WriteCurrentCheckpoint()&&SaveDisk.Read(seed)==null;

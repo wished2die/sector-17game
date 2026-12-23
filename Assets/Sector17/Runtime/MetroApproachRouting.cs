@@ -6,6 +6,28 @@ namespace Sector17
     internal static class MetroApproachRouting
     {
         internal const float ProtectedRadius=47f;
+        // Rounded orthogonal corridor: tunnel, train and map are sampled from this same curve.
+        internal static List<Vector3> SketchLeg(Vector3 a,Vector3 b,Vector3 forward,Vector3 arrive,List<Vector3> fallback)
+        {
+            float dz=Mathf.Abs(b.z-a.z),dx=Mathf.Abs(b.x-a.x);
+            if(Mathf.Min(dz,dx)<135f)return fallback;
+            var corner=new Vector3(a.x,Mathf.Lerp(a.y,b.y,dz/(dz+dx)),b.z);
+            var toward=(corner-a).normalized;var away=(b-corner).normalized;
+            float radius=Mathf.Min(115f,Mathf.Min(dx,dz)*.27f);
+            var enter=corner-toward*radius;var leave=corner+away*radius;
+            var path=new List<Vector3>{a};
+            void Cubic(Vector3 p,Vector3 p1,Vector3 p2,Vector3 q){
+                float budget=Vector3.Distance(p,p1)+Vector3.Distance(p1,p2)+Vector3.Distance(p2,q);
+                int n=Mathf.Max(4,Mathf.CeilToInt(budget/16f));
+                for(int i=1;i<=n;i++){float t=i/(float)n,u=1-t;path.Add(u*u*u*p+3*u*u*t*p1+3*u*t*t*p2+t*t*t*q);}
+            }
+            float approach=Mathf.Min(95f,Vector3.Distance(a,enter)*.28f);
+            Cubic(a,a+forward*approach,enter-toward*approach,enter);
+            Cubic(enter,enter+toward*(radius*.5523f),leave-away*(radius*.5523f),leave);
+            approach=Mathf.Min(95f,Vector3.Distance(leave,b)*.28f);
+            Cubic(leave,leave+away*approach,b-arrive*approach,b);
+            return path;
+        }
         // Station halls and the stairs sit to the side of the tracks. A cubic that doubles
         // back towards a nearby destination must not punch a second tunnel through the hall.
         // Cut the actual track polyline against each reserved disc and route the clipped

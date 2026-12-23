@@ -20,6 +20,7 @@ namespace Sector17
                 for(int pass=0;pass<3 && float.IsPositiveInfinity(best);pass++){
                     for(int k=0;k<256;k++){
                         float angle=Phase(41+city)+k*2.39996323f;
+                        if(ReferenceLayout && city==1)angle=Mathf.Lerp(1.69f,3.00f,Mathf.Repeat(k*.618033989f+Roll(79213),1f));
                         float t=Roll(72000+city*1000+k);
                         float r=pass==0?.28f+.64f*t:pass==1?.84f+.27f*t:1.62f+.25f*t;
                         var candidate=Cell(At(angle,r));var p=CellCenter(candidate);

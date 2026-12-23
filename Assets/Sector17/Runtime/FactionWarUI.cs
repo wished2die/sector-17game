@@ -101,6 +101,7 @@ namespace Sector17
         // Nudge overlapping badges and connect them back to their actual anchor.
         int LayoutWarMarkers(bool atlas){
             var w=state?.factionWar;if(w?.bases==null)return 0;
+            bool survey=atlas && world!=null && world.WorldLayoutVersion==4 && atlasSpots!=null;
             int n=0;var safe=new Rect(MapBox.x+19,MapBox.y+15,MapBox.width-38,MapBox.height-30);
             foreach(var b in w.bases){
                 if(b==null||n==warMarkerRect.Length)continue;
@@ -117,6 +118,12 @@ namespace Sector17
                     var center=new Vector2(p.x,Mathf.Clamp(p.y+row*23,safe.yMin,safe.yMax));
                     badge=new Rect(center.x-16,center.y-10,32,20);
                     bool clash=false;for(int j=0;j<n;j++)if(badge.Overlaps(warMarkerRect[j])){clash=true;break;}
+                    // HQ clicks are handled before the chart. Yield space on the new map
+                    // so a nearby compound can be selected independently of the HQ.
+                    if(!clash && survey)foreach(var spot in atlasSpots){
+                        if(spot.ShortName==null)continue;var at=AtlasGui(spot.P);
+                        if(badge.Overlaps(new Rect(at.x-11,at.y-11,22,22))){clash=true;break;}
+                    }
                     if(!clash)break;
                 }
                 warMarkerRect[n]=badge;warMarkerPoint[n]=p;warMarkerBeyond[n]=beyond;warMarkerId[n]=b.id;n++;

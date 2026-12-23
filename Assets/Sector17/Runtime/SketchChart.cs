@@ -6,6 +6,8 @@ namespace Sector17
     {
         static readonly Color32 AtlasGrid=new Color32(223,143,69,255), AtlasRiver=new Color32(85,163,181,255),
             AtlasBank=new Color32(47,94,105,255), AtlasRoad=new Color32(243,168,75,255),AtlasRail=new Color32(195,101,63,255);
+        static readonly Color32 AtlasSurveyRoad=new Color32(189,192,193,255);
+        readonly System.Collections.Generic.List<Rect> atlasSurveyLabels=new System.Collections.Generic.List<Rect>(32);
         int atlasZoom;
         SketchRegion atlasLast;
         string atlasPinLabel;
@@ -20,8 +22,10 @@ namespace Sector17
         string NavigationText => TryFactionPinLabel(out var warLabel)?warLabel:world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinLabel:world.HasHiddenShops && tracked==SiteKind.Store ? world.Sites.Points[1].Name : SiteLabels[(int)tracked];
         readonly struct AtlasSpot
         {
-            public readonly string Name,Badge; public readonly Vector2 P; public readonly Color Color;public readonly SiteKind Kind;
-            public AtlasSpot(string name,string badge,Vector2 xz,Color c,SiteKind k=SiteKind.None){Name=name;Badge=badge;P=xz;Color=c;Kind=k;}
+            public readonly string Name,Badge; public readonly Vector2 P,Goal; public readonly Color Color;public readonly SiteKind Kind;public readonly string ShortName;
+            public AtlasSpot(string name,string badge,Vector2 xz,Color c,SiteKind k=SiteKind.None,string shortName=null,Vector2? goal=null){
+                Name=name;Badge=badge;P=xz;Color=c;Kind=k;ShortName=shortName;Goal=goal??xz;
+            }
         }
         AtlasSpot[] atlasSpots;
         Vector2 AtlasTex(Vector2 w) => (w-atlasCenter)/AtlasMpp+new Vector2(170,113);
@@ -83,8 +87,8 @@ namespace Sector17
             }
             void Paths(Vector2[][] lines,Color32 c,float rad) {foreach(var l in lines)for(int t=1;t<l.Length;t++)Trace(l[t-1],l[t],rad,c);}
             if(urban!=null)foreach(var street in urban.Streets)
-                if(atlasZoom>0 || street.Main)Trace(street.A,street.B,Mathf.Max(.32f,street.Width/(2*mpp)),street.Main?new Color32(187,167,132,255):new Color32(136,128,106,255));
-            Paths(sc.Roads,AtlasRoad,Mathf.Max(.53f,1.55f/mpp));Paths(sc.Boundary,AtlasRail,Mathf.Max(.78f,1.05f/mpp));
+                if(atlasZoom>0 || street.Main)Trace(street.A,street.B,Mathf.Max(.32f,street.Width/(2*mpp)),sc.WorldLayoutVersion==4?(street.Main?AtlasSurveyRoad:new Color32(136,142,145,255)):(street.Main?new Color32(187,167,132,255):new Color32(136,128,106,255)));
+            Paths(sc.Roads,sc.WorldLayoutVersion==4?AtlasSurveyRoad:AtlasRoad,Mathf.Max(.53f,1.55f/mpp));Paths(sc.Boundary,AtlasRail,Mathf.Max(.78f,1.05f/mpp));
             foreach(var l in sc.Boundary)for(int t=2;t<l.Length;t+=2){var v=l[t]-l[t-1];var perp=new Vector2(-v.y,v.x).normalized*mpp*1.35f;Trace(l[t]-perp,l[t]+perp,.47f,AtlasRail);}
             for(int k=0;k<sc.Rivers.Length;k++){var l=sc.Rivers[k];float r=sc.RiverWidths[k]/mpp;for(int t=1;t<l.Length;t++){Trace(l[t-1],l[t],Mathf.Max(1,r+.29f),AtlasBank);Trace(l[t-1],l[t],Mathf.Max(.62f,r-.19f),AtlasRiver);}}
             foreach(var span in sc.Crossings){
@@ -96,7 +100,8 @@ namespace Sector17
             mapImage.SetPixels32(px);mapImage.Apply();
             int len=world.Sites.Points.Length;
             bool broken=sc.Crossings.Exists(q=>q.broken);
-            atlasSpots=new AtlasSpot[len+1+(broken?1:0)+world.ResearchSites.Count];chartMarks.Clear();
+            int originalCount=len+1+(broken?1:0)+world.ResearchSites.Count;
+            atlasSpots=new AtlasSpot[originalCount+(sc.WorldLayoutVersion==4?PrototypeMapPlace.All.Length:0)];chartMarks.Clear();
             for(int i=0;i<len;i++){var pt=world.Sites.Points[i];var w=pt.Place==SketchPlace.Base?world.Post:world.SiteCenter(pt.Cell.x,pt.Cell.y);
                 var role=world.HasHiddenShops && pt.Kind==SiteKind.Store ? SiteKind.None : pt.Kind;
                 atlasSpots[i]=new AtlasSpot(pt.Name,pt.Badge,FlatPoint(w), PlaceHue(pt.Place),role);
@@ -114,6 +119,35 @@ namespace Sector17
                 atlasSpots[len+1+(broken?1:0)+i]=new AtlasSpot("Комплекс "+(i+2).ToString("00"),"Л",FlatPoint(w),Signal,SiteKind.Laboratory);
                 var uv=AtlasGui(FlatPoint(w));
                 if(MapBox.Contains(uv))chartMarks.Add(new ChartMark{World=w,Point=uv,Kind=SiteKind.Laboratory});
+            }
+            if(sc.WorldLayoutVersion==4)for(int i=0;i<PrototypeMapPlace.All.Length;i++){
+                var place=PrototypeMapPlace.All[i];var center=sc.PrototypeAnchor(place.Anchor);
+                atlasSpots[originalCount+i]=new AtlasSpot(place.Name,place.Badge,center,place.Ink,SiteKind.None,place.ShortName,PrototypeMapPlace.Approach(center));
+            }
+        }
+
+        // Try adjacent positions without painting a new caption over a station, an older
+        // location or an existing caption. If crowded, the badge still has a full hover name.
+        void SurveyCaption(AtlasSpot spot,Vector2 pin,float r)
+        {
+            float w=8.6f*spot.ShortName.Length+9f;
+            for(int side=0;side<4;side++){
+                var pos=side==0?new Vector2(pin.x+r+3,pin.y-9):side==1?new Vector2(pin.x-r-w-3,pin.y-9):
+                    side==2?new Vector2(pin.x-w*.5f,pin.y-r-20):new Vector2(pin.x-w*.5f,pin.y+r+2);
+                var rect=new Rect(pos,new Vector2(w,18));
+                if(rect.xMin<MapBox.x+3||rect.xMax>MapBox.xMax-3||rect.yMin<MapBox.y+3||rect.yMax>MapBox.yMax-3)continue;
+                bool free=true;
+                foreach(var prior in atlasSurveyLabels)if(rect.Overlaps(prior)){free=false;break;}
+                if(!free)continue;
+                foreach(var other in atlasSpots){
+                    var p=AtlasGui(other.P);if(rect.Overlaps(new Rect(p.x-10,p.y-10,20,20))){free=false;break;}
+                }
+                if(!free)continue;
+                foreach(var metro in atlasMetroSpots){
+                    var p=AtlasGui(metro.Position);if(rect.Overlaps(new Rect(p.x-27,p.y-25,54,50))){free=false;break;}
+                }
+                if(!free)continue;
+                atlasSurveyLabels.Add(rect);Fill(rect,new Color(.07f,.09f,.08f,.86f));Label(rect.x+3,rect.y-3,rect.width-3,24,spot.ShortName,small,Ink);break;
             }
         }
 
@@ -204,23 +238,28 @@ namespace Sector17
                 Fill(new Rect(MapBox.x+tick*20,MapBox.y,1,tick%5==0?11:5),Signal);
             string[] major={"Стартовый пост","Город 1","Город 2","Город 3","Деревня",null,null,"Лаборатория","Энергостанция"};
             var me=FlatPoint(ExteriorPoint);
-            int hover=-1;
+            int hover=-1;bool survey=world.WorldLayoutVersion==4;
+            if(survey){
+                atlasSurveyLabels.Clear();int count=LayoutWarMarkers(true);
+                for(int i=0;i<count;i++)atlasSurveyLabels.Add(warMarkerRect[i]);
+            }
             for(int i=0;i<atlasSpots.Length;i++){
                 var spot=atlasSpots[i];var p=AtlasGui(spot.P);if(!MapBox.Contains(p)) continue;
                 bool majorMark=i<=4||i==7||i==8;
                 bool facility=spot.Kind==SiteKind.Laboratory;
-                float radius=majorMark||facility?9.5f:6.7f;
+                float radius=majorMark||facility||spot.ShortName!=null?9.5f:6.7f;
                 var area=new Rect(p.x-radius,p.y-radius,2*radius,2*radius);
                 bool highlight=area.Contains(Event.current.mousePosition);if(highlight)hover=i;
                 Fill(area,highlight?Color.white:spot.Color); Fill(new Rect(area.x+1.4f,area.y+1.4f,area.width-2.8f,area.height-2.8f),new Color(.12f,.15f,.14f,.97f));
-                if(majorMark||facility||highlight||spot.Badge=="×"||atlasZoom>0)Label(p.x-13,p.y-13,26,26,spot.Badge,centered,spot.Color);
+                if(majorMark||facility||highlight||spot.ShortName!=null||spot.Badge=="×"||atlasZoom>0)Label(p.x-13,p.y-13,26,26,spot.Badge,centered,spot.Color);
                 if(!highlight && ((majorMark && (atlasZoom>0 || major[i]!=null)) || facility && atlasZoom>0)){
                     string label=majorMark?(major[i]??spot.Name):spot.Name;float w=8.6f*label.Length+9;
                     float left=p.x+radius+2; if(left+w>MapBox.xMax-4)left=p.x-radius-w-2;
-                    var box=new Rect(left,p.y-9,w,18);Fill(box,new Color(.07f,.09f,.08f,.82f));Label(box.x+3,box.y-3,box.width-3,24,label,small,Ink);
+                    var box=new Rect(left,p.y-9,w,18);if(survey)atlasSurveyLabels.Add(box);Fill(box,new Color(.07f,.09f,.08f,.82f));Label(box.x+3,box.y-3,box.width-3,24,label,small,Ink);
                 }
+                if(spot.ShortName!=null && !highlight)SurveyCaption(spot,p,radius);
                 if(GUI.Button(area,GUIContent.none,GUIStyle.none)){
-                    SetAtlasPin(spot.P,spot.Name,spot.Kind);
+                    SetAtlasPin(spot.Goal,spot.Name,spot.Kind);
                 }
             }
             // Locomotives come from the live simulation; the atlas texture itself is not regenerated here.
@@ -263,14 +302,22 @@ namespace Sector17
                 SetAtlasView(dest,AtlasInitialScale(1));
             }
             Label(825,240,330,28,hoverMetro??(hover>=0?atlasSpots[hover].Name:NavigationText),text,Ink);
-            int km=Mathf.RoundToInt(Vector2.Distance(me,hoverMetro!=null?metroHoverPosition:hover>=0?atlasSpots[hover].P:FlatPoint(NavigationPoint)));
+            int km=Mathf.RoundToInt(Vector2.Distance(me,hoverMetro!=null?metroHoverPosition:hover>=0?atlasSpots[hover].Goal:FlatPoint(NavigationPoint)));
             Label(825,270,328,26,(hoverMetro!=null||hover>=0?"До метки: ":"До цели: ")+km+" м",small,Signal);
             Label(825,301,330,42,"Колесо — масштаб · СКМ — сдвиг\nЛКМ по объекту / ПКМ по карте — метка",small,Ink);
-            void Key(int row,Color c,string note){float y=351+row*(atlasMetroSpots.Length>0?20:22);Fill(new Rect(828,y+9,22,3),c);Label(860,y-2,273,27,note,small,Ink);}
-            Key(0,AtlasRiver,"Реки и озеро");Key(1,AtlasRoad,"Дороги и тропы");Key(2,AtlasRail,"Железная дорога");
+            const float legendTop=351;float spacing=survey&&atlasMetroSpots.Length>0?18:atlasMetroSpots.Length>0?20:22;
+            void Key(int row,Color c,string note){float y=legendTop+row*spacing;Fill(new Rect(828,y+9,22,3),c);Label(860,y-2,273,27,note,small,Ink);}
+            Key(0,AtlasRiver,"Реки и озеро");Key(1,survey?AtlasSurveyRoad:AtlasRoad,"Дороги и тропы");Key(2,AtlasRail,"Железная дорога");
             Key(3,new Color32(242,218,168,255),"Переправа");Key(4,new Color32(244,145,108,255),"×    Разрушенный мост");Key(5,new Color32(109,232,218,255),"Поезд на линии");
-            if(atlasMetroSpots.Length>0)Key(6,MetroAtlasInk,"Метро и входы [М]");
-            Key(atlasMetroSpots.Length>0?7:6,Signal,"Л    Лаборатория SCP");
+            if(atlasMetroSpots.Length>0){
+                Key(6,MetroAtlasInk,survey?"М   Входы и другие линии метро":"Метро и входы [М]");
+                if(survey){
+                    float y=legendTop+7*spacing;
+                    Fill(new Rect(828,y+9,22,3),MetroYellow);Label(860,y-2,103,23,"К горам",small,Ink);
+                    Fill(new Rect(955,y+9,22,3),MetroBlue);Label(987,y-2,162,23,"К лаборатории",small,Ink);
+                }
+            }
+            Key(atlasMetroSpots.Length>0?(survey?8:7):6,Signal,"Л    Лаборатория SCP");
             for(int i=0;i<3;i++){
                 string s=i==0?"Вся Зона":i==1?"Район":"Вблизи";
                 if(Button(826+i*110,523,102,34,s,atlasZoom==i))

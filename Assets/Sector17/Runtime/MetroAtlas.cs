@@ -5,6 +5,8 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
+        internal static readonly Color32 MetroYellow=new Color32(250,211,61,255);
+        internal static readonly Color32 MetroBlue=new Color32(64,152,255,255);
         static readonly Color32 MetroAtlasInk=new Color32(209,140,246,255);
         static readonly Color32 MetroAtlasShade=new Color32(72,49,89,255);
         static readonly Vector2[] MetroBadgeChoices=
@@ -27,10 +29,10 @@ namespace Sector17
         {
             if(!world.MetroAvailable){atlasMetroSpots=Array.Empty<MetroAtlasSpot>();return;}
             var markers=new System.Collections.Generic.List<MetroAtlasSpot>();
-            foreach(int id in SketchMetro.SiteIndices)
+            foreach(int id in SketchMetro.Route(world.WorldLayoutVersion))
             {
                 if(!world.TryMetroEntry(id,out var entry))continue;
-                markers.Add(new MetroAtlasSpot(id,"Метро · "+world.Sites.Points[id].Name,entry));
+                markers.Add(new MetroAtlasSpot(id,"Метро · "+world.MetroStopName(id),entry));
             }
             atlasMetroSpots=markers.ToArray();
         }
@@ -45,12 +47,50 @@ namespace Sector17
             for(int pass=0;pass<2;pass++){
                 float phase=0;
                 for(int i=1;i<line.Length;i++){
-                    TraceMetroLink(line[i-1],line[i],mark,phase,pass==0);
+                    if(!world.Metro.HasSpine || i<=world.Metro.SpineFirst || i>world.Metro.SpineLast)
+                        TraceMetroLink(line[i-1],line[i],mark,phase,pass==0);
                     phase=Mathf.Repeat(phase+Vector2.Distance(line[i-1],line[i])/AtlasMpp,7.6f);
                 }
             }
+            if(world.Metro.HasSpine)DrawMetroSpine(line,world.Metro.SpineFirst,world.Metro.SpineLast,mark);
         }
 
+        // Two timetable directions share one physical tunnel; offset just the ink (in atlas pixels).
+        void DrawMetroSpine(Vector2[] line,int first,int last,Action<Vector2,Vector2,float,Color32> mark)
+        {
+            float scale=AtlasMpp,offset=1.38f*scale;
+            Vector2 Side(int i){
+                var prev=(line[i]-line[Mathf.Max(first,i-1)]).normalized;
+                var next=(line[Mathf.Min(last,i+1)]-line[i]).normalized;
+                var tangent=(prev+next).normalized;return new Vector2(-tangent.y,tangent.x);
+            }
+            for(int pass=0;pass<2;pass++){
+                bool casing=pass==0;
+                for(int sign=-1;sign<=1;sign+=2){
+                    Color32 col=casing?MetroAtlasShade:(sign>0?MetroYellow:MetroBlue);
+                    float radius=casing?1.44f:.89f;
+                    Vector2 a=line[first]+Side(first)*(sign*offset);
+                    float untilArrow=(sign>0?15f:32f)*scale;
+                    for(int i=first+1;i<=last;i++){
+                        var b=line[i]+Side(i)*(sign*offset);
+                        mark(a,b,radius,col);
+                        var delta=b-a;float len=delta.magnitude;
+                        if(len>.01f && !casing){
+                            var forward=delta/len*sign;var side=new Vector2(-forward.y,forward.x);
+                            while(untilArrow<len){
+                                var tip=a+delta*(untilArrow/len);
+                                var basePoint=tip-forward*(3.25f*scale);
+                                mark(tip,basePoint+side*1.6f*scale,.69f,col);
+                                mark(tip,basePoint-side*1.6f*scale,.69f,col);
+                                untilArrow+=44f*scale;
+                            }
+                            untilArrow-=len;
+                        }
+                        a=b;
+                    }
+                }
+            }
+        }
 
         void TraceMetroLink(Vector2 a,Vector2 b,Action<Vector2,Vector2,float,Color32> trace,float phase,bool casing)
         {
@@ -81,6 +121,7 @@ namespace Sector17
             string hovered=null;hoverPosition=Vector2.zero;
             if(atlasMetroSpots.Length==0)return null;
             usedMetroBadges.Clear();
+            int warCount=world.WorldLayoutVersion>=4?LayoutWarMarkers(true):0;
             foreach(var spot in atlasMetroSpots)
             {
                 var onMap=AtlasGui(spot.Position);
@@ -98,6 +139,7 @@ namespace Sector17
                     if((p-AtlasGui(FlatPoint(ExteriorPoint))).sqrMagnitude<121)score+=6;
                     var box=new Rect(p.x-10,p.y-10,20,20);
                     foreach(var other in usedMetroBadges)if(other.Overlaps(box))score+=34;
+                    for(int j=0;j<warCount;j++)if(warMarkerRect[j].Overlaps(box))score+=45;
                     if(score<chosen){chosen=score;badge=p;}
                     if(score<.01f)break;
                 }
@@ -110,7 +152,7 @@ namespace Sector17
                 if(!selected)Fill(new Rect(area.x+1.5f,area.y+1.5f,12,12),new Color(.14f,.086f,.19f,.99f));
                 Label(badge.x-11,badge.y-12,22,23,"М",centered,selected?Dark:(Color)MetroAtlasInk);
                 if(GUI.Button(area,GUIContent.none,GUIStyle.none)){
-                    atlasPinLabel=spot.Name;atlasPinPosition=spot.Entry;
+                    pinnedWarBase=-1;atlasPinLabel=spot.Name;atlasPinPosition=spot.Entry;
                     landmark=spot.Entry;tracked=SiteKind.None;pinned=true;Sound("relay",.27f);
                 }
             }

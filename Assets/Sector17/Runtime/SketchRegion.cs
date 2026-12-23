@@ -51,8 +51,8 @@ namespace Sector17
             this.seed=seed;
             TerrainVersion=terrainVersion;
             BridgeStyleVersion=terrainVersion>=3?Mathf.Clamp(bridgeStyleVersion,0,1):0;
-            WorldLayoutVersion=terrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,3):0;
-            Island=WorldLayoutVersion>=2?new IslandPlan(seed,WorldLayoutVersion>=3):null;
+            WorldLayoutVersion=terrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,CurrentLayout):0;
+            Island=WorldLayoutVersion>=2?new IslandPlan(seed,WorldLayoutVersion>=3,WorldLayoutVersion>=4):null;
             CentralMassif=Island!=null?Island.Massif:LayoutPoint(500,399)+(WorldLayoutVersion>0?new Vector2(RegionMix(8702)-.5f,RegionMix(8703)-.5f)*316:Vector2.zero);
             if(terrainVersion>=3)for(int i=0;i<RiverWidths.Length;i++)RiverWidths[i]*=4;
             sx=(WorldLayout.Hash(seed,0,0,671)%65521)*.013f;
@@ -83,7 +83,8 @@ namespace Sector17
             Boundary=new[]{Line(railRef,2)};
             Coast=Line(new float[]{820,-25,862,13,880,41,912,56,950,76,972,105,999,159,1054,208,1126,155,1126,-65,820,-25},0);
             }
-            if(districts && WorldLayoutVersion==3)Island.PlanLowlandCities(new SketchRelief(this,seed));
+            if(districts && WorldLayoutVersion>=3)Island.PlanLowlandCities(new SketchRelief(this,seed));
+            if(WorldLayoutVersion>=4)Roads=Island.PlanReferenceSites();
             coastLo=Vector2.one*float.PositiveInfinity;coastHi=Vector2.one*float.NegativeInfinity;
             foreach(var q in Coast){coastLo=Vector2.Min(coastLo,q);coastHi=Vector2.Max(coastHi,q);}
             for(int i=0;i<Rivers.Length;i++) Index(Rivers[i],0,RiverWidths[i]);
@@ -211,7 +212,7 @@ namespace Sector17
         public float Road(Vector2 p){Sample(p,out _,out float d,out _);return d;}
         public float Rail(Vector2 p){Sample(p,out _,out _,out float d);return d;}
         public float Forest(Vector2 p)
-        { var d=(p-forestWest)/MetersPerPixel; var e=(p-forestEast)/MetersPerPixel;float a=1-(d.x*d.x/(91*91)+d.y*d.y/(118*118));float b=1-(e.x*e.x/(68*68)+e.y*e.y/(64*64)); return Mathf.Clamp01(Mathf.Max(a,b)*2+.22f*W(p.x/MetersPerPixel,p.y/MetersPerPixel,12)); }
+        { var d=(p-forestWest)/MetersPerPixel; var e=(p-forestEast)/MetersPerPixel;float a=1-(d.x*d.x/(91*91)+d.y*d.y/(118*118));float b=1-(e.x*e.x/(68*68)+e.y*e.y/(64*64)); if(WorldLayoutVersion>=4 && Island.ReferenceReady){var f=p-PrototypeAnchor(3);b=Mathf.Max(b,1-f.x*f.x/(375f*375f)-f.y*f.y/(315f*315f));} return Mathf.Clamp01(Mathf.Max(a,b)*2+.22f*W(p.x/MetersPerPixel,p.y/MetersPerPixel,12)); }
         public Vector4 BiomeWeights(Vector2 p)
         {
             float forest=Forest(p);
