@@ -556,6 +556,22 @@ namespace Sector17
         }
 
         int weatherOverride=-1;
+        float guestLightClock;
+        bool guestLightClockValid;
+
+        // Only a presentation clock. Host gameplay, saves and guest network snapshots remain authoritative.
+        float LightingDayFraction()
+        {
+            if(lan==null || !lan.Active || lan.Hosting){guestLightClockValid=false;return clock/ShiftLength;}
+            float target=Mathf.Repeat(lan.World.Clock,ShiftLength);
+            float error=Mathf.Repeat(target-guestLightClock+ShiftLength*.5f,ShiftLength)-ShiftLength*.5f;
+            // Host time arrives in 100 ms bursts. Filter the shortest path across midnight, but
+            // honour deliberate time skips/new sessions immediately rather than rewinding the sky.
+            if(!guestLightClockValid || Mathf.Abs(error)>2f)guestLightClock=target;
+            else guestLightClock=Mathf.Repeat(guestLightClock+error*(1f-Mathf.Exp(-10f*Time.unscaledDeltaTime)),ShiftLength);
+            guestLightClockValid=true;
+            return guestLightClock/ShiftLength;
+        }
         float ClearSky(float t,float daylight)
         {
             if(weatherOverride>=0)return weatherOverride*daylight;
@@ -571,7 +587,7 @@ namespace Sector17
         void UpdateAmbience()
         {
             if (eye == null) return;
-            float time = clock / ShiftLength;
+            float time = LightingDayFraction();
             float day = Mathf.SmoothStep(0,1,time/.19f) * (1 - Mathf.SmoothStep(0,1,(time-.62f)/.164f));
             float dusk = (1 - Mathf.SmoothStep(0,1,(time-.17f)/.15f)) + Mathf.SmoothStep(0,1,(time-.51f)/.15f);
             dusk *= day;

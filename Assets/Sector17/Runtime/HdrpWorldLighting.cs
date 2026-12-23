@@ -55,6 +55,7 @@ namespace Sector17
             key.lightUnit=LightUnit.Lux; key.color=Color.white; key.useColorTemperature=true;
             key.shadows=LightShadows.Soft; hdSun.angularDiameter=.8f; hdSun.lightAngle=.8f;
             hdSun.interactsWithSky=true; hdSun.SetShadowDimmer(.89f,.88f);
+            hdSun.shadowUpdateMode=ShadowUpdateMode.EveryFrame; // Same transform drives the disc and cascades.
             hdSun.useContactShadow.useOverride=true; hdSun.useContactShadow.@override=true;
             hdSun.SetShadowResolutionOverride(false); hdSun.SetShadowResolutionLevel(3);
             RenderSettings.sun=key;
@@ -86,7 +87,9 @@ namespace Sector17
             env=p.Add<VisualEnvironment>(); env.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
             env.windSpeed.Override(13f); env.windOrientation.Override(246f);
             sky=p.Add<PhysicallyBasedSky>(); sky.type.Override(PhysicallyBasedSkyModel.EarthAdvanced);
-            sky.atmosphericScattering.Override(true); sky.updateMode.Override(EnvironmentUpdateMode.OnChanged);
+            sky.atmosphericScattering.Override(true);
+            // Bound indirect sky cubemap rebuilds. The visible sky and directional shadows still move each frame.
+            sky.updateMode.Override(EnvironmentUpdateMode.Realtime); sky.updatePeriod.Override(1f);
             sky.groundTint.Override(new Color(.15f,.15f,.145f));
             // A dim diffuse hemisphere, not a visible exterior sky: the interior camera still clears to Color.
             roomAmbient=p.Add<GradientSky>();roomAmbient.updateMode.Override(EnvironmentUpdateMode.OnChanged);
@@ -142,7 +145,10 @@ namespace Sector17
             bool workingRoom=!field&&!powerless&&!storeNight;
             env.skyType.Override(field?SkySettings.GetUniqueID(typeof(PhysicallyBasedSky)):SkySettings.GetUniqueID(typeof(GradientSky)));
             roomAmbient.exposure.Override(workingRoom?4.7f:-5f);
-            roomBounce.enabled=workingRoom;
+            if(!field){
+                roomBounce.enabled=workingRoom;
+                if(workingRoom){roomBounce.colorTemperature=6500f;roomBounce.intensity=33f;}
+            }
             // Few lit pixels and teleports make screen-space hits unreliable underground. The local cube
             // and diffuse hemisphere remain available; field lighting retains SSR/SSGI exactly as before.
             gi.enable.Override(field);ssr.enabled.Override(field);ssr.enabledTransparent.Override(field);
@@ -163,12 +169,14 @@ namespace Sector17
             float ev;
             if(field)
             {
-                float frac=Mathf.Clamp01((t-.10f)/.65f);
-                float altitude=day>.03f?Mathf.Lerp(9,43,Mathf.Sin(Mathf.PI*frac)):32f;
-                float azimuth=day>.03f?Mathf.Lerp(32f,114f,frac):53f;
-                if(day>.03f) altitude=RustMorningLight.SolarPitch(t,altitude);
-                azimuth=Mathf.Lerp(azimuth,RustMorningLight.SunYaw,morning);
-                key.transform.rotation=Quaternion.Euler(Mathf.Round(altitude*2)/2,Mathf.Round(azimuth*2)/2,0);
+                Vector3 ray=RustMorningLight.SolarRay(t);
+                key.transform.rotation=Quaternion.LookRotation(ray,Vector3.up);
+                // Fade the direct source over its first four degrees above the horizon. Reuse the
+                // shadowless diffuse bounce for night visibility; never fake a midnight sun.
+                float visibility=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(-ray.y/.06975647f));
+                float nocturnalFill=(1f-visibility)*.6f;
+                roomBounce.enabled=nocturnalFill>.0001f;
+                if(roomBounce.enabled){ roomBounce.intensity=nocturnalFill; roomBounce.colorTemperature=8500f; }
                 float naturalKelvin=day<.035f?8500f:Mathf.Lerp(Mathf.Lerp(6500f,5850f,clear),4250f,Mathf.Clamp01(dusk));
                 key.colorTemperature=Mathf.Lerp(naturalKelvin,6570f,morning);
                 // One chromatic adjustment at golden hour, not a warm tint multiplied by another warm temperature.
@@ -176,8 +184,8 @@ namespace Sector17
                 key.color=Color.Lerp(Color.white,RustMorningLight.SunColor,morning*Mathf.Lerp(.48f,1f,clear));
                 float lux=Mathf.Lerp(.6f,Mathf.Lerp(39000f,RustMorningLight.SunLux,clear),Mathf.Pow(day,2.4f))*Mathf.Lerp(1f,.34f,Mathf.Clamp01(dusk));
                 lux=Mathf.Lerp(lux,RustMorningLight.SunLux*Mathf.Lerp(.60f,1f,clear),morning);
-                key.intensity=lux;
-                ev=Mathf.Clamp(RustMorningLight.DaylightEV+Mathf.Log(lux/RustMorningLight.SunLux,2),1.85f,RustMorningLight.DaylightEV);
+                key.intensity=lux*visibility;
+                ev=Mathf.Clamp(RustMorningLight.DaylightEV+Mathf.Log((key.intensity+nocturnalFill)/RustMorningLight.SunLux,2),1.85f,RustMorningLight.DaylightEV);
                 // Meter for the shadowed facade as the low sun grazes the forest.
                 if(!indoor)ev-=(RustMorningLight.DaylightEV-RustMorningLight.MorningEV)*morning;
                 if(indoor) ev=Mathf.Min(ev,9.85f); // daylight through windows on above-ground playable research floors

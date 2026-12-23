@@ -24,11 +24,33 @@ namespace Sector17
             float b = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(DayFraction,.46f,t));
             return a * (1f-b);
         }
-        internal static float SolarPitch(float t, float previousPitch)
+        // One inclined celestial orbit. Monotone, tangent-matched timing keeps the art-directed
+        // dawn, the 07:14 reference and the existing shift/night schedule without angle jumps.
+        const float NoonPitch=43f, Dawn=.16f, Dusk=.765f, Tau=2f*Mathf.PI;
+        static readonly float TiltSin=Mathf.Sin(NoonPitch*Mathf.Deg2Rad);
+        static readonly float TiltCos=Mathf.Cos(NoonPitch*Mathf.Deg2Rad);
+        static readonly float MorningPhase=.25f+Mathf.Asin(Mathf.Sin(SunPitch*Mathf.Deg2Rad)/TiltSin)/Tau;
+        static readonly float MorningHour=(MorningPhase-.5f)*Tau;
+        static readonly Quaternion OrbitHeading=Quaternion.Euler(0,SunYaw-
+            Mathf.Atan2(Mathf.Sin(MorningHour),Mathf.Cos(MorningHour)*TiltCos)*Mathf.Rad2Deg,0);
+
+        static float Segment(float t,float t0,float t1,float p0,float p1,float slope0,float slope1)
         {
-            if(t >= .425f) return previousPitch;
-            if(t <= DayFraction) return Mathf.Lerp(6f,SunPitch,Mathf.InverseLerp(.085f,DayFraction,t));
-            return Mathf.Lerp(SunPitch,43f,Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(DayFraction,.425f,t)));
+            float span=t1-t0, u=(t-t0)/span, u2=u*u, u3=u2*u;
+            return p0+(p1-p0)*(3f*u2-2f*u3)+span*((u3-2f*u2+u)*slope0+(u3-u2)*slope1);
+        }
+
+        /// <summary>Unit vector along sunlight rays, including continuous travel below the horizon.</summary>
+        internal static Vector3 SolarRay(float t)
+        {
+            t=Mathf.Repeat(t,1f);
+            float phase=t<Dawn?Segment(t,0,Dawn,0,.25f,1.26f,.64f):
+                t<DayFraction?Segment(t,Dawn,DayFraction,.25f,MorningPhase,.64f,.58f):
+                t<.5f?Segment(t,DayFraction,.5f,MorningPhase,.5f,.58f,.95f):
+                t<Dusk?Segment(t,.5f,Dusk,.5f,.75f,.95f,1f):
+                Segment(t,Dusk,1f,.75f,1f,1f,1.26f);
+            float h=(phase-.5f)*Tau, c=Mathf.Cos(h);
+            return OrbitHeading*new Vector3(Mathf.Sin(h),-c*TiltSin,c*TiltCos);
         }
     }
 }
