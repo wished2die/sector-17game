@@ -20,6 +20,7 @@ namespace Sector17
         readonly Transform root;
         readonly int seed;
         Vector2Int current;
+        float nextFarDetailBuild;
         readonly float offsetX, offsetZ;
         const int Size = WorldLayout.ChunkSize;
         const int Grid = 32;
@@ -191,7 +192,9 @@ namespace Sector17
             if(MetroWalkable)RefreshMetroTube(position);
             RefreshVehicles(position);
             int remaining = immediate ? 9 : 1;
-            const int detailRadius=20;
+            // Full chunks include terrain, colliders and interactive objects. Keep a
+            // bounded working set; distant landscape and tree proxies fill the rest.
+            const int detailRadius=6;
             for (int radius = 0; radius <= (immediate ? 1 : detailRadius) && remaining > 0; radius++)
             for (int z = -radius; z <= radius && remaining > 0; z++)
             for (int x = -radius; x <= radius && remaining > 0; x++)
@@ -199,7 +202,9 @@ namespace Sector17
                 if(Mathf.Max(Mathf.Abs(x),Mathf.Abs(z))!=radius)continue;
                 var cell = current + new Vector2Int(x, z);
                 if (chunks.ContainsKey(cell)) continue;
+                if(!immediate && radius>2 && Time.realtimeSinceStartup<nextFarDetailBuild)continue;
                 Build(cell);
+                if(radius>2)nextFarDetailBuild=Time.realtimeSinceStartup+.20f;
                 if(distantCanopy.TryGetValue(cell,out var proxy) && proxy)proxy.gameObject.SetActive(false);
                 remaining--;
             }
