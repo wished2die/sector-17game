@@ -5,11 +5,11 @@ namespace Sector17
     {
         readonly Vector2[] factionPads=new Vector2[4];
         readonly float[] factionDecks=new float[4];
-        bool factionPadsSet;
+        bool factionPadsSet,useEstates;
         internal Transform FactionRoot=>root;
 
         // Only the four immutable camp sites shape the ground. Ownership, proximity and streaming never do.
-        internal bool CanPlaceFactionBase(Vector2 p)
+        internal bool CanPlaceFactionObject(Vector2 p)
         {
             if((p-new Vector2(Base.x,Base.z)).sqrMagnitude<72*72)return false;
             if(IsSketch){
@@ -27,12 +27,16 @@ namespace Sector17
                 float y=UnshapedFactionHeight(v.x,v.y); min=Mathf.Min(y,min);max=Mathf.Max(y,max);
                 if(max-min>3.1f)return false;
             }
-            // Existing saves keep their HQs. Choose room for at least four full-size buildings in a new expedition.
-            return factionPadsSet || PlanCampus(p,-1,4).Count>=4;
+            // Shared safe-ground test for both legacy sites and free roaming objects.
+            return true;
         }
+
+        internal bool CanPlaceFactionBase(Vector2 p)=>TerrainVersion>=3?SurveyOutpost(p)&&CanPlaceFactionObject(p):CanPlaceLegacyCamp(p);
+        internal bool CanPlaceLegacyCamp(Vector2 p)=>CanPlaceFactionObject(p)&&PlanCampus(p,-1,4).Count>=4;
 
         internal bool FactionStepAllowed(Vector2 p)
         {
+            if(OutpostWallBlocks(p))return false;
             if(!IsSketch)return true;
             if(UrbanPlan!=null&&UrbanPlan.Footprint(p,.4f))return false;
             if(Sketch.Water(p)<=-.35f)return true;
@@ -59,7 +63,7 @@ namespace Sector17
         {
             if(war?.bases==null||war.bases.Length!=4||factionPadsSet)return;
             for(int i=0;i<4;i++){var p=factionPads[i]=war.bases[i].position;factionDecks[i]=UnshapedFactionHeight(p.x,p.y);}
-            BindCampus();
+            useEstates=war.version>=2;BindCampus();LogEstateSurvey(war.version);originalRural.Clear();rejectedEstates.Clear();surveyedEstates.Clear();
             factionPadsSet=true;
             // Guests join the map before the authoritative snapshot. Only rebuild a prior loaded tile
             // intersecting a camp; no regeneration of unrelated player structures or the entire map.
@@ -70,7 +74,7 @@ namespace Sector17
                 }
             }
             var extra=new System.Collections.Generic.HashSet<Vector2Int>(campusCells.Keys);
-            extra.UnionWith(campusRoads.Keys);foreach(var c in extra)InvalidateCampCell(c);
+            extra.UnionWith(campusRoads.Keys);extra.UnionWith(outpostTiles.Keys);foreach(var c in extra)InvalidateCampCell(c);
         }
         void InvalidateCampCell(Vector2Int c)
         {
@@ -90,6 +94,7 @@ namespace Sector17
 
         internal float Height(float x,float z)
         {
+            if(factionPadsSet&&OutpostGrade(x,z,out var apron))return apron;
             if(factionPadsSet)for(int i=0;i<4;i++){
                 var a=factionPads[i];float d=Mathf.Max(Mathf.Abs(x-a.x)-10.4f,Mathf.Abs(z-a.y)-10.2f);
                 if(d<=0)return factionDecks[i];

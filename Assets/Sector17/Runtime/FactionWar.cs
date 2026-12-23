@@ -48,19 +48,40 @@ namespace Sector17
             if(w.revision>=int.MaxValue-1)w.revision=0;
             w.lastEvent=s;w.events[w.revision%w.events.Length]=s;w.revision++;
         }
-        internal static FactionWarSave Create(int seed,Vector2 start,Func<Vector2,bool> usable){
+        internal static FactionWarSave Create(int seed,Vector2 start,Func<Vector2,bool> usable,Func<Vector2,bool> objectSite=null){
+            bool large=objectSite!=null;
             if(!Pos(start))return null;
-            var w=new FactionWarSave{seed=seed,bases=new FactionBaseState[4],squads=new FactionSquadState[8],anomalies=new FactionObjectState[8]};
+            var w=new FactionWarSave{version=large?2:1,seed=seed,bases=new FactionBaseState[4],squads=new FactionSquadState[8],anomalies=new FactionObjectState[8]};
             float rotation=R(seed,0,0,7649)*6.283185f;
             for(int i=0;i<4;i++){
                 bool placed=false;Vector2 p=default;
                 // Try a seed-rotated arc for variety, then the whole circumference if a district is submerged.
-                for(int k=0;k<256;k++){
+                for(int k=0;k<(large?80:256);k++){
                     float a=rotation+i*1.570796f+(R(seed,i,k,7563)-.5f)*(k<48?1.15f:6.283185f);
                     float radius=(k<48?230f:150f)+R(seed,i,k,9631)*(k<48?310f:880f);
-                    p=start+Dir(a)*radius;bool apart=true;
-                    for(int j=0;j<i;j++)if(Dist(p,w.bases[j].position)<120f*120f){apart=false;break;}
+                    if(large&&k>=48)radius=320f+R(seed,i,k,9631)*(k<240?960f:2050f);
+                    p=start+Dir(a)*radius;bool apart=true;float spacing=large?322f:120f;
+                    for(int j=0;j<i;j++)if(Dist(p,w.bases[j].position)<spacing*spacing){apart=false;break;}
                     if(apart&&Usable(usable,p)){placed=true;break;}
+                }
+                if(!placed&&large){
+                    // A 224 m lot is bigger than the 144 m ruin grid. Random polar probes can
+                    // miss narrow but perfectly dry gaps. Cover each square ring without replacement.
+                    const float step=32;const int maxRing=160;
+                    var origin=new Vector2(Mathf.Round(start.x/step),Mathf.Round(start.y/step))*step;
+                    float phase=rotation/(2*Mathf.PI)+i*.25f;
+                    for(int ring=4;ring<=maxRing&&!placed;ring++){
+                        int side=ring*2,n=side*4,offset=Mathf.FloorToInt(Mathf.Repeat(phase,1)*n);
+                        for(int j=0;j<n;j++){
+                            int t=(j+offset)%n;
+                            var delta=t<side?new Vector2(ring,t-ring):
+                                t<2*side?new Vector2(3*ring-t,ring):
+                                t<3*side?new Vector2(-ring,5*ring-t):new Vector2(t-7*ring,-ring);
+                            var probe=origin+delta*step;bool apart=true;
+                            for(int b=0;b<i;b++)if(Dist(probe,w.bases[b].position)<322f*322f){apart=false;break;}
+                            if(!apart||!Usable(usable,probe))continue;p=probe;placed=true;break;
+                        }
+                    }
                 }
                 if(!placed)return null; // No usable site: do not silently put a base underwater or on the spawn.
                 w.bases[i]=new FactionBaseState{id=i,creator=(FactionId)i,owner=(FactionId)i,position=p};
@@ -73,8 +94,10 @@ namespace Sector17
                 // Bound landmark probes; the base center is already validated if every nearby sample fails.
                 Vector2 p=center;
                 for(int k=0;k<32;k++){
-                    var test=center+Dir(R(seed,i,k,8312)*6.283185f)*(42f+R(seed,i,k,8832)*93f);
-                    if(Usable(usable,test)){p=test;break;}
+                    float ring=(large?156f:42f)+R(seed,i,k,8832)*93f;
+                    var test=center+Dir(R(seed,i,k,8312)*6.283185f)*ring;
+                    if(large&&Array.Exists(w.bases,b=>Mathf.Abs(b.position.x-test.x)<115&&Mathf.Abs(b.position.y-test.y)<91))continue;
+                    if(Usable(objectSite??usable,test)){p=test;break;}
                 }
                 string code=InitialCodes[i];w.anomalies[i]=new FactionObjectState{id=i,code=code,key="campaign/"+i,
                     sentient=code=="131"||code=="049"||code=="529"||code=="096",isDClass=code=="D",position=p};
@@ -82,7 +105,7 @@ namespace Sector17
             Note(w,"Четыре фракции развернули базы в Зоне.");return w;
         }
         internal static bool Valid(FactionWarSave w,int seed){
-            if(w==null||w.version!=1||w.seed!=seed||!Fin(w.clock)||w.clock<0||!Fin(w.accumulator)||w.accumulator<0||w.accumulator>8||
+            if(w==null||(w.version!=1&&w.version!=2)||w.seed!=seed||!Fin(w.clock)||w.clock<0||!Fin(w.accumulator)||w.accumulator<0||w.accumulator>8||
                 w.bases==null||w.bases.Length!=4||w.squads==null||w.squads.Length!=8||w.anomalies==null||
                 w.anomalies.Length<1||w.anomalies.Length>MaxObjects||w.defeated==null||w.defeated.Length!=4||
                 w.recruits==null||w.recruits.Length!=8||w.events==null||w.events.Length!=6||w.revision<0||w.evacuations<0||w.lastEvent==null||w.lastEvent.Length>128)return false;

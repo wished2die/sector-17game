@@ -603,6 +603,11 @@ namespace Sector17
         {
             switch (action.Kind)
             {
+                case ActionKind.ContainmentStation:
+                    if(relayDown||blackout>0){Notice("Щит обесточен");break;}
+                    if(action.Code=="096")Notice(interior.Read096Panel());
+                    else { OpenResearchFeeds();int channel=interior.Feeds.FindIndex(f=>f.Label.StartsWith(action.Code));if(channel>=0)feedIndex=channel; }
+                    break;
                 case ActionKind.FactionContact:
                     ActivateFactionContact(action);break;
                 case ActionKind.DroppedItem:

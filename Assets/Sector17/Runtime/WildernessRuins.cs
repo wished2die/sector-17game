@@ -74,6 +74,8 @@ namespace Sector17
             for(int probe=0;probe<4;probe++){
                 uint ax=WorldLayout.Hash(seed,cell.x,cell.y,43111+probe*3), az=WorldLayout.Hash(seed,cell.x,cell.y,43112+probe*3);
                 var center=new Vector2((cell.x+.5f)*Size+(RuralRoll(ax)-.5f)*23,(cell.y+.5f)*Size+(RuralRoll(az)-.5f)*23);
+                // A v2 estate can flatten a formerly unsuitable rural site. Do not populate its paved lot.
+                if(ReservedByLargeOutpost(center,radius+2))continue;
                 Sketch.Sample(center,out float water,out float road,out float rail);
                 if(water>-(radius+4)||road>-(radius+10)||rail>-(radius+5)||SketchOccupied(center)||
                     SketchUrbanObstacle(center,radius+1.6f)||(MetroAvailable&&MetroEntranceReserved(center,radius+1.6f)))continue;

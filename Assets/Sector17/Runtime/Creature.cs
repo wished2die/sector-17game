@@ -244,7 +244,7 @@ namespace Sector17
 
             bool statue = Code == "173", echo = Code == "096", employee = Code == "3008-2", shade = Code == "280";
             if (Profile != null) SpecimenEffects(game, distance, dt);
-            bool visible = !phaseHidden && game.CanSee(Eyes, echo ? .986f : .66f);
+            bool visible = !phaseHidden && (game.CanSee(Eyes,echo?.986f:.66f) || (statue&&game.WatchesThrough173Pane(this)));
             if (visible && distance < 8 && !observed)
             {
                 if (Profile != null) game.LogSpecimen(Profile);

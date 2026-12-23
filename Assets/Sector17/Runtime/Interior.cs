@@ -58,6 +58,7 @@ namespace Sector17
             root = IndustrialArt.Group(parent, kind.ToString(), anchor??new Vector3(0, -115, 0));
             if (kind == Location.Laboratory || kind == Location.Factory) BuildLab();
             else if (kind == Location.Vault) BuildVault();
+            else if (kind == Location.Wing){ BuildContainmentHub(); Stream(Entrance,true); }
             else if (kind == Location.Retail) BuildRetailInterior();
             else if (kind == Location.Dungeon) BuildDungeon(variant);
             else if (kind == Location.Metro) BuildMetroStation(variant);
@@ -106,6 +107,7 @@ namespace Sector17
 
         internal void Tick(Vector3 position, bool night, bool hasPower)
         {
+            if(kind==Location.Wing||kind==Location.Vault) UpdateContainmentState(position);
             if (kind == Location.Vault) UpdateVault(position);
             else if (kind != Location.Laboratory && kind != Location.Factory && kind != Location.Retail && kind != Location.Dungeon && kind != Location.Metro) Stream(position, false);
             bool illuminated = hasPower && (kind != Location.Store || !night);
@@ -415,6 +417,7 @@ namespace Sector17
             for (int z = -radius; z <= radius && budget > 0; z++)
             {
                 var cell = center + new Vector2Int(x, z);
+                if(kind==Location.Wing && CampusTile(cell))continue;
                 if (tiles.TryGetValue(cell, out var tile) && tile != null) continue;
                 BuildTile(cell);
                 budget--;
@@ -535,6 +538,8 @@ namespace Sector17
             bool entry = cell == Vector2Int.zero;
             var files = game.Profiles;
             int index = (int)(WorldLayout.Hash(interiorSeed, cell.x, cell.y, 37) % (uint)files.Length);
+            // The dedicated cells are unique in B2/B3; other legacy gallery occupants stay procedural.
+            if(kind==Location.Wing)for(int n=0;n<files.Length;n++){string id=files[index].code;if(id!="173"&&id!="106"&&id!="049"&&id!="096")break;index=(index+1)%files.Length;}
             var file = files[index];
             string label = entry ? "B2    /    ПРИЁМНЫЙ ШЛЮЗ" : "SCP-" + file.code;
             art.Box(block, "Номер отсека", new Vector3(0, 2.98f, 3.2f), new Vector3(3.84f, .66f, .25f), lining);
@@ -601,6 +606,7 @@ namespace Sector17
         void Boundary(Transform block, Material wall, Vector2Int from, Vector2Int to, bool alongX)
         {
             bool passage = WorldLayout.Passage(interiorSeed, from.x, from.y, to.x, to.y);
+            if(kind==Location.Wing && from==new Vector2Int(0,-1) && to==Vector2Int.zero)passage=true;
             float edge = Tile * .5f - .15f;
             if (!passage)
             {

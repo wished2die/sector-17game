@@ -51,7 +51,7 @@ namespace Sector17
             UnpackLook(DefaultLook,out int face,out int skin,out int hair);
             var s=new LanSession{Face=started&&state!=null?state.dFace:face,Skin=started&&state!=null?state.dSkin:skin,Hair=started&&state!=null?state.dHair:hair};
             s.Chat=(id,label,msg)=>OnLanChat(id,label,msg);s.Voice=(id,buf)=>{if(verifying)lanCheckVoiceCount++;OnLanVoice(id,buf);};
-            s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;BindTeleport(s);BindLanFactions(s);return s;
+            s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;s.AuthoredSiteLift=AcceptCampusLift;BindTeleport(s);BindLanFactions(s);return s;
         }
         internal bool LanHost(int port=27817)=>StartWorldHost(port,null);
         bool StartWorldHost(int port,OnlineTransport via){

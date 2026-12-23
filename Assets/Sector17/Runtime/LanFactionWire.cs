@@ -34,7 +34,7 @@ namespace Sector17
             internal static FactionWarSave Read(BinaryReader r){
                 var f=new FactionWarSave{version=r.ReadByte(),seed=r.ReadInt32(),revision=r.ReadInt32(),evacuations=r.ReadInt32(),
                     clock=r.ReadSingle(),accumulator=r.ReadSingle(),bases=new FactionBaseState[4],squads=new FactionSquadState[8]};
-                int gone=r.ReadByte(),notes=r.ReadByte(),recruits=r.ReadByte();if(f.version!=1||gone>=16||notes>=64)throw new IOException();
+                int gone=r.ReadByte(),notes=r.ReadByte(),recruits=r.ReadByte();if((f.version!=1&&f.version!=2)||gone>=16||notes>=64)throw new IOException();
                 f.lastEvent=Str(r,512);
                 for(int i=0;i<4;i++)f.defeated[i]=(gone&(1<<i))!=0;
                 for(int i=0;i<8;i++)f.recruits[i]=(recruits&(1<<i))!=0;

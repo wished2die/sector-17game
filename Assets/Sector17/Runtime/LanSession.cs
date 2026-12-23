@@ -26,7 +26,7 @@ namespace Sector17
     // LAN only. Bounded nonblocking IO drained on the game thread, so admission and shared claims are atomic.
     internal sealed partial class LanSession:IDisposable
     {
-        const int Revision=6,MaxFrame=16384,MaxQueue=98304;
+        const int Revision=7,MaxFrame=16384,MaxQueue=98304;
         enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye}
         sealed class Link{
             internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
@@ -195,6 +195,7 @@ namespace Sector17
         void Remove(Link l){Close(l.Sock);links.Remove(l);if(l.Peer!=null){peers.Remove(l.Peer);
             if(prior.Count>=24)prior.Clear();prior[l.Ticket]=new Prior{Id=l.Peer.Id,Role=l.Peer.Origin,Time=time.ElapsedMilliseconds};}}
         void Fail(string reason){Dispose();Status=reason;}
+        internal Func<LanPeer,LanPeer,bool> AuthoredSiteLift;
         internal void SetPose(Vector3 pos,float yaw,int area,string space){
             if(!Active||!ValidPos(pos)||!Finite(yaw)||!Canonical(area,space))return;
             var me=Find(Self);if(me==null)return;
@@ -255,7 +256,9 @@ namespace Sector17
                         if(area>0){
                             // All interior portals materialize at a deterministic room entrance below the world.
                             // One cannot change an instance tag to teleport across the surface.
-                            if(area==p.Area || pos.y> -55 || pos.y< -240 || Mathf.Abs(pos.x)>550 || Mathf.Abs(pos.z)>550)return;
+                            if(area==p.Area)return;
+                            bool legacyRoom=pos.y<=-55 && pos.y>=-240 && Mathf.Abs(pos.x)<=550 && Mathf.Abs(pos.z)<=550;
+                            if(!legacyRoom && (AuthoredSiteLift==null || !AuthoredSiteLift(p,candidate)))return;
                             if(p.Area==0){p.Outside=p.Position;p.HadOutside=true;}
                         }else if(!p.HadOutside || ((p.Outside-pos).sqrMagnitude>80*80 && (World.Start-pos).sqrMagnitude>12*12))return;
                         p.LastTransition=now;l.FactionGateUntil=0;

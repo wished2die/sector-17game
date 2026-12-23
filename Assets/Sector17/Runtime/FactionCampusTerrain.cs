@@ -10,6 +10,7 @@ namespace Sector17
         internal Vector2 Center,Half,Entry,Street;
         internal float Floor,Yaw;
         internal int Kind;
+        internal bool Large;
     }
 
     internal sealed partial class ZoneWorld
@@ -119,7 +120,8 @@ namespace Sector17
         }
         void BindCampus(){
             for(int i=0;i<4;i++){
-                var center=factionPads[i];var wings=campus[i]=PlanCampus(center,i,6);
+                var center=factionPads[i];bool open=TryBindOutpost(center,i);
+                var wings=campus[i]=open?OutpostPlots(center,i):PlanCampus(center,i,6);
                 var lanes=campLanes[i]=new List<CampusLane>();
                 void Lane(Vector2 a,Vector2 b,float width){
                     if((a-b).sqrMagnitude<.1f)return;
@@ -131,6 +133,7 @@ namespace Sector17
                 var bl=center+new Vector2(-13,-13);var br=center+new Vector2(13,-13);
                 var fl=center+new Vector2(-13,13);var fr=center+new Vector2(13,13);
                 Lane(bl,br,5.6f);Lane(br,fr,5.6f);Lane(fr,fl,5.6f);Lane(fl,bl,5.6f);
+                if(open)IndexOutpostStreets(center,Lane);
                 foreach(var w in wings){
                     var rim=w.Half+Vector2.one*9;
                     CampusStore(campusCells,w.Center-rim,w.Center+rim,w);
@@ -143,6 +146,8 @@ namespace Sector17
         bool CampusReserved(float x,float z,float m){
             var cell=new Vector2Int(Mathf.FloorToInt(x/Size),Mathf.FloorToInt(z/Size));
             var v=new Vector2(x,z);
+            if(outpostTiles.TryGetValue(cell,out var estates))foreach(int i in estates)
+                if(CampusRectDistance(factionPads[i],OutpostHalf,v)<m+1f)return true;
             if(campusCells.TryGetValue(cell,out var cc))foreach(var w in cc)
                 if(CampusRectDistance(w.Center,w.Half,v)<2.7f+m)return true;
             if(campusRoads.TryGetValue(cell,out var road))foreach(var ln in road){

@@ -29,30 +29,38 @@ namespace Sector17
         bool factionFieldVisible,factionUnavailable;
         int FactionMe=>LanActive?LanSelfId:0;
         bool FactionAuthority=>!lanGuestWorld&&(!LanActive||LanIsHost);
-        const float FactionBaseViewRadius=260f; // Campus visibility only; patrol/interaction radii are separate.
+        const float FactionBaseViewRadius=410f; // Campus visibility only; patrol/interaction radii are separate.
         bool FactionAvatarAvailable=>FactionLocalField&&!OnResearchFloor&&health>0&&!noclipActive&&!creativeMode&&!Hidden;
         bool FactionLocalField=>started&&!Indoor&&!metroRiding&&!passengerRiding&&panel!=Panel.Lost;
         Vector3 FactionFloor(Vector2 p)=>new Vector3(p.x,world.FactionSurface(p)+.035f,p.y);
 
         void BeginFactions()
         {
-            factionGroundTest=world.FactionStepAllowed;factionSightTest=FactionBattleSight;factionBridgeTest=world.TryFactionCrossing;
+            factionGroundTest=world.FactionStepAllowed;factionSightTest=FactionBattleSight;factionBridgeTest=world.TryFactionGateOrCrossing;
             factionUnavailable=false;factionField=null;factionRevision=-1;factionRefreshAt=0;factionFieldVisible=false;
             factionTransportAt.Clear();factionPlayers.Clear();
             foreach(Array a in new Array[]{factionBases,factionCamps,factionActors,factionObjects,factionSpecimens,factionSigns,factionTalk,
                     factionTags,factionAttackAt,factionFlashAt,factionMoving,factionMovePhase,factionNextRound,factionRoundsUsed,factionShotSerial,factionTurn})Array.Clear(a,0,a.Length);
             if(!FactionAuthority){state.factionWar=null;return;}
             var w=state.factionWar;
-            if(!FactionWar.Valid(w,state.seed))w=state.factionWar=FactionWar.Create(state.seed,FlatPoint(world.Base),UsableFactionCamp);
+            if(!FactionWar.Valid(w,state.seed)){
+                bool modern=world.TerrainVersion>=3;
+                w=FactionWar.Create(state.seed,FlatPoint(world.Base),UsableFactionCamp,modern?(Func<Vector2,bool>)world.CanPlaceFactionObject:null);
+                // Entirely exceptional maps still get the established small campuses; never
+                // place large geometry on an unsafe parcel or discard a valid saved campaign.
+                if(w==null&&modern)w=FactionWar.Create(state.seed,FlatPoint(world.Base),p=>ClearFactionProperty(p,24)&&world.CanPlaceLegacyCamp(p));
+                state.factionWar=w;
+            }
             if(w==null){factionUnavailable=true;Debug.LogWarning("Sector 17: нет безопасных площадок для лагерей");return;}
             world.BindFactionPads(w);factionRevision=w.revision;
         }
 
-        bool UsableFactionCamp(Vector2 p)
+        bool UsableFactionCamp(Vector2 p)=>ClearFactionProperty(p,world.TerrainVersion>=3?150:24)&&world.CanPlaceFactionBase(p);
+        bool ClearFactionProperty(Vector2 p,float radius)
         {
-            if(state.devices!=null)foreach(var d in state.devices)if(d!=null&&(p-FlatPoint(d.position)).sqrMagnitude<24*24)return false;
-            if(state.droppedItems!=null)foreach(var d in state.droppedItems)if(d!=null&&string.IsNullOrEmpty(d.area)&&(p-FlatPoint(d.position)).sqrMagnitude<24*24)return false;
-            return world.CanPlaceFactionBase(p);
+            if(state.devices!=null)foreach(var d in state.devices)if(d!=null&&(p-FlatPoint(d.position)).sqrMagnitude<radius*radius)return false;
+            if(state.droppedItems!=null)foreach(var d in state.droppedItems)if(d!=null&&string.IsNullOrEmpty(d.area)&&(p-FlatPoint(d.position)).sqrMagnitude<radius*radius)return false;
+            return true;
         }
 
         void StepFactionWorld(float dt)

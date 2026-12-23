@@ -43,6 +43,14 @@ namespace Sector17
                 Check(Calm(),tag+"blackout suppresses capture");blackout=0;
 
                 var lens=room.Feeds[selected].Lens;
+                FrameNow();
+                Check(Calm() && !inmate.ShownShyFace(feedCamera),tag+"a closed steel box is never a live camera view");
+                // Exercise the same real optics after a breach, not through the new opaque containment wall.
+                var body=inmate.GetComponent<CharacterController>();body.enabled=false;
+                var breach=lens.position+lens.forward*4.8f;
+                inmate.transform.position=new Vector3(breach.x,room.Structure.position.y+.04f,breach.z);
+                var toward=lens.position-inmate.Position;toward.y=0;inmate.transform.rotation=Quaternion.LookRotation(toward);
+                body.enabled=true;Physics.SyncTransforms();
                 Vector3 mid=Vector3.Lerp(lens.position,inmate.Face,.54f);
                 var screen=art.Box(room.Structure,"Непрозрачная тестовая ширма",room.Structure.InverseTransformPoint(mid),
                     new Vector3(.42f,1.35f,1.17f),art.Concrete,true);
@@ -55,7 +63,7 @@ namespace Sector17
                 Check(!inmate.ShownShyFace(feedCamera) && Calm(),tag+"the back of the head on live CCTV is harmless");
                 inmate.transform.rotation=oldRotation;FrameNow();
                 Check(inmate.ShyPhase==Shy096Phase.Distress && inmate.ShyTarget==this,
-                    tag+"the real corridor channel sees the face through the bars and claims only its operator during solo pause");
+                    tag+"the real corridor channel sees the breached inmate outside containment and claims only its operator during solo pause");
             }finally{
                 if(moved){Open(null);Leave();}feedIndex=oldIndex;nextFeed=0;
                 relayDown=oldPower;blackout=oldBlackout;

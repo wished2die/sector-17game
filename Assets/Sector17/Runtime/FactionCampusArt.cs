@@ -26,16 +26,17 @@ namespace Sector17
             var plots=world.CampusAt(id);if(plots==null)return;
             var holder=IndustrialArt.Group(root,"Кампус · "+FactionWar.Name(f),Vector3.zero);
             var mat=CampusMat(art,f);
+            if(world.HasOutpost(id))BuildOutpostEstate(art,holder,f,mat);
             foreach(var p in plots){
                 var pos=new Vector3(p.Center.x,p.Floor+.015f,p.Center.y);
                 var part=IndustrialArt.Group(holder,campusNames[(int)f,p.Kind],holder.InverseTransformPoint(pos));
                 part.localRotation=Quaternion.Euler(0,p.Yaw,0);
                 var w=part.gameObject.AddComponent<CampusWing>();
-                w.Kind=p.Kind;w.Width=ZoneWorld.CampusWidth(p.Kind);w.Depth=ZoneWorld.CampusDepth(p.Kind);
+                w.Kind=p.Kind;w.Width=p.Large?2*p.Half.x:ZoneWorld.CampusWidth(p.Kind);w.Depth=p.Large?2*p.Half.y:ZoneWorld.CampusDepth(p.Kind);
                 w.Door=p.Kind==0||p.Kind==1?5.4f:3.2f;
-                int key=500+(int)f*8+p.Kind;
+                int key=(p.Large?1000:500)+(int)f*8+p.Kind;
                 if(!cache.TryGetValue(key,out var mesh)){
-                    var design=new WorkshopMesh();CampusShell(design,f,p.Kind,w.Width,w.Depth,w.Door);
+                    var design=new WorkshopMesh();CampusShell(design,f,p.Kind,w.Width,w.Depth,w.Door,p.Large);
                     cache[key]=mesh=design.b.Finish(campusNames[(int)f,p.Kind]);shapeCollisions[key]=design.boxes.ToArray();
                 }
                 part.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
@@ -66,10 +67,10 @@ namespace Sector17
             pavement.gameObject.AddComponent<MeshRenderer>().sharedMaterial=mat;
         }
 
-        static void CampusShell(WorkshopMesh c,FactionId f,int k,float w,float d,float gate){
+        static void CampusShell(WorkshopMesh c,FactionId f,int k,float w,float d,float gate,bool large){
             int i=(int)f;uint wa=Wall[i],fr=Frame[i],ro=Roof[i],tr=Trim[i];
             uint pane=f==FactionId.Foundation?0x627C78u:f==FactionId.Goc?0x637687u:f==FactionId.Chaos?0x6E6859u:0x767D62u;
-            float h=new[]{10.8f,8.35f,8.9f,6.1f,5.25f,6.65f}[k]+(i==3?.6f:0);
+            float h=(large?HallHeight(k):new[]{10.8f,8.35f,8.9f,6.1f,5.25f,6.65f}[k])+(i==3?.6f:0);
             float x=w*.5f,z=d*.5f,dh=k==0||k==1?4.65f:3.15f,t=.33f;
             // Keep the ground floor traversable: discrete jambs and lintel, not a blocking cube.
             c.Slab(0,-.16f,0,w+.8f,.42f,d+.8f,0x77766Bu,true);
@@ -91,7 +92,7 @@ namespace Sector17
             c.Slab(0,.048f,z+1.36f,gate+.65f,.13f,2.43f,0x89887B);
             c.Slab(0,dh+.9f,z+.27f,gate*.82f,.54f,.09f,fr);
             for(int b=0;b<=k;b++)c.Slab(-gate*.31f+b*.31f,dh+.90f,z+.331f,.17f,.20f,.032f,tr);
-            int bays=k<3?6:5,levels=h>=8?3:2;
+            int bays=large?Mathf.RoundToInt(w/5.8f):(k<3?6:5),levels=large?Mathf.FloorToInt(h/3f):(h>=8?3:2);
             for(int n=0;n<bays;n++){
                 float xx=-x+(n+.5f)*w/bays;
                 for(int l=0;l<levels;l++){
@@ -101,7 +102,7 @@ namespace Sector17
                     foreach(int s in new[]{-1,1}){
                         float zz=s*(z+.206f);
                         c.Slab(xx,y,zz,ww+.2f,1.52f,.14f,fr);
-                        c.Slab(xx,y,zz+s*.085f,ww,1.30f,.063f,pane);
+                        c.Slab(xx,y,zz+s*.085f,ww,1.30f,.063f,large&&(k==2||k==5)&&(n*3+l*7+i)%5<2?0xBDA879u:pane);
                         c.Slab(xx,y,zz+s*.135f,.105f,1.34f,.047f,fr);
                         c.Slab(xx,y-.75f,zz+s*.11f,ww+.34f,.12f,.29f,0x8B8C81);
                     }
@@ -121,6 +122,7 @@ namespace Sector17
                 c.Slab(bx,1.13f,bz,2.65f,.11f,1.52f,k==2?pane:wa);
                 if(k==1||i==3){c.Slab(bx,2.45f,bz,2.65f,.13f,1.5f,fr);for(int m=-1;m<=1;m+=2)c.Slab(bx+m*1.14f,1.75f,bz,.12f,1.42f,.13f,fr);}
             }
+            if(large)OutpostInterior(c,f,k,w,d);
             // Silhouettes, not just paint swaps: institution, hangar, factory and timber archive.
             if(i==0){
                 c.Slab(0,h+.17f,0,w+1.1f,.34f,d+1.1f,ro,true);

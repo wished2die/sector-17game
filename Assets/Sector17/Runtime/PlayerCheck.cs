@@ -21,6 +21,11 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-containment-only")>=0){
+                yield return VerifyNewContainment();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Containment + outposts: complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-district-only")>=0){
                 yield return VerifyDistrict();Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("District: check complete. Errors: "+checkErrors);
@@ -509,7 +514,7 @@ namespace Sector17
             {
                 Activate(elevator);
                 yield return null;
-                Check(location == Location.Wing && interior.Creatures.Count == 8, "populated containment wing");
+                Check(location == Location.Wing && interior.Resident173 && interior.Resident106 && interior.Creatures.Count>=2, "populated containment wing");
                 yield return CaptureFrame("wing");
                 ValidateReach("B2");
                 var freight = Array.Find(generated.GetComponentsInChildren<Interaction>(), i => i.Kind == ActionKind.Freight);
