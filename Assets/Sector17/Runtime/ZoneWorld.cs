@@ -191,7 +191,8 @@ namespace Sector17
             if(MetroWalkable)RefreshMetroTube(position);
             RefreshVehicles(position);
             int remaining = immediate ? 9 : 1;
-            for (int radius = 0; radius <= (immediate ? 1 : 2) && remaining > 0; radius++)
+            const int detailRadius=20;
+            for (int radius = 0; radius <= (immediate ? 1 : detailRadius) && remaining > 0; radius++)
             for (int z = -radius; z <= radius && remaining > 0; z++)
             for (int x = -radius; x <= radius && remaining > 0; x++)
             {
@@ -199,11 +200,12 @@ namespace Sector17
                 var cell = current + new Vector2Int(x, z);
                 if (chunks.ContainsKey(cell)) continue;
                 Build(cell);
+                if(distantCanopy.TryGetValue(cell,out var proxy) && proxy)proxy.gameObject.SetActive(false);
                 remaining--;
             }
             unload.Clear();
             foreach (var cell in chunks.Keys)
-                if (Mathf.Abs(cell.x - current.x) > 2 || Mathf.Abs(cell.y - current.y) > 2) unload.Add(cell);
+                if (Mathf.Abs(cell.x - current.x) > detailRadius || Mathf.Abs(cell.y - current.y) > detailRadius) unload.Add(cell);
             int retire=immediate?unload.Count:Mathf.Min(2,unload.Count);
             for(int i=0;i<retire;i++)
             {

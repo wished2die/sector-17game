@@ -97,6 +97,7 @@ namespace Sector17
 
         void Awake()
         {
+            QualitySettings.lodBias *= 10f;
             InitDiscordPresence();
             art = new IndustrialArt();
             var data = Resources.Load<TextAsset>("Sector17/Archive");
