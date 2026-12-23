@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using Unity.Profiling;
+using UnityEngine.Profiling;
 
 namespace Sector17
 {
@@ -12,8 +14,10 @@ namespace Sector17
         IEnumerator MeasureLandscape()
         {
             landscapeRun=verifying=verifySketchWorld=SaveDisk.TestMode=true;
-            verifyTerrainVersion=3;
+            bool latestRoute=Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-landscape-current")>=0;
+            verifyTerrainVersion=latestRoute?4:3;
             verifyShopVersion=verifyBridgeStyleVersion=verifyUrbanStyleVersion=verifyWorldLayoutVersion=1;
+            if(latestRoute){verifyWorldLayoutVersion=SketchRegion.CurrentLayout;verifyUrbanStyleVersion=3;}
             Application.runInBackground=true;
             QualitySettings.vSyncCount=0;
             Application.targetFrameRate=-1;
@@ -42,7 +46,8 @@ namespace Sector17
                 RenderTexture.active=previous;
                 File.WriteAllBytes(Path.Combine(directory,name+".png"),image.EncodeToPNG());
             }
-            void Shot(string name){eye.Render();ReadView(name);}
+            void DrawView(){world.SubmitFocusForManualCamera();eye.Render();}
+            void Shot(string name){DrawView();ReadView(name);}
             var sketch=world.Sketch;
             Vector2 Patch(int biome,Vector2 origin)
             {
@@ -76,8 +81,14 @@ namespace Sector17
                 controller.enabled=false;
                 eye.transform.localPosition=Vector3.up*1.58f;
                 noticeUntil=0;
-                for(int i=0;i<42;i++){eye.Render();yield return endFrame;}
+                for(int i=0;i<42;i++){world.TickStreamVisualFrame(pawn.position);DrawView();yield return endFrame;}
                 ReadView("heath-"+names[stage]);
+                // Diagnostics only: recorder memory is bounded and returned on every exit.
+                using var tris=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Triangles Count",1);
+                using var batches=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Batches Count",1);
+                long triSum=0,batchSum=0,baseSum=0,extraSum=0;
+                int renderSamples=0,batchSamples=0,submittedMax=0,nearFrames=0;
+                double maxStream=0; int maxChunks=0;
                 var times=new double[600];
                 timer.Restart();
                 double prev=0;
@@ -85,13 +96,22 @@ namespace Sector17
                 {
                     float f=i/(float)times.Length;
                     var point=place+new Vector2(1.7f*Mathf.Sin(f*6.28f),stage==2?0:f*8);
+                    if(latestRoute)point=place+new Vector2(26f*Mathf.Sin(f*5.7f),f*200f);
                     pawn.position=new Vector3(point.x,world.Height(point.x,point.y)+elevation,point.y);
-                    pawn.rotation=Quaternion.Euler(0,360*f,0);
+                    pawn.rotation=Quaternion.Euler(0,360*f+(latestRoute && (i/75)%2==1?180f:0f),0);
                     if(i%8==0)world.LoadAround(pawn.position,false);
-                    eye.Render();
+                    else world.TickStreamVisualFrame(pawn.position);
+                    DrawView();
                     yield return endFrame;
                     double now=timer.Elapsed.TotalMilliseconds;
                     times[i]=now-prev;prev=now;
+                    if(tris.Valid && tris.Count>0 && tris.LastValue>0){triSum+=tris.LastValue;renderSamples++;}
+                    if(batches.Valid && batches.Count>0 && batches.LastValue>0){batchSum+=batches.LastValue;batchSamples++;}
+                    baseSum+=world.FocusNearBaseline;extraSum+=world.FocusNearExtras;
+                    if(world.FocusNearBaseline>0)nearFrames++;
+                    submittedMax=Mathf.Max(submittedMax,world.FocusRenderedInstances);
+                    maxStream=Math.Max(maxStream,world.StreamWorkMs);
+                    maxChunks=Mathf.Max(maxChunks,world.StreamChunkCount);
                 }
                 Array.Sort(times);
                 if(stage==0)
@@ -150,6 +170,7 @@ namespace Sector17
                     Shot("heath-pass");
                 }
                 Debug.Log($"HEATH {names[stage]} {place} far={eye.farClipPlane:F0} | load {loaded:F0} ms | {times.Length*1000/prev:F1} fps median={times[300]:F2}ms p95={times[570]:F2}ms");
+                Debug.Log($"FOCUS_BENCH route={(latestRoute?"v4-travel":"legacy-rotate")} stage={names[stage]} n={times.Length} maxFrameMs={times[599]:F2} p99Ms={times[593]:F2} streamMaxMs={maxStream:F2} residentChunksPeak={maxChunks} nearFrames={nearFrames} nearAnchorAvg={baseSum/(double)times.Length:F1} nearExtraAvg={extraSum/(double)times.Length:F1} nearPlacementRatio={(baseSum>0?(baseSum+extraSum)/(double)baseSum:-1d):F2} drawnFocusPeak={submittedMax} trisAvg={(renderSamples>0?triSum/renderSamples:-1)} batchesAvg={(batchSamples>0?batchSum/batchSamples:-1)} unityAllocatedMiB={Profiler.GetTotalAllocatedMemoryLong()/1048576d:F1} unityReservedMiB={Profiler.GetTotalReservedMemoryLong()/1048576d:F1} lodBias={QualitySettings.lodBias:F2}");
             }
             eye.targetTexture=null;
             RenderTexture.ReleaseTemporary(target);

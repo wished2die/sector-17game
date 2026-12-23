@@ -108,6 +108,7 @@ namespace Sector17
             var fieldScan=new FieldSurveyPatch(WorldLayout.Hash(seed,tile.x,tile.y,74017));
             var surface=chunks[tile].Surface;
             var details=surface?new FieldDetails():null;
+            if(surface)BeginFocusSource(tile);
             batch.Reset(WorldLayout.Hash(seed,tile.x,tile.y,50713),groundSamples);
             bool home=tile==Vector2Int.zero;
             bool lab=site&&ResearchParcel(tile),entrance=ResearchParcel(tile+Vector2Int.up);
@@ -187,9 +188,11 @@ namespace Sector17
                     continue;
                 }
                 if(w.z>.53f && fleck<.44f)continue;
-                if(!verge && vigor>.56f && roll<.42f)details?.Offer(foot,false);
+                bool focusAnchor=!verge && vigor>.56f && roll<.42f && details!=null;
+                if(focusAnchor)details.Offer(foot,false);
                 fieldScan.Offer(i+count*j,foot,size,vigor,w.x,Mathf.Max(shoreWet,w.y*.89f),verge);
                 leaf=Color.Lerp(leaf,MeadowLeaf*(.91f+.19f*fleck),FreshAt(x,z));
+                if(focusAnchor)OfferFocusSource(tile,foot,leaf);
                 batch.Clump(foot,size*(1+.28f*w.y-.18f*w.z),leaf,verge);
                 if(roll>.836f && vigor>.34f)
                     batch.Blooms(foot,size,Noise(px,pz,.075f,734),w.y>.54f);

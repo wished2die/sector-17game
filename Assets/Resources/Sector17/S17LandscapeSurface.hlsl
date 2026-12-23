@@ -3,9 +3,9 @@
 // camera rendering use the exact same texture phase.
 #include "Packages/com.unity.render-pipelines.high-definition/Runtime/Material/MaterialUtilities.hlsl"
 #include "Packages/com.unity.render-pipelines.high-definition/Runtime/Material/BuiltinUtilities.hlsl"
-#include "NaturalTerrain.cginc"
-#include "RiverWaves.cginc"
-#include "Woodwind.cginc"
+#include "Assets/Resources/Sector17/NaturalTerrain.cginc"
+#include "Assets/Resources/Sector17/RiverWaves.cginc"
+#include "Assets/Resources/Sector17/Woodwind.cginc"
 TEXTURE2D(_Finish); SAMPLER(sampler_Finish);
 TEXTURE2D(_FinishN); TEXTURE2D(_Forest); TEXTURE2D(_ForestN);
 TEXTURE2D(_Cliff); TEXTURE2D(_CliffN); TEXTURE2D(_Gravel); TEXTURE2D(_GravelN);

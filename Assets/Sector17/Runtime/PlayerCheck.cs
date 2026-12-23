@@ -21,6 +21,13 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-stream-only")>=0){
+                yield return VerifyDirectionalStreaming();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 directional streaming check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
+
             if(Array.IndexOf(args,"-sector17-fresh-grass-only")>=0){
                 yield return VerifyFreshGrass();
                 Application.logMessageReceived-=CountCheckErrors;

@@ -78,11 +78,9 @@ namespace Sector17
         }
         void InvalidateCampCell(Vector2Int c)
         {
-                    canopyPlans.Remove(c);if(distantCanopy.ContainsKey(c))RemoveDistantCanopy(c);
-                    if(!chunks.TryGetValue(c,out var ch))return;
-                    chunks.Remove(c);ch.Root.gameObject.SetActive(false);Object.Destroy(ch.Root.gameObject);
-                    if(ch.Mesh)Object.Destroy(ch.Mesh);if(ch.Cover)Object.Destroy(ch.Cover);if(ch.Water)Object.Destroy(ch.Water);if(ch.Track)Object.Destroy(ch.Track);
-                    if(ch.UrbanPavement)Object.Destroy(ch.UrbanPavement);if(ch.RegionalPavement)Object.Destroy(ch.RegionalPavement);
+            canopyPlans.Remove(c);
+            if(distantCanopy.ContainsKey(c))RemoveDistantCanopy(c);
+            RetireStreamCell(c);
         }
 
         bool FactionGroundReserved(float x,float z,float m)

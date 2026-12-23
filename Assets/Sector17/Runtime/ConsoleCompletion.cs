@@ -10,7 +10,7 @@ namespace Sector17
         const string ConsoleFieldName="mobCommand";
         const int ConsoleFieldLimit=64;
         static readonly string[] ConsoleVerbs={
-            "summon","despawn","players","tp","rt","creative","noclip","flyspeed","help","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
+            "summon","despawn","players","tp","rt","streamdebug","creative","noclip","flyspeed","help","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
             "саммон","призвать","убрать","креатив","ноуклип","погода","спавн","мобы","арсенал","помощь","справка"
         };
         static readonly string[] ConsoleToggles={"on","off","status"};
@@ -42,7 +42,7 @@ namespace Sector17
         }
         static bool ConsoleSummonWord(string word)=>word=="summon"||(word=="саммон"||word=="самон")||word=="призвать";
         static bool ConsoleSpawnWord(string word)=>word=="spawn"||word=="спавн";
-        static bool ConsoleToggleWord(string word)=>word=="creative"||word=="креатив";
+        static bool ConsoleToggleWord(string word)=>word=="streamdebug"||word=="creative"||word=="креатив";
         static bool ConsoleWeatherWord(string word)=>word=="weather"||word=="погода";
 
         // This is the same KeyDown route called by DrawConsole before the text edit control.

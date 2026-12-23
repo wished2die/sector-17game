@@ -97,7 +97,7 @@ namespace Sector17
 
         void Awake()
         {
-            QualitySettings.lodBias *= 10f;
+            // Respect the selected Quality LOD bias. Directional detail is budgeted locally.
             InitDiscordPresence();
             art = new IndustrialArt();
             var data = Resources.Load<TextAsset>("Sector17/Archive");
@@ -286,6 +286,7 @@ namespace Sector17
                     world.LoadAround(PlayerPosition, false);
                     buildAt = Time.time + (noclipActive || driving || passengerRiding?.045f:.065f);
                 }
+                else world.TickStreamVisualFrame(PlayerPosition);
                 if (!pinned && tracked != SiteKind.None && Time.time >= landmarkAt)
                 {
                     landmark = world.Nearest(PlayerPosition, tracked);
@@ -622,6 +623,7 @@ namespace Sector17
             if(woodKnock!=null) Destroy(woodKnock);
             Time.timeScale = 1;
             DropPackArt();
+            DropStreamHud();
             if (world != null) world.Dispose();
             if (art != null) art.Dispose();
             if (mapImage != null) Destroy(mapImage);

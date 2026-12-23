@@ -11,6 +11,7 @@ namespace Sector17
 
         void FpsFrame(bool togglePressed,float frameSeconds)
         {
+            StreamMaintenanceTick(frameSeconds);
             if(togglePressed)fpsVisible=!fpsVisible;
             if(float.IsNaN(frameSeconds) || float.IsInfinity(frameSeconds) || frameSeconds<=0)return;
             fpsWindowSeconds+=frameSeconds;
@@ -29,6 +30,7 @@ namespace Sector17
         void DrawFpsBadge()
         {
             DrawVoiceBadge();
+            DrawStreamDebug();
             if(!fpsVisible || Event.current.type!=EventType.Repaint)return;
             float right=1280f+uiPadX/uiScale;
             float top=-uiPadY/uiScale;

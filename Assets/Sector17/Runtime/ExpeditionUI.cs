@@ -318,6 +318,7 @@ namespace Sector17
             started = false;ClearLanChat();
             world?.Dispose();
             world = null;
+            StreamWorldRetired();
             interior = null;
             previous.Clear();
             if (generated != null)

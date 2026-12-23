@@ -11,9 +11,9 @@ namespace Sector17
         {
             new Color(.28f,.32f,.25f), new Color(.29f,.30f,.19f), new Color(.36f,.25f,.18f), new Color(.35f,.38f,.31f)
         };
-        readonly Dictionary<Vector2Int, Chunk> chunks = new Dictionary<Vector2Int, Chunk>();
+        readonly Dictionary<Vector2Int, Chunk> chunks = new Dictionary<Vector2Int, Chunk>(225);
         readonly Dictionary<Vector2Int, List<FieldDevice>> portable = new Dictionary<Vector2Int, List<FieldDevice>>();
-        readonly List<Vector2Int> unload = new List<Vector2Int>();
+        readonly List<Vector2Int> unload = new List<Vector2Int>(225);
         readonly SectorGame game;
         readonly IndustrialArt art;
         readonly Material terrainMaterial;
@@ -28,6 +28,7 @@ namespace Sector17
 
         sealed class Chunk
         {
+            internal float StreamUntil;
             internal Transform Root;
             internal UnityEngine.Terrain Surface;
             internal Vector3[] Samples;
@@ -186,56 +187,12 @@ namespace Sector17
             return result;
         }
 
-        internal void LoadAround(Vector3 position, bool immediate)
-        {
-            var before=current;
-            current = Coordinate(position);
-            if(MetroWalkable)RefreshMetroTube(position);
-            RefreshVehicles(position);
-            int remaining = immediate ? 9 : 1;
-            // Full chunks include terrain, colliders and interactive objects. Keep a
-            // bounded working set; distant landscape and tree proxies fill the rest.
-            const int detailRadius=6;
-            for (int radius = 0; radius <= (immediate ? 1 : detailRadius) && remaining > 0; radius++)
-            for (int z = -radius; z <= radius && remaining > 0; z++)
-            for (int x = -radius; x <= radius && remaining > 0; x++)
-            {
-                if(Mathf.Max(Mathf.Abs(x),Mathf.Abs(z))!=radius)continue;
-                var cell = current + new Vector2Int(x, z);
-                if (chunks.ContainsKey(cell)) continue;
-                if(!immediate && radius>2 && Time.realtimeSinceStartup<nextFarDetailBuild)continue;
-                Build(cell);
-                if(radius>2)nextFarDetailBuild=Time.realtimeSinceStartup+.20f;
-                if(distantCanopy.TryGetValue(cell,out var proxy) && proxy)proxy.gameObject.SetActive(false);
-                remaining--;
-            }
-            unload.Clear();
-            foreach (var cell in chunks.Keys)
-                if (Mathf.Abs(cell.x - current.x) > detailRadius || Mathf.Abs(cell.y - current.y) > detailRadius) unload.Add(cell);
-            int retire=immediate?unload.Count:Mathf.Min(2,unload.Count);
-            for(int i=0;i<retire;i++)
-            {
-                var cell=unload[i];
-                var chunk = chunks[cell];
-                chunk.Root.gameObject.SetActive(false);
-                Object.Destroy(chunk.Root.gameObject);
-                Object.Destroy(chunk.Mesh);
-                if(chunk.Surface) Object.Destroy(chunk.Surface.terrainData);
-                if(chunk.Cover!=null)Object.Destroy(chunk.Cover);
-                if(chunk.Water!=null)Object.Destroy(chunk.Water);if(chunk.Track!=null)Object.Destroy(chunk.Track);
-                if(chunk.UrbanPavement!=null)Object.Destroy(chunk.UrbanPavement);
-                if(chunk.RegionalPavement!=null)Object.Destroy(chunk.RegionalPavement);
-                chunks.Remove(cell);
-            }
-            DressNearby(immediate);
-            if(before!=current)SetGrassVisibility();
-            UpdateDistantRelief(current);
-            if(TerrainVersion>=3)UpdateFarUrban(current);
-            if(!immediate && chunks.Count>12)StreamDistantCanopy(current,TreeRange);
-        }
+        /// <summary>Stream a procedural world around a gameplay position, independently of camera culling.</summary>
+        internal void LoadAround(Vector3 position, bool immediate) => TickSectorStream(position,immediate);
 
         internal void Dispose()
         {
+            DisposeFocusVisuals();
             expiredCanopy.Clear();
             expiredCanopy.AddRange(distantCanopy.Keys);
             foreach(var key in expiredCanopy)RemoveDistantCanopy(key);
