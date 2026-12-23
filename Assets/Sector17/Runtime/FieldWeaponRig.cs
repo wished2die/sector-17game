@@ -15,6 +15,7 @@ namespace Sector17
         RangedArtPose marks;
         float spin;
         internal Transform Front,Support,Sight;
+        internal WeaponViewmodel View { get; set; }
         internal bool HasCord=>stringA!=null && stringB!=null;
         internal bool HasRound=>shaft!=null && shaft.gameObject.activeSelf;
 
@@ -118,9 +119,10 @@ namespace Sector17
             float envelope=Mathf.Sin(Mathf.PI*loading);
             float move=Mathf.SmoothStep(0,1,Mathf.Clamp01((loading-.11f)/.32f))*
                 (1-Mathf.SmoothStep(0,1,Mathf.Clamp01((loading-.58f)/.27f)));
-            if(slide)
+            if(slide || View)
             {
                 float travel=Mathf.Max(Mathf.Sin(Mathf.PI*Mathf.Clamp01(cycle*2.15f)),stock==0?.72f:0);
+                if(View){View.Solve(this,travel,move,envelope);return;}
                 slide.localPosition=Vector3.back*(.046f*travel);
             }
             if(feed)

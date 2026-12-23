@@ -59,7 +59,12 @@ namespace Sector17
             float breathe=Mathf.Sin(Time.time*1.67f)*(.0029f-.0021f*aim);
             var offset=Hv(stepSway*.22f*(1-aim),stepSway*.49f*(1-aim)+breathe+kick*.017f-reload*.054f,
                 -kick*.049f-reload*.040f-charge*.016f);
-            var rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.Inverse(pose.item),aim);
+            var aimed=Quaternion.Inverse(pose.item);
+            if(rig.View){
+                offset+=rig.View.reloadOffset*reload;
+                aimed=Quaternion.Inverse(pose.item*sight.localRotation);
+            }
+            var rotation=Quaternion.Slerp(Quaternion.identity,aimed,aim);
             float heft=KickFor(def.Family);
             var motion=Quaternion.Euler(-kick*(4.4f+4*heft)+reload*10.7f+charge*.76f,
                 reload*12.4f+kick*rangedDrift, -kick*2.7f-reload*(def.Family==RangedFamily.Revolver?32:21));
@@ -74,17 +79,21 @@ namespace Sector17
                 float drop=hood?0:def.Family==RangedFamily.Sniper?.014f+Mathf.SmoothStep(0,.42f,(aim-.72f)/.28f):
                     def.Family==RangedFamily.Rifle && def.Style==2?.061f:
                     def.Family==RangedFamily.MachineGun||def.Family==RangedFamily.Launcher?.047f:.019f;
-                var desired=Hv(0,-drop,.551f)-sight.localPosition*pose.scale;
-                target=Vector3.Lerp(pose.arm,desired-Quaternion.Inverse(pose.item)*pivot,aim);
+                if(rig.View && def.Family!=RangedFamily.Sniper)drop=0;
+                var aimOffset=sight.localPosition*pose.scale;
+                if(rig.View)aimOffset=aimed*(pose.item*aimOffset);
+                var desired=Hv(0,-drop,.551f)-aimOffset;
+                target=Vector3.Lerp(pose.arm,desired-aimed*pivot,aim);
             }
             viewArms.localRotation=motion*rotation;
             viewArms.localPosition=target+offset;
+            if(rig.View)KeepMuzzleInView(rig.Front);
             PoseWholeArm(id,-1,0);
             SeatFlash();
             if(leadRoot!=null){
                 bool show=support!=null;
                 if(leadRoot.gameObject.activeSelf!=show)leadRoot.gameObject.SetActive(show);
-                if(show)HoldRangedSupport(model,support,def,charge);
+                if(show)HoldRangedSupport(rig.View?support:model,support,def,charge);
             }
             return true;
         }
@@ -175,6 +184,7 @@ namespace Sector17
                 orientation=Quaternion.Slerp(orientation,Quaternion.LookRotation(fingers,inv.MultiplyVector(model.up)),reach);
             }
             var contact=Hv(0,bow?-.036f:-.043f+reach*.016f,bow?.072f:.074f);
+            if(activeView)contact=activeView.SupportContact;
             var wrist=inv.MultiplyPoint3x4(marker.position)-orientation*contact;
             leadPalm.localPosition=wrist;leadPalm.localRotation=orientation;
             var shoulder=inv.MultiplyPoint3x4(armSpace.TransformPoint(Hv(-.198f,-.220f,-.048f)));
@@ -188,6 +198,7 @@ namespace Sector17
             var elbow=shoulder+along*axis+Vector3.ProjectOnPlane(pole,along).normalized*lift;
             leadSleeve.Place(shoulder,elbow,wrist,orientation*Vector3.up);
             var g=new CarryPose{contact=WristJoint+contact,radius=bow?.023f:.030f-reach*.016f};
+            if(activeView)g.radius=activeView.SupportRadius;
             WrapItem(leadHand,leadMcp,leadDip,g,charge);
         }
     }

@@ -7,6 +7,7 @@ namespace Sector17
         Transform heldSocket;
         readonly GameObject[] heldObjects=new GameObject[Supplies.Id.Length];
         int shownHeld=-1;
+        WeaponViewmodel activeView;
 
         int StockedBeltItem(int position)
         {
@@ -49,21 +50,25 @@ namespace Sector17
             if(id==shownHeld){if(id>=0 && NoiseProps.Wearable(id) && heldObjects[id])heldObjects[id].SetActive(state.noiseWornItem!=id);return;}
             if(shownHeld>=0 && heldObjects[shownHeld]!=null)heldObjects[shownHeld].SetActive(false);
             shownHeld=id;
-            FitGlove(id);
-            if(id<0)return;
-            if(heldObjects[id]==null)
+            activeView=null;
+            if(id<0){FitGlove(id);return;}
+            bool create=heldObjects[id]==null;
+            if(create)
             {
                 var t=IndustrialArt.Group(heldSocket,"В руке · "+Supplies.Name[id],Vector3.zero);
                 // Furniture is carried as a folded plan so it never blocks the placement silhouette.
                 if(id==Supplies.Workbench || id==Supplies.Stove) CreateBenchPlan(t);
-                else InventoryStudio.CreateItem(art,t,id);
-                SeatHeldProp(t,id);
+                else if(!WeaponViewmodel.TryMount(art,t,id)) InventoryStudio.CreateItem(art,t,id);
                 if(id==Supplies.Flashlight) AttachFlashlightBeam(t);
                 // Include dormant variants (e.g. cracks that become visible after wear).
                 ViewLayer(t);
-                foreach(var collider in t.GetComponentsInChildren<Collider>()) collider.enabled=false;
+                foreach(var collider in t.GetComponentsInChildren<Collider>(true)) collider.enabled=false;
                 heldObjects[id]=t.gameObject;
             }
+            if(heldObjects[id].TryGetComponent<FieldWeaponRig>(out var rig))activeView=rig.View;
+            if(activeView)appliedGrip=int.MinValue;
+            FitGlove(id);
+            if(create)SeatHeldProp(heldObjects[id].transform,id);
             heldObjects[id].SetActive(!NoiseProps.Wearable(id)||state.noiseWornItem!=id);
             RefreshNoiseHeldArt(id);
         }

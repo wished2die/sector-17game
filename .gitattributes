@@ -2,4 +2,5 @@
 # Keep imported data byte-exact. Authored shaders, code and project settings still use full checks.
 Assets/**/*.meta whitespace=-blank-at-eol
 Assets/**/*.mat whitespace=-blank-at-eol
+Assets/**/*.prefab whitespace=-blank-at-eol
 Assets/**/*.asset whitespace=-blank-at-eol

@@ -135,12 +135,14 @@ namespace Sector17
         {
             if(!heldObjects[w.Item]||shownHeld!=w.Item)return;
             var gun=heldObjects[w.Item].transform;
-            var port=gun.GetComponent<FieldWeaponRig>().Front.localPosition;
+            var rig=gun.GetComponent<FieldWeaponRig>();
+            var port=rig.Front.localPosition;
             bool retained=RetainsBrass(w);
             bool hull=w.Family==RangedFamily.Shotgun;
             float side=retained?-1:1;
             float width=port.z>1?.194f:.061f;
-            var start=gun.TransformPoint(Hv(width*side,port.y,Mathf.Min(.155f,port.z*.28f)));
+            var start=rig.View?rig.View.ShellEjection.position:
+                gun.TransformPoint(Hv(width*side,port.y,Mathf.Min(.155f,port.z*.28f)));
             int index=nextCase++%brass.Length;
             ref var round=ref brass[index];
             var mesh=brassMesh[hull?1:0];

@@ -60,7 +60,16 @@ namespace Sector17
         {
             if(item<0)return new CarryPose { arm=Hv(.23f,-.165f,.37f),wrist=Quaternion.identity };
             CarryPose pose;
-            if(RangedCatalog.TryGet(item,out var ranged))pose=RangedGripProfile(ranged);
+            if(RangedCatalog.TryGet(item,out var ranged))
+            {
+                pose=RangedGripProfile(ranged);
+                if(item==shownHeld && activeView)
+                {
+                    pose.wrist=pose.item*activeView.GripRotation*Quaternion.Inverse(pose.item)*pose.wrist;
+                    pose.radius=activeView.gripRadius;
+                    pose.contact.y=WristJoint.y-pose.radius-.014f;
+                }
+            }
             else if(Supplies.Knife(item))
             {
                 // Place the centre of the wrap between the two middle fingers. Roll around
@@ -93,6 +102,18 @@ namespace Sector17
                 1<<8,QueryTriggerInteraction.Ignore))
                 scale=Mathf.Clamp((hit.distance+.072f)/.99f,.21f,1);
             armSpace.localScale=Vector3.one*scale;
+        }
+
+        // The normal forward probe may miss a side wall or the end of a longer imported barrel.
+        // Compress about the optical centre, so the two hand contacts and ADS projection agree.
+        void KeepMuzzleInView(Transform muzzle)
+        {
+            var ray=muzzle.position-eye.transform.position;
+            float distance=ray.magnitude;
+            if(distance<.001f)return;
+            if(Physics.SphereCast(eye.transform.position,.045f,ray/distance,out var hit,distance,
+                1<<8,QueryTriggerInteraction.Ignore))
+                armSpace.localScale*=Mathf.Clamp((hit.distance-.01f)/distance,.08f,1f);
         }
         
         
