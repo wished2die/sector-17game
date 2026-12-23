@@ -48,9 +48,7 @@ namespace Sector17
             view=camera.GetComponent<HDAdditionalCameraData>() ?? camera.gameObject.AddComponent<HDAdditionalCameraData>();
             view.volumeLayerMask = view.volumeLayerMask | (1 << WorldVolumeLayer);
             view.volumeAnchorOverride=camera.transform;
-            // Keep the game camera at native resolution. No per-pixel noise/dither.
-            view.antialiasing=HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing;
-            view.taaSharpenStrength=.15f;
+            // MonitorEffect is the sole owner of the saved AA toggle, including its initial state.
             view.dithering=false;
             key=sun;
             hdSun=key.GetComponent<HDAdditionalLightData>() ?? key.gameObject.AddComponent<HDAdditionalLightData>();
@@ -58,6 +56,9 @@ namespace Sector17
             key.shadows=LightShadows.Soft; hdSun.angularDiameter=.8f; hdSun.lightAngle=.8f;
             hdSun.interactsWithSky=true; hdSun.SetShadowDimmer(.89f,.88f);
             hdSun.useContactShadow.useOverride=true; hdSun.useContactShadow.@override=true;
+            // Per cascade: 512 / 1024 / 2048 for Performant / Balanced / High Fidelity.
+            // Previously every tier used HDRP's 512px per-light default override.
+            hdSun.SetShadowResolutionOverride(false); hdSun.SetShadowResolutionLevel(2);
             RenderSettings.sun=key;
             // Low diffuse-only ceiling/wall bounce for procedural, unbaked powered interiors.
             // No cast shadows, specular hot spot, fog illumination or second solar disc.
@@ -74,6 +75,14 @@ namespace Sector17
             handLight.volumetricDimmer=0;
             foreach(var r in arms.GetComponentsInChildren<Renderer>(true)) MarkHeld(r);
 
+            // Art-directable, immutable shared profile. Weather is evaluated above it on the
+            // same private world layer; neither the inventory nor the portrait studio sees it.
+            var artProfile=Resources.Load<VolumeProfile>("Sector17/RustRealisticVolumeProfile");
+            if(artProfile==null) Debug.LogError("Sector 17 world look profile is missing.");
+            var artHost=new GameObject("Sector 17 | field color and contact shadows");
+            artHost.layer=WorldVolumeLayer; artHost.transform.SetParent(transform,false);
+            var artVolume=artHost.AddComponent<Volume>();
+            artVolume.isGlobal=true; artVolume.priority=44; artVolume.weight=1; artVolume.sharedProfile=artProfile;
             volume=gameObject.AddComponent<Volume>(); volume.isGlobal=true;volume.priority=45;volume.weight=1;
             p=ScriptableObject.CreateInstance<VolumeProfile>(); p.name="Sector 17 runtime weather"; volume.sharedProfile=p;
             env=p.Add<VisualEnvironment>(); env.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
@@ -94,21 +103,13 @@ namespace Sector17
             fog=p.Add<Fog>(); fog.enabled.Override(true); fog.enableVolumetricFog.Override(true);
             fog.baseHeight.Override(-8f);fog.maximumHeight.Override(175f);fog.depthExtent.Override(250f);
             fog.quality.Override(1);fog.anisotropy.Override(.30f);
-            var shadows=p.Add<HDShadowSettings>(); shadows.maxShadowDistance.Override(160f);shadows.cascadeShadowSplitCount.Override(4);
-            shadows.cascadeShadowSplit0.Override(.075f);shadows.cascadeShadowSplit1.Override(.22f);shadows.cascadeShadowSplit2.Override(.50f);
-            var cs=p.Add<ContactShadows>(); cs.enable.Override(true);cs.length.Override(.12f);cs.opacity.Override(.46f);cs.maxDistance.Override(35f);
-            ao=p.Add<ScreenSpaceAmbientOcclusion>(); ao.intensity.Override(.47f);ao.radius.Override(.5f);
+            // Only enclosed rooms need a local override of the asset-authored exterior occlusion.
+            ao=p.Add<ScreenSpaceAmbientOcclusion>(); ao.intensity.value=.24f;
             gi=p.Add<GlobalIllumination>();gi.enable.Override(true);gi.tracing.Override(RayCastingMode.RayMarching);
             ssr=p.Add<ScreenSpaceReflection>();ssr.enabled.Override(true);ssr.enabledTransparent.Override(true);ssr.tracing.Override(RayCastingMode.RayMarching);
             ambient=p.Add<IndirectLightingController>();
             exposure=p.Add<Exposure>();exposure.mode.Override(ExposureMode.Fixed);
-            p.Add<Tonemapping>().mode.Override(TonemappingMode.Neutral);
-            var grade=p.Add<ColorAdjustments>();grade.contrast.Override(5);grade.saturation.Override(-8);grade.postExposure.Override(-.15f);
-            p.Add<WhiteBalance>().temperature.Override(-3);
-            var bloom=p.Add<Bloom>();bloom.intensity.Override(.065f);bloom.threshold.Override(1.1f);bloom.scatter.Override(.55f);
-            var vignette=p.Add<Vignette>();vignette.intensity.Override(.045f);vignette.smoothness.Override(.40f);
-            p.Add<ChromaticAberration>().intensity.Override(0); p.Add<FilmGrain>().intensity.Override(0);
-            p.Add<MotionBlur>().intensity.Override(0);p.Add<DepthOfField>().focusMode.Override(DepthOfFieldMode.Off);
+            // The profile, not code, owns ACES, grade, bloom, vignette and the clean-image overrides.
 
             // Camera-local world capture; updated on a coarse grid, not every frame or for every prop.
             var g=new GameObject("Sector 17 local reflections"); g.transform.SetParent(transform,false);
@@ -134,6 +135,9 @@ namespace Sector17
         internal void Apply(bool field,bool indoor,bool isStore,bool powerless,bool nightVision,bool storeNight,
             float t,float day,float dusk,float clear,float far)
         {
+            // Preview only changes the local lighting evaluation, never the game/save/network clock.
+            if(field && RustMorningLight.Preview){t=RustMorningLight.DayFraction;day=1f;dusk=0f;clear=1f;}
+            float morning=field?RustMorningLight.Weight(t):0f;
             key.enabled=field;
             view.clearColorMode=field?HDAdditionalCameraData.ClearColorMode.Sky:HDAdditionalCameraData.ClearColorMode.Color;
             view.backgroundColorHDR=field?Color.black:new Color(.018f,.023f,.031f);
@@ -144,27 +148,40 @@ namespace Sector17
             // Few lit pixels and teleports make screen-space hits unreliable underground. The local cube
             // and diffuse hemisphere remain available; field lighting retains SSR/SSGI exactly as before.
             gi.enable.Override(field);ssr.enabled.Override(field);ssr.enabledTransparent.Override(field);
-            ao.intensity.Override(field?.47f:.24f);ao.temporalAccumulation.Override(field);
+            ao.intensity.overrideState=!field; ao.temporalAccumulation.Override(field);
 
             clouds.enable.Override(field);
             clouds.densityMultiplier.Override(Mathf.Lerp(.72f,.24f,clear));
             clouds.shapeFactor.Override(Mathf.Lerp(.84f,.90f,clear));
             fog.colorMode.Override(field?FogColorMode.SkyColor:FogColorMode.ConstantColor);
             fog.color.Override(new Color(.14f,.155f,.18f));
-            fog.meanFreePath.Override(field?Mathf.Lerp(275f,Mathf.Clamp(far*1.1f,620f,950f),clear):(isStore?95f:150f));
-            fog.depthExtent.Override(field?250f:78f);
-            ambient.indirectDiffuseLightingMultiplier.Override(field?1.23f:.96f);
+            fog.tint.Override(Color.Lerp(Color.white,RustMorningLight.HazeSkyTint,morning));
+            float horizon=Mathf.Lerp(275f,Mathf.Clamp(far*1.1f,620f,950f),clear);
+            fog.meanFreePath.Override(field?Mathf.Lerp(horizon,Mathf.Lerp(105f,RustMorningLight.FogMeanFreePath,clear),morning):(isStore?95f:150f));
+            fog.maximumHeight.Override(Mathf.Lerp(175f,RustMorningLight.FogHeight,morning));
+            fog.depthExtent.Override(field?Mathf.Lerp(250f,RustMorningLight.FogDepth,morning):78f);
+            // RenderSettings.ambientIntensity does not drive HDRP's dynamic sky probe.
+            ambient.indirectDiffuseLightingMultiplier.Override(field?Mathf.Lerp(1.23f,RustMorningLight.Ambient,morning):.96f);
             float ev;
             if(field)
             {
                 float frac=Mathf.Clamp01((t-.10f)/.65f);
                 float altitude=day>.03f?Mathf.Lerp(9,43,Mathf.Sin(Mathf.PI*frac)):32f;
                 float azimuth=day>.03f?Mathf.Lerp(32f,114f,frac):53f;
+                if(day>.03f) altitude=RustMorningLight.SolarPitch(t,altitude);
+                azimuth=Mathf.Lerp(azimuth,RustMorningLight.SunYaw,morning);
                 key.transform.rotation=Quaternion.Euler(Mathf.Round(altitude*2)/2,Mathf.Round(azimuth*2)/2,0);
-                key.colorTemperature=day<.035f?8500f:Mathf.Lerp(Mathf.Lerp(6500f,5850f,clear),4250f,Mathf.Clamp01(dusk));
+                float naturalKelvin=day<.035f?8500f:Mathf.Lerp(Mathf.Lerp(6500f,5850f,clear),4250f,Mathf.Clamp01(dusk));
+                key.colorTemperature=Mathf.Lerp(naturalKelvin,6570f,morning);
+                // One chromatic adjustment at golden hour, not a warm tint multiplied by another warm temperature.
+                key.useColorTemperature=morning<.999f;
+                key.color=Color.Lerp(Color.white,RustMorningLight.SunColor,morning*Mathf.Lerp(.48f,1f,clear));
                 float lux=.6f+Mathf.Pow(day,2.4f)*Mathf.Lerp(39000f,90000f,clear)*Mathf.Lerp(1f,.34f,Mathf.Clamp01(dusk));
+                lux=Mathf.Lerp(lux,RustMorningLight.SunLux*Mathf.Lerp(.60f,1f,clear),morning);
                 key.intensity=lux;
                 ev=Mathf.Clamp(13f+Mathf.Log(lux/90000f,2),1.85f,13f);
+                // Meter for the shaded field facade, not only the direct solar disc; ACES keeps sky highlights soft.
+                if(!indoor) ev-=1.65f*morning;
                 if(indoor) ev=Mathf.Min(ev,9.85f); // daylight through windows on above-ground playable research floors
             }
             else ev=isStore&&!powerless&&!storeNight?6.75f:powerless||storeNight?6.65f:6.1f;

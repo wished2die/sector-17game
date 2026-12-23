@@ -317,8 +317,9 @@ namespace Sector17
         }
         void ApplyAA(){
             if(!hd)return;
-            hd.antialiasing=edgeAA?UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing:UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.None;
-            hd.SMAAQuality=UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.SMAAQualityLevel.High;
+            hd.antialiasing=edgeAA?UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing:UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.None;
+            hd.TAAQuality=UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.TAAQualityLevel.Medium;
+            hd.taaSharpenStrength=.16f;
         }
         void OnEnable(){if(visorVolume)visorVolume.enabled=true;}
         void OnDisable(){if(visorVolume)visorVolume.enabled=false;}

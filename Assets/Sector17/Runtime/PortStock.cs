@@ -54,6 +54,20 @@ namespace Sector17
                 set=="Grass"||set=="Dirt"?1.65f:set=="Asphalt"?2.5f:set=="Cloth"?2.1f:1.45f;
             m.SetFloat("_PortGain",gain);m.SetFloat("_TexWorldScale",source.GetFloat("_TexWorldScale"));
             m.SetFloat("_NormalScale",source.GetFloat("_NormalScale"));
+            // Rebinding the photograph also rebinds its roughness. The packed alpha holds
+            // local variation; do not inherit another surface's range from the cloned Soil.
+            m.SetFloat("_Smoothness",source.GetFloat("_Smoothness"));
+            m.SetFloat("_SmoothnessRemapMin",source.GetFloat("_SmoothnessRemapMin"));
+            m.SetFloat("_SmoothnessRemapMax",source.GetFloat("_SmoothnessRemapMax"));
+            if(source.IsKeywordEnabled("_DETAIL_MAP") && source.GetTexture("_DetailMap")!=null){
+                m.SetTexture("_DetailMap",source.GetTexture("_DetailMap"));
+                m.SetTextureScale("_DetailMap",source.GetTextureScale("_DetailMap"));
+                m.SetTextureOffset("_DetailMap",source.GetTextureOffset("_DetailMap"));
+                m.SetFloat("_DetailAlbedoScale",source.GetFloat("_DetailAlbedoScale"));
+                m.SetFloat("_DetailNormalScale",source.GetFloat("_DetailNormalScale"));
+                m.SetFloat("_DetailSmoothnessScale",source.GetFloat("_DetailSmoothnessScale"));
+                m.EnableKeyword("_DETAIL_MAP");
+            } else m.DisableKeyword("_DETAIL_MAP");
             if(scan=="rough_plaster_brick_02"){
                 // Preserve the brick relief's photographed colour; its authored 0.17 relief is stored as linear RGB, not Unity NormalMap.
                 m.SetTexture("_BaseColorMap",m.GetTexture("_Finish"));

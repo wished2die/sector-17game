@@ -439,9 +439,9 @@ MonoBehaviour:
       m_SchemaId:
         m_Id: With3Levels
     lightingQualitySettings:
-      AOStepCount: 040000000600000006000000
+      AOStepCount: 040000000500000006000000
       AOFullRes: 000000
-      AOMaximumRadiusPixels: 200000002000000028000000
+      AOMaximumRadiusPixels: 180000001c00000028000000
       AOBilateralUpsample: 000001
       AODirectionCount: 010000000200000002000000
       ContactShadowSampleCount: 04000000080000000c000000

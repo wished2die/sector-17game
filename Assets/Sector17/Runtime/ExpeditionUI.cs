@@ -353,7 +353,7 @@ namespace Sector17
             Label(949, 236, 136, 25, Mathf.RoundToInt(volume * 100) + "%", small);
 
             Label(122,291,300,32,"Сглаживание краёв");
-            if(Button(426,285,487,40,monitor.EdgeAA?"Вкл.  /  Только на контурах":"Выкл.",monitor.EdgeAA))monitor.EdgeAA=!monitor.EdgeAA;
+            if(Button(426,285,487,40,monitor.EdgeAA?"Вкл.  /  TAA":"Выкл.",monitor.EdgeAA))monitor.EdgeAA=!monitor.EdgeAA;
 
             Label(122,349,300,32,"Разрешение визора");
             int shown=monitor.Pixels<=0?Mathf.Clamp(Screen.width,300,MonitorEffect.MaxWidth):monitor.Pixels;

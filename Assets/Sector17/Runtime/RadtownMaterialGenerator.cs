@@ -135,12 +135,12 @@ namespace Sector17
                     float s=.44f+.19f*(macro-.5f)+.10f*(fleck-.5f)-.09f*seam;
                     albedo[i]=Pigment(s*1.04f,s*1.015f,s*.94f);
                     height[i]=.49f+.27f*mid+.32f*fleck-.22f*seam;
-                    ao=.84f+.13f*fleck-.18f*seam; smooth=.15f+.13f*macro; deposit=.31f+.46f*streak+.16f*seam;
+                    ao=.84f+.13f*fleck-.18f*seam; smooth=.07f+.105f*macro; deposit=.31f+.46f*streak+.16f*seam;
                 } else if(k==1) {
                     float scale=Mathf.Clamp01((macro*.63f+mid*.28f+fleck*.09f-.34f)*3.7f);
                     float rust=scale*scale*(3f-2f*scale), steel=.35f+.17f*fleck;
                     albedo[i]=Pigment(Mix(steel*.94f,.38f+.21f*mid,rust),Mix(steel, .17f+.12f*mid,rust),Mix(steel*1.04f,.095f+.085f*mid,rust));
-                    metallic=.93f*(1-rust); smooth=Mix(.55f,.15f+.10f*fleck,rust);
+                    metallic=.93f*(1-rust); smooth=Mix(.45f,.25f+.075f*fleck,rust);
                     ao=.91f+.08f*fleck-.11f*rust; height[i]=.42f+.18f*fleck+rust*(.13f+.27f*mid);
                     deposit=.21f+.47f*streak+.25f*rust;
                 } else if(k==2) {
@@ -148,7 +148,7 @@ namespace Sector17
                     float groove=Mathf.Clamp01((.39f-grain)*4.1f), grey=.35f+.48f*macro;
                     float s=.34f+.16f*grain+.07f*mid-.10f*groove;
                     albedo[i]=Pigment(s*Mix(1.13f,1.02f,grey),s*Mix(.84f,.96f,grey),s*Mix(.64f,.85f,grey));
-                    height[i]=.43f+.41f*grain-.16f*groove; ao=.91f-.17f*groove; smooth=.15f+.11f*grain; deposit=.26f+.42f*streak+.15f*groove;
+                    height[i]=.43f+.41f*grain-.16f*groove; ao=.91f-.17f*groove; smooth=.10f+.095f*grain; deposit=.26f+.42f*streak+.15f*groove;
                 } else {
                     float fracture=(1-Mathf.Clamp01(Edge(u,v,5,seed+3)/.052f))*Mathf.Clamp01((mid-.47f)*4.6f);
                     float cloud=Mathf.Clamp01(.55f*macro+.39f*streak+.17f*fracture);

@@ -11,6 +11,7 @@ namespace Sector17
             verifyUrbanStyleVersion=3;verifyWorldLayoutVersion=3;
             Begin(781433,AntiMemory,newWorld:true,respawn:true);
             yield return null;
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-morning-look")>=0){yield return VerifyMorningLook();yield break;}
             if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-hdrp-only")>=0){yield return VerifyHdrpGamePort();yield break;}
             foreach(string path in new[]{"Industrial","Monitor","Heath","SketchWater","GroundHDRP","DistrictVista","ResearchGlass","VehicleGlass"}){
                 var shader=Resources.Load<Shader>("Sector17/"+path);
