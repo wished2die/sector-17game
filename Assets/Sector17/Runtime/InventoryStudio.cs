@@ -19,11 +19,11 @@ namespace Sector17
                 var cam=IndustrialArt.Group(booth,"Studio camera",Vector3.zero).gameObject.AddComponent<Camera>();
                 cam.enabled=false; cam.orthographic=true; cam.clearFlags=CameraClearFlags.SolidColor;
                 cam.backgroundColor=new Color(0,0,0,0); cam.cullingMask=1<<Layer;
-                cam.nearClipPlane=.03f; cam.farClipPlane=14; cam.allowHDR=false; cam.allowMSAA=true;
+                cam.nearClipPlane=.03f; cam.farClipPlane=14; cam.allowHDR=true; cam.allowMSAA=false;SectorCapture.SetupStudio(cam);
                 Light Key(Vector3 pos, Color col, float intensity)
                 {
                     var light=a.Lamp(booth,pos,col,12,intensity);
-                    light.cullingMask=1<<Layer; return light;
+                    light.cullingMask=1<<Layer; return SectorCapture.StudioLamp(light,intensity);
                 }
                 Key(new Vector3(-2,3.8f,3.1f),new Color(1,.92f,.77f),3.2f);
                 Key(new Vector3(3.4f,1.9f,2),new Color(.72f,.85f,1),2.4f);
@@ -58,7 +58,7 @@ namespace Sector17
         static Texture2D Shoot(Camera cam,Transform subject,int width,int height,Vector3 facing,float margin)
         {
             foreach(var tr in subject.GetComponentsInChildren<Transform>()) tr.gameObject.layer=Layer;
-            var renderers=subject.GetComponentsInChildren<Renderer>();
+            var renderers=subject.GetComponentsInChildren<Renderer>();foreach(var renderer in renderers)renderer.renderingLayerMask=SectorCapture.StudioLayer;
             var b=renderers[0].bounds;
             for(int i=1;i<renderers.Length;i++) b.Encapsulate(renderers[i].bounds);
             cam.transform.position=b.center+facing.normalized*4;
@@ -81,7 +81,7 @@ namespace Sector17
             var previous=RenderTexture.active;
             try
             {
-                cam.targetTexture=rt; cam.Render(); RenderTexture.active=rt;
+                SectorCapture.Render(cam,rt); RenderTexture.active=rt;
                 var tex=new Texture2D(width,height,TextureFormat.RGBA32,false) { name=subject.name, filterMode=FilterMode.Bilinear, hideFlags=HideFlags.HideAndDontSave };
                 tex.ReadPixels(new Rect(0,0,width,height),0,0); tex.Apply(false,true); return tex;
             }

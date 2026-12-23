@@ -64,7 +64,7 @@ namespace Sector17
             }
             if(!sculpture){var craft=new Sculpt(this);Shape(craft);sculpture=craft.Finish();}
             if(!complexion){
-                var sh=Resources.Load<Shader>("Sector17/Shy096Dermis")??Resources.Load<Shader>("Sector17/HandSkin")??Shader.Find("Standard");
+                var sh=Resources.Load<Shader>("Sector17/Shy096Dermis")??Resources.Load<Shader>("Sector17/HandSkin")??Shader.Find("HDRP/Lit");
                 complexion=new Material(sh){name="096 / chalk skin, umber hollows, enamel"};complexion.color=Color.white;
             }
             var rend=gameObject.AddComponent<SkinnedMeshRenderer>();rend.sharedMesh=sculpture;rend.sharedMaterial=complexion;

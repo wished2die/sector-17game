@@ -140,6 +140,7 @@ namespace Sector17
                 var rock=art.Facet(holder,"Глыба нагорья",new Vector3(x,Ground(px,pz)+.17f*s,z),new Vector3(1.56f,.91f,1.05f)*s,
                     art.Paint(i%2==0?"#716B62":"#8B8479",.68f,0,Stock.Masonry),true);
                 rock.transform.localRotation=Quaternion.Euler(23+(bits%18),bits%360,11);
+                IndustrialArt.MountSurveyStone(rock);
                 forageObstacles.Add(new Vector2(x,z));
             }
         }
@@ -227,6 +228,7 @@ namespace Sector17
         readonly Mesh[] canopyProxies=new Mesh[TreeVariants];
         // Six/eight-sided crown proxies hold silhouette at distance without paying for each needle spray.
         internal void CanopyDistance(GameObject stem,int variant){
+            if(stem.GetComponent<LODGroup>()!=null)return;
             if(canopyProxies[variant]==null)
             {
                 var m=new DetailMesh();
@@ -266,6 +268,7 @@ namespace Sector17
             var go=Group(stem.transform,"Силуэт кроны",Vector3.zero).gameObject;
             go.AddComponent<MeshFilter>().sharedMesh=canopyProxies[variant];
             var renderer=go.AddComponent<MeshRenderer>();renderer.sharedMaterial=Boughs;renderer.shadowCastingMode=ShadowCastingMode.Off;
+            if(MountSurveyLOD(stem,renderer,variant))return;
             var lod=stem.AddComponent<LODGroup>();
             lod.SetLODs(new[]{new LOD(.177f,new Renderer[]{stem.GetComponent<Renderer>()}),new LOD(.018f,new Renderer[]{renderer})});
             lod.RecalculateBounds();

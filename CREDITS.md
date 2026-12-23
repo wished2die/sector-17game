@@ -93,3 +93,11 @@
 ## Музыка автомобильного радио
 
 «ДИНАСТИЯ» — madk1d, villian. Запись включена в игру с разрешения, предоставленного владельцем проекта. Указанные выше свободные лицензии на эту фонограмму не распространяются.
+
+## Фотоматериалы ближней природы — изолированный HDRP-порт
+- [Boulder 01](https://polyhaven.com/a/boulder_01) — Rico Cilliers. Фотоскан адаптирован в закрытую игровую сетку.
+- [Pine Bark](https://polyhaven.com/a/pine_bark) — Dimitrios Savva. Карты коры ближних сосен.
+- [Pine Sapling Medium](https://polyhaven.com/a/pine_sapling_medium) — фотографии Rob Tuytel, модель Rico Cilliers. Использованы изображения хвои, а не оригинальная тяжёлая модель дерева.
+- [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) — Rico Cilliers. Адаптированы сканированная геометрия и атлас травы.
+
+Все четыре источника: [Poly Haven, CC0](https://polyhaven.com/license). Игровые уровни детализации и осока подготовлены для этой сцены; файлы Rust не использовались.

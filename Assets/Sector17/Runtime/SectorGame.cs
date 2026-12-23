@@ -38,7 +38,7 @@ namespace Sector17
         CharacterController controller;
         Camera eye;
         Light flash, sun, titleBeacon;
-        Material sky;
+        HdrpWorldLighting s17Lighting;
         AudioSource sounds, roomTone;
         MonitorEffect monitor;
         Interaction target, holding, machine;
@@ -144,8 +144,6 @@ namespace Sector17
             drawRanges[ZoneWorld.UnderstoryLayer]=48f;
             eye.layerCullDistances=drawRanges;
             eye.layerCullSpherical=true;
-            sky = new Material(Resources.Load<Shader>("Sector17/Overcast"));
-            cameraObject.AddComponent<Skybox>().material = sky;
             cameraObject.AddComponent<AudioListener>();
             monitor = cameraObject.AddComponent<MonitorEffect>();
             // Old grain/visor-width settings belonged to the pixelated style. Keep those
@@ -169,20 +167,11 @@ namespace Sector17
             sun = IndustrialArt.Group(transform, "Небесный свет", Vector3.zero).gameObject.AddComponent<Light>();
             monitor.Sun=sun;
             sun.type = LightType.Directional;
-            sun.color = new Color(.84f, .88f, .76f);
-            sun.shadows = LightShadows.Hard;
-            sun.transform.rotation = Quaternion.Euler(42, -39, 0);
-            QualitySettings.pixelLightCount = 5;
-            QualitySettings.shadowDistance=94;
-            QualitySettings.shadowCascades=4;
-            QualitySettings.shadowCascade4Split=new Vector3(.105f,.28f,.56f);
-            sun.shadowResolution=UnityEngine.Rendering.LightShadowResolution.High;
-            sun.shadowBias=.075f;
-            sun.shadowNormalBias=.36f;
+            var lightingHost = new GameObject("Sector 17 physical sky and light");
+            lightingHost.transform.SetParent(transform,false);
+            s17Lighting=lightingHost.AddComponent<HdrpWorldLighting>();
+            s17Lighting.Init(eye,sun,fill,armSpace);
             Application.targetFrameRate = 60;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
         }
 
         void BuildTitle()
@@ -218,9 +207,7 @@ namespace Sector17
             if(flash!=null) flash.enabled=false;
             sun.enabled = false;
             eye.farClipPlane=92;
-            RenderSettings.ambientLight = new Color(.22f, .23f, .23f);
-            RenderSettings.fogColor = eye.backgroundColor = new Color(.066f, .083f, .082f);
-            RenderSettings.fogDensity = .035f;
+            s17Lighting.Title();
         }
 
         void Update()
@@ -239,7 +226,7 @@ namespace Sector17
                 pawn.position = new Vector3(.37f + Mathf.Sin(t * .17f) * .11f, 0, 2.04f);
                 eye.transform.localPosition = Vector3.up * (1.42f + Mathf.Sin(t * .41f) * .024f);
                 eye.transform.localRotation = Quaternion.Euler(-3, -6 + Mathf.Sin(t * .167f) * .81f, -2.4f);
-                titleBeacon.intensity = Mathf.Sin(t * 2.34f) > .973f ? .38f : 2.74f + .66f * Mathf.Sin(t * 2.12f);
+                titleBeacon.intensity = HdrpWorldLighting.Candela(Mathf.Sin(t * 2.34f) > .973f ? .38f : 2.74f + .66f * Mathf.Sin(t * 2.12f));
                 if (!lanBlocks && Input.GetKeyDown(KeyCode.Escape) && panel != Panel.Main)
                 {
                     if (panel == Panel.Settings) SaveSettings();
@@ -428,7 +415,7 @@ namespace Sector17
             codeBuffer = "";
             world = new ZoneWorld(this, art, generated, seed,state.mapVersion>=1,state.terrainVersion,state.shopVersion,state.bridgeStyleVersion,state.urbanStyleVersion,state.worldLayoutVersion);
             outdoors = new Interior(this, art, generated, Location.Zone, "", seed);
-            sky.SetVector("_SeedOffset", new Vector4((seed & 255) * .357f, ((seed >> 8) & 255) * .126f, 0, 0));
+            s17Lighting.Seed(seed);
             if (state.devices == null) state.devices = new List<FieldDevice>();
             RestoreLocker();
             foreach (var device in state.devices) world.Register(device);
@@ -583,41 +570,12 @@ namespace Sector17
             float dusk = (1 - Mathf.SmoothStep(0,1,(time-.17f)/.15f)) + Mathf.SmoothStep(0,1,(time-.51f)/.15f);
             dusk *= day;
             float clear=ClearSky(time,day);
-            Color fog = !FieldVisible ? (location == Location.Store && !Night && !relayDown
-                ? new Color(.24f,.253f,.248f) : new Color(.086f,.10f,.125f)) :
-                Color.Lerp(new Color(.113f,.146f,.192f),new Color(.535f,.582f,.594f),day);
-            eye.clearFlags = FieldVisible ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
-            if (FieldVisible)
-            {
-                fog=Color.Lerp(fog,Color.Lerp(new Color(.603f,.755f,.826f),new Color(.83f,.69f,.54f),dusk*.62f),clear);
-                sky.SetFloat("_Clear",clear);
-                float altitude = 6 + Mathf.Sin(Mathf.Clamp01((time - .13f) / .60f) * Mathf.PI) * 40;
-                float azimuth = Mathf.Lerp(36, -103, Mathf.Clamp01((time-.13f)/.60f));
-                sun.transform.rotation = Quaternion.Euler(altitude, azimuth+180, 0);
-                sun.color = Color.Lerp(Color.Lerp(new Color(.88f,.908f,.93f),new Color(1,.937f,.794f),clear),
-                    new Color(1,.746f,.47f),dusk*.79f);
-                sky.SetColor("_Haze", fog);
-                sky.SetVector("_SunDir", -sun.transform.forward);
-                sky.SetFloat("_Day", day);
-                sky.SetFloat("_Afterglow", dusk);
-            }
-            eye.backgroundColor = fog;
-            RenderSettings.fogColor = fog;
-            if(FieldVisible && world!=null)
-            {
-                eye.farClipPlane=world.DrawDistance(noclipActive);
-                float haze=Mathf.Lerp(3.85f,1.95f,clear);
-                RenderSettings.fogDensity=Mathf.Lerp(world.TerrainVersion>=3?.0063f:.039f,haze/eye.farClipPlane,day);
-            }
-            else
-            {
-                eye.farClipPlane=92;
-                RenderSettings.fogDensity=location==Location.Store?.057f:.048f;
-            }
-            RenderSettings.ambientLight = Indoor ? (relayDown || blackout > 0 || location == Location.Store && Night
-                ? new Color(.072f,.082f,.112f) : location==Location.Laboratory || location==Location.Wing ? new Color(.115f,.144f,.177f) : new Color(.207f,.229f,.274f))
-                : Color.Lerp(new Color(.143f,.171f,.229f),new Color(.49f,.549f,.612f),day);
-            sun.enabled = FieldVisible;
+            bool outdoorsVisible=FieldVisible;
+            eye.farClipPlane=outdoorsVisible&&world!=null?world.DrawDistance(noclipActive):92f;
+            eye.clearFlags=outdoorsVisible?CameraClearFlags.Skybox:CameraClearFlags.SolidColor;
+            s17Lighting.Apply(outdoorsVisible,Indoor,location==Location.Store,relayDown||blackout>0,nightVision>0,
+                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane);
+            monitor.NightVision=nightVision>0;
             monitor.River=FieldVisible && world!=null && world.IsSketch;
             if(FieldVisible)
             {
@@ -626,16 +584,12 @@ namespace Sector17
                 Shader.SetGlobalVector("_FieldTorch",light);
                 Shader.SetGlobalVector("_FieldBeam",eye.transform.forward);
             }
-            if(!Indoor)RenderSettings.ambientLight=Color.Lerp(RenderSettings.ambientLight,new Color(.398f,.506f,.622f),clear);
-            if (nightVision>0) RenderSettings.ambientLight = new Color(.37f,.73f,.52f);
-            sun.intensity = .20f + day * (.83f+.31f*clear);
-            sun.shadowStrength=.68f+.31f*clear;
             UpdateFlashlightPower();
             if(flash!=null && flash.enabled)
             {
                 flash.transform.LookAt(eye.transform.position+eye.transform.forward*12f,eye.transform.up);
-                flash.intensity = flashlightBuzz > 0 ? .95f : battery < 17 ? 2.35f + Mathf.Sin(Time.time * 17) :
-                    Indoor ? 3.65f : Mathf.Lerp(4.3f,1.52f,day);
+                flash.intensity = HdrpWorldLighting.Candela(flashlightBuzz > 0 ? .95f : battery < 17 ? 2.35f + Mathf.Sin(Time.time * 17) :
+                    Indoor ? 3.65f : Mathf.Lerp(4.3f,1.52f,day));
             }
             monitor.Helmet = true;
             viewArms.gameObject.SetActive(panel!=Panel.Inventory && !driving && !passengerRiding && !metroRiding);
@@ -667,7 +621,6 @@ namespace Sector17
             DropPackArt();
             if (world != null) world.Dispose();
             if (art != null) art.Dispose();
-            if (sky != null) Destroy(sky);
             if (mapImage != null) Destroy(mapImage);
             if (titleShade != null) Destroy(titleShade);
             if (talentDisc != null) Destroy(talentDisc);

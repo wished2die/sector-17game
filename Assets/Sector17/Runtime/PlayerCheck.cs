@@ -185,7 +185,7 @@ namespace Sector17
                 Array.Exists(catalog.entries, entry => entry.id == p.code)), "specimen profiles and dossier references");
             Check(art.Soil.shader.isSupported && art.Soil.shader.name == "Sector17/Industrial", "surface shader");
             Check(Resources.Load<Shader>("Sector17/Monitor").isSupported, "visor shader");
-            Check(sky.shader.isSupported && sky.shader.name == "Sector17/Overcast", "weather shader");
+            Check(s17Lighting != null && s17Lighting.HasPhysicalSky, "HDRP physical sky and exposure initialized");
             yield return CaptureFrame("menu");
             Open(Panel.Settings);
             yield return CaptureFrame("lighting-settings");

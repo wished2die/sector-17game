@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!28 &2800000
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SedgeStem
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 3
+  m_Width: 4
+  m_Height: 32
+  m_CompleteImageSize: 700
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 6
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 700
+  _typelessdata: 303d1bff34421dff303d1bff303d1bff34411dff38461fff34411dff34411dff37431eff3c4921ff37431eff37431eff3a4620ff3f4c22ff3a4620ff3a4620ff3d4821ff424e24ff3d4821ff3d4821ff404b23ff455125ff404b23ff404b23ff424d24ff475327ff424d24ff424d24ff454f25ff4a5628ff454f25ff454f25ff475126ff4d582aff475126ff475126ff495328ff4f5a2bff495328ff495328ff4c5629ff525c2cff4c5629ff4c5629ff4e582aff545f2dff4e582aff4e582aff505a2bff57612fff505a2bff505a2bff535c2cff596330ff535c2cff535c2cff555e2eff5c6531ff555e2eff555e2eff57602fff5e6732ff57602fff57602fff596230ff606934ff596230ff596230ff5b6331ff636b35ff5b6331ff5b6331ff5d6532ff656d36ff5d6532ff5d6532ff606733ff677037ff606733ff606733ff626934ff697238ff626934ff626934ff646b35ff6c743aff646b35ff646b35ff666d36ff6e763bff666d36ff666d36ff686f37ff70783cff686f37ff686f37ff6a7039ff72793dff6a7039ff6a7039ff6c723aff757b3eff6c723aff6c723aff6e743bff777d3fff6e743bff6e743bff70763cff797f40ff70763cff70763cff72783dff7b8142ff72783dff72783dff74793eff7d8343ff74793eff74793eff767b3fff7f8544ff767b3fff767b3fff787d40ff818745ff787d40ff787d40ff34411dff323f1cff3a4720ff38441fff404c23ff3e4922ff455125ff434e24ff4b5528ff485227ff505a2aff4d5729ff545e2dff515b2bff59622fff565f2eff5d6632ff5a6230ff626a34ff5e6632ff666e36ff636a34ff6b7238ff676e36ff6f753bff6b7139ff73793dff6f753bff777d3fff73783dff7b8141ff777c3fff36421dff414c23ff4b5528ff545e2dff5d6632ff666e36ff6f753bff777c3fff3b4720ff4f592aff616a34ff73783dff455025ff6a7138ff57602eff
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 

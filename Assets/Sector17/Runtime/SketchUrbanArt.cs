@@ -18,6 +18,7 @@ namespace Sector17
             const int Wall=0, Frame=1, Brick=2, Steel=3, Black=4, Accent=5, Moss=6;
             const float floor=.115f;
             static readonly Vector3 R=Vector3.right,U=Vector3.up,F=Vector3.forward;
+            readonly IndustrialArt frontageArt;
             readonly Transform root,solids;
             readonly UrbanBuildingKind kind;
             readonly Rng rng;
@@ -29,7 +30,7 @@ namespace Sector17
             readonly bool district,preserved;
             public Shell(IndustrialArt art,Transform parent,UrbanBuildingKind kind,Vector2 size,int floors,int seed,bool district)
             {
-                root=parent;this.kind=kind;rng=new Rng(seed);
+                frontageArt=art;root=parent;this.kind=kind;rng=new Rng(seed);
                 this.district=district;preserved=district && seed%7!=0;
                 w=Mathf.Max(4,size.x);d=Mathf.Max(4,size.y);
                 industrial=kind==UrbanBuildingKind.Workshop||kind==UrbanBuildingKind.Service;
@@ -93,7 +94,7 @@ namespace Sector17
                         Ends(f);
                     }
                     Decks();Roof();Interior();Finishes();
-                    if(district)StreetFacade();
+                    if(district){StreetFacade();ServiceFrontage(frontageArt);}
                 }
                 Scatter(loot);
                 var node=IndustrialArt.Group(root,"Корпус · сборная геометрия",Vector3.zero).gameObject;
@@ -218,8 +219,16 @@ namespace Sector17
                 if(district && !broken && a>=3)
                     Box(x,(a+b)*.5f,z+o*.072f,sx,dy,.03f,Chance(.74f)?Black:Accent);
                 if(!broken && a<3 && ((int)((x+z)*10)&3)!=0)
-                    Box(x,(a+b)*.5f,front-.016f,sx-.10f,dy-.11f,.026f,Accent,true);
+                    Box(x,(a+b)*.5f,front-.016f,sx-.10f,dy-.11f,.026f,district?Black:Accent,true);
                 if(grid&&!broken)Box(x,a+dy*.57f,front,sx,.054f,.052f,Steel);
+                if(district&&!broken&&o<0&&a<6.2f){
+                    // Sheet-metal sill returns, folded drip nose and real transom: no filled openings.
+                    Box(x,a-.022f,z+o*.259f,sx+.22f,.074f,.39f,Frame);
+                    Box(x,a-.062f,z+o*.455f,sx+.23f,.096f,.043f,Steel);
+                    Box(x,b+.046f,z+o*.208f,sx+.19f,.10f,.23f,Frame);
+                    Box(x,b+.065f,z+o*.327f,sx+.21f,.057f,.038f,Steel);
+                    if(!grid)Box(x,a+dy*.68f,front+o*.046f,sx-.03f,.043f,.043f,Steel);
+                }
                 if(!broken&&Chance(.13f)&&dy>1)Box(l+sx*.24f,(a+b)*.5f,z-o*.023f,sx*.42f,dy-.11f,.027f,Black);
             }
 

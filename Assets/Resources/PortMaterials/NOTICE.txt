@@ -1,0 +1,15 @@
+Sector 17 isolated game port: CC0 surface maps
+https://polyhaven.com/license
+https://polyhaven.com/a/grass_ground
+https://polyhaven.com/a/forest_ground_04
+https://polyhaven.com/a/rock_face_03
+https://polyhaven.com/a/worn_asphalt
+https://polyhaven.com/a/rough_concrete
+https://polyhaven.com/a/rough_wood
+https://polyhaven.com/a/metal_plate_02
+https://polyhaven.com/a/rusty_painted_metal
+https://polyhaven.com/a/pine_bark
+
+Cloth and Paint are original calibrated materials. Photographic base/normal/ARM are adapted for the game. The packed linear mask channels are R metallic, G occlusion, B detail, A smoothness.
+
+Industrial.shader, Workbench.shader and PortLit HLSL adapt Unity HDRP 17.0.4 source. The upstream license is included at Assets/Sector17/Shaders/PortLit/HDRP-LICENSE.txt. No proprietary Rust assets.

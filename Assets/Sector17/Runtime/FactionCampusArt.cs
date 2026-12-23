@@ -122,6 +122,27 @@ namespace Sector17
                 c.Slab(bx,1.13f,bz,2.65f,.11f,1.52f,k==2?pane:wa);
                 if(k==1||i==3){c.Slab(bx,2.45f,bz,2.65f,.13f,1.5f,fr);for(int m=-1;m<=1;m+=2)c.Slab(bx+m*1.14f,1.75f,bz,.12f,1.42f,.13f,fr);}
             }
+            // The plant hall and workshop have their own external air intake and motor service
+            // panels. Original cached mesh, no new renderer, collider, node, or door obstacle.
+            if(k==0||k==1){
+                int side=(i%2==0?1:-1);float xx=side*(x+.47f);
+                float y=h*.42f,zz=-d*.19f,bw=Mathf.Min(4.5f,d*.22f),bh=Mathf.Min(1.75f,h*.23f);
+                c.Slab(xx,y,zz,.57f,bh+.21f,bw+.24f,fr);
+                c.Slab(xx+side*.31f,y,zz,.09f,bh,bw,0x495252u);
+                for(int j=0;j<7;j++)c.Slab(xx+side*.405f,y-bh*.42f+j*(bh*.84f/6f),zz,.13f,.073f,bw-.17f,0x91968Au);
+                c.Slab(xx+side*.24f,y+bh*.55f,zz,.81f,.13f,bw+.39f,ro);
+                foreach(int sg in new[]{-1,1}){
+                    c.Slab(xx+side*.28f,y-bh*.55f,zz+sg*bw*.36f,.84f,.14f,.18f,fr);
+                    c.b.Beam(V(xx-side*.24f,y-bh*.5f-.55f,zz+sg*bw*.36f),V(xx+side*.57f,y-bh*.56f,zz+sg*bw*.36f),.09f,tr);}
+                float pipeZ=zz+bw*.51f+.45f;
+                c.b.Disc(V(xx+side*.06f,h*.49f,pipeZ),Vector3.up,.145f,h*.91f,fr,10);
+                for(int j=0;j<4;j++)c.b.Disc(V(xx+side*.06f,h*(.12f+.21f*j),pipeZ),Vector3.up,.18f,.095f,tr,10);
+                // Folded standing seams on a single, blank knee-wall panel beside the entrance.
+                float panelX=gate*.5f+(w-gate)*.21f,panelW=Mathf.Min(3.1f,(w-gate)*.21f);
+                c.Slab(panelX,.62f,z+.22f,panelW,1.13f,.13f,fr);
+                for(int q=0;q<10;q++)c.Slab(panelX+(q-4.5f)*panelW/10,.62f,z+.306f,.048f,1.06f,.092f,tr);
+            }
+
             if(large)OutpostInterior(c,f,k,w,d);
             // Silhouettes, not just paint swaps: institution, hangar, factory and timber archive.
             if(i==0){

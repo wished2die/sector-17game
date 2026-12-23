@@ -47,7 +47,7 @@ namespace Sector17
         void Update()
         {
             float t=Time.time;
-            Glow.intensity=2.2f+.34f*Mathf.Sin(13*t)+.21f*Mathf.Sin(23*t);
+            Glow.intensity=HdrpWorldLighting.Candela(2.2f+.34f*Mathf.Sin(13*t)+.21f*Mathf.Sin(23*t));
             for(int i=0;i<Tongues.Length;i++){
                 float h=.18f+.13f*Mathf.Sin(t*(7+i)+i*2)+.18f*(i%3);
                 var flame=Tongues[i];

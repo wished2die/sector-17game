@@ -131,6 +131,8 @@ namespace Sector17
             if(trees[variant]==null) trees[variant]=MakeTree(variant,out barkCollisions[variant],out barkAxes[variant]);
             var tree=Facet(parent,trees[variant].name,p,Vector3.one*size,Boughs,false,trees[variant]);
             tree.transform.localRotation=Quaternion.Euler(0,yaw,0);
+            if(solid) tree.layer=8; // Near-field renderers share the original camera layer.
+            if(SurveyKind(variant)) CanopyDistance(tree,variant);
             if(!solid) return tree;
             tree.layer=8;
             var trunk=tree.AddComponent<MeshCollider>();

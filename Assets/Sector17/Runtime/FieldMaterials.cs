@@ -30,6 +30,7 @@ namespace Sector17
             Pair(mat,"_Finish",name);
             mat.SetVector("_Balance",new Vector4(255/mean.x,255/mean.y,255/mean.z,tiles));
             mat.SetVector("_Character",new Vector4(contrast,relief,shade,0));
+            BindPortFinish(mat,name);
         }
 
         void FinishStock(Material mat,Stock stock,float wear)

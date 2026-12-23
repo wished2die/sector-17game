@@ -143,7 +143,7 @@ namespace Sector17
                 foreach(var b in plan.Buildings)if(b.City==city)House(b);
                 foreach(var street in plan.Streets)if(street.City==city)Street(street);
                 var mesh=new Mesh{name="Кварталы и проспекты",indexFormat=IndexFormat.UInt32};
-                mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetUVs(0,pattern);mesh.SetUVs(1,parcel);
+                mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetUVs(0,pattern);mesh.SetUVs(1,parcel); mesh.SetUVs(2,pattern.ConvertAll(v=>new Vector2(v.z,v.w)));
                 mesh.SetTriangles(indices,0);mesh.RecalculateNormals();mesh.UploadMeshData(true);
                 return mesh;
             }

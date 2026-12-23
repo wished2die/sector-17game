@@ -1,145 +1,96 @@
 using UnityEngine;
 using UnityEngine.Rendering;
-using Accel = UnityEngine.Rendering.RayTracingAccelerationStructure;
+using UnityEngine.Rendering.HighDefinition;
+using UnityEngine.Experimental.Rendering;
 
 namespace Sector17
 {
     internal sealed partial class MonitorEffect
     {
-        internal Light Sun, Torch;
-        internal bool River;
-        internal bool ProbeRiver;
-        internal int ReflectedPixels { get; private set; }
-        internal bool UseRays;
-        internal bool CanTrace => trace!=null;
-        internal bool HasRayScene => world!=null;
-        internal bool RayFrameVerified { get; private set; }
-        Camera view;
-        Material trace;
-        Accel world;
-        bool probe;
-        int rayFrame;
-        float nextSearch;
-        Light nearest;
+        // Legacy inline ray tracer depended on the Built-in camera's implicit G-buffer.
+        // HDRP lighting owns AO/reflections/contact shadows. These are compatibility
+        // capability fields, not fabricated GPU evidence for the old DXR regression.
+        internal Light Sun,Torch;
+        internal bool River,ProbeRiver,UseRays;
+        internal int ReflectedPixels=>0;
+        internal bool CanTrace=>false;
+        internal bool HasRayScene=>false;
+        internal bool RayFrameVerified=>false;
+    }
 
-        void Awake()
-        {
-            view=GetComponent<Camera>();
-            probe=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-check")>=0;
-            var shader=SystemInfo.supportsInlineRayTracing ? Resources.Load<Shader>("Sector17/ContactRays") : null;
-            if(shader!=null && shader.isSupported)
-                trace=new Material(shader);
-            UseRays=CanTrace && (probe || PlayerPrefs.GetInt("s17.dxr",1)!=0);
-            Debug.Log($"Sector 17 lighting | {SystemInfo.graphicsDeviceType} | inline DXR {SystemInfo.supportsInlineRayTracing} | shader {CanTrace} | active {UseRays}");
+    [System.Serializable]
+    internal sealed class SectorVisorPass : CustomPass
+    {
+        [System.NonSerialized] internal MonitorEffect owner;
+        Material mat; RTHandle copy;int lastW,lastH;
+        static readonly int State=Shader.PropertyToID("_S17Visor"),Size=Shader.PropertyToID("_S17Viewport"),
+            Source=Shader.PropertyToID("_S17Source"),SourceSize=Shader.PropertyToID("_S17SourceSize"),Focus=Shader.PropertyToID("_S17Focus");
+        protected override void Setup(ScriptableRenderContext renderContext,CommandBuffer cmd){
+            var s=Resources.Load<Shader>("Sector17/Monitor");
+            if(s && s.isSupported)mat=CoreUtils.CreateEngineMaterial(s);
+            else Debug.LogError("Sector 17 | HDRP field visor shader missing or unsupported");
         }
-
-        Vector4 PointSource()
-        {
-            if(Torch!=null && Torch.isActiveAndEnabled) return LampVector(Torch);
-            if(Sun!=null && Sun.isActiveAndEnabled) return Vector4.zero;
-            if(Time.unscaledTime>=nextSearch)
-            {
-                nextSearch=Time.unscaledTime+.33f;
-                nearest=null;
-                float best=float.PositiveInfinity;
-                foreach(var lamp in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                {
-                    if(!lamp.isActiveAndEnabled || lamp.type!=LightType.Point ||
-                       (lamp.cullingMask&1)==0 || lamp.intensity<.1f) continue;
-                    Vector3 delta=lamp.transform.position-transform.position;
-                    float score=delta.sqrMagnitude/Mathf.Max(.2f,lamp.intensity);
-                    if(score>=best || delta.sqrMagnitude>lamp.range*lamp.range*2.25f) continue;
-                    best=score;
-                    nearest=lamp;
+        protected override void Execute(CustomPassContext ctx){
+            if(!owner || !mat || ctx.hdCamera.camera!=owner.GetComponent<Camera>())return;
+            int w=ctx.hdCamera.actualWidth,h=ctx.hdCamera.actualHeight;
+            if(w<1||h<1)return;
+            int subW=MonitorEffect.ResolvedWidth(w,owner.Pixels);bool needsSource=owner.PackFocus||owner.NightVision||subW<w;
+            if(!needsSource && !owner.Helmet && owner.Blink<=0 && owner.Stress<=0)return;
+            var pb=ctx.propertyBlock;
+            pb.SetVector(State,new Vector4(Mathf.Clamp01(owner.Blink),Mathf.Clamp01(owner.Stress),owner.Helmet?1:0,owner.NightVision?1:0));
+            pb.SetVector(Size,new Vector4(w,h,1f/w,1f/h));
+            if(needsSource){
+                if(owner.PackFocus)subW=Mathf.Max(1,subW/2);
+                int subH=Mathf.Max(1,Mathf.RoundToInt((float)subW*h/w));
+                if(copy==null||lastW!=subW||lastH!=subH){
+                    copy?.Release();copy=RTHandles.Alloc(subW,subH,slices:TextureXR.slices,dimension:TextureXR.dimension,
+                        colorFormat:GraphicsFormat.R16G16B16A16_SFloat,filterMode:FilterMode.Bilinear,name:"Sector17_VisorInput");
+                    lastW=subW;lastH=subH;
                 }
+                CustomPassUtils.Copy(ctx,ctx.cameraColorBuffer,copy);
+                pb.SetTexture(Source,copy.rt);pb.SetVector(SourceSize,new Vector4(subW,subH,1f/subW,1f/subH));
+                pb.SetFloat(Focus,owner.PackFocus?1:0);
+                CoreUtils.SetRenderTarget(ctx.cmd,ctx.cameraColorBuffer);
             }
-            return nearest!=null && nearest.isActiveAndEnabled ? LampVector(nearest) : Vector4.zero;
+            CoreUtils.DrawFullScreen(ctx.cmd,mat,pb,needsSource?1:0);
         }
+        protected override void Cleanup(){CoreUtils.Destroy(mat);mat=null;copy?.Release();copy=null;}
+    }
 
-        static Vector4 LampVector(Light lamp)
-        {
-            var p=lamp.transform.position;
-            return new Vector4(p.x,p.y,p.z,lamp.range);
+    internal static class SectorCapture
+    {
+        internal const uint StudioLayer=1u<<6;
+        internal static Light StudioLamp(Light light,float strength){
+            var hd=light.GetComponent<HDAdditionalLightData>();
+            if(!hd)hd=light.gameObject.AddComponent<HDAdditionalLightData>();
+            hd.SetLightLayer((UnityEngine.Rendering.HighDefinition.RenderingLayerMask)StudioLayer,
+                             (UnityEngine.Rendering.HighDefinition.RenderingLayerMask)StudioLayer);
+            // Studio deliberately bypasses world exposure. At 3-4m these give a few lux, not outdoor EV13.
+            light.lightUnit=LightUnit.Candela;light.intensity=strength*15f;hd.volumetricDimmer=0;
+            return light;
         }
-
-        RenderTexture Trace(RenderTexture source,int width,int height)
-        {
-            material.SetFloat("_Traced",0);
-            if(!CanTrace || !UseRays)
-            {
-                ReleaseWorld();
-                return null;
-            }
-            if(world==null)
-            {
-                // Exclude the portrait, equipment studio and camera-relative sleeves from world shadows.
-                var settings=new Accel.Settings(Accel.ManagementMode.Automatic,Accel.RayTracingModeMask.Everything,
-                    view.cullingMask & ~((1<<11)|(1<<28)|(1<<30)));
-                world=new Accel(settings);
-            }
-            world.Build();
-            uint count=world.GetInstanceCount();
-            if(probe) rayFrame++;
-            if(count==0) return null;
-            Shader.SetGlobalRayTracingAccelerationStructure("_SectorScene",world);
-            // Resolve the visibility buffer at a capped width even on high-resolution visors.
-            if(width>960){height=Mathf.Max(1,Mathf.RoundToInt(height*960f/width));width=960;}
-            float slope=Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f);
-            
-            trace.SetVector("_SourceSize",new Vector4(source.width,source.height,0,0));
-            trace.SetVector("_StepUV",new Vector4(1f/width,1f/height,0,0));
-            Vector4 pos=transform.position;
-            pos.w=River?SketchRegion.WaterLevel+.008f:-10000;
-            trace.SetVector("_CameraOrigin",pos);
-            trace.SetVector("_EyeRay",transform.forward);
-            trace.SetVector("_RightRay",transform.right*(slope*view.aspect));
-            trace.SetVector("_UpRay",transform.up*slope);
-            Vector4 sun=Vector4.zero;
-            if(Sun!=null && Sun.isActiveAndEnabled)
-            {
-                sun=-Sun.transform.forward; sun.w=Mathf.Clamp01(Sun.intensity);
-            }
-            trace.SetVector("_SolarRay",sun);
-            trace.SetVector("_LocalRay",PointSource());
-            var mask=RenderTexture.GetTemporary(width,height,0,RenderTextureFormat.ARGBHalf,RenderTextureReadWrite.Linear);
-            mask.filterMode=FilterMode.Point;
-            mask.wrapMode=TextureWrapMode.Clamp;
-            Graphics.Blit(source,mask,trace,0);
-            material.SetTexture("_Visibility",mask);
-            material.SetFloat("_Traced",1);
-            if(probe && ((!RayFrameVerified && rayFrame%32==3) || ProbeRiver))
-            {
-                var old=RenderTexture.active;
-                RenderTexture.active=mask;
-                var pixels=new Texture2D(width,height,TextureFormat.RGBA32,false,true);
-                pixels.ReadPixels(new Rect(0,0,width,height),0,0);
-                var data=pixels.GetRawTextureData<Color32>();
-                int shadowed=0,clear=0,hits=0,wet=0;
-                foreach(var pixel in data)
-                {
-                    if(pixel.r<251 && pixel.r>130) shadowed++;
-                    if(pixel.r==255) clear++;
-                    if(pixel.a>3) wet++;
-                    if(pixel.a>3 && pixel.g>0) hits++;
-                }
-                if(ProbeRiver)
-                {
-                    Debug.Log($"Sector 17 DXR | water geometry hits {wet} | reflection hits with visible colour {hits} | camera {pos}");
-                    ReflectedPixels=hits;
-                    ProbeRiver=false;
-                }
-                RenderTexture.active=old;
-                Destroy(pixels);
-                if(!RayFrameVerified) RayFrameVerified=shadowed>300 && clear>100;
-                Debug.Log($"Sector 17 DXR | {count} instances | {shadowed} occluded, {clear} clear | verified {RayFrameVerified}");
-            }
-            return mask;
+        internal static HDAdditionalCameraData Data(Camera cam){
+            var hd=cam.GetComponent<HDAdditionalCameraData>();return hd?hd:cam.gameObject.AddComponent<HDAdditionalCameraData>();
         }
-        void ReleaseWorld()
-        {
-            if(probe) RayFrameVerified=false;
-            world?.Release();
-            world=null;
+        static void Set(HDAdditionalCameraData hd,FrameSettingsField field,bool on){
+            hd.renderingPathCustomFrameSettings.SetEnabled(field,on);
+            hd.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)field]=true;
+        }
+        internal static void SetupStudio(Camera cam,bool aaTest=false){
+            var hd=Data(cam);hd.clearColorMode=HDAdditionalCameraData.ClearColorMode.Color;
+            hd.backgroundColorHDR=cam.backgroundColor;hd.volumeLayerMask=0;hd.allowDynamicResolution=false;hd.dithering=false;
+            hd.customRenderingSettings=true;Set(hd,FrameSettingsField.AtmosphericScattering,false);
+            Set(hd,FrameSettingsField.Volumetrics,false);Set(hd,FrameSettingsField.ExposureControl,false);
+            Set(hd,FrameSettingsField.SkyReflection,false);Set(hd,FrameSettingsField.ReflectionProbe,false);Set(hd,FrameSettingsField.LightLayers,true);Set(hd,FrameSettingsField.Postprocess,aaTest);Set(hd,FrameSettingsField.CustomPass,aaTest);
+        }
+        internal static void Render(Camera cam,RenderTexture destination){
+            if(!destination)throw new System.ArgumentNullException(nameof(destination));
+            var request=new RenderPipeline.StandardRequest{ destination=destination };
+            if(!RenderPipeline.SupportsRenderRequest(cam,request))
+                throw new System.NotSupportedException("Active render pipeline does not support Sector 17 camera RenderPipeline.StandardRequest");
+            var old=cam.targetTexture;
+            try{cam.targetTexture=destination;RenderPipeline.SubmitRenderRequest(cam,request);}
+            finally{cam.targetTexture=old;}
         }
     }
 }

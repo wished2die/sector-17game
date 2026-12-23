@@ -40,7 +40,7 @@ namespace Sector17
             {
                 passengerCabinLight=IndustrialArt.Group(eye.transform,"Свет пассажирского салона",Vector3.zero).gameObject.AddComponent<Light>();
                 passengerCabinLight.type=LightType.Point;passengerCabinLight.range=5;
-                passengerCabinLight.color=new Color(1,.79f,.58f);passengerCabinLight.intensity=.68f;
+                HdrpWorldLighting.InitPunctual(passengerCabinLight);passengerCabinLight.color=new Color(1,.79f,.58f);passengerCabinLight.intensity=HdrpWorldLighting.Candela(.68f);
                 passengerCabinLight.shadows=LightShadows.None;
             }
             passengerCabinLight.enabled=true;

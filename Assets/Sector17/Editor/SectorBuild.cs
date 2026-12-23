@@ -28,10 +28,12 @@ namespace Sector17
             PlayerSettings.defaultScreenWidth = 1600;
             PlayerSettings.defaultScreenHeight = 900;
             PlayerSettings.runInBackground = false;
+            PortBuild.ValidateProductionSettings();
             AssetDatabase.SaveAssets();
             var report = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Expedition.unity" },
                 Path.Combine(output,"Sector17.exe"), BuildTarget.StandaloneWindows64, BuildOptions.None);
-            if (report.summary.result != BuildResult.Succeeded)
+            Debug.Log("SECTOR17_RELEASE_BUILD "+report.summary.result+" errors="+report.summary.totalErrors+" bytes="+report.summary.totalSize);
+            if (report.summary.result != BuildResult.Succeeded || report.summary.totalErrors != 0)
                 throw new InvalidOperationException("Windows build: " + report.summary.result);
             File.Copy("CREDITS.md",Path.Combine(output,"CREDITS.md"),true);
             File.Copy("README.md",Path.Combine(output,"README.md"),true);

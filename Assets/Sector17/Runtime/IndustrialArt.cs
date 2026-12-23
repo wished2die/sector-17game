@@ -54,20 +54,7 @@ namespace Sector17
             string key = hex + "/" + wear + "/" + glow + "/" + (int)stock;
             if (palette.TryGetValue(key, out var existing)) return existing;
             ColorUtility.TryParseHtmlString(hex, out var color);
-            var shader = Resources.Load<Shader>("Sector17/Industrial");
-            var material = new Material(shader != null ? shader : Shader.Find("Standard"))
-            {
-                color = color,
-                name = hex
-            };
-            if (material.HasProperty("_Wear")) material.SetFloat("_Wear", wear);
-            if (material.HasProperty("_Glow")) material.SetFloat("_Glow", glow);
-            if (material.HasProperty("_Stock"))
-            {
-                material.SetFloat("_Stock", (int)stock);
-                material.SetTexture("_StockMap", stockMask);
-                FinishStock(material,stock,wear);
-            }
+            var material = CreatePortStock(hex, color, wear, glow, stock);
             palette.Add(key, material);
             return material;
         }
@@ -167,7 +154,7 @@ namespace Sector17
             light.type = LightType.Point;
             light.color = color;
             light.range = range;
-            light.intensity = intensity;
+            HdrpWorldLighting.InitPunctual(light); light.intensity = HdrpWorldLighting.Candela(intensity);
             light.shadows = shadow ? LightShadows.Hard : LightShadows.None;
             return light;
         }
@@ -305,59 +292,36 @@ namespace Sector17
 
     internal sealed partial class MonitorEffect : MonoBehaviour
     {
-        Material material;
-        // Zero is the live native width, even on high-DPI and ultrawide displays.
         internal const int StandardWidth=0,MaxWidth=2560;
         internal static int ResolvedWidth(int source,int selected)=>selected<=0?source:Mathf.Min(source,Mathf.Clamp(selected,300,MaxWidth));
-        internal bool EdgeAA=true;
-        internal int Pixels = StandardWidth;
-        internal float Blink, Stress;
-        internal bool Helmet, PackFocus;
-
-        void OnRenderImage(RenderTexture source,RenderTexture destination)=>ProcessVisor(source,destination);
-        internal void ProcessVisor(RenderTexture source,RenderTexture destination)
-        {
-            if (material == null)
-            {
-                var shader = Resources.Load<Shader>("Sector17/Monitor");
-                if (shader != null && shader.isSupported) material = new Material(shader);
-            }
-            int width=ResolvedWidth(source.width,Pixels);
-            int height = Mathf.Max(1, width * source.height / source.width);
-            bool direct=width==source.width && !PackFocus;
-            var low=direct?destination:RenderTexture.GetTemporary(width,height,0,source.format);
-            if(!direct)low.filterMode=FilterMode.Bilinear;
-            if (material != null)
-            {
-                material.SetVector("_Cell",new Vector4(1f/width,1f/height,0,0));
-                material.SetFloat("_Helmet",Helmet ? 1 : 0);
-                material.SetFloat("_Blink", Blink);
-                material.SetFloat("_Stress", Stress);
-                material.SetFloat("_EdgeAA",EdgeAA?1f:0f);
-                var mask=Trace(source,width,height);
-                Graphics.Blit(source, low, material, 0);
-                if(mask!=null)
-                {
-                    material.SetTexture("_Visibility",null);
-                    RenderTexture.ReleaseTemporary(mask);
-                }
-            }
-            else Graphics.Blit(source, low);
-            if(direct)return; // No full-screen intermediate target or upscale at native resolution.
-            if (PackFocus && material != null && material.passCount > 1)
-            {
-                var mid = RenderTexture.GetTemporary(Mathf.Max(1,width/2),Mathf.Max(1,height/2),0,source.format);
-                mid.filterMode = FilterMode.Bilinear;
-                material.SetVector("_BlurAxis",new Vector4(1.46f/width,0,0,0));
-                Graphics.Blit(low,mid,material,1);
-                material.SetVector("_BlurAxis",new Vector4(0,1.46f/height,0,0));
-                Graphics.Blit(mid,destination,material,1);
-                RenderTexture.ReleaseTemporary(mid);
-            }
-            else Graphics.Blit(low, destination);
-            RenderTexture.ReleaseTemporary(low);
+        internal int Pixels=StandardWidth;
+        internal float Blink,Stress;
+        internal bool Helmet,PackFocus,NightVision;
+        bool edgeAA=true;
+        internal bool EdgeAA {get=>edgeAA;set{edgeAA=value;ApplyAA();}}
+        UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData hd;
+        UnityEngine.Rendering.HighDefinition.CustomPassVolume visorVolume;
+        SectorVisorPass visor;
+        void Awake(){
+            var cam=GetComponent<Camera>();
+            hd=cam.GetComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData>();
+            if(!hd)hd=cam.gameObject.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData>();
+            cam.allowMSAA=false;cam.allowDynamicResolution=false;hd.allowDynamicResolution=false;hd.dithering=false;ApplyAA();
+            visorVolume=gameObject.AddComponent<UnityEngine.Rendering.HighDefinition.CustomPassVolume>();
+            visorVolume.injectionPoint=UnityEngine.Rendering.HighDefinition.CustomPassInjectionPoint.AfterPostProcess;
+            visorVolume.targetCamera=cam;
+            visor=new SectorVisorPass{ owner=this, name="Sector 17 | Field visor",
+                targetColorBuffer=UnityEngine.Rendering.HighDefinition.CustomPass.TargetBuffer.Camera,
+                targetDepthBuffer=UnityEngine.Rendering.HighDefinition.CustomPass.TargetBuffer.None};
+            visorVolume.customPasses.Add(visor);
         }
-
-        void OnDestroy() { ReleaseWorld(); if(trace!=null) Destroy(trace); if (material != null) Destroy(material); }
+        void ApplyAA(){
+            if(!hd)return;
+            hd.antialiasing=edgeAA?UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing:UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.None;
+            hd.SMAAQuality=UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.SMAAQualityLevel.High;
+        }
+        void OnEnable(){if(visorVolume)visorVolume.enabled=true;}
+        void OnDisable(){if(visorVolume)visorVolume.enabled=false;}
+        void OnDestroy(){if(visorVolume)Destroy(visorVolume);}
     }
 }

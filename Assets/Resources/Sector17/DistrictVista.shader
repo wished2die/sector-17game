@@ -1,87 +1,109 @@
 Shader "Sector17/DistrictVista"
 {
-    Properties { _Earth ("Grain", 2D) = "gray" {} }
+    Properties
+    {
+        _NaturalTerrain("Terrain colour profile",Float)=0
+        _Earth("Soil macro",2D)="gray" {}
+        _Slope("Slope",2D)="gray" {}
+        _Herbage("Herbage",2D)="gray" {}
+        _Finish("Field",2D)="gray" {}
+        _FinishN("Field relief",2D)="bump" {}
+        _Forest("Litter",2D)="gray" {}
+        _ForestN("Litter relief",2D)="bump" {}
+        _Gravel("Gravel",2D)="gray" {}
+        _GravelN("Gravel relief",2D)="bump" {}
+        _Cliff("Cliff",2D)="gray" {}
+        _CliffN("Cliff relief",2D)="bump" {}
+        [HideInInspector] _Balance("Balance",Vector)=(1,1,1,1)
+        [HideInInspector] _Character("Character",Vector)=(1,1,0,0)
+        [HideInInspector] _Origin("Stream origin and extent",Vector)=(0,0,48,1400)
+        [HideInInspector] _BlendMode("Blend",Float)=0
+        [HideInInspector] _EnableBlendModePreserveSpecularLighting("Preserve specular",Float)=1
+        [HideInInspector] _EnableFogOnTransparent("Fog",Float)=1
+        [HideInInspector] _EmissionColor("GI",Color)=(0,0,0,0)
+    }
     SubShader
     {
-        Tags { "RenderType"="Opaque" "Queue"="Geometry+72" }
+        Tags { "RenderPipeline"="HDRenderPipeline" "RenderType"="HDLitShader" "Queue"="Geometry" }
+        Cull Off
         Pass
         {
-            Tags { "LightMode"="ForwardBase" }
-            Cull Off
-            CGPROGRAM
-            #pragma target 3.5
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma multi_compile_fog
-            #include "UnityCG.cginc"
-            #include "Lighting.cginc"
+            Name "GBuffer" Tags { "LightMode"="GBuffer" }
+            ZWrite On ZTest LEqual
+            Stencil { Ref 2 WriteMask 3 Comp Always Pass Replace }
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma only_renderers d3d11 vulkan
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma instancing_options renderinglayer
+            #pragma multi_compile_fragment _ PROBE_VOLUMES_L1 PROBE_VOLUMES_L2
+            #pragma multi_compile_fragment _ RENDERING_LAYERS
+            #define SHADERPASS SHADERPASS_GBUFFER
+            #define S17_DISTRICT
+            #include_with_pragmas "S17LandscapePass.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly" Tags { "LightMode"="DepthOnly" }
+            ZWrite On ZTest LEqual
+            Stencil { Ref 8 WriteMask 8 Comp Always Pass Replace }
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma only_renderers d3d11 vulkan
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma instancing_options renderinglayer
+            #pragma multi_compile _ WRITE_NORMAL_BUFFER
+            #pragma multi_compile_fragment _ WRITE_MSAA_DEPTH
+            #define SHADERPASS SHADERPASS_DEPTH_ONLY
+            #define S17_DISTRICT
+            #include_with_pragmas "S17LandscapePass.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "ShadowCaster" Tags { "LightMode"="ShadowCaster" }
+            ZWrite On ZTest LEqual ColorMask 0
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma only_renderers d3d11 vulkan
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma instancing_options renderinglayer
 
-            sampler2D _Earth;
-            float _Rows[5];
-            float4 _Origin;
-            struct App {
-                float4 vertex:POSITION; float3 normal:NORMAL; fixed4 color:COLOR;
-                float4 pattern:TEXCOORD0; float2 lot:TEXCOORD1;
-            };
-            struct Var {
-                float4 pos:SV_POSITION; fixed3 tint:COLOR0;
-                float4 pattern:TEXCOORD0; float3 world:TEXCOORD1;
-                float range:TEXCOORD2; UNITY_FOG_COORDS(3)
-            };
-            bool loaded(float2 tile){
-                int2 p=(int2)round(tile-_Origin.xy);
-                if(any(p<0)||any(p>4))return false;
-                return ((int)_Rows[clamp(p.y,0,4)] & (1<<clamp(p.x,0,4)))!=0;
-            }
-            Var vert(App v){
-                Var o;
-                o.world=mul(unity_ObjectToWorld,v.vertex).xyz;
-                o.pos=UnityObjectToClipPos(v.vertex);
-                o.range=distance(o.world,_WorldSpaceCameraPos);
-                o.pattern=v.pattern;
-                if(v.pattern.z<3.5 && loaded(v.lot))o.pos=float4(0,0,-1,-1);
-                float3 n=UnityObjectToWorldNormal(v.normal);
-                half sun=saturate(dot(n,_WorldSpaceLightPos0.xyz));
-                o.tint=v.color.rgb*(UNITY_LIGHTMODEL_AMBIENT.rgb+_LightColor0.rgb*(.079+.86*sun));
-                UNITY_TRANSFER_FOG(o,o.pos);
-                return o;
-            }
-            fixed4 frag(Var i):SV_Target {
-                clip(_Origin.w+28-i.range);
-                float2 uv=i.pattern.xy;
-                float kind=i.pattern.z;
-                float2 grain=(i.world.xz+i.world.y*float2(.33,.96))*.087;
-                float dirt=tex2D(_Earth,grain).b-.5;
-                half3 col=i.tint*(1+dirt*.38);
-                if(kind>3.5){
-                    if(loaded(floor(i.world.xz/_Origin.z)))discard;
-                    if(kind<4.5 && i.pattern.w>.5 && abs(uv.x-.5)<.013 && frac(uv.y*.094)<.47)
-                        col*=2.02;
-                }else if(kind>.5 && i.range<1200){
-                    float2 bay=frac(uv);
-                    float2 id=floor(uv);
-                    float fate=frac(dot(id,float2(.381,.727))+i.pattern.w);
-                    float glaze=.29+fate*.26;
-                    float2 w=abs(bay-float2(.5,.56));
-                    bool side=kind>1.5 && kind<2.5;
-                    if(w.x<.307 && w.y<.23 && (!side||fate<.35)){
-                        col*=half3(.87,.98,1.10)*(w.x<.019||abs(bay.y-.63)<.014?.64:glaze);
-                    }
-                    if(kind>2.5 && id.y>=1 && frac(id.x*.5)<.1 && w.x<.43){
-                        if(bay.y<.30)col*=half3(.65,.77,.71);
-                        if(bay.y>.87)col*=.44;
-                    }
-                    if(bay.y<.049 || bay.x<.028)col*=.72;
-                    if(uv.y<.322)col*=.67;
-                }
-                col=lerp(col,unity_FogColor.rgb,.37*smoothstep(900,14000,i.range));
-                col=lerp(col,unity_FogColor.rgb,smoothstep(.72,.975,i.range/_ProjectionParams.z));
-                fixed4 c=fixed4(col,1);
-                UNITY_APPLY_FOG(i.fogCoord,c);
-                return c;
-            }
-            ENDCG
+            #define SHADERPASS SHADERPASS_SHADOWS
+            #define S17_DISTRICT
+            #include_with_pragmas "S17LandscapePass.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "Forward" Tags { "LightMode"="Forward" }
+            ZWrite On ZTest LEqual
+            Stencil { Ref 0 WriteMask 3 Comp Always Pass Replace }
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma only_renderers d3d11 vulkan
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma instancing_options renderinglayer
+            #pragma multi_compile_fragment _ PROBE_VOLUMES_L1 PROBE_VOLUMES_L2
+            #pragma multi_compile_fragment SCREEN_SPACE_SHADOWS_OFF SCREEN_SPACE_SHADOWS_ON
+            #pragma multi_compile_fragment PUNCTUAL_SHADOW_LOW PUNCTUAL_SHADOW_MEDIUM PUNCTUAL_SHADOW_HIGH
+            #pragma multi_compile_fragment DIRECTIONAL_SHADOW_LOW DIRECTIONAL_SHADOW_MEDIUM DIRECTIONAL_SHADOW_HIGH
+            #pragma multi_compile_fragment AREA_SHADOW_MEDIUM AREA_SHADOW_HIGH
+            #pragma multi_compile_fragment USE_FPTL_LIGHTLIST USE_CLUSTERED_LIGHTLIST
+            #define SHADERPASS SHADERPASS_FORWARD
+            #define S17_DISTRICT
+            #include_with_pragmas "S17LandscapePass.hlsl"
+            ENDHLSL
         }
     }
-    FallBack "Diffuse"
+    Fallback Off
 }

@@ -364,7 +364,7 @@ namespace Sector17
             game=source;
             for(int i=0;i<Capacity;i++){
                 var l=IndustrialArt.Group(transform,"Свет улицы",Vector3.zero).gameObject.AddComponent<Light>();
-                l.type=LightType.Point;l.range=9.6f;l.intensity=2.15f;l.color=new Color(1,.74f,.43f);
+                l.type=LightType.Point;HdrpWorldLighting.InitPunctual(l);l.range=9.6f;l.intensity=HdrpWorldLighting.Candela(2.15f);l.color=new Color(1,.74f,.43f);
                 l.shadows=LightShadows.None;l.renderMode=LightRenderMode.Auto;l.enabled=false;pool[i]=l;
             }
         }

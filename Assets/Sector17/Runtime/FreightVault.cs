@@ -53,7 +53,7 @@ namespace Sector17
                 if (creature != null && Mathf.Abs(creature.Position.z-root.position.z-12) < .83f &&
                     Mathf.Abs(creature.Position.x-root.position.x)<1.64f) occupied = true;
             if (DoorSeconds == 0 && !occupied) shutter.Open = false;
-            siren.intensity = Alarm ? 2 + 1.45f*Mathf.Sin(Time.time*11) : 0;
+            siren.intensity = HdrpWorldLighting.Candela(Alarm ? 2 + 1.45f*Mathf.Sin(Time.time*11) : 0);
         }
     }
 }

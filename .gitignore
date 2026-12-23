@@ -13,3 +13,6 @@ DINASTIYA.ogg
 DINASTIYA.wav
 # Only this licensed, shipped recording is public.
 !/Assets/StreamingAssets/Radio/DINASTIYA.mp3
+
+# Local recovery for an incomplete Editor installation; do not vendor the official package.
+/Packages/com.unity.render-pipelines.high-definition/

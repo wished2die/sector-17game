@@ -74,7 +74,7 @@ namespace Sector17
                 {
                     RenderSettings.fog=false;
                     previewBooth.gameObject.SetActive(true);
-                    previewCamera.Render();
+                    SectorCapture.Render(previewCamera,previewTexture);
                 }
                 finally
                 {
@@ -101,6 +101,7 @@ namespace Sector17
             previewBag.localRotation=Quaternion.Euler(0,180,0);
             SurvivalArt.Item(art,previewBag,Supplies.Backpack);
             foreach(var tr in previewBody.GetComponentsInChildren<Transform>())tr.gameObject.layer=layer;
+            foreach(var renderer in previewBody.GetComponentsInChildren<Renderer>(true))renderer.renderingLayerMask=SectorCapture.StudioLayer;
             var bounds=previewBody.GetComponent<Renderer>().bounds;
             previewCamera=IndustrialArt.Group(previewBooth,"Камера примерочной",Vector3.zero).gameObject.AddComponent<Camera>();
             previewCamera.transform.position=bounds.center+new Vector3(0,0,4);
@@ -109,11 +110,11 @@ namespace Sector17
             previewCamera.orthographicSize=bounds.extents.y*1.12f;
             previewCamera.cullingMask=1<<layer;previewCamera.clearFlags=CameraClearFlags.SolidColor;
             previewCamera.backgroundColor=Color.clear;previewCamera.nearClipPlane=.1f;previewCamera.farClipPlane=12;
-            previewCamera.allowHDR=false;
+            previewCamera.allowHDR=true;SectorCapture.SetupStudio(previewCamera);
             previewTexture=new RenderTexture(336,560,24,RenderTextureFormat.ARGB32){name="Персонаж в инвентаре"};
             previewCamera.targetTexture=previewTexture;
-            art.Lamp(previewBooth,new Vector3(-2,3.8f,3.1f),new Color(1,.92f,.77f),12,3.2f).cullingMask=1<<layer;
-            art.Lamp(previewBooth,new Vector3(2,2,-2.5f),new Color(.73f,.84f,1),12,2.7f).cullingMask=1<<layer;
+            SectorCapture.StudioLamp(art.Lamp(previewBooth,new Vector3(-2,3.8f,3.1f),new Color(1,.92f,.77f),12,3.2f),3.2f).cullingMask=1<<layer;
+            SectorCapture.StudioLamp(art.Lamp(previewBooth,new Vector3(2,2,-2.5f),new Color(.73f,.84f,1),12,2.7f),2.7f).cullingMask=1<<layer;
             previewBooth.gameObject.SetActive(false);
         }
 

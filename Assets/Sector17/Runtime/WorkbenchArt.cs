@@ -15,8 +15,8 @@ namespace Sector17
             if (!mesh) mesh = new Builder().Make();
             if (!surface)
             {
-                var sh=Resources.Load<Shader>("Sector17/Workbench");
-                surface=new Material(sh ? sh : Shader.Find("Standard")) { name="S17 - salvaged bench finishes" };
+                surface=new Material(IndustrialArt.PortTemplate("Wood")) { name="S17 - salvaged bench finishes" };
+                surface.SetFloat("_PortBench",1);surface.SetFloat("_TintByVertex",1);
                 surface.enableInstancing=true;
             }
             var go=new GameObject("Верстак I / Сектор 17");

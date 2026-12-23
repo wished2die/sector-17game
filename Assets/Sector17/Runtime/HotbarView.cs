@@ -35,7 +35,7 @@ namespace Sector17
         {
             flash=IndustrialArt.Group(body,"Лампа фонаря",new Vector3(0,0,.255f)).gameObject.AddComponent<Light>();
             flash.type=LightType.Spot; flash.range=23; flash.spotAngle=63; flash.innerSpotAngle=27;
-            flash.color=new Color(1f,.823f,.625f); flash.intensity=5.7f;
+            HdrpWorldLighting.InitPunctual(flash); flash.color=new Color(1f,.823f,.625f); flash.intensity=HdrpWorldLighting.Candela(5.7f);
             flash.shadowBias=.018f; flash.shadowNormalBias=.18f;
             monitor.Torch=flash;
             flash.renderMode=LightRenderMode.ForcePixel; flash.shadows=LightShadows.Hard;
@@ -63,6 +63,7 @@ namespace Sector17
                 foreach(var part in t.GetComponentsInChildren<Transform>()) part.gameObject.layer=11;
                 foreach(var mesh in t.GetComponentsInChildren<Renderer>())
                 {
+                    HdrpWorldLighting.MarkHeld(mesh);
                     mesh.shadowCastingMode=ShadowCastingMode.Off;
                     mesh.receiveShadows=false;
                 }

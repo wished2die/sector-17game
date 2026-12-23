@@ -102,6 +102,7 @@ namespace Sector17
             // instance for individual blades, stones, seed heads, flowers or fallen branches.
             if(coverMaterial==null) coverMaterial=new Material(Resources.Load<Shader>("Sector17/Heath"));
             var batch=thicket;
+            var fieldScan=new FieldSurveyPatch(WorldLayout.Hash(seed,tile.x,tile.y,74017));
             batch.Reset(WorldLayout.Hash(seed,tile.x,tile.y,50713),groundSamples);
             bool home=tile==Vector2Int.zero;
             bool lab=site&&ResearchParcel(tile),entrance=ResearchParcel(tile+Vector2Int.up);
@@ -128,7 +129,7 @@ namespace Sector17
                 var w=Weights(x,z);
                 int ix=(int)(x/1.5f),iz=(int)(z/1.5f),k=ix+iz*(Grid+1);
                 float slope=(Mathf.Abs(groundSamples[k+1].y-groundSamples[k].y)+Mathf.Abs(groundSamples[k+Grid+1].y-groundSamples[k].y))*.67f;
-                bool verge=false;
+                bool verge=false; float shoreWet=0;
                 if(IsSketch)
                 {
                     var q=new Vector2(px,pz);
@@ -137,6 +138,7 @@ namespace Sector17
                     if(water>-.22f || road>-.48f || track>-2 || (!home && SketchOccupied(q)) ||
                         (TerrainVersion>=3 && SketchUrbanObstacle(q,.46f)) || LoadedWildernessReserved(q,-.75f)) continue;
                     verge=road>-1.9f || track>-3.3f || water>-1.1f;
+                    shoreWet=Mathf.InverseLerp(-5f,-.2f,water);
                 }
                 float y=Ground(px,pz);
                 if(IsSketch && y<SketchRegion.WaterLevel+.045f)continue;
@@ -179,6 +181,7 @@ namespace Sector17
                     continue;
                 }
                 if(w.z>.53f && fleck<.44f)continue;
+                fieldScan.Offer(i+count*j,foot,size,vigor,w.x,Mathf.Max(shoreWet,w.y*.89f),verge);
                 batch.Clump(foot,size*(1+.28f*w.y-.18f*w.z),leaf,verge);
                 if(roll>.836f && vigor>.34f)
                     batch.Blooms(foot,size,Noise(px,pz,.075f,734),w.y>.54f);
@@ -193,6 +196,7 @@ namespace Sector17
                 // Tufts at the concrete seam stop short of the starting pickup lane.
                 if(z<16.45f && IsSketch && Sketch.Road(new Vector2(origin.x+x,origin.z+z))>-.36f)continue;
                 var p=new Vector3(x,Ground(origin.x+x,origin.z+z)-.032f,z);
+                if(i%5==1)fieldScan.Offer(2200+(s+1)*65+i,p,.74f,.85f,.2f,0,true,true);
                 if(i%12==0)batch.Scree(p,.22f,Thicket.Grass);
                 else if(i%7==0)batch.Blooms(p,.85f,.63f,false);
                 else if(i%13==0 && Mathf.Abs(x-24)>3.25f)batch.Shrub(p,.68f,.18f,.61f);
@@ -206,6 +210,7 @@ namespace Sector17
             renderer.sharedMaterial=coverMaterial;
             renderer.shadowCastingMode=ShadowCastingMode.Off;
             renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
+            fieldScan.Bake(plants.transform);
             return detail;
         }
 

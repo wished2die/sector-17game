@@ -61,9 +61,9 @@ namespace Sector17
             RunCommand("weather sun");
             float fair=sun.intensity;
             RunCommand("weather cloudy");
-            Check(fair>sun.intensity && sky.GetFloat("_Clear")==0,"landscape: sun and cloud controls affect directional light and cloud cover");
+            Check(fair>sun.intensity && s17Lighting.ClearWeather==0,"landscape: sun and cloud controls affect directional light and cloud cover");
             RunCommand("weather auto");
-            Check(weatherOverride<0 && sky.GetFloat("_Clear")>.8f,"landscape: natural bright mornings resume");
+            Check(weatherOverride<0 && s17Lighting.ClearWeather>.8f,"landscape: natural bright mornings resume");
             SetNoclip(true);
             for(int i=0;i<29;i++)StepNoclip(Vector3.up,.025f,true);
             pitch=-2;eye.transform.localRotation=Quaternion.Euler(pitch,0,0);

@@ -46,9 +46,10 @@ namespace Sector17
         {
             this.game = game;
             this.art = art;
-            terrainMaterial=new Material(art.Soil){name="Почва · переход к горизонту"};
-            terrainMaterial.EnableKeyword("ZONE_RELIEF");
+            terrainMaterial=new Material(Resources.Load<Shader>("Sector17/GroundHDRP")){name="Почва · переход к горизонту"};
+            // GroundHDRP always renders relief from habitat, slope and elevation.
             art.LandscapeFinish(terrainMaterial);
+            terrainMaterial.SetFloat("_S17Waterline",sketch?SketchRegion.WaterLevel:-10000f);
             this.seed = seed;
             TerrainVersion=sketch?Mathf.Clamp(terrainVersion,1,4):0;
             if(TerrainVersion>=4)terrainMaterial.SetFloat("_NaturalTerrain",1);

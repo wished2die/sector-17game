@@ -47,9 +47,9 @@ namespace Sector17
         {
             var builder=new EmberArt();
             emberMaterial=new Material(Resources.Load<Shader>("Sector17/Ember"));
-            shellMaterial=new Material(art.Soil);
-            shellMaterial.SetFloat("_Stock",(int)Stock.Steel);
-            shellMaterial.SetFloat("_Glow",.24f);
+            shellMaterial=new Material(art.Paint("#FFFFFF",.32f,.035f,Stock.Steel));
+            // HDRP metal/roughness comes from the steel template; the mesh owns brass/red-hull pigments.
+            if(shellMaterial.HasProperty("_TintByVertex"))shellMaterial.SetFloat("_TintByVertex",1);
             flashMesh=builder.Flare();
             for(int j=0;j<brassMesh.Length;j++)brassMesh[j]=builder.Casing(j==1);
             for(int j=0;j<dentMesh.Length;j++)dentMesh[j]=builder.Scar(j);
@@ -57,6 +57,7 @@ namespace Sector17
             flare.gameObject.layer=11;
             flashLight=flare.gameObject.AddComponent<Light>();
             flashLight.type=LightType.Point;flashLight.shadows=LightShadows.None;
+            HdrpWorldLighting.InitPunctual(flashLight);
             flashLight.color=new Color(1,.56f,.21f);
             flare.gameObject.SetActive(false);
         }
@@ -128,7 +129,7 @@ namespace Sector17
             flare.SetPositionAndRotation(barrel.position+barrel.forward*(.046f*scale),
                 barrel.rotation*Quaternion.AngleAxis(flashAngle+24*t,Vector3.forward));
             flare.localScale=Hv(radius,radius,radius*(1.12f+t));
-            flashLight.intensity=(2.6f+flashSize*8)*dim;
+            flashLight.intensity=HdrpWorldLighting.Candela((2.6f+flashSize*8)*dim);
         }
         void ThrowCase(RangedItem w,int slot)
         {

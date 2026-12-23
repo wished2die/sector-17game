@@ -9,7 +9,7 @@ namespace Sector17
             string key="glass/"+mode;
             if(palette.TryGetValue(key,out var glass))return glass;
             glass=new Material(Resources.Load<Shader>("Sector17/ResearchGlass"));
-            glass.color=mode==0?new Color(.25f,.76f,.88f,.16f):mode==1?new Color(.22f,1,.52f,.45f):new Color(.09f,.23f,.25f,.71f);
+            glass.SetColor("_Color",mode==0?new Color(.25f,.76f,.88f,.16f):mode==1?new Color(.22f,1,.52f,.45f):new Color(.09f,.23f,.25f,.71f));
             glass.SetFloat("_Liquid",mode==2?1:0);
             return palette[key]=glass;
         }

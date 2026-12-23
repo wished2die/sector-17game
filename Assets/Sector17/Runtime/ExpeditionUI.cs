@@ -368,7 +368,7 @@ namespace Sector17
                 if(Button(426,405,487,44,monitor.UseRays?"DXR  /  Тени и отражения":"Выкл.  /  Обычные тени",monitor.UseRays))
                     monitor.UseRays=!monitor.UseRays;
             }
-            else Label(426,413,620,32,"Обычные тени  ·  DXR недоступна",small);
+            else Label(426,413,620,32,"HDRP: SSAO / контактные тени; старый DXR отключён",small);
             DrawDisplayModeControls();
             if(Button(822,517,272,37,"Назначение клавиш")){bindingMenu=true;bindingCapture=-1;bindingMessage="";return;}
             if(Button(121,513,270,37,started?"Открыть по сети":"Сетевая игра")){OpenLanPanel(Panel.Settings);return;}
@@ -448,13 +448,14 @@ namespace Sector17
                 feedCamera.clearFlags = CameraClearFlags.SolidColor;
                 feedCamera.backgroundColor = new Color(.07f, .09f, .08f);
                 feedTexture = new RenderTexture(384, 216, 16) { filterMode = FilterMode.Point, name = "CCTV" };
+                var fd=SectorCapture.Data(feedCamera);fd.clearColorMode=UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.ClearColorMode.Color;fd.backgroundColorHDR=feedCamera.backgroundColor;fd.dithering=false;
                 feedCamera.targetTexture = feedTexture;
             }
             feedIndex = Mathf.Clamp(feedIndex, 0, interior.Feeds.Count - 1);
             Transform lens = interior.Feeds[feedIndex].Lens;
             if(!lens || !lens.gameObject.activeInHierarchy)return;
             feedCamera.transform.SetPositionAndRotation(lens.position, lens.rotation);
-            feedCamera.Render();
+            SectorCapture.Render(feedCamera,feedTexture);
             // The local operator has just received this live frame. Text logs, static art,
             // unselected cameras and a powered-down display never report observations.
             if(feedTexture.IsCreated())

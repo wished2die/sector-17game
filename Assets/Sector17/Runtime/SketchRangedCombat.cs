@@ -498,7 +498,7 @@ namespace Sector17
             if((to-from).sqrMagnitude<.0002f)return;
             if(rangedTraceMaterial==null)
             {
-                var shader=Shader.Find("Sprites/Default")??Shader.Find("Unlit/Color");
+                var shader=Resources.Load<Shader>("Sector17/Ember");
                 if(shader==null)return;
                 rangedTraceMaterial=new Material(shader){name="Sector17 · игровая трасса"};
             }
