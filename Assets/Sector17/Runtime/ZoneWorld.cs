@@ -53,9 +53,9 @@ namespace Sector17
             if(TerrainVersion>=4)terrainMaterial.SetFloat("_NaturalTerrain",1);
             HasHiddenShops=TerrainVersion>=2 && shopVersion>=1;
             BridgeStyleVersion=TerrainVersion>=3?Mathf.Clamp(bridgeStyleVersion,0,1):0;
-            UrbanStyleVersion=TerrainVersion>=3?Mathf.Clamp(urbanStyleVersion,0,2):0;
+            UrbanStyleVersion=TerrainVersion>=3?Mathf.Clamp(urbanStyleVersion,0,3):0;
             WorldLayoutVersion=TerrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,3):0;
-            if(sketch)Sketch=new SketchRegion(seed,TerrainVersion,BridgeStyleVersion,WorldLayoutVersion);
+            if(sketch)Sketch=new SketchRegion(seed,TerrainVersion,BridgeStyleVersion,WorldLayoutVersion,UrbanStyleVersion>=3);
             root = IndustrialArt.Group(parent, "Зона отчуждения", Vector3.zero);
             root.gameObject.AddComponent<RtTrackingRoot>().World=this;
             offsetX = WorldLayout.Hash(seed, 0, 0, 20) % 30000 * .01f;
@@ -235,6 +235,8 @@ namespace Sector17
             if(apronMesh!=null)Object.Destroy(apronMesh);
             if(vistaMaterial!=null)Object.Destroy(vistaMaterial);
             if(urbanFarMesh!=null)Object.Destroy(urbanFarMesh);
+            if(districtView!=null)Object.Destroy(districtView);
+            if(districtMeshes!=null)foreach(var mesh in districtMeshes)if(mesh!=null)Object.Destroy(mesh);
             foreach (var chunk in chunks.Values)
             {
                 Object.Destroy(chunk.Mesh);

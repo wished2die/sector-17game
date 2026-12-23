@@ -240,6 +240,8 @@ namespace Sector17
                     Sketch.Sample(new Vector2(p.x,p.z),out _,out var road,out var rail);
                     if(road>-.8f || rail>-1.6f)tint=road>rail?new Color(.43f,.384f,.309f):new Color(.28f,.267f,.248f);
                 }
+                if(step>=2 && step<=16 && UrbanStyleVersion>=3 && Sketch.Island!=null && Sketch.Island.Districts)
+                    tint=Sketch.Island.UrbanGround(new Vector2(p.x,p.z),tint);
                 if(v.z<0)tint=new Color(.132f,.247f,.289f);
                 horizonVertices.Add(p);
                 horizonColors.Add(tint);

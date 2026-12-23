@@ -66,6 +66,11 @@ namespace Sector17
                 AddRtSite(c,Vector2Int.zero,SiteKind.None);
                 if(IsSketch){
                     foreach(var pt in Sites.Points)if(pt.Kind!=SiteKind.None)AddRtSite(c,pt.Cell,pt.Kind);
+                    if(Sketch.Island!=null && Sketch.Island.Districts)for(int i=1;i<=3;i++){
+                        var cell=Sites.Points[i].Cell;var axis=Sketch.Island.CityOut[i];
+                        var pos=new Vector3((cell.x+.5f)*Size,0,(cell.y+.5f)*Size);
+                        c.Add("rt_city_"+i,"Площадь · "+Sites.Points[i].Name,pos,pos+new Vector3(axis.x,0,axis.y)*41);
+                    }
                     foreach(var cell in ResearchSites)AddRtSite(c,cell,SiteKind.Laboratory);
                     foreach(var kv in Sites.RtParcels){
                         var site=Sites.Points[kv.Value];if(site.Place==SketchPlace.Thermal)continue;

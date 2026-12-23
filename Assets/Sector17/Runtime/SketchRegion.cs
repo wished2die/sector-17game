@@ -46,7 +46,7 @@ namespace Sector17
             new float[]{541,643,488,640,431,639,381,644,315,654,242,668,169,665,84,680},
             new float[]{497,444,452,453,411,475,374,507,340,546}};
         static readonly float[] railRef={85,260,92,224,142,171,174,128,194,81,226,65,278,57,334,62,369,85,431,90,466,99,489,121,504,157,523,175,548,180,585,192,626,218,663,239,693,262,735,264,775,264,800,277,839,292,851,316,851,363,850,405,835,436,799,461,772,492,779,520,809,550,849,574,896,593,913,615,902,647,893,666,869,676,807,684,750,685,676,684,623,674,568,669,536,671,502,691,474,705,429,715,381,719,324,717,263,708,205,690,155,679,132,650,114,616,99,571,96,523,82,482,67,449,66,417,77,372,80,330,81,293,85,260};
-        public SketchRegion(int seed,int terrainVersion=1,int bridgeStyleVersion=0,int worldLayoutVersion=0)
+        public SketchRegion(int seed,int terrainVersion=1,int bridgeStyleVersion=0,int worldLayoutVersion=0,bool districts=false)
         {
             this.seed=seed;
             TerrainVersion=terrainVersion;
@@ -83,6 +83,7 @@ namespace Sector17
             Boundary=new[]{Line(railRef,2)};
             Coast=Line(new float[]{820,-25,862,13,880,41,912,56,950,76,972,105,999,159,1054,208,1126,155,1126,-65,820,-25},0);
             }
+            if(districts && WorldLayoutVersion==3)Island.PlanLowlandCities(new SketchRelief(this,seed));
             coastLo=Vector2.one*float.PositiveInfinity;coastHi=Vector2.one*float.NegativeInfinity;
             foreach(var q in Coast){coastLo=Vector2.Min(coastLo,q);coastHi=Vector2.Max(coastHi,q);}
             for(int i=0;i<Rivers.Length;i++) Index(Rivers[i],0,RiverWidths[i]);

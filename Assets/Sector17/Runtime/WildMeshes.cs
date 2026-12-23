@@ -123,6 +123,8 @@ namespace Sector17
             return wet>.25f?Willow:grove>.4f?PineTree:Oak;
         }
 
+        internal static int ParkSpecies(int kind)=>kind==0?Oak:kind==1?Poplar:Birch;
+
         internal GameObject Woodland(Transform parent,Vector3 p,float size,float yaw,int variant,bool solid)
         {
             if(trees[variant]==null) trees[variant]=MakeTree(variant,out barkCollisions[variant],out barkAxes[variant]);

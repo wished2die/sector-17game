@@ -318,7 +318,7 @@ namespace Sector17
             int terrain=carry?.terrainVersion??(map==0?0:verifying?verifyTerrainVersion:4);
             int shop=carry?.shopVersion??(terrain<2?0:verifying?verifyShopVersion:1);
             int bridge=carry?.bridgeStyleVersion??(terrain>=3?(verifying?verifyBridgeStyleVersion:1):0);
-            int urban=carry?.urbanStyleVersion??(terrain>=3?(verifying?verifyUrbanStyleVersion:2):0);
+            int urban=carry?.urbanStyleVersion??(terrain>=3?(verifying?verifyUrbanStyleVersion:3):0);
             int layout=carry?.worldLayoutVersion??(terrain>=3?(verifying?verifyWorldLayoutVersion:3):0);
             return new ExpeditionSave{seed=seed,role=role,mapVersion=map,terrainVersion=terrain,shopVersion=shop,
                 bridgeStyleVersion=bridge,urbanStyleVersion=urban,worldLayoutVersion=layout,factionWar=carry?.factionWar,skills=new bool[Skills.Length]};

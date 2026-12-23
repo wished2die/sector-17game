@@ -6,7 +6,7 @@ namespace Sector17
     // One immutable, bounded planning pass per world. No stream state, global RNG or scene objects.
     // V2 keeps its historical coast. V3 shares the same terrain seed and parcel envelope,
     // but water ends at inland basins, and terrain stretches across the old shore.
-    internal sealed class IslandPlan
+    internal sealed partial class IslandPlan
     {
         const int Samples=512;
         const float Tau=Mathf.PI*2;

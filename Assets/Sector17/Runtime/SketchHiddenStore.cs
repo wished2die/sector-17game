@@ -40,7 +40,10 @@ namespace Sector17
                 var possible=new List<Vector2Int>();
                 for(int z=-11;z<=11;z++)for(int x=-13;x<=13;x++){
                     var t=c+new Vector2Int(x,z);
-                    if(t!=c && Sites.Parcel(t)==site)possible.Add(t);
+                    if(t==c || Sites.Parcel(t)!=site)continue;
+                    if(Sketch.Island!=null && Sketch.Island.Districts &&
+                       !SketchUrbanPlan.ShopBlock(new Vector2(x*Size,z*Size),Sketch.Island.CityOut[site]))continue;
+                    possible.Add(t);
                 }
                 possible.Sort((a,b)=>{
                     int bandA=Mathf.Max(Mathf.Abs(a.x-c.x),Mathf.Abs(a.y-c.y))>5?1:0;

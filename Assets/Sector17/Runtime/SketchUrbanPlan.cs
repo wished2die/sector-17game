@@ -20,7 +20,7 @@ namespace Sector17
         public Vector2 Center,Size,Side,Forward; public float Level; public int City;
     }
     // A stable seed plan shared by terrain, streets, streamed shells and loot.
-    internal sealed class SketchUrbanPlan
+    internal sealed partial class SketchUrbanPlan
     {
         const float Bin=WorldLayout.ChunkSize;
         internal readonly List<UrbanLot> Buildings=new List<UrbanLot>();
@@ -35,7 +35,12 @@ namespace Sector17
         internal int Style{get;}
         internal SketchUrbanPlan(SketchRegion region,int seed,IReadOnlyList<SketchShopPlot> shops,Func<Vector2,float> natural,int style=0){
             this.region=region;this.seed=seed;this.shops=shops;this.natural=natural;this.sites=SketchSitePlan.For(region);
-            Style=style;for(int i=1;i<=3;i++){if(Style>=1)CompactCity(i);else City(i);}
+            Style=style;
+            for(int i=1;i<=3;i++){
+                if(Style>=3 && region.Island!=null && region.Island.Districts)DistrictCity(i);
+                else if(Style>=1)CompactCity(i);
+                else City(i);
+            }
             if(region.WorldLayoutVersion>=1)AssignSideDungeons();
         }
         void AssignSideDungeons()
@@ -301,7 +306,8 @@ namespace Sector17
             }
             if(hi-lo>3.9f || level<SketchRegion.WaterLevel+.95f || region.Water(p-f*(size.y*.5f+2.35f))>-4.7f)return;
             Index(lots,p,p,size.magnitude*.5f+7,Buildings.Count);
-            Buildings.Add(new UrbanLot{Id=50000+city*10000+(bz*8+bx)*6+slot,City=city,Center=p,Size=size,Yaw=yaw,
+            int id=Style>=3?80000+city*10000+(bz*10+bx)*6+slot:50000+city*10000+(bz*8+bx)*6+slot;
+            Buildings.Add(new UrbanLot{Id=id,City=city,Center=p,Size=size,Yaw=yaw,
                 Forward=f,Side=s,Base=level,Kind=kind,Floors=floors,Style=style,Parcel=Cell(p),Crate=crate});
         }
         void City(int city){
@@ -435,6 +441,10 @@ namespace Sector17
             var center=new Vector2((cell.x+.5f)*Size,(cell.y+.5f)*Size);
             var plan=UrbanPlan;
             if(plan==null)return;
+            if(UrbanStyleVersion>=3 && Sketch.Island!=null && Sketch.Island.Districts){
+                UpdateDistrictView(plan,cell,center);
+                return;
+            }
             // A distant district can keep the same skyline for several tiles.
             // Re-evaluate immediately when the detailed city enters streaming range.
             if(!urbanNearView && urbanFarMesh!=null && Mathf.Abs(cell.x-urbanFarCell.x)<5 &&
@@ -544,7 +554,7 @@ namespace Sector17
                 var p=new Vector3(lot.Center.x-origin.x,lot.Base+.015f,lot.Center.y-origin.z);
                 var building=IndustrialArt.Group(area,"Дом V3 · "+lot.Kind+" · "+lot.Id,p);
                 building.localRotation=Quaternion.Euler(0,lot.Yaw,0);
-                var pick=SketchUrbanArt.Build(art,building,lot.Kind,lot.Size,lot.Floors,lot.Style);
+                var pick=SketchUrbanArt.Build(art,building,lot.Kind,lot.Size,lot.Floors,lot.Style,UrbanStyleVersion>=3);
                 var contents=building.InverseTransformPoint(pick);
                 if(lot.Kind!=UrbanBuildingKind.Rubble)
                     contents=DecorateCityHouse(building,lot,contents);
@@ -563,6 +573,16 @@ namespace Sector17
                     var seat=right*i*3.1f;
                     art.Box(square,"Опора скамьи",seat+Vector3.up*.29f,new Vector3(.91f,.58f,.39f),art.Concrete,true);
                     art.Box(square,"Лавка",seat+Vector3.up*.60f,new Vector3(1.67f,.14f,.54f),art.Timber,true);
+                }
+                if(UrbanStyleVersion>=3 && plaza.Size.x==29){
+                    var solid=square.gameObject.AddComponent<CapsuleCollider>();
+                    solid.center=Vector3.up*6.5f;solid.height=13;solid.radius=2.06f;
+                    square.gameObject.layer=8;
+                    for(int i=0;i<8;i++){
+                        var trunk=square.gameObject.AddComponent<CapsuleCollider>();
+                        trunk.center=ParkTree(i)+Vector3.up*2;trunk.height=4.2f;trunk.radius=.19f;
+                    }
+                    continue;
                 }
                 art.Box(square,"Цоколь обелиска",Vector3.up*.18f,new Vector3(1.64f,.35f,1.64f),art.Concrete,true);
                 art.Facet(square,"Памятный знак",Vector3.up*1.59f,new Vector3(.78f,2.54f,.79f),art.Paint("#797463"),true);

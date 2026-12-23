@@ -164,6 +164,12 @@ namespace Sector17
                 flank*((9f+19f*strength)*benches-(22f+22f*spine)*hollow);
         }
 
+        internal float Survey(Vector2 p)
+        {
+            float y=HeightBeforeCut(p,out float range);
+            return region.TerrainVersion>=4?y+WeatheredRelief(p,range):y;
+        }
+
         internal float Surface(Vector2 p)
         {
             float standing=region.Island!=null?region.Island.StandingWater(p):-999;
@@ -198,6 +204,7 @@ namespace Sector17
             }
             if(region.Island!=null && sea>-140f)
                 natural=Mathf.Lerp(SketchRegion.WaterLevel+Mathf.Max(0,-sea)*.065f,natural,Blend(7,140,-sea));
+            if(region.Island!=null && region.Island.Districts)natural=region.Island.CityGrade(p,natural);
             // The final fine bank and bed are cut from actual seeded channels, under the transport bridges.
             if(water>=0)return SketchRegion.WaterLevel-.11f-Mathf.Min(region.TerrainVersion>=3?3.4f:1.75f,.30f*water);
             if(water> -10f)return Mathf.Lerp(SketchRegion.WaterLevel-.11f,natural,Blend(0,10,-water));

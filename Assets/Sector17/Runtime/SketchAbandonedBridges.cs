@@ -63,6 +63,7 @@ namespace Sector17
             for(int index=0;index<SketchSites.Points.Length;index++){
                 var site=SketchSitePlan.AnchorCell(this,index);
                 var center=new Vector2((site.x+.5f)*WorldLayout.ChunkSize,(site.y+.5f)*WorldLayout.ChunkSize);
+                if(Island!=null && Island.Districts && index>=1 && index<=3 && (p-center).sqrMagnitude<520*520)return false;
                 if((p-center).sqrMagnitude<110*110)return false;
             }
             Vector2 tangent=(river[i+1]-river[i-1]).normalized;

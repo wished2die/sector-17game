@@ -8,12 +8,12 @@ namespace Sector17
     internal enum UrbanBuildingKind { Apartment, PanelTower, RowHouse, Workshop, Office, School, Service, Rubble }
 
     // One world-seeded civic shell per lot. Facade -Z, footings at the lot origin.
-    internal static class SketchUrbanArt
+    internal static partial class SketchUrbanArt
     {
-        internal static Vector3 Build(IndustrialArt art,Transform parent,UrbanBuildingKind kind,Vector2 size,int floors,int ruinSeed)
-            => new Shell(art,parent,kind,size,floors,ruinSeed).Build();
+        internal static Vector3 Build(IndustrialArt art,Transform parent,UrbanBuildingKind kind,Vector2 size,int floors,int ruinSeed,bool district=false)
+            => new Shell(art,parent,kind,size,floors,ruinSeed,district).Build();
 
-        sealed class Shell
+        sealed partial class Shell
         {
             const int Wall=0, Frame=1, Brick=2, Steel=3, Black=4, Accent=5, Moss=6;
             const float floor=.115f;
@@ -26,9 +26,11 @@ namespace Sector17
             readonly float w,d,h,sideDamage,frontDamage,doorW,doorX,bay,zFront,wear;
             readonly int levels,bays,doorBay;
             readonly bool loft,industrial,office,housing,leftLoss;
-            public Shell(IndustrialArt art,Transform parent,UrbanBuildingKind kind,Vector2 size,int floors,int seed)
+            readonly bool district,preserved;
+            public Shell(IndustrialArt art,Transform parent,UrbanBuildingKind kind,Vector2 size,int floors,int seed,bool district)
             {
                 root=parent;this.kind=kind;rng=new Rng(seed);
+                this.district=district;preserved=district && seed%7!=0;
                 w=Mathf.Max(4,size.x);d=Mathf.Max(4,size.y);
                 industrial=kind==UrbanBuildingKind.Workshop||kind==UrbanBuildingKind.Service;
                 office=kind==UrbanBuildingKind.Office;
@@ -43,7 +45,7 @@ namespace Sector17
                 doorX=BayX(doorBay);
                 leftLoss=Chance(.5f);
                 frontDamage=leftLoss?Range(.09f,.32f):Range(.68f,.91f);
-                sideDamage=Range(.25f,.76f);wear=Range(.30f,.93f);
+                sideDamage=Range(.25f,.76f);wear=preserved?Range(.07f,.26f):Range(.30f,.93f);
                 string[] baseTones=industrial?new[]{"#827D71","#797A6D","#8C8475"}:
                     kind==UrbanBuildingKind.School?new[]{"#9B8C73","#8B8775"}:
                     kind==UrbanBuildingKind.RowHouse?new[]{"#926F58","#887562","#968674"}:
@@ -88,6 +90,7 @@ namespace Sector17
                         Ends(f);
                     }
                     Decks();Roof();Interior();Finishes();
+                    if(district)StreetFacade();
                 }
                 Scatter(loot);
                 var node=IndustrialArt.Group(root,"Корпус · сборная геометрия",Vector3.zero).gameObject;
@@ -116,6 +119,7 @@ namespace Sector17
                 float core=rear?(.10f+sideDamage*.82f):frontDamage;
                 float cone=Mathf.Max(0,1-Mathf.Abs(u-core)*2.65f);
                 float force=cone*(.26f+height*.81f)+wear*.17f+Range(-.16f,.19f)+(office?.07f:0);
+                if(preserved)return force>.95f||Chance(.045f)?1:0;
                 if(force>.77f && (f>0 || Chance(.28f)))return 2;
                 return force>.48f||Chance(.14f)?1:0;
             }
@@ -144,7 +148,7 @@ namespace Sector17
                     Segment(xa,lo,y,head,z,t,Wall,true);Segment(hi,xb,y,head,z,t,Wall,true);
                     Segment(xa,xb,head,y+h,z,t,Wall,true);
                     Box(x,head+.095f,z+o*.047f,doorW+.23f,.18f,.31f,Frame);
-                    if(kind==UrbanBuildingKind.School||office)
+                    if(!district && (kind==UrbanBuildingKind.School||office))
                         Box(x,head+.065f,z-.46f,doorW+.79f,.17f,.96f,Frame);
                     if(industrial){
                         Box(x,head+.19f,z+o*.155f,doorW+.25f,.33f,.068f,Accent);
@@ -180,7 +184,10 @@ namespace Sector17
                 if(damage==0||Chance(.63f))Segment(xa,xb,gy1,y+h,z,t,Wall,f==0);
                 else Rod(V(c,y+h-.08f,z),V(c+.44f,gy1-.18f,z+o*.22f),.024f,.024f,Steel);
                 if(damage==0||Chance(.54f))Window(gl,gr,gy0,gy1,z,o,damage>0,industrial||office||kind==UrbanBuildingKind.School);
-                if(balcony)Balcony(x,y,z,damage>0);
+                if(balcony){
+                    if(district && damage==0 && i!=doorBay)RoundBalcony(x,y,z);
+                    else if(!district || i!=doorBay)Balcony(x,y,z,damage>0);
+                }
                 if(!rear && (kind==UrbanBuildingKind.Apartment||kind==UrbanBuildingKind.School) && i%3==0)
                     Box(c,y+h-.11f,z+o*.062f,span*.94f,.16f,.17f,Accent);
             }
@@ -205,6 +212,8 @@ namespace Sector17
                 int divisions=grid&&sx>1.82f?3:2;
                 if(!broken||Chance(.53f))
                     for(int j=1;j<divisions;j++)Box(l+sx*j/divisions,(a+b)*.5f,front,.054f,dy,.055f,Steel,a<3);
+                if(district && !broken && a>=3)
+                    Box(x,(a+b)*.5f,z+o*.072f,sx,dy,.03f,Chance(.74f)?Black:Accent);
                 if(!broken && a<3 && ((int)((x+z)*10)&3)!=0)
                     Box(x,(a+b)*.5f,front-.016f,sx-.10f,dy-.11f,.026f,Accent,true);
                 if(grid&&!broken)Box(x,a+dy*.57f,front,sx,.054f,.052f,Steel);
@@ -231,7 +240,7 @@ namespace Sector17
                     float x=s*w*.5f;
                     for(int i=0;i<count;i++){
                         float z=-d*.5f+(i+.5f)*span;
-                        bool torn=f>0&&Chance(.18f+wear*.20f+(s==(leftLoss?-1:1)?.16f:0));
+                        bool torn=f>0&&Chance(preserved?.02f:.18f+wear*.20f+(s==(leftLoss?-1:1)?.16f:0));
                         bool blind=housing&&kind!=UrbanBuildingKind.RowHouse&&i!=1||Chance(.38f);
                         Box(x,y+h*.48f,z-span*.47f,.25f,h*.96f,span*.115f,Frame,f==0);
                         if(torn){
@@ -245,6 +254,7 @@ namespace Sector17
                             Box(x,y+h*.16f,z,.25f,h*.32f,span*.94f,Wall,f==0);
                             Box(x,y+h*.875f,z,.25f,h*.25f,span*.94f,Wall,f==0);
                             Box(x,y+h*.554f,z+span*.405f,.26f,h*.48f,span*.14f,Wall,f==0);
+                            if(preserved)Box(x,y+h*.55f,z,.06f,h*.48f,span*.88f,Black);
                             Box(x+s*.11f,y+h*.55f,z,.07f,h*.46f,.058f,Steel);
                             Box(x+s*.145f,y+h*.32f,z,.12f,.10f,span*.70f,Frame);
                         }
@@ -257,6 +267,7 @@ namespace Sector17
             {
                 for(int f=1;f<=levels;f++){
                     float y=f*h+floor;bool roof=f==levels;
+                    if(preserved){Box(0,y-.12f,0,w,.245f,d,Frame);continue;}
                     float loss=Mathf.Clamp01((f/(float)levels)*wear*.83f);
                     for(int i=0;i<bays;i++){
                         if(LostBay(f-1,i))continue;
@@ -288,8 +299,8 @@ namespace Sector17
                         }
                         if(i==bays)continue;
                         for(int s=-1;s<=1;s+=2){
-                            if(Chance(.28f+wear*.25f))continue;
-                            float coverage=Chance(.37f)?Range(.38f,.76f):1,r=d*.52f*coverage;
+                            if(!preserved && Chance(.28f+wear*.25f))continue;
+                            float coverage=!preserved && Chance(.37f)?Range(.38f,.76f):1,r=d*.52f*coverage;
                             float angle=Mathf.Atan2(ridge,d*.52f)*Mathf.Rad2Deg;
                             batch.Box(V(x+bay*.5f,y+ridge*(1-coverage*.5f),s*r*.5f),
                                 V(bay*.996f,.095f,r/Mathf.Cos(angle*Mathf.Deg2Rad)),Quaternion.Euler(s*angle,0,0),industrial?Accent:Brick);
@@ -364,7 +375,7 @@ namespace Sector17
                     Box(x,2.18f,z-.15f,.39f,.25f,.044f,Accent);
                     IndustrialArt.Sign(root,rng.Next(1,98).ToString("00"),V(x,2.18f,z-.178f),.164f,new Color(.79f,.81f,.73f));
                 }
-                if(w>8&&Chance(.73f)){
+                if(!district&&w>8&&Chance(.73f)){
                     float x=(leftLoss?1:-1)*(w*.5f-.29f),start=Mathf.Min(levels*h*.83f,8.52f),end=Range(.41f,2.6f);
                     Rod(V(x,start,z-.229f),V(x,end,z-.229f),.086f,.095f,Steel);
                     Rod(V(x,end,z-.229f),V(x+(leftLoss?.17f:-.21f),end-.39f,z-.32f),.081f,.093f,Steel);
