@@ -39,13 +39,78 @@ namespace Sector17
                         cityOrigins[city]=p;cityLevels[city]=level;
                     }
                 }
-                if(float.IsPositiveInfinity(best))throw new System.InvalidOperationException("No dry district site");
-                var axis=CityOut[city]=(gate-cityOrigins[city]).normalized;
-                var end=cityOrigins[city]+axis*352;
-                Roads[city+1]=Curve(Mathf.Max(2,Mathf.CeilToInt(Vector2.Distance(gate,end)/26)),
-                    t=>Vector2.Lerp(gate,end,t));
+                if(float.IsPositiveInfinity(best)){
+                    if(!BoundedLayout)throw new System.InvalidOperationException("No dry district site");
+                    RehomeBoundedCity(city,old,relief);continue;
+                }
+                SetCityRoute(city,gate);
             }
+            if(BoundedLayout)for(int city=1;city<=3;city++)
+                if(!WorldBounds.Contains(cityOrigins[city],BoundedCityMargin))
+                    RehomeBoundedCity(city,cityOrigins[city],relief);
             Districts=true;
+        }
+
+        // Parcel shading and generated lots reach 564 m, and a full tile and approach must fit as well.
+        const float BoundedCityMargin=672;
+        void SetCityRoute(int city,Vector2 gate){
+            var axis=CityOut[city]=(gate-cityOrigins[city]).normalized;
+            var end=cityOrigins[city]+axis*352;
+            Roads[city+1]=Curve(Mathf.Max(2,Mathf.CeilToInt(Vector2.Distance(gate,end)/26)),
+                t=>Vector2.Lerp(gate,end,t));
+        }
+
+        // Re-home only a city whose old generation does not fit the playable rectangle.
+        // Keep the already surveyed City 2 and City 3 when only City 1 is off-sheet.
+        // Use the nearest available dry mainland grid parcel. The actual street plan is then
+        // derived from the new origin and route exactly as in V4, never clipped or teleported.
+        void RehomeBoundedCity(int city,Vector2 previous,SketchRelief relief)
+        {
+            float best=float.PositiveInfinity,level=0;
+            Vector2 chosen=default,junction=default;
+            for(int stage=0;stage<3 && float.IsPositiveInfinity(best);stage++){
+                int step=stage==0?4:stage==1?2:1;
+                for(int z=WorldBounds.MinZ/48;z<WorldBounds.MaxZ/48;z+=step)
+                for(int x=WorldBounds.MinX/48;x<WorldBounds.MaxX/48;x+=step){
+                    var at=CellCenter(new Vector2Int(x,z));
+                    if(!WorldBounds.Contains(at,BoundedCityMargin))continue;
+                    float dist=Vector2.Distance(previous,at);
+                    if(dist>=best)continue;
+                    if(!MainlandDry(at,455) || (at-Closest(at,Rail)).sqrMagnitude<445*445)continue;
+                    var gate=Closest(at,Roads[0]);
+                    float reach=Vector2.Distance(at,gate);
+                    if(reach<432)continue;
+                    bool allowed=true;
+                    for(int i=0;i<Cells.Length;i++){
+                        if(i==city)continue;
+                        var center=CellCenter(Cells[i]);bool town=i>=1&&i<=3;
+                        float near=town?1300:680;
+                        if(Vector2.Distance(at,center)<near ||
+                           SegmentDistance(center,at,gate)<(town?500f:72f) ||
+                           (at-Closest(at,Roads[i+1])).sqrMagnitude<423*423){
+                            allowed=false;break;
+                        }
+                    }
+                    if(!allowed)continue;
+                    // Search natural valley plots first. A sufficiently clear highland plateau
+                    // remains a viable fallback because the district already owns its grade pad.
+                    float y,span;
+                    if(!SurveyParcel(at,relief,out y,out span,stage>=1)){
+                        if(stage<2)continue;
+                        y=Mathf.Max(SketchRegion.WaterLevel+6,relief.Survey(at));
+                        span=0;
+                        if(relief.Mountain(at)>.2f)continue;
+                        for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++)
+                            span=Mathf.Max(span,Mathf.Abs(relief.Survey(at+new Vector2(dx*290,dz*290))-y));
+                    }
+                    float score=dist+span*12+reach*.28f;
+                    if(score>=best)continue;
+                    chosen=at;junction=gate;level=y;best=score;
+                }
+            }
+            if(float.IsPositiveInfinity(best))
+                throw new System.InvalidOperationException("V5: no unoccupied dry inbounds district for city "+city);
+            Cells[city]=Cell(chosen);cityOrigins[city]=chosen;cityLevels[city]=level;SetCityRoute(city,junction);
         }
 
         bool ClearParcel(Vector2 p,Vector2 junction,int city)

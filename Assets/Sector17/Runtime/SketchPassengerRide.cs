@@ -29,6 +29,7 @@ namespace Sector17
                 Vector3.Distance(action.transform.position,eye.transform.position)>3.75f ||
                 !TryPlatformFloor(PlayerPosition,stop.Index,out var floor) || PlayerPosition.y-floor.y>.58f)return;
 
+            if(!ExteriorAllows(floor,PlayerBoundaryMargin)){BoundaryNotice();return;}
             passengerOrigin=floor+Vector3.up*.08f;passengerOriginYaw=yaw;
             passengerTraffic=door.Traffic;passengerTrain=door.Train;passengerLook=-22;pitch=0;
             controller.enabled=false;
@@ -69,6 +70,7 @@ namespace Sector17
                 return;
             }
             var seat=car.TransformPoint(SketchPassengerArt.SeatedEye);
+            if(!ExteriorAllows(seat,PlayerBoundaryMargin)){ResetPassenger(true);BoundaryNotice();return;}
             pawn.position=seat-Vector3.up*1.58f;
             yaw=car.eulerAngles.y+passengerLook;
             pawn.rotation=Quaternion.Euler(0,yaw,0);
@@ -99,6 +101,7 @@ namespace Sector17
             {
                     if(!TryPlatformFloor(p,stop.Index,out var platform))return false;
                     var land=platform+Vector3.up*.09f;
+                    if(!ExteriorAllows(land,PlayerBoundaryMargin))return false;
                     float radius=controller.radius+.026f;
                     if(Physics.CheckCapsule(land+Vector3.up*radius,land+Vector3.up*(1.76f-radius),radius,
                         Physics.DefaultRaycastLayers & ~(1<<HoldLayer) & ~(1<<11),QueryTriggerInteraction.Ignore))return false;

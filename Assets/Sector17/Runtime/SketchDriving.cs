@@ -166,6 +166,7 @@ namespace Sector17
             var car=action.GetComponentInParent<SketchDriveCar>();
             if(car==null || !car.gameObject.activeInHierarchy ||
                 Vector3.Distance(PlayerPosition,car.transform.position)>4.85f)return;
+            if(!ExteriorAllows(car.transform.position,CarBoundaryMargin)){BoundaryNotice();return;}
             if(car.Wrecked){Notice("Машина разбита · найдите другую");return;}
             if(lastSoundCar && lastSoundCar!=car && lastSoundCar.AudioRig)lastSoundCar.AudioRig.PowerOff();
             drivenCar=lastSoundCar=car;driverLook=0;pitch=0;car.AudioThrottle=0;
@@ -297,9 +298,14 @@ namespace Sector17
             var forward=level*Vector3.forward;var right=level*Vector3.right;
             float deltaDistance=car.Speed*dt;
             Vector3 next=pos+forward*deltaDistance;
+            bool boundaryStopped=false;
             if(Mathf.Abs(deltaDistance)>.0001f)
             {
-                if(!CarFoot(next+forward*length+right*track,out var fl)||!CarFoot(next+forward*length-right*track,out var fr)||
+                if(!ExteriorAllows(next,CarBoundaryMargin)){
+                    // The edge is not a crash: leave the body and wheel pose unchanged.
+                    boundaryStopped=true;car.Speed=0;car.AudioThrottle=0;BoundaryNotice();
+                }
+                else if(!CarFoot(next+forward*length+right*track,out var fl)||!CarFoot(next+forward*length-right*track,out var fr)||
                    !CarFoot(next-forward*length+right*track,out var rl)||!CarFoot(next-forward*length-right*track,out var rr))
                     VehicleImpact(car,false);
                 else
@@ -338,7 +344,7 @@ namespace Sector17
                 if(j<2 && wheel.parent!=null && wheel.parent!=car.transform)
                     wheel.parent.localRotation=Quaternion.Euler(0,car.Steer*28,0);
             }
-            car.AudioThrottle=brake||car.Wrecked?0:Mathf.Abs(input.y);
+            car.AudioThrottle=brake||car.Wrecked||boundaryStopped?0:Mathf.Abs(input.y);
             CarSpeaker(car).SetMotor(!car.Wrecked,car.Speed,car.AudioThrottle);
             SeatDriver(car);
         }

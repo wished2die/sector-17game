@@ -43,6 +43,7 @@ namespace Sector17
         }
 
         bool CampusPointClear(Vector2 p,float margin){
+            if(WorldBounds.Enabled(WorldLayoutVersion)&&!WorldBounds.Contains(p,margin))return false;
             if((p-new Vector2(Base.x,Base.z)).sqrMagnitude<40*40)return false;
             var cell=Coordinate(new Vector3(p.x,0,p.y));
             if(cell==Vector2Int.zero)return false;

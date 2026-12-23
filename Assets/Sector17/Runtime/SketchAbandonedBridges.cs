@@ -79,6 +79,7 @@ namespace Sector17
                 if(!Dry(p-axis*(left+ext)) || !Dry(p+axis*(right+ext)))return false;
             }
             var a=p-axis*(left+58);var b=p+axis*(right+58);
+            if(WorldBounds.Enabled(WorldLayoutVersion) && (!WorldBounds.Contains(a,24)||!WorldBounds.Contains(b,24)))return false;
             Vector2[] route={a,p,b};float[] distances={0,left+58,left+right+116};
             float peak=distances[1];
             var span=new SketchSpan(route,distances,peak-left,peak+right);

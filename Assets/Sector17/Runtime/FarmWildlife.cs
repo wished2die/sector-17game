@@ -34,7 +34,9 @@ namespace Sector17
         internal bool IsFarmHabitat(Vector2 p)=>TryFarmAnchor(p,out _,out _);
         internal bool TryFarmAnchor(Vector2 p,out Vector2 anchor,out string kind)
         {
-            anchor=default;kind=null; float best=88*88;
+            anchor=default;kind=null;
+            if(WorldBounds.Enabled(WorldLayoutVersion)&&!WorldBounds.Contains(p,2f))return false;
+            float best=88*88;
             int cx=Mathf.FloorToInt(p.x/Size),cz=Mathf.FloorToInt(p.y/Size);
             // Use the nearest real rural parcel, not just the notional center of a large village.
             for(int z=-2;z<=2;z++)for(int x=-2;x<=2;x++){

@@ -15,8 +15,20 @@ namespace Sector17
         Vector2 atlasCenter, atlasTargetCenter, atlasImageCenter;
         float atlasScale,atlasTargetScale,atlasImageScale,atlasBakeAt,atlasAnimationAt;
         bool atlasManual,atlasDrag;
-        Vector2 AtlasOverview=>world?.Sketch?.Island!=null?world.Sketch.Island.Center:SketchRegion.FromPixel(504,383);
-        float AtlasInitialScale(int zoom)=>zoom==0?(world?.Sketch?.Island!=null?52f:3.72f*SketchRegion.MetersPerPixel):zoom==1?3.64f:.86f;
+        bool BoundedAtlas=>world!=null && WorldBounds.Enabled(world.WorldLayoutVersion);
+        Vector2 AtlasOverview=>BoundedAtlas?(WorldBounds.Min+WorldBounds.Max)*.5f:world?.Sketch?.Island!=null?world.Sketch.Island.Center:SketchRegion.FromPixel(504,383);
+        float AtlasInitialScale(int zoom)=>zoom==0?(BoundedAtlas?Mathf.Max(WorldBounds.Size.x/338f,WorldBounds.Size.y/224f):world?.Sketch?.Island!=null?52f:3.72f*SketchRegion.MetersPerPixel):zoom==1?3.64f:.86f;
+
+        // Keep the entire physical rectangle visible on overview. At closer zoom,
+        // allow a smooth pan up to the edge, never into unplayable terrain.
+        Vector2 FrameAtlasCenter(Vector2 requested,float mpp)
+        {
+            if(!BoundedAtlas)return requested;
+            var middle=(WorldBounds.Min+WorldBounds.Max)*.5f;
+            var travel=Vector2.Max(Vector2.zero,WorldBounds.Size*.5f-new Vector2(170,113)*mpp);
+            return new Vector2(Mathf.Clamp(requested.x,middle.x-travel.x,middle.x+travel.x),
+                               Mathf.Clamp(requested.y,middle.y-travel.y,middle.y+travel.y));
+        }
         float AtlasMpp => atlasManual?atlasScale:AtlasInitialScale(atlasZoom);
         Vector3 NavigationPoint => TryFactionPinLabel(out _)?landmark:world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinPosition : tracked==SiteKind.None ? world.Post:landmark;
         string NavigationText => TryFactionPinLabel(out var warLabel)?warLabel:world.Sketch!=null && pinned && atlasPinLabel!=null ? atlasPinLabel:world.HasHiddenShops && tracked==SiteKind.Store ? world.Sites.Points[1].Name : SiteLabels[(int)tracked];
@@ -43,14 +55,19 @@ namespace Sector17
             if(atlasLast!=sc){atlasLast=sc;atlasZoom=0;atlasPinLabel=null;atlasManual=false;atlasDrag=false;}
             if(mapImage==null)mapImage=new Texture2D(340,226,TextureFormat.RGBA32,false){name="Полевой атлас",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
             var me=FlatPoint(ExteriorPoint);
-            if(!atlasManual)atlasCenter=atlasZoom==0?AtlasOverview:me;
+            if(!atlasManual)atlasCenter=FrameAtlasCenter(atlasZoom==0?AtlasOverview:me,AtlasMpp);
             int width=mapImage.width,height=mapImage.height;
             var px=new Color32[width*height];float mpp=AtlasMpp;
             atlasImageCenter=atlasCenter;atlasImageScale=mpp;
             Color32 steppe=new Color32(51,37,29,255), forest=new Color32(21,29,26,255), hill=new Color32(153,86,42,255),sea=new Color32(28,70,83,255);
             // Coarse relief and plant cover; fine vector features below use the exact streamed world curves.
             for(int j=0;j<height;j+=2)for(int i=0;i<width;i+=2){
-                var pos=atlasCenter+new Vector2(i-170,j-113)*mpp;float h=world.Height(pos.x,pos.y);
+                var pos=atlasCenter+new Vector2(i-170,j-113)*mpp;
+                if(BoundedAtlas && !WorldBounds.Contains(pos)){
+                    if(pos.x+mpp<WorldBounds.MinX||pos.x>WorldBounds.MaxX||pos.y+mpp<WorldBounds.MinZ||pos.y>WorldBounds.MaxZ)continue;
+                    pos=WorldBounds.Clamp(pos);
+                }
+                float h=world.Height(pos.x,pos.y);
                 var color=Color32.Lerp(Color32.Lerp(steppe,forest,sc.Forest(pos)),hill,sc.Mountain(pos));
                 if(sc.Island!=null){
                     float climate=sc.Island.Exposure(pos);
@@ -87,8 +104,8 @@ namespace Sector17
             }
             void Paths(Vector2[][] lines,Color32 c,float rad) {foreach(var l in lines)for(int t=1;t<l.Length;t++)Trace(l[t-1],l[t],rad,c);}
             if(urban!=null)foreach(var street in urban.Streets)
-                if(atlasZoom>0 || street.Main)Trace(street.A,street.B,Mathf.Max(.32f,street.Width/(2*mpp)),sc.WorldLayoutVersion==4?(street.Main?AtlasSurveyRoad:new Color32(136,142,145,255)):(street.Main?new Color32(187,167,132,255):new Color32(136,128,106,255)));
-            Paths(sc.Roads,sc.WorldLayoutVersion==4?AtlasSurveyRoad:AtlasRoad,Mathf.Max(.53f,1.55f/mpp));Paths(sc.Boundary,AtlasRail,Mathf.Max(.78f,1.05f/mpp));
+                if(atlasZoom>0 || street.Main)Trace(street.A,street.B,Mathf.Max(.32f,street.Width/(2*mpp)),sc.WorldLayoutVersion>=4?(street.Main?AtlasSurveyRoad:new Color32(136,142,145,255)):(street.Main?new Color32(187,167,132,255):new Color32(136,128,106,255)));
+            Paths(sc.Roads,sc.WorldLayoutVersion>=4?AtlasSurveyRoad:AtlasRoad,Mathf.Max(.53f,1.55f/mpp));Paths(sc.Boundary,AtlasRail,Mathf.Max(.78f,1.05f/mpp));
             foreach(var l in sc.Boundary)for(int t=2;t<l.Length;t+=2){var v=l[t]-l[t-1];var perp=new Vector2(-v.y,v.x).normalized*mpp*1.35f;Trace(l[t]-perp,l[t]+perp,.47f,AtlasRail);}
             for(int k=0;k<sc.Rivers.Length;k++){var l=sc.Rivers[k];float r=sc.RiverWidths[k]/mpp;for(int t=1;t<l.Length;t++){Trace(l[t-1],l[t],Mathf.Max(1,r+.29f),AtlasBank);Trace(l[t-1],l[t],Mathf.Max(.62f,r-.19f),AtlasRiver);}}
             foreach(var span in sc.Crossings){
@@ -97,11 +114,22 @@ namespace Sector17
                 if(!span.broken)Trace(span.p-v,span.p+v,.72f,new Color32(242,218,168,255));
             }
             DrawMetroAtlasLine(Trace);BuildMetroAtlasStops();
+            if(BoundedAtlas){
+                // Mask after tracing, so even rivers or roads continuing into the
+                // backdrop cannot look like playable land or take a waypoint.
+                var lo=AtlasTex(WorldBounds.Min);var hi=AtlasTex(WorldBounds.Max);
+                var edge=new Color32(172,159,123,255);var outside=new Color32(16,21,21,255);
+                int x0=Mathf.CeilToInt(lo.x),x1=Mathf.FloorToInt(hi.x),y0=Mathf.CeilToInt(lo.y),y1=Mathf.FloorToInt(hi.y);
+                for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+                    if(x<x0||x>x1||y<y0||y>y1)px[y*width+x]=outside;
+                    else if(x==x0||x==x1||y==y0||y==y1)px[y*width+x]=edge;
+                }
+            }
             mapImage.SetPixels32(px);mapImage.Apply();
             int len=world.Sites.Points.Length;
             bool broken=sc.Crossings.Exists(q=>q.broken);
             int originalCount=len+1+(broken?1:0)+world.ResearchSites.Count;
-            atlasSpots=new AtlasSpot[originalCount+(sc.WorldLayoutVersion==4?PrototypeMapPlace.All.Length:0)];chartMarks.Clear();
+            atlasSpots=new AtlasSpot[originalCount+(sc.WorldLayoutVersion>=4?PrototypeMapPlace.All.Length:0)];chartMarks.Clear();
             for(int i=0;i<len;i++){var pt=world.Sites.Points[i];var w=pt.Place==SketchPlace.Base?world.Post:world.SiteCenter(pt.Cell.x,pt.Cell.y);
                 var role=world.HasHiddenShops && pt.Kind==SiteKind.Store ? SiteKind.None : pt.Kind;
                 atlasSpots[i]=new AtlasSpot(pt.Name,pt.Badge,FlatPoint(w), PlaceHue(pt.Place),role);
@@ -120,7 +148,7 @@ namespace Sector17
                 var uv=AtlasGui(FlatPoint(w));
                 if(MapBox.Contains(uv))chartMarks.Add(new ChartMark{World=w,Point=uv,Kind=SiteKind.Laboratory});
             }
-            if(sc.WorldLayoutVersion==4)for(int i=0;i<PrototypeMapPlace.All.Length;i++){
+            if(sc.WorldLayoutVersion>=4)for(int i=0;i<PrototypeMapPlace.All.Length;i++){
                 var place=PrototypeMapPlace.All[i];var center=sc.PrototypeAnchor(place.Anchor);
                 atlasSpots[originalCount+i]=new AtlasSpot(place.Name,place.Badge,center,place.Ink,SiteKind.None,place.ShortName,PrototypeMapPlace.Approach(center));
             }
@@ -160,7 +188,7 @@ namespace Sector17
                 atlasTargetScale=atlasScale;
                 atlasManual=true;
             }
-            atlasTargetCenter=center;
+            atlasTargetCenter=FrameAtlasCenter(center,scale);
             atlasTargetScale=scale;
             atlasZoom=scale>12?0:scale>1.8f?1:2;
             atlasBakeAt=Time.unscaledTime+.18f;
@@ -170,6 +198,7 @@ namespace Sector17
 
         void SetAtlasPin(Vector2 point,string name,SiteKind kind)
         {
+            if(BoundedAtlas && !WorldBounds.Contains(point))return;
             pinnedWarBase=-1;atlasPinLabel=name;
             atlasPinPosition=new Vector3(point.x,world.Height(point.x,point.y),point.y);
             landmark=atlasPinPosition;tracked=kind;pinned=true;
@@ -206,7 +235,7 @@ namespace Sector17
             float blend=1-Mathf.Exp(-16*Mathf.Clamp(now-atlasAnimationAt,.008f,.065f));
             atlasAnimationAt=now;
             atlasScale=Mathf.Lerp(atlasScale,atlasTargetScale,blend);
-            atlasCenter=Vector2.Lerp(atlasCenter,atlasTargetCenter,blend);
+            atlasCenter=FrameAtlasCenter(Vector2.Lerp(atlasCenter,atlasTargetCenter,blend),atlasScale);
             bool redraw=Mathf.Abs(atlasScale-atlasImageScale)>atlasScale*.05f ||
                 (atlasCenter-atlasImageCenter).sqrMagnitude>atlasScale*atlasScale*12;
             if(redraw && now>=atlasBakeAt){SketchChart();atlasBakeAt=now+.26f;}
@@ -238,13 +267,14 @@ namespace Sector17
                 Fill(new Rect(MapBox.x+tick*20,MapBox.y,1,tick%5==0?11:5),Signal);
             string[] major={"Стартовый пост","Город 1","Город 2","Город 3","Деревня",null,null,"Лаборатория","Энергостанция"};
             var me=FlatPoint(ExteriorPoint);
-            int hover=-1;bool survey=world.WorldLayoutVersion==4;
+            int hover=-1;bool survey=world.WorldLayoutVersion>=4;
             if(survey){
                 atlasSurveyLabels.Clear();int count=LayoutWarMarkers(true);
                 for(int i=0;i<count;i++)atlasSurveyLabels.Add(warMarkerRect[i]);
             }
             for(int i=0;i<atlasSpots.Length;i++){
-                var spot=atlasSpots[i];var p=AtlasGui(spot.P);if(!MapBox.Contains(p)) continue;
+                var spot=atlasSpots[i];if(BoundedAtlas&&!WorldBounds.Contains(spot.P))continue;
+                var p=AtlasGui(spot.P);if(!MapBox.Contains(p)) continue;
                 bool majorMark=i<=4||i==7||i==8;
                 bool facility=spot.Kind==SiteKind.Laboratory;
                 float radius=majorMark||facility||spot.ShortName!=null?9.5f:6.7f;
@@ -265,7 +295,7 @@ namespace Sector17
             // Locomotives come from the live simulation; the atlas texture itself is not regenerated here.
             var traffic=world.RailTraffic;
             if(traffic!=null)for(int train=0;train<SketchRailTraffic.TrainCount;train++){
-                var engine=traffic.Engine(train);if(engine==null)continue;var at=AtlasGui(FlatPoint(engine.position));if(!MapBox.Contains(at))continue;
+                var engine=traffic.Engine(train);if(engine==null||(BoundedAtlas&&!WorldBounds.Contains(engine.position)))continue;var at=AtlasGui(FlatPoint(engine.position));if(!MapBox.Contains(at))continue;
                 Color light=new Color32(109,232,218,255);
                 Fill(new Rect(at.x-4,at.y-3,8,7),Dark);Fill(new Rect(at.x-3,at.y-2,6,4),light);
                 var dir=engine.forward;var tip=at+new Vector2(dir.x,-dir.z).normalized*6;

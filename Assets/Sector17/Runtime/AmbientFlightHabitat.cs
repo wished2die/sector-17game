@@ -225,6 +225,7 @@ namespace Sector17
         }
         bool Accept(Vector3 p,int k)
         {
+            if(WorldBounds.Enabled(world.WorldLayoutVersion)&&!WorldBounds.Contains(p,2f))return false;
             if(world.Sketch==null)return k!=2;
             var q=new Vector2(p.x,p.z);world.Sketch.Sample(q,out float water,out float road,out float rail);
             if(k==2)return water> -10f&&water<-.15f&&road<-.5f&&rail<-.5f;

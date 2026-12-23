@@ -11,6 +11,7 @@ namespace Sector17
         // Only the four immutable camp sites shape the ground. Ownership, proximity and streaming never do.
         internal bool CanPlaceFactionObject(Vector2 p)
         {
+            if(WorldBounds.Enabled(WorldLayoutVersion) && !WorldBounds.Contains(p,16f))return false;
             if((p-new Vector2(Base.x,Base.z)).sqrMagnitude<72*72)return false;
             if(IsSketch){
                 Sketch.Sample(p,out float water,out float road,out float rail);
@@ -32,10 +33,11 @@ namespace Sector17
         }
 
         internal bool CanPlaceFactionBase(Vector2 p)=>TerrainVersion>=3?SurveyOutpost(p)&&CanPlaceFactionObject(p):CanPlaceLegacyCamp(p);
-        internal bool CanPlaceLegacyCamp(Vector2 p)=>CanPlaceFactionObject(p)&&PlanCampus(p,-1,4).Count>=4;
+        internal bool CanPlaceLegacyCamp(Vector2 p)=>(!WorldBounds.Enabled(WorldLayoutVersion)||WorldBounds.Contains(p,82f))&&CanPlaceFactionObject(p)&&PlanCampus(p,-1,4).Count>=4;
 
         internal bool FactionStepAllowed(Vector2 p)
         {
+            if(WorldBounds.Enabled(WorldLayoutVersion) && !WorldBounds.Contains(p,3f))return false;
             if(OutpostWallBlocks(p))return false;
             if(!IsSketch)return true;
             if(UrbanPlan!=null&&UrbanPlan.Footprint(p,.4f))return false;

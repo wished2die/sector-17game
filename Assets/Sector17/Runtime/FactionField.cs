@@ -206,7 +206,18 @@ namespace Sector17
                 if(!c||!c.gameObject.activeInHierarchy||(o.status!=FactionObjectStatus.Wild&&o.status!=FactionObjectStatus.Freed))continue;
                 if(c.HitPoints<=0){o.status=FactionObjectStatus.Destroyed;SetFactionNode(factionObjects[i],false);continue;}
                 if(!noclipActive&&c.GetComponent<CharacterController>().enabled){
-                    c.Tick(this,outdoors,Night,dt);if(c&&c.gameObject.activeInHierarchy)o.position=FlatPoint(c.Position);
+                    c.Tick(this,outdoors,Night,dt);
+                    if(c&&c.gameObject.activeInHierarchy){
+                        // This independent SCP uses a CharacterController, not the
+                        // squad path test. Keep its saved and physical positions together.
+                        if(WorldBounds.Enabled(world.WorldLayoutVersion)&&!WorldBounds.Contains(c.Position,2f)){
+                            var at=WorldBounds.Clamp(c.Position,2f);
+                            at.y=world.FactionSurface(FlatPoint(at))+.04f;
+                            var controller=c.GetComponent<CharacterController>();
+                            controller.enabled=false;c.transform.position=at;controller.enabled=true;
+                        }
+                        o.position=FlatPoint(c.Position);
+                    }
                 }
             }
         }

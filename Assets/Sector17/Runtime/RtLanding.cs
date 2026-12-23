@@ -80,6 +80,7 @@ namespace Sector17
             at=default;if(!RtUsable(target,out reason))return false;
             var previousPosition=PlayerPosition;
             var start=target.Approach;
+            if(!target.Indoor&&!ExteriorAllows(start)){reason=BoundaryMessage;return false;}
             bool streamed=false,found=false;
             try{
                 if(!target.Indoor){
@@ -92,6 +93,7 @@ namespace Sector17
                     if(d>3&&(target.Subsurface||target.Indoor))break;
                     for(int i=0;i<(d==0?1:12);i++){
                         float ang=i*Mathf.PI/6;var q=start+new Vector3(Mathf.Sin(ang)*d,0,Mathf.Cos(ang)*d);
+                        if(!target.Indoor&&!ExteriorAllows(q,PlayerBoundaryMargin))continue;
                         float y=q.y;
                         bool fixedY=target.Indoor||target.Subsurface||target.Id.StartsWith("rt_bridge_",StringComparison.Ordinal)||
                             target.Id.StartsWith("rt_platform_",StringComparison.Ordinal);

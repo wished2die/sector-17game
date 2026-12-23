@@ -35,6 +35,10 @@ namespace Sector17
         internal void Mark(string raw,Vector3 p)=>represented.Add(Signature(raw,p));
         internal bool Represents(string raw,Vector3 p)=>represented.Contains(Signature(raw,p));
         internal void Add(string id,string label,Vector3 position,Vector3 approach,string raw=null,bool below=false){
+            // No exterior destination advertises a place outside the playable map.
+            // Interior rooms have their own coordinate space and are unaffected.
+            if(Room==null && WorldBounds.Enabled(World.WorldLayoutVersion) &&
+               (!WorldBounds.Contains(approach) || !WorldBounds.Contains(position)))return;
             Entries[id]=new RtDestination(id,label,position,approach,World,Room,below);
             if(raw!=null)represented.Add(Signature(raw,position));
         }
@@ -135,7 +139,7 @@ namespace Sector17
                             }
                         }
                     }
-                    if(WorldLayoutVersion==4)foreach(var place in PrototypeMapPlace.All){
+                    if(WorldLayoutVersion>=4)foreach(var place in PrototypeMapPlace.All){
                         var center=Sketch.PrototypeAnchor(place.Anchor);var approach=PrototypeMapPlace.Approach(center);
                         var origin=new Vector3(center.x,Ground(center.x,center.y),center.y);
                         var gate=new Vector3(approach.x,Ground(approach.x,approach.y),approach.y);
@@ -164,7 +168,7 @@ namespace Sector17
             return rtStatic;
         }
         internal void AddRtCell(Vector2Int cell){
-            if(rtStatic==null||!rtChecked.Add(cell))return;
+            if(rtStatic==null || (WorldBounds.Enabled(WorldLayoutVersion)&&!WorldBounds.ContainsCell(cell)) || !rtChecked.Add(cell))return;
             if(!IsSketch){var kind=WorldLayout.Site(seed,cell.x,cell.y);if(kind!=SiteKind.None)AddRtSite(rtStatic,cell,kind);}
             if(TerrainVersion>=4&&TryWildernessRuin(cell,out var s)){
                 string label=WildernessArt.Title(s.Kind);

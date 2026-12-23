@@ -101,7 +101,7 @@ namespace Sector17
         // Nudge overlapping badges and connect them back to their actual anchor.
         int LayoutWarMarkers(bool atlas){
             var w=state?.factionWar;if(w?.bases==null)return 0;
-            bool survey=atlas && world!=null && world.WorldLayoutVersion==4 && atlasSpots!=null;
+            bool survey=atlas && world!=null && world.WorldLayoutVersion>=4 && atlasSpots!=null;
             int n=0;var safe=new Rect(MapBox.x+19,MapBox.y+15,MapBox.width-38,MapBox.height-30);
             foreach(var b in w.bases){
                 if(b==null||n==warMarkerRect.Length)continue;

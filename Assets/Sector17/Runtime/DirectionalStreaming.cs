@@ -97,7 +97,7 @@ namespace Sector17
             for(int dz=-r;dz<=r;dz++)for(int dx=-r;dx<=r;dx++)
             {
                 var cell=new Vector2Int(current.x+dx,current.y+dz);
-                if(chunks.ContainsKey(cell))continue;
+                if(!AllowsExteriorCell(cell)||chunks.ContainsKey(cell))continue;
                 pending++;
                 int ring=Mathf.Max(Mathf.Abs(dx),Mathf.Abs(dz));
                 if(ring>ViewSectorPolicy.SafetyRings && now<nextFarDetailBuild)continue;
@@ -113,6 +113,7 @@ namespace Sector17
 
         void BuildStreamSector(Vector2Int key)
         {
+            if(!AllowsExteriorCell(key))return;
             using(BuildMarker.Auto())Build(key);
             if(distantCanopy.TryGetValue(key,out var proxy) && proxy)proxy.gameObject.SetActive(false);
             if(missingSectors>0)missingSectors--;
@@ -126,6 +127,7 @@ namespace Sector17
             {
                 int ring=ViewSectorPolicy.Ring(current,pair.Key);
                 var tile=pair.Value;
+                if(!AllowsExteriorCell(pair.Key)){unload.Add(pair.Key);continue;}
                 if(ring<=ViewSectorPolicy.OuterRings){tile.StreamUntil=0;continue;}
                 if(!immediate && ring<=ViewSectorPolicy.CacheRings && cached<ViewSectorPolicy.MaxExtraCells)
                 {
@@ -196,6 +198,7 @@ namespace Sector17
         /// <summary>Cheap camera update between the lower-frequency gameplay streaming ticks.</summary>
         internal void TickStreamVisualFrame(Vector3 position)
         {
+            if(!AllowsExteriorPoint(position))return;
             using(StreamMarker.Auto())
             {
                 long start=Stopwatch.GetTimestamp();
@@ -207,10 +210,13 @@ namespace Sector17
         /// <summary>Build the physical safety neighbourhood immediately on teleport; ordinary travel is staggered.</summary>
         void TickSectorStream(Vector3 position,bool immediate)
         {
+            // A rejected warp must not evict the real collision neighbourhood.
+            if(!AllowsExteriorPoint(position))return;
             using(StreamMarker.Auto())
             {
                 long start=Stopwatch.GetTimestamp();float now=Time.realtimeSinceStartup;
-                SampleStreamingView(position);var before=current;current=Coordinate(position);
+                SampleStreamingView(position);var before=current;
+                current=Coordinate(WorldBounds.Enabled(WorldLayoutVersion)?WorldBounds.Clamp(position,.01f):position);
                 if(MetroWalkable)RefreshMetroTube(position);
                 RefreshVehicles(position);
                 if(immediate)

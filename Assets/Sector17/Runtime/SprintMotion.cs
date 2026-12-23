@@ -80,7 +80,8 @@ namespace Sector17
             shift+=recoil;
             recoil=Vector3.Lerp(recoil,Vector3.zero,dt*8);
             Vector3 before=pawn.position;
-            controller.Move((shift+Vector3.up*vertical)*dt);
+            var travel=LimitExteriorMotion(before,(shift+Vector3.up*vertical)*dt,PlayerBoundaryMargin);
+            controller.Move(travel);
             Vector3 moved=pawn.position-before;
             return Mathf.Sqrt(moved.x*moved.x+moved.z*moved.z);
         }

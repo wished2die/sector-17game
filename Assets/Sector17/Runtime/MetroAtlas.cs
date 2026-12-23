@@ -31,7 +31,7 @@ namespace Sector17
             var markers=new System.Collections.Generic.List<MetroAtlasSpot>();
             foreach(int id in SketchMetro.Route(world.WorldLayoutVersion))
             {
-                if(!world.TryMetroEntry(id,out var entry))continue;
+                if(!world.TryMetroEntry(id,out var entry)||(BoundedAtlas&&!WorldBounds.Contains(entry)))continue;
                 markers.Add(new MetroAtlasSpot(id,"Метро · "+world.MetroStopName(id),entry));
             }
             atlasMetroSpots=markers.ToArray();

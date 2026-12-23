@@ -73,7 +73,7 @@ namespace Sector17
             !driving&&!passengerRiding&&!metroRiding;
         bool RtActorReady=>RtActorCanMove&&!Indoor&&!OnResearchFloor;
         bool RtPeerOnSurface(LanPeer peer)=>peer!=null&&peer.Area==0&&peer.Space=="0"&&
-            world!=null&&peer.Position.y>=world.Height(peer.Position.x,peer.Position.z)-2.5f;
+            world!=null&&ExteriorAllows(peer.Position)&&peer.Position.y>=world.Height(peer.Position.x,peer.Position.z)-2.5f;
 
         Vector3? HostRtLanding(LanPeer peer,string id)
         {
@@ -86,7 +86,7 @@ namespace Sector17
         // Guest may veto a host-selected exit (local construction, unloaded map or vehicle), never suggest its own coordinates.
         bool CanReceiveRtLanding(string id,Vector3 at)
         {
-            if(!RtActorReady)return false;
+            if(!RtActorReady||!ExteriorAllows(at,PlayerBoundaryMargin))return false;
             var target=GetRtDestinations().Find(d=>d.Id==id);
             if(target==null||target.Indoor||target.Subsurface)return false;
             var delta=at-target.Approach;if(delta.x*delta.x+delta.z*delta.z>250f*250f)return false;

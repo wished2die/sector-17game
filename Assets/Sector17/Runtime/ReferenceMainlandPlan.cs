@@ -5,7 +5,7 @@ namespace Sector17
 {
     internal sealed partial class SketchRegion
     {
-        internal const int CurrentLayout=4;
+        internal const int CurrentLayout=WorldBounds.Layout;
         // New-world plan only. The first and third entries refer to existing, functional sites.
         // 0 city, 1 depot, 2 SCP laboratories, 3 woodland reserve, 4 upland post.
         internal Vector2 PrototypeAnchor(int index)=>Island.ReferenceSites[index];
@@ -42,53 +42,24 @@ namespace Sector17
                     for(int i=0;i<count;i++){
                         float a=i*2.39996323f+Phase(49200+id);
                         var candidate=CellCenter(Cell(ideal+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(reach*Mathf.Sqrt(i/(float)count))));
-                        var rel=candidate-Center;
-                        if(id==1 && rel.x>=-280 || id==3 && (rel.x<=280 || rel.y<=0) || id==4 && (rel.x<=280 || rel.y>=-280))continue;
-                        float initial=Vector2.Distance(ideal,candidate);
-                        if(initial>=best)continue;
-                        if(WaterClearance(candidate)<75 || StandingWater(candidate)>-65 || (candidate-Closest(candidate,Rail)).sqrMagnitude<90*90)continue;
-                        bool free=true;
-                        for(int j=0;j<Cells.Length;j++){
-                            float avoid=j>=1&&j<=3?650:150;
-                            if((candidate-CellCenter(Cells[j])).sqrMagnitude<avoid*avoid){free=false;break;}
-                        }
-                        if(!free || id>=3 && (candidate-sites[1]).sqrMagnitude<280*280 || id==4 && (candidate-sites[3]).sqrMagnitude<400*400)continue;
-                        var shoulder=candidate-Vector2.up*74;
-                        float nearest=float.PositiveInfinity;Vector2 gate=default;
-                        foreach(var road in network){
-                            var hit=Closest(shoulder,road);float d=(hit-shoulder).sqrMagnitude;
-                            if(d<nearest){nearest=d;gate=hit;}
-                            if((candidate-Closest(candidate,road)).sqrMagnitude<53*53){free=false;break;}
-                        }
-                        if(!free)continue;
-                        var door=candidate-Vector2.up*20;
-                        // When joining from the north, go past one side of the compound before
-                        // turning into the southern entrance. The approach never cuts through a building.
-                        Vector2[] path;
-                        if(gate.y>shoulder.y && Mathf.Abs(gate.x-shoulder.x)<90){
-                            float sign=gate.x>=shoulder.x?1:-1;
-                            path=new[]{gate,new Vector2(shoulder.x+sign*90,gate.y),shoulder+Vector2.right*(sign*90),shoulder,door};
-                        }else if(gate.y>candidate.y-25){
-                            float sign=gate.x>=shoulder.x?1:-1;
-                            path=new[]{gate,shoulder+Vector2.right*(sign*70),shoulder,door};
-                        }else path=new[]{gate,shoulder,door};
-                        float score=initial;
-                        for(int s=1;s<path.Length;s++){
-                            score+=.31f*Vector2.Distance(path[s-1],path[s]);
-                            // New roads must go around, not through, established parcels.
-                            for(int j=0;j<Cells.Length;j++){
-                                var p=CellCenter(Cells[j]);float margin=j>=1&&j<=3?(Districts?370:110):32;
-                                if(SegmentDistance(p,path[s-1],path[s])<margin){free=false;break;}
-                            }
-                            if(!free)break;
-                        }
-                        if(!free || score>=best)continue;
-                        chosen=candidate;best=score;bestRoute=path;
+                        Consider(candidate);
                     }
                 }
+
+                // A V5 rescue survey stays inside the same finite plot lattice. Try the
+                // intended district first, then any unclaimed dry parcel if its side is full.
+                if(bestRoute==null && BoundedLayout){
+                    for(int pass=0;pass<2 && bestRoute==null;pass++){
+                        int step=pass==0?4:1;
+                        for(int z=WorldBounds.MinZ/48;z<WorldBounds.MaxZ/48;z+=step)
+                        for(int x=WorldBounds.MinX/48;x<WorldBounds.MaxX/48;x+=step)
+                            Consider(CellCenter(new Vector2Int(x,z)),true,pass!=0);
+                    }
+                }
+
                 // Outside the old footprint the V4 mainland is still playable and generated.
                 // This covers exceptional seeds where every surveyed cell had existing infrastructure.
-                if(bestRoute==null){
+                if(bestRoute==null && !BoundedLayout){
                     var dir=(ideal-Center).normalized;
                     // Last sample is geometrically beyond *all* old basins, rivers, rails and parcels.
                     // This bounds the search and provides dry land even on extreme seeds.
@@ -122,6 +93,52 @@ namespace Sector17
                     for(int k=1;k<=n;k++)samples.Add(Vector2.Lerp(a,b,k/(float)n));
                 }
                 network.Add(samples.ToArray());
+                void Consider(Vector2 candidate,bool rescue=false,bool anySide=false){
+                        var rel=candidate-Center;
+                        if(!anySide && (id==1 && rel.x>=-280 || id==3 && (rel.x<=280 || rel.y<=0) || id==4 && (rel.x<=280 || rel.y>=-280)))return;
+                        if(BoundedLayout && !WorldBounds.Contains(candidate,384))return;
+                        float initial=Vector2.Distance(ideal,candidate);
+                        if(initial>=best)return;
+                        if((rescue?!MainlandDry(candidate,75):WaterClearance(candidate)<75 || StandingWater(candidate)>-65) || (candidate-Closest(candidate,Rail)).sqrMagnitude<90*90)return;
+                        bool free=true;
+                        for(int j=0;j<Cells.Length;j++){
+                            float avoid=j>=1&&j<=3?650:150;
+                            if((candidate-CellCenter(Cells[j])).sqrMagnitude<avoid*avoid){free=false;break;}
+                        }
+                        if(!free || id>=3 && (candidate-sites[1]).sqrMagnitude<280*280 || id==4 && (candidate-sites[3]).sqrMagnitude<400*400)return;
+                        var shoulder=candidate-Vector2.up*74;
+                        float nearest=float.PositiveInfinity;Vector2 gate=default;
+                        foreach(var road in network){
+                            var hit=Closest(shoulder,road);float d=(hit-shoulder).sqrMagnitude;
+                            if(d<nearest){nearest=d;gate=hit;}
+                            if((candidate-Closest(candidate,road)).sqrMagnitude<53*53){free=false;break;}
+                        }
+                        if(!free)return;
+                        var door=candidate-Vector2.up*20;
+                        // When joining from the north, go past one side of the compound before
+                        // turning into the southern entrance. The approach never cuts through a building.
+                        Vector2[] path;
+                        if(gate.y>shoulder.y && Mathf.Abs(gate.x-shoulder.x)<90){
+                            float sign=gate.x>=shoulder.x?1:-1;
+                            path=new[]{gate,new Vector2(shoulder.x+sign*90,gate.y),shoulder+Vector2.right*(sign*90),shoulder,door};
+                        }else if(gate.y>candidate.y-25){
+                            float sign=gate.x>=shoulder.x?1:-1;
+                            path=new[]{gate,shoulder+Vector2.right*(sign*70),shoulder,door};
+                        }else path=new[]{gate,shoulder,door};
+                        if(BoundedLayout)foreach(var v in path)if(!WorldBounds.Contains(v,24))return;
+                        float score=initial;
+                        for(int s=1;s<path.Length;s++){
+                            score+=.31f*Vector2.Distance(path[s-1],path[s]);
+                            // New roads must go around, not through, established parcels.
+                            for(int j=0;j<Cells.Length;j++){
+                                var p=CellCenter(Cells[j]);float margin=j>=1&&j<=3?(Districts?370:110):32;
+                                if(SegmentDistance(p,path[s-1],path[s])<margin){free=false;break;}
+                            }
+                            if(!free)break;
+                        }
+                        if(!free || score>=best)return;
+                        chosen=candidate;best=score;bestRoute=path;
+                }
             }
         }
 

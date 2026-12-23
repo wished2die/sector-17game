@@ -80,7 +80,7 @@ namespace Sector17
             bool orig=verifying;ExpeditionSave fresh;
             try{verifying=false;fresh=FreshWorldState(seed,AntiMemory);}finally{verifying=orig;}
             verifySketchWorld=true;verifyTerrainVersion=fresh.terrainVersion;verifyShopVersion=fresh.shopVersion;
-            verifyBridgeStyleVersion=fresh.bridgeStyleVersion;verifyUrbanStyleVersion=fresh.urbanStyleVersion;verifyWorldLayoutVersion=fresh.worldLayoutVersion;
+            verifyBridgeStyleVersion=fresh.bridgeStyleVersion;verifyUrbanStyleVersion=fresh.urbanStyleVersion;verifyWorldLayoutVersion=4;
             var historical=FreshWorldState(seed,AntiMemory);historical.worldLayoutVersion=3;
             if(!SaveDisk.CreateSlot(2,historical)||!SelectFixtureWorld(2)||world?.Sketch==null){Check(false,PrototypeProof+"could not load v3 fixture");return;}
             var previous=world.Sites.Points;var historicStops=world.Metro.Stops;
@@ -90,8 +90,8 @@ namespace Sector17
                 !GetRtDestinations().Any(d=>PrototypeIds.Contains(d.Id))&&WriteCurrentCheckpoint()&&SaveDisk.ReadSlot(2).State.worldLayoutVersion==3,
                 PrototypeProof+"v3 save retains its geographic coordinates, subway and save version; no new RTs");
             if(!OpenWildFixture(1,seed)||world?.Sketch==null){Check(false,PrototypeProof+"could not open production defaults");return;}
-            Check(fresh.worldLayoutVersion==4&&world.WorldLayoutVersion==4&&SamePrototypeSites(world.Sites.Points,previous,false),
-                PrototypeProof+"a new slot uses v4 without removing a historic named location");
+            Check(world.WorldLayoutVersion==4&&SamePrototypeSites(world.Sites.Points,previous,false),
+                PrototypeProof+"an explicitly selected v4 fixture retains every historic named location");
             var metro=world.Metro;int[] route={7,17,1,18};bool tracks=metro!=null&&metro.HasSpine&&historicStops.All(id=>metro.HasStop(id));
             if(tracks)for(int j=0;j<route.Length;j++){
                 int id=route[j];bool entry=world.TryMetroEntry(id,out var at);tracks&=entry&&world.Sketch.Water(FlatPoint(at))<0;

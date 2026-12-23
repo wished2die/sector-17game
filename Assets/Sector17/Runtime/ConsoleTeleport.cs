@@ -44,7 +44,7 @@ namespace Sector17
         bool CanTpLayers(LanPeer source,LanPeer to){
             if(source==null||to==null||world==null||source.Area!=to.Area||source.Space!=to.Space)return false;
             // Research levels share the outdoor coordinate space. Do not use a surface teleport to enter/exit them.
-            if(source.Area==0){return source.Position.y>=world.Height(source.Position.x,source.Position.z)-2.5f&&to.Position.y>=world.Height(to.Position.x,to.Position.z)-2.5f;}
+            if(source.Area==0){return ExteriorAllows(source.Position)&&ExteriorAllows(to.Position)&&source.Position.y>=world.Height(source.Position.x,source.Position.z)-2.5f&&to.Position.y>=world.Height(to.Position.x,to.Position.z)-2.5f;}
             return true;
         }
         static readonly Vector2[] TpOffsets={new Vector2(1,0),new Vector2(-1,0),new Vector2(0,1),new Vector2(0,-1),
@@ -58,6 +58,7 @@ namespace Sector17
                 float radius=controller.radius+.03f;
                 foreach(float dist in new[]{1.45f,2.1f})foreach(var offset in TpOffsets){
                     var near=at+new Vector3(offset.x,0,offset.y)*dist;
+                    if(dest.Area==0&&!ExteriorAllows(near,PlayerBoundaryMargin))continue;
                     if(!Physics.Raycast(near+Vector3.up*1.35f,Vector3.down,out var hit,2.7f,NoclipGroundMask,QueryTriggerInteraction.Ignore)||
                         hit.normal.y<.68f||Mathf.Abs(hit.point.y-at.y)>1.3f)continue;
                     var foot=hit.point+Vector3.up*.075f;
@@ -68,7 +69,9 @@ namespace Sector17
             }finally{if(stream){world.LoadAround(old,true);Physics.SyncTransforms();}}return null;
         }
         void CommitConsoleTeleport(Vector3 at){
-            if(!started||world==null)return;if(LanLocalArea==0)world.LoadAround(at,true);Physics.SyncTransforms();Teleport(at,yaw);UpdateLanPose();
+            if(!started||world==null)return;
+            if(LanLocalArea==0&&!ExteriorAllows(at,PlayerBoundaryMargin)){BoundaryNotice();return;}
+            if(LanLocalArea==0)world.LoadAround(at,true);Physics.SyncTransforms();Teleport(at,yaw);UpdateLanPose();
         }
         void BindTeleport(LanSession s){
             s.FindHostRtLanding=(peer,id)=>HostRtLanding(peer,id);
@@ -103,7 +106,7 @@ namespace Sector17
             if(!Active||!SameTpSpace(me,to)){TpNote(TpWhy(2));return false;}
             if(Hosting){
                 if(CanConsoleTeleport==null||!CanConsoleTeleport()){TpNote(TpWhy(1));return false;}
-                var at=FindTpLanding?.Invoke(to);if(!at.HasValue||!Beside(at.Value,to.Position)){TpNote(TpWhy(3));return false;}
+                var at=FindTpLanding?.Invoke(to);if(!at.HasValue||!ValidWorldPose(at.Value,me.Area)||!Beside(at.Value,to.Position)){TpNote(TpWhy(3));return false;}
                 ConfirmSelfTeleport?.Invoke(at.Value);me.Position=at.Value;TpNote("Вы рядом с игроком #"+target+".");return true;
             }
             if(tpWanted!=0){TpNote("Предыдущий запрос ещё обрабатывается.");return false;}
@@ -133,7 +136,7 @@ namespace Sector17
             if(CanConsoleTeleport==null||!CanConsoleTeleport()){DenyTp(l,serial,1);return;}
             if(l.Peer==null||l.Peer.Area!=0||l.Peer.Space!="0"){DenyTp(l,serial,7);return;}
             var at=FindHostRtLanding?.Invoke(l.Peer,id);
-            if(!at.HasValue||!ValidPos(at.Value)){DenyTp(l,serial,7);return;}
+            if(!at.HasValue||!ValidWorldPose(at.Value,0)){DenyTp(l,serial,7);return;}
             l.TpTarget=TpRtTarget;l.TpSeq=serial;l.TpUntil=time.ElapsedMilliseconds+8000;l.TpAnchor=at.Value;
             Enqueue(l,Frame(Op.Pose,w=>{w.Write((byte)10);w.Write(serial);Vec(w,at.Value);}));
         }
@@ -157,7 +160,7 @@ namespace Sector17
                 bool validTarget=l.TpTarget==TpRtTarget
                     ? me!=null&&me.Area==0&&me.Space=="0"&&at.Equals(l.TpAnchor)
                     : l.TpTarget>0&&SameTpSpace(me,to)&&Beside(at,l.TpAnchor)&&(to.Position-l.TpAnchor).sqrMagnitude<=2.25f;
-                if(l.TpSeq!=serial||now>l.TpUntil||!validTarget){
+                if(l.TpSeq!=serial||now>l.TpUntil||!validTarget||!ValidWorldPose(at,me.Area)){
                     DenyTp(l,serial,5);return;}
                 l.TpTarget=0;me.Position=at;me.LastPose=now;
                 Enqueue(l,Frame(Op.Pose,w=>{w.Write((byte)4);w.Write(serial);Vec(w,at);}));
@@ -167,7 +170,7 @@ namespace Sector17
             if(kind!=2&&kind!=4&&kind!=5&&kind!=10)throw new IOException();uint serial=r.ReadUInt32();bool active=serial==tpSeq&&tpWanted!=0;
             if(kind==10){
                 var at=Vec(r);if(r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();if(!active||tpWanted!=TpRtTarget)return;
-                if(CanReceiveRtLanding==null||!CanReceiveRtLanding(tpRtId,at)){
+                if(!ValidWorldPose(at,0)||CanReceiveRtLanding==null||!CanReceiveRtLanding(tpRtId,at)){
                     Enqueue(upstream,Frame(Op.Pose,w=>{w.Write((byte)6);w.Write(serial);}));TpNote(TpWhy(7));tpWanted=0;return;}
                 tpHadProposal=true;tpProposed=at;
                 Enqueue(upstream,Frame(Op.Pose,w=>{w.Write((byte)3);w.Write(serial);Vec(w,at);}));return;
@@ -177,7 +180,7 @@ namespace Sector17
                 if(!Canonical(area,space)||r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();if(!active)return;
                 var target=Find(id);if(id!=tpWanted||target==null||target.Area!=area||target.Space!=space){TpNote(TpWhy(2));tpWanted=0;return;}
                 var dest=new LanPeer{Id=id,Area=area,Space=space,Position=pos,Label=target.Label};var at=FindTpLanding?.Invoke(dest);
-                if(!at.HasValue||!Beside(at.Value,pos)){Enqueue(upstream,Frame(Op.Pose,w=>{w.Write((byte)6);w.Write(serial);}));TpNote(TpWhy(3));tpWanted=0;return;}
+                if(!at.HasValue||!ValidWorldPose(at.Value,area)||!Beside(at.Value,pos)){Enqueue(upstream,Frame(Op.Pose,w=>{w.Write((byte)6);w.Write(serial);}));TpNote(TpWhy(3));tpWanted=0;return;}
                 tpHadProposal=true;tpProposed=at.Value;Enqueue(upstream,Frame(Op.Pose,w=>{w.Write((byte)3);w.Write(serial);Vec(w,at.Value);}));
             }else if(kind==4){
                 var pos=Vec(r);if(r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();if(!active)return;

@@ -144,7 +144,7 @@ namespace Sector17
             float best=float.PositiveInfinity;int index=-1;
             foreach(var b in w.bases){if(b.owner!=side)continue;float d=(b.position-FlatPoint(from)).sqrMagnitude;if(d<best){best=d;index=b.id;}}
             if(index<0)return false;var gate=w.bases[index].position+Vector2.up*9.85f;
-            dest=FactionFloor(gate)+Vector3.up*.16f;return true;
+            dest=FactionFloor(gate)+Vector3.up*.16f;return ExteriorAllows(dest,PlayerBoundaryMargin);
         }
 
         bool FactionRelocate(FactionId side,string message)
@@ -164,6 +164,7 @@ namespace Sector17
                 Damage(FactionContactDamage(spec),-1);if(health<=0)Lose();return;
             }
             if(kind!=1&&kind!=2)return;
+            if(!ExteriorAllows(destination,PlayerBoundaryMargin))return;
             world.LoadAround(destination,true);Teleport(destination,180);RefreshFactionViews(true,0);
             Notice(kind==1?"Хаос эвакуировал вас. Теперь вы в отряде Хаоса.":"Фонд доставил вас к своему штабу. Снаряжение сохранено.");
         }

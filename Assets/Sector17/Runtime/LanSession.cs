@@ -26,7 +26,7 @@ namespace Sector17
     // LAN only. Bounded nonblocking IO drained on the game thread, so admission and shared claims are atomic.
     internal sealed partial class LanSession:IDisposable
     {
-        const int Revision=9,MaxFrame=16384,MaxQueue=98304;
+        const int Revision=10,MaxFrame=16384,MaxQueue=98304;
         enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye}
         sealed class Link{
             internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
@@ -76,6 +76,7 @@ namespace Sector17
         }
         internal static bool Finite(float x)=>!float.IsNaN(x)&&!float.IsInfinity(x);
         static bool ValidPos(Vector3 p)=>Finite(p.x)&&Finite(p.y)&&Finite(p.z)&&Mathf.Abs(p.x)<=1000000&&Mathf.Abs(p.z)<=1000000&&Mathf.Abs(p.y)<=100000;
+        bool ValidWorldPose(Vector3 p,int area)=>ValidPos(p)&&(area!=0||World==null||!WorldBounds.Enabled(World.Layout)||WorldBounds.Contains(p));
         static bool AllowedPort(int p)=>p>=1024&&p<=65535;
         internal static string Clean(string s){
             if(s==null)return "";var b=new StringBuilder();foreach(char c in s){
@@ -99,7 +100,9 @@ namespace Sector17
         static LanPeer Person(int id,int role,Vector3 p,int face,int skin,int hair)=>new LanPeer{Id=id,Origin=role,Position=p,Label="Игрок "+id,Face=Mathf.Clamp(face,0,DClassArt.FaceCount-1),Skin=Mathf.Clamp(skin,0,DClassArt.SkinCount-1),Hair=Mathf.Clamp(hair,0,DClassArt.HairCount-1)};
         static void Close(Socket s){try{s?.Dispose();}catch(SocketException){}}
         internal bool Host(LanWorldData data,int role,int port,bool loopback=false,OnlineTransport via=null){
-            if(Active||Connecting||data==null||role<3||role>7||!AllowedPort(port))return false;
+            if(Active||Connecting||data==null||role<3||role>7||!AllowedPort(port)||
+                data.Layout<0||data.Layout>SketchRegion.CurrentLayout||
+                (WorldBounds.Enabled(data.Layout)&&!WorldBounds.Contains(data.Start)))return false;
             relay=via;
             if(relay==null)try{
                 listener=new Socket(AddressFamily.InterNetwork,SocketType.Stream,ProtocolType.Tcp);listener.ExclusiveAddressUse=true;
@@ -197,7 +200,7 @@ namespace Sector17
         void Fail(string reason){Dispose();Status=reason;}
         internal Func<LanPeer,LanPeer,bool> AuthoredSiteLift;
         internal void SetPose(Vector3 pos,float yaw,int area,string space){
-            if(!Active||!ValidPos(pos)||!Finite(yaw)||!Canonical(area,space))return;
+            if(!Active||!ValidWorldPose(pos,area)||!Finite(yaw)||!Canonical(area,space))return;
             var me=Find(Self);if(me==null)return;
             me.CarAudio=area==0?LocalCarAudio:default;me.Position=pos;me.Yaw=Mathf.Repeat(yaw,360);me.Area=area;me.Space=space;me.LastPose=time.ElapsedMilliseconds;
             if(!Hosting&&tpWanted==0&&time.ElapsedMilliseconds>=nextPose){nextPose=time.ElapsedMilliseconds+85;Enqueue(upstream,Frame(Op.Pose,w=>{w.Write((byte)0);Pose(w,me);w.Write(LocalFactionUnavailable);}),true);}
@@ -244,6 +247,7 @@ namespace Sector17
                 Self=r.ReadInt32();int role=r.ReadByte();ticket=Str(r,40);
                 var w=new LanWorldData{Seed=r.ReadInt32(),Map=r.ReadByte(),Terrain=r.ReadByte(),Shop=r.ReadByte(),Bridge=r.ReadByte(),Urban=r.ReadByte(),Layout=r.ReadByte(),Start=Vec(r),Clock=r.ReadSingle(),Shifts=r.ReadInt32()};
                 if(role<3||role>7||Self<2||w.Map>1||w.Layout>SketchRegion.CurrentLayout||w.Terrain>4||w.Shop>1||w.Bridge>1||w.Urban>4||!Finite(w.Clock)||w.Shifts<0)throw new IOException();
+                if(WorldBounds.Enabled(w.Layout)&&!WorldBounds.Contains(w.Start))throw new IOException();
                 World=w;peers.Add(Person(Self,role,w.Start,Face,Skin,Hair));Active=true;Connecting=false;Status="Подключено к миру";return;
             }
             if(Hosting){var p=l.Peer;
@@ -251,6 +255,8 @@ namespace Sector17
                     int type=r.ReadByte();if(type==FactionActionKind){ReadFactionRequest(l,r,now);return;}if(type!=0){HostTp(l,type,r,now);return;}
                     if(++l.Poses>35)throw new IOException();var candidate=new LanPeer();Pose(r,candidate);byte inactive=r.ReadByte();if(inactive>1||r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();
                     int area=candidate.Area;var pos=candidate.Position;bool changed=p.Space!=candidate.Space;
+                    // Reject exterior boundary violations without accepting movement or transition timestamps.
+                    if(!ValidWorldPose(pos,area))return;
                     if(changed){
                         if(p.LastTransition>0&&now-p.LastTransition<450)return;
                         if(area>0){
@@ -285,7 +291,7 @@ namespace Sector17
                 float clock=r.ReadSingle();int shifts=r.ReadInt32(),n=r.ReadByte();if(n<1||n>5||!Finite(clock)||shifts<0)throw new IOException();
                 World.Clock=clock;World.Shifts=shifts;var fresh=new List<LanPeer>(n);int roles=0;
                 for(int i=0;i<n;i++){int id=r.ReadInt32(),v=r.ReadByte();if(id<1||v<3||v>7||(roles&(1<<v))!=0||fresh.Exists(p=>p.Id==id))throw new IOException();
-                    roles|=1<<v;var p=Person(id,v,default,r.ReadByte(),r.ReadByte(),r.ReadByte());p.Label=PublicName(Str(r,96),id);Pose(r,p);p.LastPose=now;fresh.Add(p);}
+                    roles|=1<<v;var p=Person(id,v,default,r.ReadByte(),r.ReadByte(),r.ReadByte());p.Label=PublicName(Str(r,96),id);Pose(r,p);if(!ValidWorldPose(p.Position,p.Area))throw new IOException();p.LastPose=now;fresh.Add(p);}
                 if(!fresh.Exists(p=>p.Id==Self))throw new IOException();peers.Clear();peers.AddRange(fresh);return;
             }
             if(op==Op.Text){int id=r.ReadInt32();string msg=Clean(Str(r,720));if(msg.Length>0)Chat?.Invoke(id,Find(id)?.Label??("Игрок "+id),msg);return;}

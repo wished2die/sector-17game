@@ -35,7 +35,7 @@ namespace Sector17
         internal bool TryWildernessRuin(Vector2Int cell,out WildernessSite site)
         {
             site=default;
-            if(TerrainVersion<4 || cell==Vector2Int.zero)return false;
+            if(TerrainVersion<4 || cell==Vector2Int.zero || (WorldBounds.Enabled(WorldLayoutVersion)&&!WorldBounds.ContainsCell(cell)))return false;
             if(Mathf.Abs(cell.x)<=3 && Mathf.Abs(cell.y)<=3){
                 PlanStarterCamp();if(campAvailable && cell==campCell){site=starterCamp;return true;}
             }
@@ -75,6 +75,7 @@ namespace Sector17
                 uint ax=WorldLayout.Hash(seed,cell.x,cell.y,43111+probe*3), az=WorldLayout.Hash(seed,cell.x,cell.y,43112+probe*3);
                 var center=new Vector2((cell.x+.5f)*Size+(RuralRoll(ax)-.5f)*23,(cell.y+.5f)*Size+(RuralRoll(az)-.5f)*23);
                 // A v2 estate can flatten a formerly unsuitable rural site. Do not populate its paved lot.
+                if(WorldBounds.Enabled(WorldLayoutVersion)&&!WorldBounds.Contains(center,radius+2f))continue;
                 if(ReservedByLargeOutpost(center,radius+2))continue;
                 Sketch.Sample(center,out float water,out float road,out float rail);
                 if(water>-(radius+4)||road>-(radius+10)||rail>-(radius+5)||SketchOccupied(center)||

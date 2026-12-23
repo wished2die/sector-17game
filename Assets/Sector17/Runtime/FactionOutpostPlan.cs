@@ -21,6 +21,11 @@ namespace Sector17
         readonly Dictionary<Vector2Int,WildernessSite?> originalRural=new Dictionary<Vector2Int,WildernessSite?>();
         readonly HashSet<Vector2> rejectedEstates=new HashSet<Vector2>();
         bool SurveyOutpost(Vector2 p){
+            if(WorldBounds.Enabled(WorldLayoutVersion)){
+                // Include building verges and both ends of the approach roads.
+                var ext=OutpostHalf+Vector2.one*16f;
+                if(!WorldBounds.Contains(p-ext)||!WorldBounds.Contains(p+ext))return false;
+            }
             if(rejectedEstates.Contains(p))return false;
             if(TestOutpostParcel(p))return true;
             rejectedEstates.Add(p);return false;

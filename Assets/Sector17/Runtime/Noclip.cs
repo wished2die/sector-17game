@@ -103,7 +103,11 @@ namespace Sector17
             Vector3 direction=pawn.right*inputLocal.x + Vector3.up*inputLocal.y + nose*inputLocal.z;
             var desired=Vector3.ClampMagnitude(direction,1)*(fast?Mathf.Min(140,flySpeed*3.5f):flySpeed);
             flightVelocity=Vector3.Lerp(flightVelocity,desired,1-Mathf.Exp(-8*deltaTime));
-            Vector3 next=pawn.position+flightVelocity*deltaTime;
+            var requested=flightVelocity*deltaTime;
+            var travel=LimitExteriorMotion(pawn.position,requested,PlayerBoundaryMargin);
+            if(travel.x!=requested.x)flightVelocity.x=0;
+            if(travel.z!=requested.z)flightVelocity.z=0;
+            Vector3 next=pawn.position+travel;
             next.y=Mathf.Clamp(next.y,NoclipMinY,world.WorldLayoutVersion>=1?805:world.TerrainVersion>=3?540:world.TerrainVersion>=2?430:NoclipMaxY);
             pawn.position=next;
             eye.transform.localPosition=Vector3.Lerp(eye.transform.localPosition,Vector3.up*1.58f,deltaTime*12);
@@ -124,6 +128,7 @@ namespace Sector17
         bool NoclipGroundAt(Vector3 around,out Vector3 result)
         {
             result=default;
+            if(!PlayerBoundaryAllows(around))return false;
             bool Probe(Vector3 start,out RaycastHit hit)=>Physics.Raycast(start,Vector3.down,out hit,world.WorldLayoutVersion>=1?1050:world.TerrainVersion>=3?790:world.TerrainVersion>=2?620:400,NoclipGroundMask,QueryTriggerInteraction.Ignore);
             if(!Probe(around+Vector3.up*.3f,out var floor))
             {

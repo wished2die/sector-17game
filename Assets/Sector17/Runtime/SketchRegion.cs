@@ -52,7 +52,7 @@ namespace Sector17
             TerrainVersion=terrainVersion;
             BridgeStyleVersion=terrainVersion>=3?Mathf.Clamp(bridgeStyleVersion,0,1):0;
             WorldLayoutVersion=terrainVersion>=3?Mathf.Clamp(worldLayoutVersion,0,CurrentLayout):0;
-            Island=WorldLayoutVersion>=2?new IslandPlan(seed,WorldLayoutVersion>=3,WorldLayoutVersion>=4):null;
+            Island=WorldLayoutVersion>=2?new IslandPlan(seed,WorldLayoutVersion>=3,WorldLayoutVersion>=4,WorldBounds.Enabled(WorldLayoutVersion)):null;
             CentralMassif=Island!=null?Island.Massif:LayoutPoint(500,399)+(WorldLayoutVersion>0?new Vector2(RegionMix(8702)-.5f,RegionMix(8703)-.5f)*316:Vector2.zero);
             if(terrainVersion>=3)for(int i=0;i<RiverWidths.Length;i++)RiverWidths[i]*=4;
             sx=(WorldLayout.Hash(seed,0,0,671)%65521)*.013f;

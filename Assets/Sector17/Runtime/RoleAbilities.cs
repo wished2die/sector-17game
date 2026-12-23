@@ -106,6 +106,7 @@ namespace Sector17
                 if (!Physics.Raycast(origin + direction*d, Vector3.down, out var floor,1.5f,walls,QueryTriggerInteraction.Ignore)
                     || floor.normal.y < .8f || floor.point.y > PlayerPosition.y + .35f) continue;
                 var point = floor.point + Vector3.up * .03f;
+                if(!PlayerBoundaryAllows(point))continue;
                 if (Physics.CheckCapsule(point + Vector3.up * .36f,point + Vector3.up * 1.44f,
                     .34f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) continue;
                 Teleport(point,yaw);

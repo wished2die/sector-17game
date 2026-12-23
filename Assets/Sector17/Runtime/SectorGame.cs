@@ -537,6 +537,8 @@ namespace Sector17
 
         void Teleport(Vector3 position, float rotation)
         {
+            // Refuse the requested warp, never clamp a teleport through an obstacle.
+            if(!PlayerBoundaryAllows(position)){BoundaryNotice();return;}
             ClearEffects();
             ResetSprintCamera(); ResetFootMotion(); ResetDriving(); ResetPassenger();
             ResetNoclip();

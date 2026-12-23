@@ -76,6 +76,7 @@ namespace Sector17
         internal bool FaunaGround(Vector2 p,out float h)
         {
             h=0;
+            if(WorldBounds.Enabled(WorldLayoutVersion)&&!WorldBounds.Contains(p,2f))return false;
             var cell=new Vector2Int(Mathf.FloorToInt(p.x/Size),Mathf.FloorToInt(p.y/Size));
             if(cell==Vector2Int.zero)return false; // expedition post
             if(IsSketch){

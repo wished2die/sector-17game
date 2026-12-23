@@ -113,6 +113,17 @@ namespace Sector17
             int a=0,b=chain.Length-1;while(b-a>1){int m=(a+b)/2;if(chain[m]<=s)a=m;else b=m;}
             return Vector3.Lerp(Nodes[a],Nodes[b],(s-chain[a])/Mathf.Max(.001f,chain[b]-chain[a]));
         }
+        /// <summary>Check every traversed polyline vertex and endpoint before starting a V5 ride.
+        /// The rectangle is convex, so linear spans between valid vertices stay inside.</summary>
+        internal bool RouteInside(int from,float metres,int direction)
+        {
+            if(length<1||!HasStop(from)||!WorldBounds.Contains(Point3(from,0,direction),3f)||
+                !WorldBounds.Contains(Point3(from,metres,direction),3f))return false;
+            float begin=Arc(from);
+            for(int i=0;i<Nodes.Length;i++)
+                if(Mathf.Repeat((chain[i]-begin)*direction,length)<=metres&&!WorldBounds.Contains(Nodes[i],3f))return false;
+            return true;
+        }
         internal Vector3 Heading(int from,float metres,int direction)=>(Point3(from,metres+1,direction)-Point3(from,metres-1,direction)).normalized;
         internal Vector3 TrackAt(int site)=>Point3(site,0,1);
         internal Vector2 Position(int from,float metres,int direction){var p=Point3(from,metres,direction);return new Vector2(p.x,p.z);}
@@ -189,6 +200,10 @@ namespace Sector17
                 metroAt==targetSite || Vector3.Distance(pawn.position,world.MetroPlatformSpawn(metroAt))>22)return false;
             metroDistance=world.Metro.Distance(metroAt,targetSite,out metroDirection);
             if(metroDistance<2)return false;
+            // V5 trains may only carry players along an in-bounds route.
+            if(WorldBounds.Enabled(world.WorldLayoutVersion)&&!world.Metro.RouteInside(metroAt,metroDistance,metroDirection)){
+                BoundaryNotice();return false;
+            }
             ReleaseMetroCoach();
             metroDestination=targetSite;metroPulloutAt=0;metroBoardAt=Time.time+3.25f;metroLabelAt=0;
             CreateMetroCoach();
@@ -318,6 +333,7 @@ namespace Sector17
                 foreach(var hit in Physics.RaycastAll(p+Vector3.up,Vector3.down,2.15f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)){
                     if(hit.normal.y<.8f || Mathf.Abs(hit.point.y-intended.y)>.37f)continue;
                     var land=hit.point+Vector3.up*.08f;float r=controller.radius+.016f;
+                    if(!ExteriorAllows(land,PlayerBoundaryMargin))continue;
                     if(Physics.CheckCapsule(land+Vector3.up*r,land+Vector3.up*(1.76f-r),r,
                         Physics.DefaultRaycastLayers & ~(1<<HoldLayer) & ~(1<<11),QueryTriggerInteraction.Ignore))continue;
                     metroRiding=metroStopped=false;metroAt=metroDestination;metroDestination=-1;

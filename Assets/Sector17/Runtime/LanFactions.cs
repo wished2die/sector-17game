@@ -58,7 +58,7 @@ namespace Sector17
             if(!Hosting||!Active||recipient==Self||kind<0||kind>3||!SquadField(squad))return false;
             var l=links.Find(x=>!x.Closing&&x.Peer!=null&&x.Peer.Id==recipient);
             if(l==null||((kind==0||kind==3)&&l.Peer.FactionUnavailable)||l.Peer.Area!=0||l.Peer.Space!="0"||l.Peer.LastPose<=0||time.ElapsedMilliseconds-l.Peer.LastPose>1800)return false;
-            if(kind==1||kind==2){if(!destination.HasValue||!ValidPos(destination.Value))return false;
+            if(kind==1||kind==2){if(!destination.HasValue||!ValidWorldPose(destination.Value,0))return false;
                 l.FactionGate=destination.Value;l.FactionGateUntil=time.ElapsedMilliseconds+5000;
             }
             Enqueue(l,Frame(Op.Pose,w=>{w.Write(FactionEffectKind);w.Write((byte)kind);w.Write((ushort)squad);if(kind==1||kind==2)Vec(w,l.FactionGate);}));return true;

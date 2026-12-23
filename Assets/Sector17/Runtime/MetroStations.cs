@@ -100,6 +100,27 @@ namespace Sector17
                     if(!metroByChunk.TryGetValue(chosen.Cell,out var list)){list=new List<MetroSurface>();metroByChunk.Add(chosen.Cell,list);}
                     list.Add(chosen);chose=true;break;
                 }
+
+                if(!chose && WorldBounds.Enabled(WorldLayoutVersion)){
+                    // A boundary is not permission to remove a stop. Survey a wider district
+                    // for a dry station plot, with adequate space for the actual rail approaches.
+                    for(int ring=480;ring<=2400 && !chose;ring+=120){
+                        float best=float.PositiveInfinity;MetroSurface chosen=default;
+                        for(int i=0;i<48;i++){
+                            float a=(i+(draw%48))*Mathf.PI/24;
+                            Vector2 p=center+new Vector2(Mathf.Sin(a),Mathf.Cos(a))*ring;
+                            var forward=(p-center).normalized;
+                            if(!MetroPlotFits(p,forward,out float y,out float street,out float score) || score>=best)continue;
+                            best=score;chosen=new MetroSurface(id,p,forward,y,street);
+                        }
+                        if(float.IsPositiveInfinity(best))continue;
+                        metroSurface.Add(id,chosen);
+                        if(!metroByChunk.TryGetValue(chosen.Cell,out var list)){list=new List<MetroSurface>();metroByChunk.Add(chosen.Cell,list);}
+                        list.Add(chosen);chose=true;
+                    }
+                    if(!chose)throw new System.InvalidOperationException("V5: no accessible metro station for site "+id);
+                }
+
                 if(!chose)Debug.LogWarning("Metro: no safe exterior for station "+MetroStopName(id));
             }
         }
@@ -107,6 +128,8 @@ namespace Sector17
         bool MetroPlotFits(Vector2 p,Vector2 axis,out float landing,out float street,out float score)
         {
             landing=street=score=0;
+            // The longest approach control point is under 180 m from the ground plot.
+            if(WorldBounds.Enabled(WorldLayoutVersion) && !WorldBounds.Contains(p,240))return false;
             if(MetroEntranceReserved(p,7))return false;
             var right=new Vector2(axis.y,-axis.x);
             float maxFloor=float.NegativeInfinity,minFloor=float.PositiveInfinity;

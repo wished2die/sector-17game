@@ -13,7 +13,7 @@ namespace Sector17
         readonly int seed;
         readonly float[] radius=new float[Samples+1];
         readonly Vector2 axes,wind;
-        internal readonly bool Mainland;
+        internal readonly bool Mainland,BoundedLayout;
         // Floodplain lakes at the three trunk ends, aligned to the final channel.
         internal readonly Basin[] Outlets;
         internal readonly struct Basin
@@ -43,9 +43,9 @@ namespace Sector17
         Vector2 At(float a,float r)=>Center+new Vector2(axes.x*Mathf.Cos(a),axes.y*Mathf.Sin(a))*r;
         static Vector2 CellCenter(Vector2Int c)=>new Vector2((c.x+.5f)*WorldLayout.ChunkSize,(c.y+.5f)*WorldLayout.ChunkSize);
         static Vector2Int Cell(Vector2 v)=>new Vector2Int(Mathf.FloorToInt(v.x/48),Mathf.FloorToInt(v.y/48));
-        internal IslandPlan(int seed,bool mainland=false,bool referenceLayout=false)
+        internal IslandPlan(int seed,bool mainland=false,bool referenceLayout=false,bool boundedLayout=false)
         {
-            this.seed=seed;Mainland=mainland;ReferenceLayout=referenceLayout;
+            this.seed=seed;Mainland=mainland;ReferenceLayout=referenceLayout;BoundedLayout=boundedLayout;
             Center=new Vector2(-1750+420*Roll(0),2180+380*Roll(1));
             axes=new Vector2(4640+430*Roll(2),4210+340*Roll(3));
             float p=Phase(5),q=Phase(6),s=Phase(7),h=Phase(8);
@@ -178,6 +178,13 @@ namespace Sector17
             float d=Mathf.Min(shore,Vector2.Distance(p,Lake)-Mathf.Max(LakeRadii.x,LakeRadii.y));
             foreach(var river in Rivers)d=Mathf.Min(d,Vector2.Distance(p,Closest(p,river))-20);
             return d;
+        }
+        // The mainland has no ocean at the old island envelope; this predicate surveys actual water.
+        bool MainlandDry(Vector2 p,float margin){
+            if(StandingWater(p)>-margin || Vector2.Distance(p,Lake)<margin+Mathf.Max(LakeRadii.x,LakeRadii.y))return false;
+            float radius=margin+24;
+            foreach(var river in Rivers)if((p-Closest(p,river)).sqrMagnitude<radius*radius)return false;
+            return true;
         }
         internal float Exposure(Vector2 p)=>Mathf.Clamp(Vector2.Dot((p-Center),wind)/3900,-1,1);
     }
