@@ -1,5 +1,13 @@
 # Сектор 17 • атрибуция
 
+## Материалы окружения
+
+Карты цвета и рельефа [Poly Haven](https://polyhaven.com/license) по лицензии [CC0](https://creativecommons.org/publicdomain/zero/1.0/). В игре они смешиваются с собственной окраской, следами износа и освещением.
+
+[forest_ground_04](https://polyhaven.com/a/forest_ground_04) · [grass_ground](https://polyhaven.com/a/grass_ground) · [rock_face_03](https://polyhaven.com/a/rock_face_03) · [bark_brown_02](https://polyhaven.com/a/bark_brown_02) · [rough_concrete](https://polyhaven.com/a/rough_concrete) · [rusty_painted_metal](https://polyhaven.com/a/rusty_painted_metal) · [rough_wood](https://polyhaven.com/a/rough_wood) · [worn_asphalt](https://polyhaven.com/a/worn_asphalt) · [fabric_leather_01](https://polyhaven.com/a/fabric_leather_01) · [rough_plaster_brick_02](https://polyhaven.com/a/rough_plaster_brick_02) · [metal_plate_02](https://polyhaven.com/a/metal_plate_02) · [rocky_gravel](https://polyhaven.com/a/rocky_gravel)
+
+## Материалы SCP Foundation
+
 Игровые адаптации и тексты по мотивам материалов авторов [SCP Foundation](https://scp-wiki.wikidot.com/) распространяются по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Оригинальные авторы и история правок указаны в карточках и истории соответствующих статей. Использованы [справочник классов содержания](https://scp-wiki.wikidot.com/object-classes) и [руководство по лицензированию](https://scp-wiki.wikidot.com/licensing-guide). Это неофициальная адаптация. Для игры сокращены протоколы, изменены условия, ингредиенты и длительность эффектов, написаны местные журналы и сценарии. Игровые псевдонимы ниже относятся к записям в журнале. SCP-3008-2 относится к статье SCP-3008.
 
 Планировка и назначение помещений основаны на [справочнике объектов Фонда](https://scp-wiki.wikidot.com/secure-facilities-locations) и досье [Зоны 81](https://scp-wiki.wikidot.com/secure-facility-dossier-site-81) и [Зоны 43](https://scp-wiki.wikidot.com/secure-facility-dossier-site-43). Записи смены и аварии в терминале написаны для игры. Адаптация распространяется на тех же условиях CC BY-SA 3.0.

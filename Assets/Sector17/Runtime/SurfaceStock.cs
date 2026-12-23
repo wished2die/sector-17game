@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Sector17
 {
-    internal enum Stock { Steel, Masonry, Canvas, Rubber, Timber, Field, Enamel, Hide }
+    internal enum Stock { Steel, Masonry, Canvas, Rubber, Timber, Field, Enamel, Hide, Plaster, Window }
 
     internal sealed partial class IndustrialArt
     {

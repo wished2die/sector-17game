@@ -65,7 +65,7 @@ namespace Sector17
             var mesh=new Mesh{name="Дороги региона"};mesh.SetVertices(v);mesh.SetColors(c);mesh.SetTriangles(t,0);mesh.RecalculateNormals();
             var node=IndustrialArt.Group(holder,"Проезжая часть",Vector3.zero).gameObject;
             node.AddComponent<MeshFilter>().sharedMesh=mesh;
-            var renderer=node.AddComponent<MeshRenderer>();renderer.sharedMaterial=art.Soil;renderer.shadowCastingMode=ShadowCastingMode.Off;
+            var renderer=node.AddComponent<MeshRenderer>();renderer.sharedMaterial=art.Asphalt;renderer.shadowCastingMode=ShadowCastingMode.Off;
             return mesh;
         }
     }

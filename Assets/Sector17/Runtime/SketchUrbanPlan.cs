@@ -543,7 +543,7 @@ namespace Sector17
             var street=mesh.Finish("Асфальт · улицы и площади");
             var obj=IndustrialArt.Group(holder,"Городские улицы V3",Vector3.zero).gameObject;
             obj.AddComponent<MeshFilter>().sharedMesh=street;
-            var mr=obj.AddComponent<MeshRenderer>();mr.sharedMaterial=art.Soil;mr.shadowCastingMode=ShadowCastingMode.Off;return street;
+            var mr=obj.AddComponent<MeshRenderer>();mr.sharedMaterial=art.Asphalt;mr.shadowCastingMode=ShadowCastingMode.Off;return street;
         }
         void BuildUrbanDistrict(Transform holder,Vector2Int cell,Vector3 origin){
             var plan=UrbanPlan;if(plan==null)return;

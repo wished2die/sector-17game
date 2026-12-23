@@ -42,8 +42,15 @@ Shader "Sector17/Heath"
                 float3 delta=p-_FieldTorch.xyz;
                 float d=max(.08,length(delta));
                 float light=smoothstep(.88,.965,dot(delta/d,_FieldBeam.xyz))*saturate(1-d*.082)*_FieldTorch.w;
-                o.base=v.color.rgb*(ambient+light*float3(.98,.86,.61));
-                o.sun=v.color.rgb*_LightColor0.rgb*(.25+.48*saturate(_WorldSpaceLightPos0.y));
+                float3 view=normalize(p-_WorldSpaceCameraPos);
+                half trans=pow(saturate(dot(view,_WorldSpaceLightPos0.xyz)),4);
+                float band=sin(dot(p.xz,float2(.81,.17))+.53*sin(dot(p.xz,float2(.16,.71))));
+                float strand=saturate(v.color.a*1.63);
+                half3 leaf=v.color.rgb*lerp(half3(.81,.84,.83),half3(1.11,1.02,.91),strand);
+                leaf*=.93+.103*band;
+                o.base=leaf*(ambient+light*float3(.98,.86,.61));
+                o.sun=leaf*_LightColor0.rgb*((.23+.46*saturate(_WorldSpaceLightPos0.y))+
+                      strand*(.15+.52*trans)*half3(1.16,.94,.52));
                 TRANSFER_SHADOW(o)
                 UNITY_TRANSFER_FOG(o,o.pos);
                 return o;

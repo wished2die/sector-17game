@@ -153,7 +153,8 @@ namespace Sector17
             for(int j=0;j<bp.Length;j++)bp[j]=Matrix4x4.Translate(-origins[j]);
             owned.bindposes=bp;owned.boneWeights=weights.ToArray();
             var localUV=new Vector2[v.Count];for(int j=0;j<localUV.Length;j++)localUV[j]=Vector2.right;
-            owned.uv3=localUV;owned.SetColors(tones);owned.RecalculateNormals();owned.RecalculateBounds();
+            owned.uv3=localUV;owned.SetUVs(1,v);
+            owned.SetColors(tones);owned.RecalculateNormals();owned.RecalculateBounds();
             surface=gameObject.AddComponent<SkinnedMeshRenderer>();surface.bones=bones.ToArray();surface.rootBone=transform;
             surface.sharedMesh=owned;surface.quality=SkinQuality.Bone2;
             surface.localBounds=new Bounds(P(0,0,.06f),P(.26f,.26f,.36f));surface.updateWhenOffscreen=true;

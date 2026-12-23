@@ -299,7 +299,7 @@ namespace Sector17
                 float height=.146f+h*.485f;
                 Color32 shade=tint*.21f;shade.a=0;
                 Color32 green=tint;
-                Reserve(7*tufts,15*tufts);
+                Reserve(9*tufts,21*tufts);
                 for(int j=start;j<start+tufts;j++)
                 {
                     var root=p+fans[j].center*(edge?.44f:1);
@@ -317,10 +317,41 @@ namespace Sector17
                         color[v]=new Color32((byte)Mathf.Min(255,green.r*tip.tone),
                             (byte)Mathf.Min(255,green.g*tip.tone),(byte)Mathf.Min(255,green.b*tip.tone),
                             (byte)Mathf.Min(255,d.y*height*315));
-                        indices[ix++]=k;indices[ix++]=k+1;indices[ix++]=v;
+                        if(i==2 && (j&1)==0){
+                            // Bend a taller blade through a knee. Its lit edge follows the
+                            // same wind field as the tip, with smaller travel at the joint.
+                            var half=fans[j].side*.61f;
+                            var knee=Vector3.Lerp(root,pos[v],.52f)+U*(height*.14f);
+                            pos[k+7]=knee-half;pos[k+8]=knee+half;
+                            color[k+7]=Color32.Lerp(shade,color[v],.58f);
+                            color[k+8]=Color32.Lerp(shade,color[v],.81f);
+                            indices[ix++]=k;indices[ix++]=k+1;indices[ix++]=k+8;
+                            indices[ix++]=k;indices[ix++]=k+8;indices[ix++]=k+7;
+                            indices[ix++]=k+7;indices[ix++]=k+8;indices[ix++]=v;
+                        }else{indices[ix++]=k;indices[ix++]=k+1;indices[ix++]=v;}
                     }
-                    vertices+=7;
+                    vertices+=(j&1)==0?9:7;
                 }
+                if(!edge && start%70==0)SeedSpray(p,height,tint,start);
+            }
+
+            void SeedSpray(Vector3 root,float size,Color leaf,int pattern)
+            {
+                int begin=vertices;
+                var axis=Axis(pattern*.019f);var across=Vector3.Cross(axis,U);
+                var spike=root+size*(U*1.52f+axis*.27f);
+                Stick(root,spike,.011f,leaf);
+                var straw=Color.Lerp(leaf,Straw,.67f);
+                for(int i=0;i<8;i++){
+                    float side=(i&1)==0?1:-1;
+                    var heel=spike+size*(U*(.036f*i-.074f)+axis*.023f*i);
+                    var tip=heel+size*(U*.145f+side*across*(.102f-.007f*i)+axis*.04f);
+                    var span=axis*(size*.029f);
+                    Tri(heel-span,heel+span,tip,straw*.76f,straw*1.31f);
+                    Tri(heel-across*.018f,heel+across*.018f,tip,straw*.86f,straw*1.27f);
+                }
+                Stick(spike-U*size*.10f,spike+(U*.23f+axis*.186f)*size,.011f,straw);
+                Bend(begin,root.y,170);
             }
 
             // Weight every joint by its height so leaves, fruit and stems stay connected.

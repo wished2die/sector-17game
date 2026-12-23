@@ -18,14 +18,22 @@ Shader "Sector17/SketchWater"
             float3 reflected=reflect(-v,n);
             half fresnel=pow(1-saturate(dot(n,v)),3);
             float3 haze=unity_FogColor.rgb;
-            float3 sky=lerp(haze*.56,haze*float3(.88,.96,1.05),smoothstep(.02,.31,reflected.y));
+            float3 sky=lerp(haze*.72,haze*float3(.69,.91,1.14),smoothstep(.02,.41,reflected.y));
             float3 bed=lerp(float3(.28,.34,.29),float3(.075,.167,.184),i.tint.r);
-            float glint=pow(saturate(dot(reflected,_WorldSpaceLightPos0.xyz)),78);
+            float glint=pow(saturate(dot(reflected,_WorldSpaceLightPos0.xyz)),164);
             float choppy=smoothstep(.058,.096,length(slope));
             float foam=(1-smoothstep(.01,.21,i.tint.r))*choppy;
-            o.Albedo=bed*(.83+.18*choppy)+foam*.13;
-            o.Emission=sky*(.16+.42*fresnel)+glint*float3(.55,.45,.35)+.018*choppy;
+            float3 p=i.worldPos;
+            float waves=.5+.5*sin(p.z*3.1+p.x*1.15+sin(p.x*3.2+p.z)*2+_Time.y*1.04);
+            half streaks=smoothstep(.70,.96,waves)*(1-smoothstep(.06,.32,i.tint.r));
+            o.Albedo=bed*(.80+.19*choppy+.22*streaks)+foam*(.09+.18*waves);
+            o.Emission=sky*(.13+.59*fresnel)+glint*float3(.79,.66,.47)+.019*choppy;
             o.Specular=.32;o.Gloss=.056;o.Alpha=1;
+            half distant=smoothstep(29,63,distance(i.worldPos,_WorldSpaceCameraPos));
+            o.Albedo*=1-distant;o.Gloss*=1-distant;
+            #if defined(UNITY_PASS_FORWARDBASE)
+            o.Emission=lerp(o.Emission,OpenWater(_WorldSpaceCameraPos-i.worldPos,slope,haze,_WorldSpaceLightPos0.xyz,_LightColor0.rgb),distant);
+            #endif
         }
         ENDCG
     }

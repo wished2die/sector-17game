@@ -59,7 +59,7 @@ namespace Sector17
         string notice = "", archiveSelected = "", archiveSearch = "";
         int lockerSlot;
         int blueprint = -2;
-        float sensitivity = 2, grain = .34f, volume = .85f;
+        float sensitivity = 2, volume = .85f;
 
         struct ReturnFrame
         {
@@ -105,7 +105,6 @@ namespace Sector17
             foreach (var clip in Resources.LoadAll<AudioClip>("Sector17")) clips[clip.name] = clip;
             sensitivity = PlayerPrefs.GetFloat("s17.sensitivity", 2);
             volume = PlayerPrefs.GetFloat("s17.volume", .85f);
-            grain = PlayerPrefs.GetFloat("s17.grain", .34f);
             LoadDisplayMode();
             AudioListener.volume = volume;
             BuildPawn();
@@ -149,8 +148,11 @@ namespace Sector17
             cameraObject.AddComponent<Skybox>().material = sky;
             cameraObject.AddComponent<AudioListener>();
             monitor = cameraObject.AddComponent<MonitorEffect>();
-            monitor.Grain = grain;
-            monitor.Pixels = Mathf.Clamp(PlayerPrefs.GetInt("s17.pixels", 640), 300, 920);
+            // Old grain/visor-width settings belonged to the pixelated style. Keep those
+            // preferences untouched but begin the clean renderer at native resolution.
+            int selected=PlayerPrefs.GetInt("s17.cleanViewWidth",MonitorEffect.StandardWidth);
+            monitor.Pixels=selected<=0?MonitorEffect.StandardWidth:Mathf.Clamp(selected,300,MonitorEffect.MaxWidth);
+            monitor.EdgeAA=PlayerPrefs.GetInt("s17.cleanEdgeAA",1)!=0;
             armSpace=IndustrialArt.Group(eye.transform,"Руки от первого лица",Vector3.zero);
             viewArms = IndustrialArt.Group(armSpace, "Правая рука", new Vector3(.35f,-.32f,.48f));
             art.CreateHand(viewArms,out heldSocket);
@@ -171,7 +173,12 @@ namespace Sector17
             sun.shadows = LightShadows.Hard;
             sun.transform.rotation = Quaternion.Euler(42, -39, 0);
             QualitySettings.pixelLightCount = 5;
-            QualitySettings.shadowDistance = 56;
+            QualitySettings.shadowDistance=94;
+            QualitySettings.shadowCascades=4;
+            QualitySettings.shadowCascade4Split=new Vector3(.105f,.28f,.56f);
+            sun.shadowResolution=UnityEngine.Rendering.LightShadowResolution.High;
+            sun.shadowBias=.075f;
+            sun.shadowNormalBias=.36f;
             Application.targetFrameRate = 60;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.fog = true;

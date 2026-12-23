@@ -352,14 +352,16 @@ namespace Sector17
             AudioListener.volume = volume;
             Label(949, 236, 136, 25, Mathf.RoundToInt(volume * 100) + "%", small);
 
-            Label(122, 291, 300, 32, "Зерно визора");
-            grain = GUI.HorizontalSlider(new Rect(426, 300, 487, 24), grain, 0, 1);
-            monitor.Grain = grain;
-            Label(949, 294, 136, 25, Mathf.RoundToInt(grain * 100) + "%", small);
+            Label(122,291,300,32,"Сглаживание краёв");
+            if(Button(426,285,487,40,monitor.EdgeAA?"Вкл.  /  Только на контурах":"Выкл.",monitor.EdgeAA))monitor.EdgeAA=!monitor.EdgeAA;
 
-            Label(122, 349, 300, 32, "Разрешение визора по ширине");
-            monitor.Pixels = Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(426, 358, 487, 24), monitor.Pixels, 300, 920));
-            Label(949, 352, 136, 25, monitor.Pixels + " px", small);
+            Label(122,349,300,32,"Разрешение визора");
+            int shown=monitor.Pixels<=0?Mathf.Clamp(Screen.width,300,MonitorEffect.MaxWidth):monitor.Pixels;
+            int chosen=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(426,358,325,24),shown,300,MonitorEffect.MaxWidth));
+            if(chosen!=shown)monitor.Pixels=chosen;
+            Label(759,352,119,25,MonitorEffect.ResolvedWidth(Screen.width,monitor.Pixels)+" px",small);
+            if(Button(878,344,87,37,"1280",monitor.Pixels==1280))monitor.Pixels=1280;
+            if(Button(976,344,122,37,"Родное",monitor.Pixels==0))monitor.Pixels=0;
             Label(122, 413, 300, 32, "Трассировка лучей");
             if(monitor.CanTrace)
             {
@@ -382,8 +384,8 @@ namespace Sector17
             if(CloseVoiceSettings()||CloseKeybindingLayer())return;
             PlayerPrefs.SetFloat("s17.sensitivity", sensitivity);
             PlayerPrefs.SetFloat("s17.volume", volume);
-            PlayerPrefs.SetFloat("s17.grain", grain);
-            PlayerPrefs.SetInt("s17.pixels", monitor.Pixels);
+            PlayerPrefs.SetInt("s17.cleanEdgeAA",monitor.EdgeAA?1:0);
+            PlayerPrefs.SetInt("s17.cleanViewWidth",monitor.Pixels);
             if(monitor.CanTrace) PlayerPrefs.SetInt("s17.dxr",monitor.UseRays?1:0);
             RememberDisplayPreferences();
             PlayerPrefs.Save();

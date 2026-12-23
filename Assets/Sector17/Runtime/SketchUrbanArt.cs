@@ -56,6 +56,9 @@ namespace Sector17
                 materials=new[]{stone(baseTones[rng.Next(baseTones.Length)],.77f),stone("#76766D",.75f),
                     stone("#886753",.78f),art.Paint("#535450",.77f),art.Paint("#353834",.65f),
                     stone(accents[rng.Next(accents.Length)],.77f),stone("#62674B",.79f)};
+                if(kind==UrbanBuildingKind.RowHouse || industrial || kind==UrbanBuildingKind.School || seed%5==1)
+                    materials[Wall]=art.Paint(materials[Wall].name,.77f,0,Stock.Plaster);
+                if(district)materials[Black]=art.Paint("#26363D",.35f,0,Stock.Window);
                 solids=IndustrialArt.Group(root,"Остов · коллизии",Vector3.zero);solids.gameObject.layer=8;
             }
 

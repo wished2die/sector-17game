@@ -105,6 +105,7 @@ namespace Sector17
                 if(boughs!=null)return boughs;
                 boughs=new Material(Soil){name="Листва · ветер",enableInstancing=true};
                 boughs.EnableKeyword("ZONE_WIND");
+                CanopyFinish(boughs);
                 return boughs;
             }
         }
@@ -212,6 +213,18 @@ namespace Sector17
                             drop*=.78f+.27f*Mathf.Sin(phi*3.23f+n*2+s);
                             var point=root+rim*(willow?.16f:.49f)-up*drop;
                             m.Leaf(root-width,root+width,point,shade*(s==1?.94f:.78f));
+                            if(s==1 && ((n+i)&1)==0){
+                                // Break the outer silhouette into individual sprays.
+                                var branch=point+rim*.27f+up*(willow?-.36f:.078f);
+                                var line=branch-root;
+                                for(int l=0;l<4;l++){
+                                    var baseLeaf=root+line*(.20f+l*.18f);
+                                    var curl=width*((l&1)==0?1.12f:-1.12f);
+                                    var tip=baseLeaf+curl+line*.39f+up*(.043f*l-.071f);
+                                    var rib=Vector3.Cross(line,curl).normalized*(pine?.029f:.068f);
+                                    m.Leaf(baseLeaf-rib,baseLeaf+rib,tip,shade*(.80f+l*.13f));
+                                }
+                            }
                             if(willow || v==Birch)
                                 m.Leaf(root,point+width*1.6f,Vector3.Lerp(root,point,.47f)-width,shade*1.08f);
                         }

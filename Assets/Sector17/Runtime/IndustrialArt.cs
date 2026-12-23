@@ -28,6 +28,7 @@ namespace Sector17
             Pine = Paint("#42574A", .44f);
             Soil = Paint("#FFFFFF", .64f, 0, Stock.Field);
             if (Soil.HasProperty("_TintByVertex")) Soil.SetFloat("_TintByVertex", 1);
+            RoadFinish();
             casting = Lathe("Литой профиль", 12, new[] { -.5f,-.46f,-.395f,.395f,.46f,.5f },
                 new[] { .34f,.452f,.5f,.5f,.452f,.34f });
             taper = Lathe("Конус", 12, new[] { -.5f,-.455f,-.38f,.06f,.5f }, new[] { .34f,.47f,.51f,.31f,.012f });
@@ -65,6 +66,7 @@ namespace Sector17
             {
                 material.SetFloat("_Stock", (int)stock);
                 material.SetTexture("_StockMap", stockMask);
+                FinishStock(material,stock,wear);
             }
             palette.Add(key, material);
             return material;
@@ -77,6 +79,7 @@ namespace Sector17
             if(caseFittings!=null) Object.Destroy(caseFittings);
             foreach(var hardware in fittings) if(hardware!=null) Object.Destroy(hardware);
             Object.Destroy(stockMask);
+            if(Asphalt!=null)Object.Destroy(Asphalt);
             Object.Destroy(casting);
             Object.Destroy(Chest);
             Object.Destroy(Calf);
@@ -303,28 +306,34 @@ namespace Sector17
     internal sealed partial class MonitorEffect : MonoBehaviour
     {
         Material material;
-        internal int Pixels = 640;
-        internal float Blink, Stress, Grain = .34f;
+        // Zero is the live native width, even on high-DPI and ultrawide displays.
+        internal const int StandardWidth=0,MaxWidth=2560;
+        internal static int ResolvedWidth(int source,int selected)=>selected<=0?source:Mathf.Min(source,Mathf.Clamp(selected,300,MaxWidth));
+        internal bool EdgeAA=true;
+        internal int Pixels = StandardWidth;
+        internal float Blink, Stress;
         internal bool Helmet, PackFocus;
 
-        void OnRenderImage(RenderTexture source, RenderTexture destination)
+        void OnRenderImage(RenderTexture source,RenderTexture destination)=>ProcessVisor(source,destination);
+        internal void ProcessVisor(RenderTexture source,RenderTexture destination)
         {
             if (material == null)
             {
                 var shader = Resources.Load<Shader>("Sector17/Monitor");
                 if (shader != null && shader.isSupported) material = new Material(shader);
             }
-            int width = Mathf.Min(source.width, Pixels);
+            int width=ResolvedWidth(source.width,Pixels);
             int height = Mathf.Max(1, width * source.height / source.width);
-            var low = RenderTexture.GetTemporary(width, height, 0, source.format);
-            low.filterMode = PackFocus ? FilterMode.Bilinear : FilterMode.Point;
+            bool direct=width==source.width && !PackFocus;
+            var low=direct?destination:RenderTexture.GetTemporary(width,height,0,source.format);
+            if(!direct)low.filterMode=FilterMode.Bilinear;
             if (material != null)
             {
                 material.SetVector("_Cell",new Vector4(1f/width,1f/height,0,0));
                 material.SetFloat("_Helmet",Helmet ? 1 : 0);
                 material.SetFloat("_Blink", Blink);
                 material.SetFloat("_Stress", Stress);
-                material.SetFloat("_Grain", Grain);
+                material.SetFloat("_EdgeAA",EdgeAA?1f:0f);
                 var mask=Trace(source,width,height);
                 Graphics.Blit(source, low, material, 0);
                 if(mask!=null)
@@ -334,6 +343,7 @@ namespace Sector17
                 }
             }
             else Graphics.Blit(source, low);
+            if(direct)return; // No full-screen intermediate target or upscale at native resolution.
             if (PackFocus && material != null && material.passCount > 1)
             {
                 var mid = RenderTexture.GetTemporary(Mathf.Max(1,width/2),Mathf.Max(1,height/2),0,source.format);

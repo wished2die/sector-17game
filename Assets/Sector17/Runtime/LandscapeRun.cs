@@ -138,11 +138,9 @@ namespace Sector17
                     }
                     pawn.rotation=Quaternion.Euler(0,stage==1?124:32,0);
                     eye.transform.localRotation=Quaternion.Euler(stage==1?-12:8,0,0);
-                    monitor.Grain=0;
                     Shot("heath-"+names[stage]+"-wind-a");
                     yield return new WaitForSecondsRealtime(.91f);
                     Shot("heath-"+names[stage]+"-wind-b");
-                    monitor.Grain=grain;
                 }
                 if(stage==3)
                 {

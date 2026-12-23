@@ -35,6 +35,8 @@ namespace Sector17
             {
                 vistaMaterial=new Material(Resources.Load<Shader>("Sector17/Vista"));
                 vistaMaterial.SetTexture("_Earth",art.Soil.GetTexture("_StockMap"));
+                vistaMaterial.SetTexture("_Slope",art.Soil.GetTexture("_Finish"));
+                vistaMaterial.SetTexture("_Herbage",terrainMaterial.GetTexture("_Forest"));
                 if(TerrainVersion>=4)vistaMaterial.SetFloat("_NaturalTerrain",1);
             }
             renderer.sharedMaterial=vistaMaterial;
@@ -192,6 +194,7 @@ namespace Sector17
                 horizonVertices.Add(p);p.y=low;horizonVertices.Add(p);
                 Color32 shade=IsSketch && low<SketchRegion.WaterLevel?new Color32(38,68,81,255):
                     GroundDye(x+dx*(i/4),z+dz*(i/4),i==Grid?b:a);
+                shade.a=(byte)(IsSketch && low<SketchRegion.WaterLevel?0:255);
                 horizonColors.Add(shade);horizonColors.Add(shade);
                 if(i==0)continue;
                 horizonIndices.Add(k-2);horizonIndices.Add(k-1);horizonIndices.Add(k);
@@ -242,7 +245,8 @@ namespace Sector17
                 }
                 if(step>=2 && step<=16 && UrbanStyleVersion>=3 && Sketch.Island!=null && Sketch.Island.Districts)
                     tint=Sketch.Island.UrbanGround(new Vector2(p.x,p.z),tint);
-                if(v.z<0)tint=new Color(.132f,.247f,.289f);
+                tint.a=1;
+                if(v.z<0)tint=new Color(.132f,.247f,.289f,0);
                 horizonVertices.Add(p);
                 horizonColors.Add(tint);
                 if(x==x0 || z==z0 || (x>left && x<=right && z>bottom && z<=top))continue;

@@ -48,6 +48,7 @@ namespace Sector17
             this.art = art;
             terrainMaterial=new Material(art.Soil){name="Почва · переход к горизонту"};
             terrainMaterial.EnableKeyword("ZONE_RELIEF");
+            art.LandscapeFinish(terrainMaterial);
             this.seed = seed;
             TerrainVersion=sketch?Mathf.Clamp(terrainVersion,1,4):0;
             if(TerrainVersion>=4)terrainMaterial.SetFloat("_NaturalTerrain",1);
@@ -358,12 +359,16 @@ namespace Sector17
             var samples=groundSamples;
             sampleOrigin=origin;
             var detailedColors=TerrainVersion>=2?new Color[samples.Length]:null;
+            var cover=detailedColors!=null?new Vector2[samples.Length]:null;
+            var habitat=cover!=null?new List<Vector2>(Grid*Grid*6):null;
             for(int j=0;j<=Grid;j++)for(int i=0;i<=Grid;i++){
                 int k=j*(Grid+1)+i;
                 var vertex=Vertex(i*step,j*step,origin);samples[k]=vertex;
                 if(detailedColors!=null){
                     var p=new Vector2(origin.x+vertex.x,origin.z+vertex.z);
-                    detailedColors[k]=SketchTint(p,Sketch.ReliefSoil(p,vertex.y,Weights(vertex.x,vertex.z)));
+                    Vector4 bio=Weights(vertex.x,vertex.z);
+                    detailedColors[k]=SketchTint(p,Sketch.ReliefSoil(p,vertex.y,bio));
+                    cover[k]=new Vector2(bio.x+.51f*bio.y,bio.z);
                 }
             }
             for (int z = 0; z < Grid; z++)
@@ -375,6 +380,8 @@ namespace Sector17
                     IndustrialArt.AddTriangle(vertices,indices,a,c,b);IndustrialArt.AddTriangle(vertices,indices,b,c,d);
                     Color ac=detailedColors[vi],bc=detailedColors[vi+1],cc2=detailedColors[vi+Grid+1],dc=detailedColors[vi+Grid+2];
                     colors.Add(ac);colors.Add(cc2);colors.Add(bc);colors.Add(bc);colors.Add(cc2);colors.Add(dc);
+                    habitat.Add(cover[vi]);habitat.Add(cover[vi+Grid+1]);habitat.Add(cover[vi+1]);
+                    habitat.Add(cover[vi+1]);habitat.Add(cover[vi+Grid+1]);habitat.Add(cover[vi+Grid+2]);
                     continue;
                 }
                 float proximity = Mathf.Max(Mathf.Abs(a.x - 24), Mathf.Abs(a.z - 24));
@@ -394,6 +401,7 @@ namespace Sector17
             mesh.SetVertices(vertices);
             mesh.SetTriangles(indices, 0);
             mesh.SetColors(colors);
+            if(habitat!=null)mesh.SetUVs(1,habitat);
             mesh.RecalculateNormals();
             return mesh;
         }

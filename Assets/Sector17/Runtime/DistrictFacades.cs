@@ -60,7 +60,7 @@ namespace Sector17
                 Column(pipe,z-.235f,.4f,roof-.21f,.081f,Steel);
                 Rod(V(pipe,.42f,z-.235f),V(pipe,.21f,z-.46f),.141f,.14f,Steel);
                 for(float y=.79f;y<roof-.4f;y+=h)
-                    Column(pipe,z-.235f,y,y+.086f,.11f,Black);
+                    Column(pipe,z-.235f,y,y+.086f,.11f,Steel);
                 if(preserved){
                     for(int s=-1;s<=1;s+=2){
                         Box(0,roof-.12f,s*d*.5f,w+.42f,.23f,.47f,Frame);
@@ -73,7 +73,7 @@ namespace Sector17
                     float x=w*.29f,y=industrial?roof+2.55f:roof+2.91f;
                     if(industrial){
                         Column(x,d*.24f,roof,y,.41f,Steel,16);
-                        Column(x,d*.24f,y-.21f,y+.08f,.48f,Black,16);
+                        Column(x,d*.24f,y-.21f,y+.08f,.48f,Steel,16);
                     }else{
                         Box(x,roof+1.43f,d*.18f,.85f,2.86f,.71f,Brick);
                         Box(x,y,d*.18f,1,.16f,.86f,Frame);

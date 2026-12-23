@@ -15,14 +15,10 @@ Shader "Sector17/Monitor"
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             float4 _MainTex_TexelSize;
             float2 _Cell;
-            float _Blink, _Stress, _Grain, _Helmet, _Traced;
+            float _Blink, _Stress, _Helmet, _Traced;
             sampler2D _Visibility;
-            float noise(float2 p)
-            {
-                float3 n = frac(p.xyx * float3(.1031,.1030,.0973));
-                n += dot(n,n.yzx + 33.33);
-                return frac((n.x+n.y)*n.z);
-            }
+            float _EdgeAA;
+            half luminance(half3 c){return dot(c,half3(.2126,.7152,.0722));}
             float distanceAt(float2 uv)
             {
                 return LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture,uv));
@@ -34,13 +30,25 @@ Shader "Sector17/Monitor"
                 float2 slope=d*(1-smoothstep(.058,.17,abs(d)));
                 return smoothstep(.003,.051,slope.x+slope.y);
             }
-            fixed4 fragmentMain(v2f_img i) : SV_Target
+            half4 fragmentMain(v2f_img i) : SV_Target
             {
                 float2 uv=i.uv;
                 float2 dx=float2(_Cell.x,0),dy=float2(0,_Cell.y);
                 half3 col=tex2D(_MainTex,uv).rgb;
-                half3 around=(tex2D(_MainTex,uv+dx).rgb+tex2D(_MainTex,uv-dx).rgb+
-                              tex2D(_MainTex,uv+dy).rgb+tex2D(_MainTex,uv-dy).rgb)*.25;
+                half3 n=tex2D(_MainTex,uv+dy).rgb, s=tex2D(_MainTex,uv-dy).rgb;
+                half3 e=tex2D(_MainTex,uv+dx).rgb, w=tex2D(_MainTex,uv-dx).rgb;
+                // Resolve only high-contrast oblique steps. Axis-aligned lettering, low contrast
+                // surface detail and flat colours bypass the blend altogether.
+                half ny=luminance(n),sy=luminance(s),ey=luminance(e),wy=luminance(w);
+                half span=max(max(ny,sy),max(ey,wy))-min(min(ny,sy),min(ey,wy));
+                half gx=ey-wy,gy=ny-sy;
+                half oblique=min(abs(gx),abs(gy))/max(max(abs(gx),abs(gy)),.001);
+                half amount=_EdgeAA*smoothstep(.055,.20,span)*oblique*.58;
+                if(amount>.004){
+                    float2 along=float2(-gy,gx)/max(max(abs(gx),abs(gy)),.001);
+                    half3 edgePair=(tex2D(_MainTex,uv+along*_Cell*.55).rgb+tex2D(_MainTex,uv-along*_Cell*.55).rgb)*.5;
+                    col=lerp(col,edgePair,amount);
+                }
                 float2 zUV=uv;
                 #if UNITY_UV_STARTS_AT_TOP
                 if(_MainTex_TexelSize.y<0) zUV.y=1-zUV.y;
@@ -48,25 +56,19 @@ Shader "Sector17/Monitor"
                 float z=distanceAt(zUV);
                 float4 dz=(float4(distanceAt(zUV+dx),distanceAt(zUV-dx),
                                   distanceAt(zUV+dy),distanceAt(zUV-dy))-z)/max(.35,z);
-                // Opposite samples cancel on flat, steeply foreshortened surfaces.
                 float2 change=dz.xz+dz.yw;
-                float edge=max(change.x,change.y);
                 float crease=max(-change.x,-change.y);
-                // Roll off bright flashlight reflections without washing out painted surfaces.
+                // Smooth shoulder for bright lamps; no temporal exposure pumping or stepped palette.
                 half peak=max(max(col.r,col.g),col.b);
-                half hot=max(0,peak-.55);
-                col*= (peak-hot+hot/(1+hot*2.08))/max(peak,.0001);
-                half l=dot(col,half3(.28,.58,.14));
+                half above=max(0,peak-.78);
+                col*= (peak-above+above/(1+above*1.65))/max(peak,.0001);
+                half l=luminance(col);
                 half shadow=1-smoothstep(14,48,z);
-                float seed=noise(floor(uv/_Cell));
-                float fuzz=noise(floor(uv/_Cell)+floor(_Time.y*17)*float2(23,47))-.5;
-                float contrast=length(col-around);
-                half contour=max(.83*smoothstep(.023,.16,edge),.54*smoothstep(.095,.38,contrast));
-                half contact=smoothstep(.024,.20,crease)*.22;
-                float r=clamp(7.5-z*.19,2.4,7.5);
+                half contact=smoothstep(.024,.20,crease)*.035;
+                float r=clamp(7.5-z*.19,2.4,7.5)*clamp(.0012/_Cell.x,1,1.7);
                 half cavity=contactPair(zUV,r*dx,z)+contactPair(zUV,r*dy,z)+
                     contactPair(zUV,(dx+dy)*r*.42,z)+contactPair(zUV,(dx-dy)*r*.42,z);
-                col*=1-cavity*lerp(.084,.035,_Traced)*shadow;
+                col*=1-cavity*lerp(.11,.04,_Traced)*shadow;
                 if(_Traced>.5)
                 {
                     float4 taps=float4(tex2D(_Visibility,zUV+dx).r,tex2D(_Visibility,zUV-dx).r,
@@ -86,18 +88,15 @@ Shader "Sector17/Monitor"
                     }
                     col*=lerp(vis,1,smoothstep(.48,.83,l));
                 }
-                half3 spill=tex2D(_MainTex,uv+3*dx+dy).rgb+tex2D(_MainTex,uv-3*dx-dy).rgb+
-                    tex2D(_MainTex,uv+3*dy-dx).rgb+tex2D(_MainTex,uv-3*dy+dx).rgb;
-                // Two-tone ink edges with a little broken-up pencil grain.
-                col*=1-saturate(contour+contact)*(.64+.15*seed)*shadow*(1-smoothstep(.44,.9,l));
-                col+=saturate(around-.54)*.13+saturate(spill*.25-.51)*.12;
-                col=lerp(col,half3(l,l,l),.055);
-                col=col*half3(1.035,1.005,.973)+half3(.019,.024,.036)*(1-l);
-                col=lerp(col,floor(col*32 + .49 + (seed-.5)*.51)/32,.53);
+                // Contact darkening is geometric. No black ink outlines, screen-space paper,
+                // ordered dither or posterisation. Leave material wear in world-space textures.
+                col*=1-contact*shadow;
+                half tone=luminance(col);
+                half3 split=lerp(half3(.987,.998,1.012),half3(1.015,1.004,.988),smoothstep(.10,.70,tone));
+                col=col*split+half3(.003,.004,.006)*(1-smoothstep(.035,.22,tone));
                 float2 p=(uv-.5)*2;
                 float vignette=saturate(dot(p,p)*.59);
-                col*=1-.29*vignette*vignette;
-                col+=fuzz*_Grain*.088;
+                col*=1-.045*vignette*vignette;
                 col=lerp(col,float3(.26,.024,.014),_Stress*vignette*.47);
                 // Rubber brow, chin seal and two narrow steel rims inside the field helmet.
                 float yc=abs(p.y);

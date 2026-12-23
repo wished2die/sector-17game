@@ -82,6 +82,8 @@ namespace Sector17
             if(probe) rayFrame++;
             if(count==0) return null;
             Shader.SetGlobalRayTracingAccelerationStructure("_SectorScene",world);
+            // Resolve the visibility buffer at a capped width even on high-resolution visors.
+            if(width>960){height=Mathf.Max(1,Mathf.RoundToInt(height*960f/width));width=960;}
             float slope=Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f);
             
             trace.SetVector("_SourceSize",new Vector4(source.width,source.height,0,0));

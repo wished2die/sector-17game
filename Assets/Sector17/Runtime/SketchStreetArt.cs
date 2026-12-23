@@ -327,6 +327,15 @@ namespace Sector17
                     var r=p+new Vector3(Mathf.Cos(b)*w,i%2==0?-.10f:.02f,Mathf.Sin(b)*w);
                     Mesh.Tri(l,top,r,tint*(.89f+(i%3)*.10f));
                     Mesh.Tri(l,r,bottom,tint*.78f);
+                    var span=(r-l)*.19f;
+                    var outward=((r+l)*.5f-p)*.51f;
+                    for(int j=0;j<3;j++){
+                        var axis=Vector3.Lerp(l,r,.19f+.29f*j);
+                        var mid=Vector3.Lerp(axis,top,.29f+.12f*j);
+                        var tip=axis+outward*(.62f+.27f*j)+U*(h*.22f*Mathf.Sin(3*a+j));
+                        Mesh.Leaf(mid-span,mid+span,tip,tint*(.86f+.15f*j));
+                        Mesh.Leaf(axis-span,axis+span,tip-U*(h*.26f),tint*.73f);
+                    }
                 }
             }
         }
