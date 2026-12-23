@@ -145,7 +145,7 @@ namespace Sector17
         void BuildDungeon(int theme)
         {
             var plan=DungeonPlan=new DungeonLayout(interiorSeed,theme);
-            var floor=art.Paint(theme==0?"#4C5554":theme==1?"#554B43":"#62594D");
+            var floor=art.Paint(theme==0?"#4C5554":theme==1?"#554B43":"#62594D",.43f,0,Stock.Masonry);
             var wall=art.Paint(theme==0?"#626E69":theme==1?"#6C5B4C":"#77634F");
             var accent=art.Paint(theme==0?"#608678":theme==1?"#A36B42":"#A29469");
             string label=theme==0?"ТЕХНИЧЕСКИЙ УРОВЕНЬ":theme==1?"ДРЕНАЖНЫЙ КОЛЛЕКТОР":"ПОДЗЕМНЫЙ СКЛАД";

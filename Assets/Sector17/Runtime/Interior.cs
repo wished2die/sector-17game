@@ -150,7 +150,7 @@ namespace Sector17
         {
             var random = new Random(interiorSeed);
             bool factory = kind == Location.Factory;
-            Material floor = art.Paint(factory ? "#514741" : "#50565A");
+            Material floor = art.Paint(factory ? "#514741" : "#50565A", .43f, 0, Stock.Masonry);
             float length = Rows * Bay;
             if(AttachedLab)BuildResearchFloors(floor);
             else

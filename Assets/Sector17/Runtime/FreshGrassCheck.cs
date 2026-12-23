@@ -19,7 +19,7 @@ namespace Sector17
                 verifyUrbanStyleVersion=3;verifyWorldLayoutVersion=4;
                 if(!OpenWildFixture(1,781433)){Check(false,"Fresh grass: real world opens");yield break;}
                 yield return null;
-                int tiles=0,invalid=0,cells=0,green=0,dry=0,bare=0,rocky=0,masks=0,geometry=0;
+                int tiles=0,invalid=0,cells=0,green=0,dry=0,bare=0,rocky=0,masks=0,geometry=0,lowland=0,dominant=0;
                 float normError=0,maskError=0,meshError=0,greenPeak=0,barePeak=0,rockPeak=0;
                 void Inspect()
                 {
@@ -27,7 +27,7 @@ namespace Sector17
                         var data=terrain.terrainData;var collider=terrain.GetComponentInParent<MeshCollider>();
                         int w=data.alphamapWidth,h=data.alphamapHeight;
                         if(data.terrainLayers.Length!=4||data.alphamapLayers!=4||!data.terrainLayers[3]||
-                           data.terrainLayers[3].name!="FreshGrass"||!data.terrainLayers[3].diffuseTexture||
+                           data.terrainLayers[3].name!="FreshGrass"||!data.terrainLayers[3].diffuseTexture||Array.Exists(data.terrainLayers,l=>l.maskMapRemapMax.w>.121f)||
                            !terrain.drawInstanced||!terrain.materialTemplate||terrain.materialTemplate.shader.name!="HDRP/TerrainLit"||
                            w!=h||data.heightmapResolution!=w+1||!collider||!collider.sharedMesh){
                             invalid++;continue;
@@ -57,6 +57,7 @@ namespace Sector17
                             normError=Mathf.Max(normError,Mathf.Abs(1-sum));
                             maskError=Mathf.Max(maskError,Mathf.Abs(fresh-expected));masks++;
                             if(expected>.08f&&fresh>.06f){green++;greenPeak=Mathf.Max(greenPeak,fresh);}
+                            if(soilBare<.02f&&stone<.15f&&v[i].y<85f){lowland++;if(fresh>.50f)dominant++;}
                             if(raw<.001f&&weights[z,x,0]>.10f&&fresh<=.0041f)dry++;
                             if(soilBare>=.999f){bare++;barePeak=Mathf.Max(barePeak,fresh);}
                             if(stone>=.97f){rocky++;rockPeak=Mathf.Max(rockPeak,fresh);}
@@ -85,6 +86,7 @@ namespace Sector17
                 Check(cells>0&&normError<.022f,"Fresh grass: normalized actual alphamaps "+cells+" cells max error="+normError);
                 Check(masks>0&&maskError<.022f,"Fresh grass: fourth alphamap agrees with existing mesh's vegetation mask and soil/rock exclusion max error="+maskError);
                 Check(green>0&&greenPeak>.08f,"Fresh grass: green ground exists under the green vegetation field cells="+green+" max="+greenPeak);
+                Check(lowland>0&&dominant>lowland*.5f,"Fresh grass: fresh sod is the dominant layer on most sampled gentle lowland cells "+dominant+"/"+lowland);
                 Check(dry>0,"Fresh grass: dry grass remains without fresh pigment cells="+dry);
                 Check(bare>0&&barePeak<.008f,"Fresh grass: road/rail/water bare cells have no fresh pigment cells="+bare+" max="+barePeak);
                 Check(rocky>0&&rockPeak<.038f,"Fresh grass: steep rocky cells remain principally rock cells="+rocky+" max="+rockPeak);

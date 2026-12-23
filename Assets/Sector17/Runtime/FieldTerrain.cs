@@ -18,7 +18,7 @@ namespace Sector17
         float MeadowClimate(float x,float z,float h,Vector4 biome)
         {
             float band=.76f*Noise(x,z,.026f,185)+.24f*Noise(x,z,.087f,519)+.048f*biome.w-.065f*biome.z;
-            return Mathf.SmoothStep(0,1,Mathf.InverseLerp(.50f,.65f,band))*
+            return Mathf.SmoothStep(0,1,Mathf.InverseLerp(.29f,.48f,band))*
                 (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(85,240,h)));
         }
 

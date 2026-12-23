@@ -78,7 +78,7 @@ void GetSurfaceAndBuiltinData(FragInputs f,float3 V,inout PositionInputs pi,out 
     float3 tangent=normalize(f.tangentToWorld[0]);
     float3 bitan=normalize(cross(n,tangent));
     n=normalize(n+tangent*nr.x*.44+bitan*nr.y*.44);
-    smoothness=lerp(clamp(.14+.035*litterW+.072*patch-.033*gravelW,.075,.22),.63,waterEdge);
+    smoothness=lerp(clamp(.045+.02*litterW+.035*patch-.015*gravelW,.018,.10),.15,waterEdge);
     ao=saturate(.89+.11*saturate(Luminance(scan)*4));
 #elif defined(S17_VISTA)
     float steep=smoothstep(.07,.38,1-n.y+.13*smoothstep(68,225,p.y));
@@ -88,7 +88,7 @@ void GetSurfaceAndBuiltinData(FragInputs f,float3 V,inout PositionInputs pi,out 
     float wet=smoothstep(.40,.95,1-f.color.a);
     albedo=lerp(albedo,float3(.026,.078,.086),wet);
     float2 waves=RiverSlope(p.xz,_TimeParameters.x)*(1-smoothstep(130,345,d));
-    n=normalize(lerp(n,normalize(float3(waves.x,1,waves.y)),wet));smoothness=lerp(.18,.91,wet);
+    n=normalize(lerp(n,normalize(float3(waves.x,1,waves.y)),wet));smoothness=lerp(.07,.91,wet);
 #elif defined(S17_DISTRICT)
     float2 uv=f.texCoord0.xy;
     float kind=f.texCoord2.x, fate=f.texCoord2.y;

@@ -186,7 +186,7 @@ namespace Sector17
     {
         internal static void BuildStation(IndustrialArt art,Transform parent,string label)
         {
-            Material walls=art.Paint("#777D70",.64f), band=art.Paint("#42655F",.55f), floor=art.Paint("#545B53",.77f);
+            Material walls=art.Paint("#777D70",.64f), band=art.Paint("#42655F",.55f), floor=art.Paint("#545B53",.77f,0,Stock.Masonry);
             Material pale=art.Paint("#B0AF92",.56f), beam=art.Paint("#363D3B",.73f);
             void Box(string name,Vector3 pos,Vector3 size,Material mat,bool solid=false)=>art.Box(parent,name,pos,size,mat,solid);
             Box("Платформа • бетон",new Vector3(0,-.18f,0),new Vector3(9.24f,.36f,18.16f),floor,true);
