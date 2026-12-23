@@ -60,12 +60,48 @@ namespace Sector17
     internal static class SectorCapture
     {
         internal const uint StudioLayer=1u<<6;
+        const int StudioVolumeLayer=30;
+        static VolumeProfile studioProfile;
+
+        static void SetPhotoExposure(Camera cam,HDAdditionalCameraData hd)
+        {
+            // A zero Volume mask still inherits the HDRP DefaultSettingsVolumeProfile:
+            // its HDRI sky is EV +11. SkyReflection alone does not remove diffuse sky SH.
+            // Keep the transfer function private to the photo camera. The world, CCTV
+            // and AA-test cameras never use this profile or these exposure values.
+            if(!studioProfile){
+                studioProfile=ScriptableObject.CreateInstance<VolumeProfile>();
+                studioProfile.name="Inventory studio | fixed photographic exposure";
+                studioProfile.hideFlags=HideFlags.HideAndDontSave;
+                var env=studioProfile.Add<VisualEnvironment>();
+                env.skyType.Override(0);env.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
+                var indirect=studioProfile.Add<IndirectLightingController>();
+                indirect.indirectDiffuseLightingMultiplier.Override(0);
+                indirect.reflectionLightingMultiplier.Override(0);
+                var exposure=studioProfile.Add<Exposure>();
+                exposure.mode.Override(ExposureMode.Fixed);exposure.fixedExposure.Override(-.65f);
+                studioProfile.Add<Tonemapping>().mode.Override(TonemappingMode.Neutral);
+            }
+            cam.gameObject.layer=StudioVolumeLayer;
+            var volume=cam.gameObject.AddComponent<Volume>();
+            volume.isGlobal=true;volume.priority=100;volume.sharedProfile=studioProfile;
+            hd.volumeLayerMask=1<<StudioVolumeLayer;
+            hd.antialiasing=HDAdditionalCameraData.AntialiasingMode.None;
+            Set(hd,FrameSettingsField.ExposureControl,true);
+            Set(hd,FrameSettingsField.Postprocess,true);
+            Set(hd,FrameSettingsField.Tonemapping,true);
+            Set(hd,FrameSettingsField.Bloom,false);Set(hd,FrameSettingsField.MotionBlur,false);
+            Set(hd,FrameSettingsField.DepthOfField,false);Set(hd,FrameSettingsField.FilmGrain,false);
+            Set(hd,FrameSettingsField.AdaptiveProbeVolume,false);Set(hd,FrameSettingsField.SSGI,false);
+        }
+
         internal static Light StudioLamp(Light light,float strength){
             var hd=light.GetComponent<HDAdditionalLightData>();
             if(!hd)hd=light.gameObject.AddComponent<HDAdditionalLightData>();
             hd.SetLightLayer((UnityEngine.Rendering.HighDefinition.RenderingLayerMask)StudioLayer,
                              (UnityEngine.Rendering.HighDefinition.RenderingLayerMask)StudioLayer);
-            // Studio deliberately bypasses world exposure. At 3-4m these give a few lux, not outdoor EV13.
+            // A broad source gives polished metal a readable highlight without boosting world lighting.
+            hd.shapeRadius=.65f;
             light.lightUnit=LightUnit.Candela;light.intensity=strength*15f;hd.volumetricDimmer=0;
             return light;
         }
@@ -82,6 +118,7 @@ namespace Sector17
             hd.customRenderingSettings=true;Set(hd,FrameSettingsField.AtmosphericScattering,false);
             Set(hd,FrameSettingsField.Volumetrics,false);Set(hd,FrameSettingsField.ExposureControl,false);
             Set(hd,FrameSettingsField.SkyReflection,false);Set(hd,FrameSettingsField.ReflectionProbe,false);Set(hd,FrameSettingsField.LightLayers,true);Set(hd,FrameSettingsField.Postprocess,aaTest);Set(hd,FrameSettingsField.CustomPass,aaTest);
+            if(!aaTest)SetPhotoExposure(cam,hd);
         }
         internal static void Render(Camera cam,RenderTexture destination){
             if(!destination)throw new System.ArgumentNullException(nameof(destination));

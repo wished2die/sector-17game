@@ -276,7 +276,7 @@ namespace Sector17
                     secondStone=IndustrialArt.Group(leadPalm,"Кремень",Hv(0,-.042f,.078f));
                     GatheringArt.MakeStone(art,secondStone);
                     secondStone.localScale=Vector3.one*.38f;
-                    foreach(var tr in secondStone.GetComponentsInChildren<Transform>())tr.gameObject.layer=11;
+                    ViewLayer(secondStone);
                 }
                 leadRoot.localPosition-=offset*.82f;
             }

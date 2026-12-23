@@ -250,15 +250,17 @@ namespace Sector17
             }
             string tint=id==Supplies.Bone?"#C9BA99":id==Supplies.Leather?"#796044":id==Supplies.TrophyHead?"#655A44":
                 id==Supplies.Berries?"#8E3948":id==Supplies.RawMeat?"#9B554E":"#744330";
-            var material=art.Paint(tint,.63f);
+            var finish=id==Supplies.Leather||id==Supplies.TrophyHead?IndustrialArt.LooseFinish.Hide:
+                id==Supplies.Berries||id==Supplies.RawMeat?IndustrialArt.LooseFinish.Fresh:IndustrialArt.LooseFinish.Dry;
+            var material=art.LooseSurface(finish,tint);
             if(id==Supplies.Berries)
             {
-                var stem=art.Paint("#484C24",.6f);
+                var stem=art.LooseSurface(IndustrialArt.LooseFinish.Dry,"#484C24");
                 for(int i=0;i<10;i++){
                     float a=i*2.4f,r=i<6?.048f:.026f;
                     var p=new Vector3(Mathf.Sin(a)*r,i<6?0:.036f,Mathf.Cos(a)*r);
                     art.Pipe(t,p,new Vector3(.004f,.064f,0),.005f,stem);
-                    art.Facet(t,"Ягода",p,Vector3.one*.048f,i%3==0?art.Paint("#B64B4A",.4f):material);
+                    art.Facet(t,"Ягода",p,Vector3.one*.048f,i%3==0?art.LooseSurface(IndustrialArt.LooseFinish.Fresh,"#B64B4A"):material);
                     art.Facet(t,"Чашелистик",p+p.normalized*.021f,Vector3.one*.011f,stem);
                 }
                 for(int i=-1;i<=1;i+=2)

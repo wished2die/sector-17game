@@ -15,7 +15,11 @@ namespace Sector17
         {
             foreach(var t in node.GetComponentsInChildren<Transform>(true))t.gameObject.layer=11;
             foreach(var mr in node.GetComponentsInChildren<Renderer>(true))
-            {mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=false;}
+            {
+                // Both hands and newly equipped parts share the HDRP accent and retain world lighting.
+                HdrpWorldLighting.MarkHeld(mr);
+                mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=false;
+            }
         }
         // The narrow binding at the end tapers over the joint between sleeve and hand.
         Mesh TailoredSleeve()

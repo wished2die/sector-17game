@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Sector17
 {
@@ -60,13 +59,8 @@ namespace Sector17
                 else InventoryStudio.CreateItem(art,t,id);
                 SeatHeldProp(t,id);
                 if(id==Supplies.Flashlight) AttachFlashlightBeam(t);
-                foreach(var part in t.GetComponentsInChildren<Transform>()) part.gameObject.layer=11;
-                foreach(var mesh in t.GetComponentsInChildren<Renderer>())
-                {
-                    HdrpWorldLighting.MarkHeld(mesh);
-                    mesh.shadowCastingMode=ShadowCastingMode.Off;
-                    mesh.receiveShadows=false;
-                }
+                // Include dormant variants (e.g. cracks that become visible after wear).
+                ViewLayer(t);
                 foreach(var collider in t.GetComponentsInChildren<Collider>()) collider.enabled=false;
                 heldObjects[id]=t.gameObject;
             }

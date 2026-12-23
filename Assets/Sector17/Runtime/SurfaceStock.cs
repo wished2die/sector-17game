@@ -18,6 +18,32 @@ namespace Sector17
             return forage;
         }
 
+        internal enum LooseFinish { Stone, Wood, Hide, Dry, Fresh }
+
+        // Item finishes stay with the model (inventory, hand and floor), not scene coordinates.
+        internal Material LooseSurface(LooseFinish finish,string hex,bool vertexColor=false)
+        {
+            string key="item/"+finish+"/"+hex+"/"+vertexColor;
+            if(palette.TryGetValue(key,out var cached))return cached;
+            bool stone=finish==LooseFinish.Stone,wood=finish==LooseFinish.Wood,hide=finish==LooseFinish.Hide;
+            var m=new Material(PortTemplate(stone?"Rock":wood?"Wood":hide?"Cloth":"Paint")){name=key,enableInstancing=true};
+            ColorUtility.TryParseHtmlString(hex,out var tint);
+            m.SetColor("_BaseColor",tint);m.SetColor("_Color",tint);
+            m.SetFloat("_TintByVertex",vertexColor?1:0);
+            m.SetFloat("_ObjectSpaceUVMapping",1);m.SetFloat("_Wear",0);
+            m.SetFloat("_Metallic",0);m.SetFloat("_MetallicRemapMin",0);m.SetFloat("_MetallicRemapMax",0);
+            m.SetFloat("_PortGain",stone?1.7f:wood?2.6f:hide?2.1f:1);
+            // These are food, bone and leaves, not painted or oxidized metal. Keep their
+            // authored pigment and the existing HDRP lighting path without a paint pattern.
+            if(!stone&&!wood&&!hide){
+                float gloss=finish==LooseFinish.Fresh?.41f:.22f;
+                m.SetTexture("_BaseColorMap",Texture2D.whiteTexture);
+                m.SetTexture("_MaskMap",Texture2D.whiteTexture);m.SetFloat("_NormalScale",0);
+                m.SetFloat("_Smoothness",gloss);m.SetFloat("_SmoothnessRemapMin",gloss);m.SetFloat("_SmoothnessRemapMax",gloss);
+            }
+            palette.Add(key,m);return m;
+        }
+
         static Texture2D MakeStockMask()
         {
             const int size=256;

@@ -47,6 +47,7 @@ namespace Sector17
                     prop.gameObject.SetActive(false);
                 }
             }
+            catch {if(operative)Object.Destroy(operative); throw;}
             finally
             {
                 RenderTexture.active=oldRT; RenderSettings.fog=fog;
@@ -83,7 +84,8 @@ namespace Sector17
             {
                 SectorCapture.Render(cam,rt); RenderTexture.active=rt;
                 var tex=new Texture2D(width,height,TextureFormat.RGBA32,false) { name=subject.name, filterMode=FilterMode.Bilinear, hideFlags=HideFlags.HideAndDontSave };
-                tex.ReadPixels(new Rect(0,0,width,height),0,0); tex.Apply(false,true); return tex;
+                try {tex.ReadPixels(new Rect(0,0,width,height),0,0); tex.Apply(false,true); return tex;}
+                catch {Object.Destroy(tex);throw;}
             }
             finally {cam.targetTexture=null; RenderTexture.active=previous; RenderTexture.ReleaseTemporary(rt);}
         }

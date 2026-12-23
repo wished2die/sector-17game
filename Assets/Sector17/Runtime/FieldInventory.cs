@@ -46,10 +46,18 @@ namespace Sector17
         {
             int key=LookKey(state.dFace,state.dSkin,state.dHair);
             if(packOperative!=null && photoLook==key && packIcons!=null) return;
-            bool needIcons=packIcons==null;
-            if(needIcons) packIcons=new Texture2D[Supplies.Id.Length];
-            if(packOperative!=null) Destroy(packOperative);
-            packOperative=InventoryStudio.Photograph(art,state.dFace,state.dSkin,state.dHair,needIcons?packIcons:null);
+            // Publish only a complete generation. If a render request fails, do not
+            // permanently cache an array of empty slots or discard the last good portrait.
+            var pending=packIcons==null ? new Texture2D[Supplies.Id.Length] : null;
+            Texture2D portrait;
+            try {portrait=InventoryStudio.Photograph(art,state.dFace,state.dSkin,state.dHair,pending);}
+            catch {
+                if(pending!=null)foreach(var image in pending)if(image)Destroy(image);
+                throw;
+            }
+            if(packOperative)Destroy(packOperative);
+            packOperative=portrait;
+            if(pending!=null)packIcons=pending;
             photoLook=key;
         }
 

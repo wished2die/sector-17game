@@ -18,14 +18,15 @@ namespace Sector17
             else if(id==Supplies.Wood) MakeWood(a,parent);
         }
 
-        static void Show(IndustrialArt a, Transform parent, Mesh mesh)
+        static void Show(IndustrialArt a, Transform parent, Mesh mesh, IndustrialArt.LooseFinish? finish=null)
         {
-            a.Facet(parent,mesh.name,Vector3.zero,Vector3.one,a.ForageStock(),false,mesh);
+            var material=finish.HasValue?a.LooseSurface(finish.Value,"#FFFFFF",true):a.ForageStock();
+            a.Facet(parent,mesh.name,Vector3.zero,Vector3.one,material,false,mesh);
         }
         internal static void MakeAxe(IndustrialArt a, Transform parent) => Show(a,parent,axe!=null?axe:axe=Axe());
-        internal static void MakeStone(IndustrialArt a, Transform parent) => Show(a,parent,stone!=null?stone:stone=Stone());
-        internal static void MakeStick(IndustrialArt a, Transform parent) => Show(a,parent,stick!=null?stick:stick=Stick());
-        internal static void MakeWood(IndustrialArt a, Transform parent) => Show(a,parent,wood!=null?wood:wood=Wood());
+        internal static void MakeStone(IndustrialArt a, Transform parent) => Show(a,parent,stone!=null?stone:stone=Stone(),IndustrialArt.LooseFinish.Stone);
+        internal static void MakeStick(IndustrialArt a, Transform parent) => Show(a,parent,stick!=null?stick:stick=Stick(),IndustrialArt.LooseFinish.Wood);
+        internal static void MakeWood(IndustrialArt a, Transform parent) => Show(a,parent,wood!=null?wood:wood=Wood(),IndustrialArt.LooseFinish.Wood);
 
         // Facets are deliberately hard-edged. A known interior point keeps end caps and both faces outward.
         static void Face(DetailMesh m, Vector3 a, Vector3 b, Vector3 c, Vector3 inside, Color tint)
