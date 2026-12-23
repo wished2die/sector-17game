@@ -328,4 +328,24 @@ namespace Sector17
         void OnDisable(){if(visorVolume)visorVolume.enabled=false;}
         void OnDestroy(){if(visorVolume)Destroy(visorVolume);}
     }
+
+    internal sealed class VhsScreenOverlay : MonoBehaviour
+    {
+        internal MonitorEffect monitor;
+        Material material;
+        void Awake(){
+            var shader=Resources.Load<Shader>("Sector17/VhsScreen");
+            if(shader && shader.isSupported)material=new Material(shader){hideFlags=HideFlags.HideAndDontSave};
+        }
+        void OnGUI(){
+            if(Event.current.type!=EventType.Repaint || !monitor || monitor.Vhs<=0 || !material)return;
+            GUI.depth=-10000;
+            var matrix=GUI.matrix;
+            GUI.matrix=Matrix4x4.identity;
+            material.SetFloat("_Intensity",Mathf.Clamp01(monitor.Vhs));
+            Graphics.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture,material);
+            GUI.matrix=matrix;
+        }
+        void OnDestroy(){if(material)Destroy(material);}
+    }
 }
