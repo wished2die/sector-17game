@@ -71,6 +71,8 @@ void GetSurfaceAndBuiltinData(FragInputs f,float3 V,inout PositionInputs pi,out 
     float waterEdge=bed*(1-smoothstep(.14,.55,1-n.y));
     litPigment=lerp(litPigment,lerp(litPigment*.57,float3(.035,.045,.036),.22),waterEdge);
     albedo=lerp(litPigment,natural,.11+.65*smoothstep(50,130,d));
+    // Legacy tiles and metro cutouts carry the same sod mask in vertex alpha.
+    albedo=lerp(albedo,albedo*float3(.47,1.12,.57),saturate(1-f.color.a));
     float2 nr=lerp(lerp(lerp(S17MAP(_FinishN,uv).xy,S17MAP(_ForestN,litter).xy,litterW),
         S17MAP(_GravelN,grit).xy,gravelW),S17MAP(_CliffN,stratum).xy,rockW)*2-1;
     float3 tangent=normalize(f.tangentToWorld[0]);

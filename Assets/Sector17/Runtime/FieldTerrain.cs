@@ -9,6 +9,63 @@ namespace Sector17
         const int DetailGrid = 48;
         static TerrainData fieldTemplate;
         static Material fieldMaterial;
+        static TerrainLayer[] fieldLayers;
+        byte[] freshMeadow;
+        static readonly Color MeadowLeaf=new Color32(92,151,73,255);
+        static readonly Color MeadowEarth=new Color32(75,111,62,255);
+
+        // A world-space pigment field, never an input to world layout or vegetation RNG.
+        float MeadowClimate(float x,float z,float h,Vector4 biome)
+        {
+            float band=.76f*Noise(x,z,.026f,185)+.24f*Noise(x,z,.087f,519)+.048f*biome.w-.065f*biome.z;
+            return Mathf.SmoothStep(0,1,Mathf.InverseLerp(.50f,.65f,band))*
+                (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(85,240,h)));
+        }
+
+        // Built once while streaming. Both the ground and the blade colours sample this grid.
+        void SampleFreshMeadow(Vector3 origin)
+        {
+            int n=Grid+1;
+            freshMeadow=new byte[n*n];
+            var cell=Coordinate(origin+new Vector3(Size*.5f,0,Size*.5f));
+            bool site=cell==Vector2Int.zero || (IsSketch?SketchSite(cell.x,cell.y):WorldLayout.Site(seed,cell.x,cell.y))!=SiteKind.None;
+            bool rural=TryWildernessRuin(cell,out var hut);
+            for(int j=0;j<n;j++)for(int i=0;i<n;i++)
+            {
+                int k=j*n+i;
+                Vector3 v=groundSamples[k];
+                float px=origin.x+v.x,pz=origin.z+v.z;
+                float s=MeadowClimate(px,pz,v.y,Weights(v.x,v.z));
+                if(s<=0 || (IsSketch && v.y<=SketchRegion.WaterLevel+.30f))continue;
+                if(site && Mathf.Abs(v.x-24)<14 && Mathf.Abs(v.z-24)<14)continue;
+                var p=new Vector2(px,pz);
+                if(rural && (hut.Center-p).sqrMagnitude<(hut.Radius+1.5f)*(hut.Radius+1.5f))continue;
+                // Reuse the cached transport and water mask from the terrain tint; the
+                // conservative cutoff also reserves a verge around tracks/roads/banks.
+                if(TerrainVersion>=2 && bareGround[k]>.20f)continue;
+                float hx=i<Grid?groundSamples[k+1].y:Height(px+Size/(float)Grid,pz);
+                float hz=j<Grid?groundSamples[k+n].y:Height(px,pz+Size/(float)Grid);
+                float rise=Mathf.Abs(hx-v.y)+Mathf.Abs(hz-v.y);
+                s*=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.46f,1.08f,rise));
+                if(s<.5f/255)continue;
+                if(FactionGroundReserved(px,pz,1.3f))continue;
+                if(IsSketch && (TerrainVersion<2 ?
+                    ExcludeSketch(px,pz,1.3f) :
+                    SketchOccupied(p) || (TerrainVersion>=3 && SketchUrbanObstacle(p,1.3f)) ||
+                    RadtownReserved(p,1.3f) || RoadWreckReserved(p,1.3f) ||
+                    (MetroAvailable && MetroEntranceReserved(p,1.3f))))continue;
+                freshMeadow[k]=(byte)Mathf.RoundToInt(255*s);
+            }
+        }
+
+        float FreshAt(float x,float z)
+        {
+            const float scale=Grid/(float)Size;
+            float u=Mathf.Clamp(x*scale,0,Grid),v=Mathf.Clamp(z*scale,0,Grid);
+            int i=Mathf.Min((int)u,Grid-1),j=Mathf.Min((int)v,Grid-1),k=j*(Grid+1)+i;
+            return Mathf.Lerp(Mathf.Lerp(freshMeadow[k],freshMeadow[k+1],u-i),
+                Mathf.Lerp(freshMeadow[k+Grid+1],freshMeadow[k+Grid+2],u-i),v-j)/255f;
+        }
 
         // Keep the triangle collider for placement, vehicles, harvesting and precise metro cutouts.
         // Match every height sample across tiles using one common vertical range.
@@ -22,7 +79,14 @@ namespace Sector17
             const float floor = -128, range = 1024;
             int n = Grid+1;
             var heights = new float[n,n];
-            var paint = new float[Grid,Grid,3];
+            if(fieldLayers==null)
+            {
+                var old=fieldTemplate.terrainLayers;
+                var fresh=Resources.Load<TerrainLayer>(SurfaceRoot+"FreshGrass");
+                if(!fresh || old.Length!=3)return null;
+                fieldLayers=new[]{old[0],old[1],old[2],fresh};
+            }
+            var paint = new float[Grid,Grid,4];
             for (int z=0;z<n;z++)
             for (int x=0;x<n;x++)
             {
@@ -39,11 +103,14 @@ namespace Sector17
                 float bare=Mathf.Max(bareGround[k],Mathf.Max(bareGround[k+1],bareGround[k+n]));
                 float rock=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,1.42f,rise+.33f*biome.z))*(1-bare);
                 float grass=Mathf.Clamp01(.42f+biome.w*.43f+biome.x*.16f-biome.z*.37f+(patch-.5f)*1.5f)*(1-bare)*(1-rock);
-                paint[z,x,0]=grass;
-                paint[z,x,1]=1-grass-rock;
+                float fresh=FreshAt(px,pz)*(1-bare);
+                paint[z,x,0]=grass*(1-fresh);
+                paint[z,x,1]=(1-grass-rock)*(1-fresh);
                 paint[z,x,2]=rock;
+                paint[z,x,3]=(1-rock)*fresh;
             }
             var data=Object.Instantiate(fieldTemplate);
+            data.terrainLayers=fieldLayers;
             data.size=new Vector3(Size,range,Size);
             data.SetHeights(0,0,heights);
             data.SetAlphamaps(0,0,paint);

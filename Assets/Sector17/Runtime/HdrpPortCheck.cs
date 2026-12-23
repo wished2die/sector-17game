@@ -104,7 +104,7 @@ namespace Sector17
     var data=terrain.terrainData;
     var mat=terrain.materialTemplate;
     if(!terrain.drawInstanced||!mat||mat.shader.name!="HDRP/TerrainLit"||
-       !mat.IsKeywordEnabled("_TERRAIN_BLEND_HEIGHT")||data.terrainLayers.Length!=3||
+       !mat.IsKeywordEnabled("_TERRAIN_BLEND_HEIGHT")||data.terrainLayers.Length!=4||data.terrainLayers[3].name!="FreshGrass"||
        data.detailPrototypes.Length!=2||!Array.TrueForAll(data.detailPrototypes,d=>d.useInstancing)){
      Debug.LogError($"Invalid field tile: instancing={terrain.drawInstanced}, shader={mat?.shader.name}, keywords={string.Join(",",mat?.shaderKeywords??Array.Empty<string>())}, layers={data.terrainLayers.Length}, details={data.detailPrototypes.Length}");
      continue;

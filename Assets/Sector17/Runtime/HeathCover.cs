@@ -45,10 +45,12 @@ namespace Sector17
                 samplingTile=true;
                 groundSamples=tile.Samples;
                 meadowWeights=tile.Blend;
+                freshMeadow=tile.Meadow;
                 tile.Cover=GroundCover(sampleOrigin,tile.Root,key,tile.Site,tile.Pickups);
                 samplingTile=false;
                 tile.Samples=null;
                 tile.Blend=null;
+                tile.Meadow=null;
                 if(--budget==0)return;
             }
         }
@@ -187,6 +189,7 @@ namespace Sector17
                 if(w.z>.53f && fleck<.44f)continue;
                 if(!verge && vigor>.56f && roll<.42f)details?.Offer(foot,false);
                 fieldScan.Offer(i+count*j,foot,size,vigor,w.x,Mathf.Max(shoreWet,w.y*.89f),verge);
+                leaf=Color.Lerp(leaf,MeadowLeaf*(.91f+.19f*fleck),FreshAt(x,z));
                 batch.Clump(foot,size*(1+.28f*w.y-.18f*w.z),leaf,verge);
                 if(roll>.836f && vigor>.34f)
                     batch.Blooms(foot,size,Noise(px,pz,.075f,734),w.y>.54f);
@@ -205,7 +208,7 @@ namespace Sector17
                 if(i%12==0)batch.Scree(p,.22f,Thicket.Grass);
                 else if(i%7==0)batch.Blooms(p,.85f,.63f,false);
                 else if(i%13==0 && Mathf.Abs(x-24)>3.25f)batch.Shrub(p,.68f,.18f,.61f);
-                else batch.Clump(p,.48f+.46f*batch.N(),i%3==0?Thicket.Straw:Thicket.Grass,true);
+                else batch.Clump(p,.48f+.46f*batch.N(),Color.Lerp(i%3==0?Thicket.Straw:Thicket.Grass,MeadowLeaf,FreshAt(x,z)),true);
             }
             var detail=batch.Upload();
             var plants=IndustrialArt.Group(holder,"Ярус трав и подлеска",Vector3.zero).gameObject;

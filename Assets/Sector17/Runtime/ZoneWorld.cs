@@ -33,6 +33,7 @@ namespace Sector17
             internal Vector3[] Samples;
             internal float[] Rim;
             internal Vector4[] Blend;
+            internal byte[] Meadow;
             internal readonly List<Vector2> Pickups=new List<Vector2>(10);
             internal bool Site; internal WildernessSite? Wilderness;
             internal Mesh Mesh, Cover, Water, Track, UrbanPavement, RegionalPavement;
@@ -282,7 +283,7 @@ namespace Sector17
             terrain.gameObject.AddComponent<BenchGround>();
             bool hasSite=coordinate==Vector2Int.zero || kind!=SiteKind.None;
             // The outer ring remains gameplay-ready. Fine vegetation streams one ring closer.
-            chunks.Add(coordinate,new Chunk{Root=holder,Surface=surface,Mesh=mesh,Samples=groundSamples,Rim=KeepRim(groundSamples),Blend=meadowWeights,Site=hasSite});
+            chunks.Add(coordinate,new Chunk{Root=holder,Surface=surface,Mesh=mesh,Samples=groundSamples,Rim=KeepRim(groundSamples),Blend=meadowWeights,Meadow=freshMeadow,Site=hasSite});
             if(TerrainVersion>=3){chunks[coordinate].RegionalPavement=BuildRegionalPavement(holder,coordinate,origin);
                 chunks[coordinate].UrbanPavement=BuildUrbanStreet(holder,coordinate,origin);}
             if(IsSketch)BuildSketchTerrain(coordinate,origin,holder,mesh,chunks[coordinate]);
@@ -384,6 +385,9 @@ namespace Sector17
                     cover[k]=new Vector2(bio.x+.51f*bio.y,bio.z);
                 }
             }
+            SampleFreshMeadow(origin);
+            if(detailedColors!=null)for(int k=0;k<detailedColors.Length;k++)
+                detailedColors[k].a=1-freshMeadow[k]/255f;
             for (int z = 0; z < Grid; z++)
             for (int x = 0; x < Grid; x++)
             {
@@ -406,6 +410,7 @@ namespace Sector17
                 for (int triangle = 0; triangle < 2; triangle++)
                 {
                     Color tint = cc * (.87f + .17f * (float)random.NextDouble());
+                    tint.a=1-FreshAt(a.x+step*.5f,a.z+step*.5f);
                     for (int vertex = 0; vertex < 3; vertex++) colors.Add(tint);
                 }
             }

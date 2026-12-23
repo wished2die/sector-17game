@@ -73,7 +73,10 @@ namespace Sector17
             var key=new Vector2Int(x,z);
             if(vistaDyes.TryGetValue(key,out var dye))return dye;
             var at=new Vector2(x*HorizonUnit,z*HorizonUnit);
-            Color soil=TerrainVersion>=2?Sketch.ReliefSoil(at,h,Sketch.BiomeWeights(at)):SoilColors[BiomeIndex(at.x,at.y)];
+            Vector4 biome=TerrainVersion>=2?Sketch.BiomeWeights(at):Vector4.zero;
+            Color soil=TerrainVersion>=2?Sketch.ReliefSoil(at,h,biome):SoilColors[BiomeIndex(at.x,at.y)];
+            if(!IsSketch || h>SketchRegion.WaterLevel+.3f)
+                soil=Color.Lerp(soil,MeadowEarth,.50f*MeadowClimate(at.x,at.y,h,biome));
             if(IsSketch)soil=SketchTint(at,soil);
             return vistaDyes[key]=soil;
         }
