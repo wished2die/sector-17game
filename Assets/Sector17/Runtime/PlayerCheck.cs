@@ -21,6 +21,13 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-radtown-only")>=0){
+                yield return VerifyRadtownSystem();
+                yield return VerifyRadtownWorld();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Radtown: targeted checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-graphics-only")>=0){
                 yield return VerifyFieldGraphics();Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("Graphics check complete. Errors: "+checkErrors);

@@ -222,7 +222,8 @@ namespace Sector17
         }
         void BuildSketchLandmark(Transform holder,Vector2Int cell,Vector3 origin) {
             if(TerrainVersion>=3)BuildUrbanDistrict(holder,cell,origin);
-            BuildAtlasPlatforms(holder,cell,origin);int id=Sites.Parcel(cell); if(id<0)return;
+            BuildAtlasPlatforms(holder,cell,origin);int id=Sites.Parcel(cell);
+            if(id<0){BuildRadtownAnnex(holder,cell,origin);return;}
             var p=Sites.Points[id];var type=p.Place;
             bool central=p.Cell==cell, hasStock=central&&(p.Kind!=SiteKind.None || type==SketchPlace.Base);
             var rng=new Rng(unchecked((int)WorldLayout.Hash(seed,cell.x,cell.y,9231)));

@@ -136,7 +136,7 @@ namespace Sector17
                     if(nearMetro && MetroEntranceReserved(q,.60f))continue;
                     Sketch.Sample(q,out float water,out float road,out float track);
                     if(water>-.22f || road>-.48f || track>-2 || (!home && SketchOccupied(q)) ||
-                        (TerrainVersion>=3 && SketchUrbanObstacle(q,.46f)) || LoadedWildernessReserved(q,-.75f)) continue;
+                        (TerrainVersion>=3 && SketchUrbanObstacle(q,.46f)) || RadtownReserved(q,.25f) || LoadedWildernessReserved(q,-.75f)) continue;
                     verge=road>-1.9f || track>-3.3f || water>-1.1f;
                     shoreWet=Mathf.InverseLerp(-5f,-.2f,water);
                 }

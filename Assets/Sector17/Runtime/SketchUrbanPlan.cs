@@ -554,10 +554,13 @@ namespace Sector17
                 var p=new Vector3(lot.Center.x-origin.x,lot.Base+.015f,lot.Center.y-origin.z);
                 var building=IndustrialArt.Group(area,"Дом V3 · "+lot.Kind+" · "+lot.Id,p);
                 building.localRotation=Quaternion.Euler(0,lot.Yaw,0);
-                var pick=SketchUrbanArt.Build(art,building,lot.Kind,lot.Size,lot.Floors,lot.Style,UrbanStyleVersion>=3);
-                var contents=building.InverseTransformPoint(pick);
-                if(lot.Kind!=UrbanBuildingKind.Rubble)
-                    contents=DecorateCityHouse(building,lot,contents);
+                // The original lot's origin, yaw, landmark ID and inventory key remain authoritative.
+                Vector3 contents;
+                if(UrbanStyleVersion<4 || !RadtownComplexGenerator.TryBuildUrbanLot(building,lot,seed,art,out contents)){
+                    var pick=SketchUrbanArt.Build(art,building,lot.Kind,lot.Size,lot.Floors,lot.Style,UrbanStyleVersion>=3);
+                    contents=building.InverseTransformPoint(pick);
+                    if(lot.Kind!=UrbanBuildingKind.Rubble)contents=DecorateCityHouse(building,lot,contents);
+                } else building.gameObject.AddComponent<RadtownWorldMarker>().StableKey="urban-house/"+lot.City+"/"+lot.Id;
                 if(lot.Crate)game.PlaceHouseCrate(building,contents,"urban-house/"+lot.City+"/"+lot.Id,lot.Style^83217);
                 if(lot.Dungeon){
                     float direction=contents.x>0?-1:1;
