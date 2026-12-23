@@ -69,6 +69,16 @@ namespace Sector17
                     "Morning look: live HDRP Linear camera");
                 if(!baseline)
                 {
+                    // The saved editor preview must not create another set of world lights or
+                    // volumes in the shipped procedural Expedition. Include inactive preview rigs.
+                    Check(FindObjectsByType<GraphicsMorningRig>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length==0,
+                        "Morning look: editor-only scene preview stripped from the player");
+                    var worldVolumes=FindObjectsByType<Volume>(FindObjectsSortMode.None)
+                        .Where(v=>v.isActiveAndEnabled && v.isGlobal && v.gameObject.layer==29 && v.weight>0f).ToArray();
+                    var worldArt=WorldLookReference.Load();
+                    Check(worldArt && worldVolumes.Count(v=>v.sharedProfile==worldArt && Mathf.Approximately(v.priority,44f))==1 &&
+                        worldVolumes.Count(v=>v.sharedProfile && Mathf.Approximately(v.priority,45f))==1 && worldVolumes.Length==2,
+                        "Morning look: exactly one live world art volume and one live weather volume");
                     // Evaluate the eye's own layer mask, not the last off-screen studio/render request.
                     var vm=VolumeManager.instance;var vs=vm.CreateStack();
                     try

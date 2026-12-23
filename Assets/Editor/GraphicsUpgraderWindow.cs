@@ -15,7 +15,7 @@ namespace Sector17.EditorTools
 {
     public sealed class GraphicsUpgraderWindow : EditorWindow
     {
-        const string ProfilePath = "Assets/Resources/Sector17/RustRealisticVolumeProfile.asset";
+        const string ProfilePath = RustGraphicsPipelineSetup.ProfilePath;
         const string ApplyLabel = "Применить утренний пресет Rust (07:14)";
         const string RigName = "Sector 17 • утро 07:14";
         static readonly string[] Categories = { "concrete", "wood", "cloth", "skin", "metal" };
@@ -71,7 +71,7 @@ namespace Sector17.EditorTools
         }
 
         // All changes (including newly-created scene objects and prefab overrides) are a single Undo.
-        static T Edit<T>(string label, Func<T> action)
+        internal static T Edit<T>(string label, Func<T> action)
         {
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();
@@ -121,7 +121,7 @@ namespace Sector17.EditorTools
             return go;
         }
 
-        static void ApplyMorning()
+        internal static void ApplyMorning(VolumeProfile supplied = null, float pitch = RustMorningLight.SunPitch, float density = RustMorningLight.LegacyFogDensity)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || PrefabStageUtility.GetCurrentPrefabStage() != null)
                 throw new InvalidOperationException("Откройте обычную сцену вне Play Mode.");
@@ -130,14 +130,17 @@ namespace Sector17.EditorTools
                 throw new InvalidOperationException("Нет активной сцены для настройки.");
             if (!(GraphicsSettings.currentRenderPipeline is HDRenderPipelineAsset))
                 throw new InvalidOperationException("Для этого пресета требуется HDRP.");
-            var profile = LoadProfile();
+            var profile = supplied ? supplied : LoadProfile();
             if (!profile) throw new InvalidOperationException("Не найден профиль " + ProfilePath);
             var settings = SceneRenderSettings();
 
             GraphicsMorningRig rig = null;
             var directional = new List<Light>();
+            Volume matchingVolume = null;
             foreach (var root in scene.GetRootGameObjects())
             {
+                foreach (var v in root.GetComponentsInChildren<Volume>(false))
+                    if (v.isActiveAndEnabled && v.isGlobal && v.sharedProfile == profile && !matchingVolume) matchingVolume = v;
                 var known = root.GetComponent<GraphicsMorningRig>();
                 if (known)
                 {
@@ -167,26 +170,40 @@ namespace Sector17.EditorTools
 
             // Register all structural operations first. Creating an undoable object can
             // end pending property tracking on unrelated objects in the same group.
+            bool fullSunSetup = !supplied || sun.transform.IsChildOf(rig.transform);
             var hd = sun.GetComponent<HDAdditionalLightData>();
-            if (!hd) hd = Undo.AddComponent<HDAdditionalLightData>(sun.gameObject);
+            if (fullSunSetup && !hd) hd = Undo.AddComponent<HDAdditionalLightData>(sun.gameObject);
             var volume = rig.GetComponent<Volume>();
+            if (!volume) volume = matchingVolume;
             if (!volume) volume = Undo.AddComponent<Volume>(rig.gameObject);
-            Undo.RecordObject(sun, ApplyLabel);
             Undo.RecordObject(sun.transform, ApplyLabel);
-            sun.type = LightType.Directional;
-            Undo.RecordObject(hd, ApplyLabel);
-            sun.transform.rotation = Quaternion.Euler(RustMorningLight.SunPitch, RustMorningLight.SunYaw, 0f);
-            sun.lightUnit = LightUnit.Lux;
-            sun.useColorTemperature = false;
-            sun.color = RustMorningLight.SunColor;
-            sun.intensity = RustMorningLight.SunLux;
-            sun.shadows = LightShadows.Soft;
-            hd.interactsWithSky = true;
-            hd.angularDiameter = .65f;
-            hd.useContactShadow.useOverride = true;
-            hd.useContactShadow.@override = true;
-            Dirty(sun); Dirty(hd); Dirty(sun.transform);
-
+            if (fullSunSetup)
+            {
+                Undo.RecordObject(sun, ApplyLabel);
+                Undo.RecordObject(hd, ApplyLabel);
+                sun.type = LightType.Directional;
+                sun.transform.rotation = Quaternion.Euler(pitch, RustMorningLight.SunYaw, 0f);
+                sun.lightUnit = LightUnit.Lux;
+                sun.useColorTemperature = false;
+                sun.color = RustMorningLight.SunColor;
+                sun.intensity = RustMorningLight.SunLux;
+                sun.shadows = LightShadows.Soft;
+                hd.interactsWithSky = true;
+                hd.angularDiameter = .65f;
+                hd.SetShadowResolutionOverride(false);
+                hd.SetShadowResolutionLevel(2);
+                hd.useContactShadow.useOverride = true;
+                hd.useContactShadow.@override = true;
+                Dirty(sun); Dirty(hd);
+            }
+            else
+            {
+                // In the automatic pass an existing artist-owned light keeps its
+                // azimuth, roll, physical units, colour, intensity and shadow tuning.
+                var angles = sun.transform.eulerAngles;
+                sun.transform.rotation = Quaternion.Euler(pitch, angles.y, angles.z);
+            }
+            Dirty(sun.transform);
             // Never replace an unrelated scene or prefab volume, or modify its profile.
             Undo.RecordObject(volume, ApplyLabel);
             volume.isGlobal = true;
@@ -204,7 +221,7 @@ namespace Sector17.EditorTools
             Property("m_AmbientIntensity").floatValue = RustMorningLight.Ambient;
             Property("m_Fog").boolValue = true;
             Property("m_FogMode").intValue = (int)FogMode.ExponentialSquared;
-            Property("m_FogDensity").floatValue = RustMorningLight.LegacyFogDensity;
+            Property("m_FogDensity").floatValue = density;
             Property("m_FogColor").colorValue = RustMorningLight.HazeColor;
             serialized.ApplyModifiedProperties();
             Dirty(settings);

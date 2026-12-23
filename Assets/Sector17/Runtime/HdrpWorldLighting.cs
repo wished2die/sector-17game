@@ -77,7 +77,7 @@ namespace Sector17
 
             // Art-directable, immutable shared profile. Weather is evaluated above it on the
             // same private world layer; neither the inventory nor the portrait studio sees it.
-            var artProfile=Resources.Load<VolumeProfile>("Sector17/RustRealisticVolumeProfile");
+            var artProfile=WorldLookReference.Load();
             if(artProfile==null) Debug.LogError("Sector 17 world look profile is missing.");
             var artHost=new GameObject("Sector 17 | field color and contact shadows");
             artHost.layer=WorldVolumeLayer; artHost.transform.SetParent(transform,false);
