@@ -1,0 +1,31 @@
+{
+  "code": "173",
+  "source_file": "SCP173-terracotta-sculpture.glb",
+  "source_title": "Terracotta Warrior Statue",
+  "author": "Mint",
+  "source_license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://mint.gg/free-3d-models/terracotta-warrior-statue",
+  "source_sha256": "057efae83288b3e1947d31f35bf4e284bb5a7cd13968b862877053cb77920124",
+  "style_adaptation": "concrete",
+  "pretriangles": 19934,
+  "triangles": 18999,
+  "requested_triangle_budget": 19000,
+  "removed_hound_faces": 0,
+  "body_dimensions_blender_m": [
+    0.7015761137008667,
+    0.40073397755622864,
+    1.899999976158142
+  ],
+  "origin_ground_z": 0.0,
+  "root_scale": [
+    1,
+    1,
+    1
+  ],
+  "rig_bones": 0,
+  "actions": [],
+  "fbx": "GameReady/173/SCP173.fbx",
+  "fbx_sha256": "7f1fcf1d4dc2989895b154beae052d931dd5d74afc8fa9e0b1777183448de850",
+  "notes": "Derived from downloaded source; model/material edits and decimation performed locally. Geometry-only visual, +Z Unity forward, no gameplay components. FBX source remains attributed."
+}

@@ -1,0 +1,185 @@
+[
+  {
+    "code": "173",
+    "source_file": "SCP173-terracotta-sculpture.glb",
+    "source_title": "Terracotta Warrior Statue",
+    "author": "Mint",
+    "source_license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://mint.gg/free-3d-models/terracotta-warrior-statue",
+    "source_sha256": "057efae83288b3e1947d31f35bf4e284bb5a7cd13968b862877053cb77920124",
+    "style_adaptation": "concrete",
+    "pretriangles": 19934,
+    "triangles": 18999,
+    "requested_triangle_budget": 19000,
+    "removed_hound_faces": 0,
+    "body_dimensions_blender_m": [
+      0.7015761137008667,
+      0.40073397755622864,
+      1.899999976158142
+    ],
+    "origin_ground_z": 0.0,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 0,
+    "actions": [],
+    "fbx": "GameReady/173/SCP173.fbx",
+    "fbx_sha256": "7f1fcf1d4dc2989895b154beae052d931dd5d74afc8fa9e0b1777183448de850",
+    "notes": "Derived from downloaded source; model/material edits and decimation performed locally. Geometry-only visual, +Z Unity forward, no gameplay components. FBX source remains attributed."
+  },
+  {
+    "code": "049",
+    "source_file": "SCP049-plague-doctor-rigged.glb",
+    "source_title": "Plague Doctor",
+    "author": "Grab3D",
+    "source_license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://grab3d.com/models/characters/plague-doctor/",
+    "source_sha256": "78a3de6da97a77754251181f22f65aacfb0130281b7874deede5867b31461d0d",
+    "style_adaptation": "original",
+    "pretriangles": 300000,
+    "triangles": 52000,
+    "requested_triangle_budget": 52000,
+    "removed_hound_faces": 0,
+    "body_dimensions_blender_m": [
+      1.0924692153930664,
+      0.5991413593292236,
+      1.8999998569488525
+    ],
+    "origin_ground_z": 3.637978807091713e-12,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 24,
+    "actions": [
+      "run",
+      "walk"
+    ],
+    "fbx": "GameReady/049/SCP049.fbx",
+    "fbx_sha256": "af25935c1b86ec3ce2952a3ee045faffc21856eadfc3540e60fbb75d20472539",
+    "notes": "Derived from downloaded source; model/material edits and decimation performed locally. Geometry-only visual, +Z Unity forward, no gameplay components. FBX source remains attributed."
+  },
+  {
+    "code": "106",
+    "source_file": "SCP106-rotten-corpse-rigged.glb",
+    "source_title": "Zombie Rotten",
+    "author": "vinish.dev",
+    "source_license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://vinish.dev/free-3d-models/zombies#zombie-rotten",
+    "source_sha256": "4d29de066f62035d650c05c70434dccb13f54a2c2f1100c7cc1e48c5c096a7a3",
+    "style_adaptation": "corroded",
+    "pretriangles": 59651,
+    "triangles": 32999,
+    "requested_triangle_budget": 33000,
+    "removed_hound_faces": 0,
+    "body_dimensions_blender_m": [
+      1.9644829034805298,
+      0.31443265080451965,
+      1.9000002145767212
+    ],
+    "origin_ground_z": 0.0,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 66,
+    "actions": [
+      "Attack",
+      "Bite",
+      "Death",
+      "Hit",
+      "Idle",
+      "Run",
+      "Scream",
+      "Walk"
+    ],
+    "fbx": "GameReady/106/SCP106.fbx",
+    "fbx_sha256": "e0a4d0d223515ee7e179d4d33486b9dbb319c6b7ad1f7fbd7002dfa8bde94b92",
+    "notes": "Derived from downloaded source; model/material edits and decimation performed locally. Geometry-only visual, +Z Unity forward, no gameplay components. FBX source remains attributed."
+  },
+  {
+    "code": "939",
+    "source_file": "SCP939-hellhound-rigged.glb",
+    "source_title": "Hellhound",
+    "author": "vinish.dev",
+    "source_license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://vinish.dev/free-3d-models/mythical-creatures#hellhound",
+    "source_sha256": "628e66d6bbaaee1395535b68cadf10d93ffb155efe8bfb82c8f75366e2cb71e4",
+    "style_adaptation": "blind_hound",
+    "pretriangles": 71087,
+    "triangles": 39879,
+    "requested_triangle_budget": 42000,
+    "removed_hound_faces": 3588,
+    "body_dimensions_blender_m": [
+      0.5908122062683105,
+      1.9517236948013306,
+      1.4200000762939453
+    ],
+    "origin_ground_z": 0.0,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 31,
+    "actions": [
+      "Bark",
+      "Idle",
+      "Run",
+      "Sit",
+      "Trot",
+      "Walk"
+    ],
+    "fbx": "GameReady/939/SCP939.fbx",
+    "fbx_sha256": "1fcc624092d6e86399802eb8e869f1201b4191e6accc4df82981abda3a91e0df",
+    "notes": "Derived from downloaded source; model/material edits and decimation performed locally. Geometry-only visual, +Z Unity forward, no gameplay components. FBX source remains attributed."
+  },
+  {
+    "code": "049-2",
+    "source_file": "SCP049-2-zombie-walker-rigged.glb",
+    "source_title": "Zombie Walker",
+    "author": "vinish.dev",
+    "source_license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://vinish.dev/free-3d-models/zombies#zombie-walker",
+    "source_sha256": "caa8c17bb4a3188e46854304d935e64bb353b90a16732c01541b227f8601382e",
+    "style_adaptation": "original",
+    "pretriangles": 83249,
+    "triangles": 36000,
+    "requested_triangle_budget": 36000,
+    "removed_hound_faces": 0,
+    "body_dimensions_blender_m": [
+      1.9584357738494873,
+      0.37802040576934814,
+      1.899999976158142
+    ],
+    "origin_ground_z": 0.0,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 66,
+    "actions": [
+      "Attack",
+      "Bite",
+      "Death",
+      "Hit",
+      "Idle",
+      "Run",
+      "Scream",
+      "Walk"
+    ],
+    "fbx": "GameReady/049-2/SCP049-2.fbx",
+    "fbx_sha256": "2ccdc0776eded04caf3450e8aa1a14c5fa7d192be1069a7ba32a2a1d8faabede",
+    "notes": "Derived from downloaded source; model/material edits and decimation performed locally. Geometry-only visual, +Z Unity forward, no gameplay components. FBX source remains attributed."
+  }
+]

@@ -1,0 +1,145 @@
+[
+  {
+    "slot": "SCP106__Bone",
+    "originalSlot": "Bone",
+    "BaseColorValue": [
+      0.11380000412464142,
+      0.08960000425577164,
+      0.06520000100135803,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.5299999713897705,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP106__Eye",
+    "originalSlot": "Eye",
+    "BaseColor": "Textures/01_eye.png",
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.15000000596046448,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP106__Gum",
+    "originalSlot": "Gum",
+    "BaseColorValue": [
+      0.11380000412464142,
+      0.08960000425577164,
+      0.06520000100135803,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.5299999713897705,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP106__Hair_Grey",
+    "originalSlot": "Hair_Grey",
+    "BaseColor": "Textures/02_Hair_Grey_Albedo_Adapted.png",
+    "Normal": "Textures/03_hair_normal.png",
+    "RoughnessValue": 0.5299999713897705,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP106__Shorts",
+    "originalSlot": "Shorts",
+    "BaseColor": "Textures/04_Shorts_Albedo_Adapted.png",
+    "Normal": "Textures/05_weave_normal.png",
+    "RoughnessValue": 0.5299999713897705,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP106__Skin_Grey",
+    "originalSlot": "Skin_Grey",
+    "BaseColor": "Textures/06_Skin_Grey_Albedo_Adapted.png",
+    "Normal": "Textures/07_skin_normal.png",
+    "RoughnessValue": 0.5299999713897705,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP106__Teeth",
+    "originalSlot": "Teeth",
+    "BaseColorValue": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.4000000059604645,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  }
+]

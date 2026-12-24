@@ -466,7 +466,10 @@ namespace Sector17
             // unselected cameras and a powered-down display never report observations.
             if(feedTexture.IsCreated())
                 foreach(var mob in interior.Creatures)
+                {
                     if(mob && mob.Code=="096" && mob.ShownShyFace(feedCamera))mob.ObserveShyViewer(this);
+                    else if(mob && mob.Code=="173")mob.ObserveStatueFeed(feedCamera,lens);
+                }
         }
 
         void SecurityScreen()

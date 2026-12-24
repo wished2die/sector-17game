@@ -1,0 +1,10 @@
+# SCP sound source credits
+All audio files were edited from individually verified CC0 1.0 public HQ previews of existing recordings. No generated audio, music, or proprietary game assets.
+
+- **Heavy Stone Scraping, Being Dragged** — CheatinSloth. https://freesound.org/people/CheatinSloth/sounds/738784/ — [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Slab of rock dragged around in park, Zoom H5n raw. Used in: scp173_stone_scrape.wav, scp173_stone_scrape_2.wav.
+- **Hiking Boot Footsteps on Stone** — Fission9. https://freesound.org/people/Fission9/sounds/521590/ — [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Six real stone footsteps, Zoom H4n Pro. Used in: scp049_step_1.wav, scp049_step_2.wav, scp049_step_3.wav.
+- **strenuous_grunts** — takareads. https://freesound.org/people/takareads/sounds/841313/ — [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Author recording himself grunting. Used in: scp049_grunt.wav.
+- **Old Man or Middle-aged Man Struggled Breathing** — sickfin. https://freesound.org/people/sickfin/sounds/711359/ — [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Voice-over booth recording elderly breathing performance, CAD Equitek E100S. Used in: scp106_breath.wav, scp106_breath_2.wav.
+- **Beast growl** — Tesseract31246. https://freesound.org/people/Tesseract31246/sounds/796440/ — [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Recording of author dog. Used in: scp939_growl.wav, scp939_growl_2.wav.
+- **dog walking towards.wav** — Anthousai. https://freesound.org/people/Anthousai/sounds/398731/ — [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Dog walking on vinyl floor, Tascam DR-40. Used in: scp939_step_1.wav, scp939_step_2.wav, scp939_step_3.wav.
+- **Zombie moaning** — 8oni. https://freesound.org/people/8oni/sounds/394843/ — [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Author own voice, no editing software. Used in: scp049_2_groan.wav, scp049_2_groan_2.wav.

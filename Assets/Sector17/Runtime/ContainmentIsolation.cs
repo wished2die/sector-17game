@@ -40,6 +40,9 @@ namespace Sector17
                 Part(cell,"Верхняя кромка",pos.x,3.35f,pos.z,sz.x,1.3f,.32f,art.Concrete,true);
             }
             Resident173=Inmate(cell,"173",CPos(0,.01f,2),true);Resident173.transform.localRotation=Quaternion.Euler(0,180,0);
+            var statueLens=Node(Bay173,"173 | camera lens",-7f,2.1f,-4.8f);
+            statueLens.LookAt(Resident173.Eyes);
+            Feeds.Add(new SecurityFeed("173 | containment observation",statueLens));
             LintelLamp(statue,0,5.75f,-7,true);
             Caption(statue,"ТРИ ПОЗИЦИИ  /  НЕ ТЕРЯТЬ ИЗ ВИДУ",0,2.8f,-8,.073f);
             var archive=Bay055=Suite(h,"055  /  ОТДЕЛЬНЫЙ КОНТУР",-38,132,5.4f,5.4f,2.7f,stone,1.6f);

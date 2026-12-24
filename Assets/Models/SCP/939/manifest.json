@@ -1,0 +1,38 @@
+{
+  "code": "939",
+  "source_file": "SCP939-hellhound-rigged.glb",
+  "source_title": "Hellhound",
+  "author": "vinish.dev",
+  "source_license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://vinish.dev/free-3d-models/mythical-creatures#hellhound",
+  "source_sha256": "628e66d6bbaaee1395535b68cadf10d93ffb155efe8bfb82c8f75366e2cb71e4",
+  "style_adaptation": "blind_hound",
+  "pretriangles": 71087,
+  "triangles": 39879,
+  "requested_triangle_budget": 42000,
+  "removed_hound_faces": 3588,
+  "body_dimensions_blender_m": [
+    0.5908122062683105,
+    1.9517236948013306,
+    1.4200000762939453
+  ],
+  "origin_ground_z": 0.0,
+  "root_scale": [
+    1,
+    1,
+    1
+  ],
+  "rig_bones": 31,
+  "actions": [
+    "Bark",
+    "Idle",
+    "Run",
+    "Sit",
+    "Trot",
+    "Walk"
+  ],
+  "fbx": "GameReady/939/SCP939.fbx",
+  "fbx_sha256": "1fcc624092d6e86399802eb8e869f1201b4191e6accc4df82981abda3a91e0df",
+  "notes": "Derived from downloaded source; model/material edits and decimation performed locally. Geometry-only visual, +Z Unity forward, no gameplay components. FBX source remains attributed."
+}

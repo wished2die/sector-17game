@@ -49,6 +49,7 @@ namespace Sector17
             art.Bench(c,CPos(-3.2f,0,2.6f));
             Resident049=Inmate(c,"049",CPos(0,0,1),false);
             Resident049.transform.localRotation=Quaternion.Euler(0,180,0);
+            AddRoster049Patient(c,CPos(1.6f,0,-1.7f));
             ShiftRoom(Node(med,"Медицинский пост",0,0,-9),0,22,10);
             LintelLamp(med,-8,5.1f,-8,true);
             var interview=Node(med,"Дистанционная связь",-5.2f,2.78f,-5.8f);

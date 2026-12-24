@@ -203,7 +203,8 @@ namespace Sector17
             }
             if ((Code == "939" || Code == "049-2" || Code == "106") && distance < 7)
             {
-                game.Spatial("patient_breath" + Random.Range(0,3),Position,.37f,11);
+                if(!RosterVisual||!RosterVisual.HasVoice)
+                    game.Spatial("patient_breath" + Random.Range(0,3),Position,.37f,11);
                 specialAt = Time.time + 5.2f;
             }
             if (Code == "594" && distance < 2)

@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8b721872585c964087656bac8a169c7, type: 3}
+  m_Name: ScpVisualBank
+  m_EditorClassIdentifier: 
+  entries:
+  - code: 173
+    prefab: {fileID: 3935253282725333894, guid: e712e494b4f82f04988cb6b7ce3bd6d3, type: 3}
+    modelHeight: 1.9
+    animated: 0
+    stepSounds:
+    - {fileID: 8300000, guid: 07155272591da1e47980432210678f31, type: 3}
+    - {fileID: 8300000, guid: a95b3bbcb9366444ca933507c06a66c7, type: 3}
+    voiceSounds: []
+    attackSounds: []
+  - code: 049
+    prefab: {fileID: 6278727691262276506, guid: f0563764522ca2f4194e4672cb00e370, type: 3}
+    modelHeight: 1.9
+    animated: 1
+    stepSounds:
+    - {fileID: 8300000, guid: d7dd569c31ca0ae488da0437370f6327, type: 3}
+    - {fileID: 8300000, guid: 2e37bb1bc3c8c814596ed00a73212a9a, type: 3}
+    - {fileID: 8300000, guid: 171bdc917ba914c47bc6284609e2a1e4, type: 3}
+    voiceSounds: []
+    attackSounds:
+    - {fileID: 8300000, guid: f0ad69895e6813041adcd184cd366d8f, type: 3}
+  - code: 106
+    prefab: {fileID: 744068007320916161, guid: 27082aa401e4d444c8ebf2ab7fe2c9be, type: 3}
+    modelHeight: 1.9
+    animated: 1
+    stepSounds: []
+    voiceSounds:
+    - {fileID: 8300000, guid: abb99249140d2e44fbc3fc008083b4e0, type: 3}
+    - {fileID: 8300000, guid: 9b3930b05af4c1b4cbb29c276c2433e3, type: 3}
+    attackSounds: []
+  - code: 939
+    prefab: {fileID: 7279398499122485510, guid: f7d8a62fd0fce39499a582bdf3621bcf, type: 3}
+    modelHeight: 1.42
+    animated: 1
+    stepSounds:
+    - {fileID: 8300000, guid: 43dbabd82e1004846bcc8b4fb8b5814c, type: 3}
+    - {fileID: 8300000, guid: 668f510e6455d4d4cb2920bcd7805206, type: 3}
+    - {fileID: 8300000, guid: ec8764930aebfd147a75cffd7878a707, type: 3}
+    voiceSounds:
+    - {fileID: 8300000, guid: c245c1785f274494ba0878fa76db8272, type: 3}
+    - {fileID: 8300000, guid: ba2bcd5edd057df44a6c46edb5fe4a22, type: 3}
+    attackSounds:
+    - {fileID: 8300000, guid: c245c1785f274494ba0878fa76db8272, type: 3}
+    - {fileID: 8300000, guid: ba2bcd5edd057df44a6c46edb5fe4a22, type: 3}
+  - code: 049-2
+    prefab: {fileID: 5512754343904219895, guid: ca7a9b829a09edf4eb12a2d9e45dc796, type: 3}
+    modelHeight: 1.9
+    animated: 1
+    stepSounds: []
+    voiceSounds:
+    - {fileID: 8300000, guid: 15dfef11c95a0e647828e22d2bd96657, type: 3}
+    - {fileID: 8300000, guid: fae8f0a5332551345ae08a630ff7bc4d, type: 3}
+    attackSounds:
+    - {fileID: 8300000, guid: 15dfef11c95a0e647828e22d2bd96657, type: 3}
+    - {fileID: 8300000, guid: fae8f0a5332551345ae08a630ff7bc4d, type: 3}

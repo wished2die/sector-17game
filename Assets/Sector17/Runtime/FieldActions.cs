@@ -134,6 +134,8 @@ namespace Sector17
                 {
                     stepClock -= Mathf.PI * 2;
                     Sound("step", crouched ? .11f : sprinting ? .33f : .21f);
+                    EmitRosterNoise(RosterNoiseKind.Footstep,PlayerPosition+Vector3.up*.45f,
+                        crouched?.13f:sprinting?.64f:.34f);
                 }
             }
             float sway = moving ? Mathf.Sin(stepClock) * (sprinting ? .038f : .017f) : 0;
@@ -355,6 +357,8 @@ namespace Sector17
 
         internal void CreatureDown(Creature creature)
         {
+            if(creature.Code=="049-2"&&!string.IsNullOrEmpty(creature.RosterPatientKey))
+                RecordRosterPatient(creature.RosterPatientKey,2);
             Discover(creature.Code);
             if (creature.Code == "243") return;
             int item = activations.ContainsKey("blade-charge") && activations["blade-charge"] > Time.time ? 8 : 7;

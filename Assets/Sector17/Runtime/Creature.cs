@@ -20,6 +20,7 @@ namespace Sector17
         float maxHealth, specialAt;
         CharacterController body;
         Transform shell;
+        internal SCPVisualActor RosterVisual { get; private set; }
         Transform[] limbs;
         float height, windup = -1, stepTime, attackTimer, walkClock, routeAt;
         Vector3 route;
@@ -61,6 +62,8 @@ namespace Sector17
             entity.body.minMoveDistance = 0;
             entity.shell = IndustrialArt.Group(node, "Каркас", Vector3.zero);
             if(code=="096")entity.BuildShy096();
+            else if ((entity.RosterVisual=SCPVisualRegistry.Attach(code,entity.shell,entity.height))!=null)
+                entity.limbs=System.Array.Empty<Transform>();
             else if (profile == null || profile.form == "walker" || profile.form == "armour") entity.Draw(art);
             else entity.DrawSpecimen(art);
             return entity;
@@ -171,6 +174,7 @@ namespace Sector17
             shell.localPosition=Vector3.zero;
             HitPoints = maxHealth;
             shell.localRotation = Quaternion.identity;
+            if(RosterVisual)RosterVisual.Restore();
             shell.gameObject.SetActive(true);
             body.enabled = true;
         }
@@ -199,6 +203,7 @@ namespace Sector17
             attackTimer -= dt;
             if (enemy != null && best < 1.5f && attackTimer <= 0)
             {
+                if(RosterVisual)RosterVisual.Attack();
                 enemy.HitPoints -= 7;
                 attackTimer = 1.25f;
             }
@@ -207,6 +212,7 @@ namespace Sector17
             heading.y = 0;
             if (heading.sqrMagnitude > .01f) transform.rotation = Quaternion.LookRotation(heading);
             bool move = Vector3.Distance(Position,goal) > (enemy != null ? 1.2f : 2);
+            if(RosterVisual)RosterVisual.Motion(move,move,false,3,Vector3.Distance(Position,game.PlayerPosition));
             body.Move(((move ? heading.normalized * 3 : Vector3.zero) + Vector3.down * 3) * dt);
         }
 
@@ -230,6 +236,7 @@ namespace Sector17
                     game.CreatureDown(this);
                 }
                 bool keepForRole=game.CanRevive;
+                if(RosterVisual)RosterVisual.Fall();
                 FallenArrowSurface(keepForRole);
                 if (keepForRole) { fallen=15; return; }
                 gameObject.SetActive(false);
@@ -240,11 +247,14 @@ namespace Sector17
             attackTimer -= dt;
             var player = game.PlayerPosition;
             float distance = Vector3.Distance(player, Position);
+            if(Code=="939"&&AcceptsVoiceClues&&game.Sample939Sound(this,out var heardPoint,out float heardStrength))
+                ListenForVoice(heardPoint,heardStrength);
             if (distance > 35) { gaze = 0; if (!game.Erasing && !InvestigatingVoice) { unseen = 0; return; } }
 
             bool statue = Code == "173", echo = Code == "096", employee = Code == "3008-2", shade = Code == "280";
             if (Profile != null) SpecimenEffects(game, distance, dt);
-            bool visible = !phaseHidden && (game.CanSee(Eyes,echo?.986f:.66f) || (statue&&game.WatchesThrough173Pane(this)));
+            bool visible = !phaseHidden && (statue?game.StatueObserved(this):game.CanSee(Eyes,echo?.986f:.66f));
+            if(statue&&visible)recoil=Vector3.zero;
             if (visible && distance < 8 && !observed)
             {
                 if (Profile != null) game.LogSpecimen(Profile);
@@ -260,6 +270,15 @@ namespace Sector17
             bool chasing = !game.Hidden && (echo ? windup == 0 : (employee ? night && distance < 20 :
                 distance < acquire && !peaceful && (distance < 3.2f || Interior.Clear(Position,player) || game.Running)));
             if (Code == "049" && !game.Infected && HitPoints >= maxHealth) chasing = false;
+            if(Code=="939")
+            {
+                // A contact can follow only a recent nearby heard clue; never grant
+                // exact distant player position just because the generic sight test passed.
+                chasing=InvestigatingVoice&&distance<1.53f&&
+                    (LastHeardVoice-Position).sqrMagnitude<2.8f*2.8f&&!game.Hidden;
+            }
+            if(Code=="106"&&!peaceful&&!game.Hidden&&distance<14&&Mathf.Abs(player.y-Position.y)<1.4f)
+                chasing=true;
             if (game.Repel(Position)) chasing = false;
             if (game.Erasing || Forgotten)
             {
@@ -273,7 +292,7 @@ namespace Sector17
                 if (Forgotten) chasing = false;
             }
             else unseen = 0;
-            if (game.CanEnrage && !Friendly && Watching(game) &&
+            if (Code!="939"&&game.CanEnrage && !Friendly && Watching(game) &&
                 Vector3.Dot(transform.forward,(game.EyePosition-Eyes).normalized) > .92f)
             {
                 gaze += dt;
@@ -283,7 +302,11 @@ namespace Sector17
             bool follow = peaceful && (Code == "131" || Code == "529" || (Code == "2295" && game.Hurt)) && distance > 1.67f;
             // A heard voice is a temporary search clue, never an attack/visual lock on its speaker.
             bool investigate = !chasing && !follow && InvestigatingVoice && !Forgotten && !game.Repel(Position);
-            Vector3 destination = chasing || follow ? player : investigate ? LastHeardVoice : Home + new Vector3(Mathf.Sin(Time.time * .24f + Home.z) * 1.6f, 0, Mathf.Cos(Time.time * .19f) * 1.4f);
+            var patient=Code=="049"&&!frozen?interior.RosterPatientFor(this):null;
+            bool patientWorking=patient&&interior.StepRosterPatient(patient,this);
+            if(patient){chasing=false;investigate=false;follow=false;}
+            if(Code=="106"&&chasing&&!frozen)TryRoster106Phase(interior,player);
+            Vector3 destination = patient ? patient.Position : chasing || follow ? player : investigate ? LastHeardVoice : Home + new Vector3(Mathf.Sin(Time.time * .24f + Home.z) * 1.6f, 0, Mathf.Cos(Time.time * .19f) * 1.4f);
             if (Time.time >= routeAt || (route - Position).sqrMagnitude < .24f)
             {
                 route = interior.Navigate(Position, destination);
@@ -291,16 +314,16 @@ namespace Sector17
             }
             Vector3 heading = route - Position;
             heading.y = 0;
-            bool moving = !frozen && (chasing || !echo && !statue) && heading.sqrMagnitude > .32f;
+            bool moving = !frozen && !patientWorking && (chasing || !echo && !statue) && heading.sqrMagnitude > .32f;
             float speed = chasing ? echo ? 5.85f : statue ? 5.3f : shade ? 3.8f : 3.25f : .83f;
             if (Profile != null && chasing && !echo && !statue) speed = Mathf.Clamp(Profile.speed * 10, .45f, 5);
             if (follow) speed = 2.5f;
             if (investigate){
                 var toClue=LastHeardVoice-Position;toClue.y=0;
                 if(toClue.sqrMagnitude<1.1f*1.1f)moving=false;
-                speed=Profile!=null?Mathf.Clamp(Profile.speed*7f,.45f,1.9f):1.65f;
+                speed=Code=="939"?3.7f:Profile!=null?Mathf.Clamp(Profile.speed*7f,.45f,1.9f):1.65f;
             }
-            if (game.Marked != null && game.Marked != this && Vector3.Distance(game.Marked.Position, Position) < 10)
+            if (!patient&&Code!="939"&&(!statue||!frozen)&&game.Marked != null && game.Marked != this && Vector3.Distance(game.Marked.Position, Position) < 10)
             {
                 destination = game.Marked.Position;
                 heading = interior.Navigate(Position, destination) - Position;
@@ -326,7 +349,8 @@ namespace Sector17
                 walkClock += dt * speed * 4.4f;
                 if (chasing && Time.time >= stepTime && distance < 14)
                 {
-                    game.Spatial(statue ? "clang" : Code=="049-2"?"patient_step"+Random.Range(0,3) : "step", Position, statue ? .58f : .30f, 13);
+                    if(!RosterVisual||!RosterVisual.HasFootsteps)
+                        game.Spatial(statue ? "clang" : Code=="049-2"?"patient_step"+Random.Range(0,3) : "step", Position, statue ? .58f : .30f, 13);
                     stepTime = Time.time + (statue ? .20f : .41f);
                 }
             }
@@ -354,16 +378,19 @@ namespace Sector17
             if (body.isGrounded) vertical = -1;
             vertical -= dt * 15;
             var delta = (moving ? heading.normalized * speed : Vector3.zero) + Vector3.up * vertical;
+            if(RosterVisual)RosterVisual.Motion(moving,chasing||speed>2.7f,frozen,speed,distance);
             body.Move((delta+recoil)*dt);
             recoil = Vector3.Lerp(recoil,Vector3.zero, dt*7);
 
-            if (!frozen && chasing && distance < 1.53f && attackTimer <= 0 && Interior.Clear(Position, player))
+            if (!frozen && !patient && (chasing||Code=="049") && distance < 1.53f && attackTimer <= 0 && Interior.Clear(Position, player))
             {
                 float damage = echo ? 75 : statue ? 46 : Code == "106" ? 13 : 19;
                 if (Profile != null) damage = Mathf.Clamp(Profile.damage * 2.15f, 4, 75);
                 if (Code == "049-2") game.Spatial("patient_strike"+Random.Range(0,2), Position,.74f,10);
                 if (employee) game.Spatial("staff_call0",Position,.42f,14);
-                game.CreatureAttack(Code, damage, Position);
+                if(RosterVisual)RosterVisual.Attack();
+                if(Code=="173"||Code=="049")game.RosterFatalContact(this);
+                else game.CreatureAttack(Code, damage, Position);
                 attackTimer = 1.15f;
             }
         }

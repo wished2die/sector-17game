@@ -1,0 +1,40 @@
+{
+  "code": "049-2",
+  "source_file": "SCP049-2-zombie-walker-rigged.glb",
+  "source_title": "Zombie Walker",
+  "author": "vinish.dev",
+  "source_license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://vinish.dev/free-3d-models/zombies#zombie-walker",
+  "source_sha256": "caa8c17bb4a3188e46854304d935e64bb353b90a16732c01541b227f8601382e",
+  "style_adaptation": "original",
+  "pretriangles": 83249,
+  "triangles": 36000,
+  "requested_triangle_budget": 36000,
+  "removed_hound_faces": 0,
+  "body_dimensions_blender_m": [
+    1.9584357738494873,
+    0.37802040576934814,
+    1.899999976158142
+  ],
+  "origin_ground_z": 0.0,
+  "root_scale": [
+    1,
+    1,
+    1
+  ],
+  "rig_bones": 66,
+  "actions": [
+    "Attack",
+    "Bite",
+    "Death",
+    "Hit",
+    "Idle",
+    "Run",
+    "Scream",
+    "Walk"
+  ],
+  "fbx": "GameReady/049-2/SCP049-2.fbx",
+  "fbx_sha256": "2ccdc0776eded04caf3450e8aa1a14c5fa7d192be1069a7ba32a2a1d8faabede",
+  "notes": "Derived from downloaded source; model/material edits and decimation performed locally. Geometry-only visual, +Z Unity forward, no gameplay components. FBX source remains attributed."
+}

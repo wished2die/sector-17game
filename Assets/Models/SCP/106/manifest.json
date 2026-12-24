@@ -1,0 +1,40 @@
+{
+  "code": "106",
+  "source_file": "SCP106-rotten-corpse-rigged.glb",
+  "source_title": "Zombie Rotten",
+  "author": "vinish.dev",
+  "source_license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://vinish.dev/free-3d-models/zombies#zombie-rotten",
+  "source_sha256": "4d29de066f62035d650c05c70434dccb13f54a2c2f1100c7cc1e48c5c096a7a3",
+  "style_adaptation": "corroded",
+  "pretriangles": 59651,
+  "triangles": 32999,
+  "requested_triangle_budget": 33000,
+  "removed_hound_faces": 0,
+  "body_dimensions_blender_m": [
+    1.9644829034805298,
+    0.31443265080451965,
+    1.9000002145767212
+  ],
+  "origin_ground_z": 0.0,
+  "root_scale": [
+    1,
+    1,
+    1
+  ],
+  "rig_bones": 66,
+  "actions": [
+    "Attack",
+    "Bite",
+    "Death",
+    "Hit",
+    "Idle",
+    "Run",
+    "Scream",
+    "Walk"
+  ],
+  "fbx": "GameReady/106/SCP106.fbx",
+  "fbx_sha256": "e0a4d0d223515ee7e179d4d33486b9dbb319c6b7ad1f7fbd7002dfa8bde94b92",
+  "notes": "Derived from downloaded source; model/material edits and decimation performed locally. Geometry-only visual, +Z Unity forward, no gameplay components. FBX source remains attributed."
+}

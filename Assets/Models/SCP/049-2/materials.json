@@ -1,0 +1,323 @@
+[
+  {
+    "slot": "SCP049_2__Button",
+    "originalSlot": "Button",
+    "BaseColorValue": [
+      0.026241222396492958,
+      0.023153366521000862,
+      0.021219009533524513,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.5,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP049_2__Denim",
+    "originalSlot": "Denim",
+    "BaseColor": "Textures/SCP049_2__Denim_Tinted.png",
+    "Normal": "Textures/02_denim_normal.png",
+    "RoughnessValue": 0.8500000238418579,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0,
+    "BaseColorOriginal": "Textures/01_denim.png",
+    "SourceColorFactor": [
+      0.5840784311294556,
+      0.48514994978904724,
+      0.32314321398735046,
+      1.0
+    ],
+    "SourceMeanVertexTint": [
+      0.8138518333435059,
+      0.750034511089325,
+      0.7211136817932129,
+      1.0
+    ],
+    "TintMethod": "Original glTF color factor multiplied by sampled mean of original per-material vertex color. Existing source texture retained, original editable blend retains full vertex paint."
+  },
+  {
+    "slot": "SCP049_2__Eye",
+    "originalSlot": "Eye",
+    "BaseColor": "Textures/03_eye.png",
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.15000000596046448,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP049_2__Gum",
+    "originalSlot": "Gum",
+    "BaseColorValue": [
+      0.1347559690475464,
+      0.017506873235106468,
+      0.01778491958975792,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.3499999940395355,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0,
+    "SourceColorFactor": [
+      0.1441284716129303,
+      0.019382361322641373,
+      0.019382361322641373,
+      1.0
+    ],
+    "SourceMeanVertexTint": [
+      0.9349712133407593,
+      0.9032373428344727,
+      0.9175827503204346,
+      1.0
+    ],
+    "TintMethod": "Original glTF color factor multiplied by sampled mean of original per-material vertex color. Existing source texture retained, original editable blend retains full vertex paint."
+  },
+  {
+    "slot": "SCP049_2__Hair_Dark",
+    "originalSlot": "Hair_Dark",
+    "BaseColor": "Textures/SCP049_2__Hair_Dark_Tinted.png",
+    "Normal": "Textures/05_hair_normal.png",
+    "RoughnessValue": 0.6000000238418579,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0,
+    "BaseColorOriginal": "Textures/04_hair.png",
+    "SourceColorFactor": [
+      0.0423114113509655,
+      0.03189603239297867,
+      0.024157632142305374,
+      1.0
+    ],
+    "SourceMeanVertexTint": [
+      0.9176238775253296,
+      0.9176238775253296,
+      0.9176238775253296,
+      1.0
+    ],
+    "TintMethod": "Original glTF color factor multiplied by sampled mean of original per-material vertex color. Existing source texture retained, original editable blend retains full vertex paint."
+  },
+  {
+    "slot": "SCP049_2__Lace",
+    "originalSlot": "Lace",
+    "BaseColorValue": [
+      0.68668532371521,
+      0.6583748459815979,
+      0.577580451965332,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.8999999761581421,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP049_2__Shirt_Blue",
+    "originalSlot": "Shirt_Blue",
+    "BaseColor": "Textures/SCP049_2__Shirt_Blue_Tinted.png",
+    "Normal": "Textures/07_weave_normal.png",
+    "RoughnessValue": 0.8999999761581421,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0,
+    "BaseColorOriginal": "Textures/06_weave.png",
+    "SourceColorFactor": [
+      0.20507873594760895,
+      0.2917706370353699,
+      0.41788506507873535,
+      1.0
+    ],
+    "SourceMeanVertexTint": [
+      0.8410136103630066,
+      0.7917050123214722,
+      0.7713475823402405,
+      1.0
+    ],
+    "TintMethod": "Original glTF color factor multiplied by sampled mean of original per-material vertex color. Existing source texture retained, original editable blend retains full vertex paint."
+  },
+  {
+    "slot": "SCP049_2__Skin",
+    "originalSlot": "Skin",
+    "BaseColor": "Textures/SCP049_2__Skin_Tinted.png",
+    "Normal": "Textures/09_skin_normal.png",
+    "RoughnessValue": 0.550000011920929,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0,
+    "BaseColorOriginal": "Textures/08_skin.png",
+    "SourceColorFactor": [
+      0.5028864741325378,
+      0.4969329833984375,
+      0.37123769521713257,
+      1.0
+    ],
+    "SourceMeanVertexTint": [
+      0.7079482674598694,
+      0.6569768786430359,
+      0.6340852975845337,
+      1.0
+    ],
+    "TintMethod": "Original glTF color factor multiplied by sampled mean of original per-material vertex color. Existing source texture retained, original editable blend retains full vertex paint."
+  },
+  {
+    "slot": "SCP049_2__Sneaker",
+    "originalSlot": "Sneaker",
+    "BaseColor": "Textures/SCP049_2__Sneaker_Tinted.png",
+    "Normal": "Textures/07_weave_normal.png",
+    "RoughnessValue": 0.800000011920929,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0,
+    "BaseColorOriginal": "Textures/06_weave.png",
+    "SourceColorFactor": [
+      0.26635560393333435,
+      0.2622506618499756,
+      0.2462013214826584,
+      1.0
+    ],
+    "SourceMeanVertexTint": [
+      0.8779929876327515,
+      0.8579611778259277,
+      0.8384968638420105,
+      1.0
+    ],
+    "TintMethod": "Original glTF color factor multiplied by sampled mean of original per-material vertex color. Existing source texture retained, original editable blend retains full vertex paint."
+  },
+  {
+    "slot": "SCP049_2__Sole",
+    "originalSlot": "Sole",
+    "BaseColorValue": [
+      0.6444796919822693,
+      0.6172065734863281,
+      0.5394794940948486,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.800000011920929,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP049_2__Teeth",
+    "originalSlot": "Teeth",
+    "BaseColorValue": [
+      0.6142202615737915,
+      0.5301728844642639,
+      0.2798372507095337,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.4000000059604645,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0,
+    "SourceColorFactor": [
+      0.68668532371521,
+      0.6239603757858276,
+      0.38132601976394653,
+      1.0
+    ],
+    "SourceMeanVertexTint": [
+      0.8944712281227112,
+      0.8496900200843811,
+      0.7338530421257019,
+      1.0
+    ],
+    "TintMethod": "Original glTF color factor multiplied by sampled mean of original per-material vertex color. Existing source texture retained, original editable blend retains full vertex paint."
+  }
+]

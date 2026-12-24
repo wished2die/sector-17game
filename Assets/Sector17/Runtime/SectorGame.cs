@@ -248,6 +248,7 @@ namespace Sector17
             if (Frozen && (!LanActive || panel==Panel.Lost)) return;
             float dt = Mathf.Min(.05f, Time.deltaTime);
             StepEffects(dt);
+            TickRosterVehicleNoise();
             StepDeepMetroLifts(dt);
             StepFactionWorld(dt);
             if(panel==Panel.Lost)return;

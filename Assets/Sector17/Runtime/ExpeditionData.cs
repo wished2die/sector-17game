@@ -105,6 +105,8 @@ namespace Sector17
         public List<string> known = new List<string>();
         public List<string> found = new List<string>();
         public List<string> encounters = new List<string>();
+        // Additive optional 0.49 state: stable non-faction medical-patient transitions.
+        public List<string> scpRosterPatients = new List<string>();
         public List<int> notes = new List<int>();
         public List<long> doses = new List<long>();
         public string lastArchive = "";
@@ -157,6 +159,11 @@ namespace Sector17
                     value.ranks == null || value.ranks.Length != 3 || value.clearance == null || value.clearance.Length != 4 ||
                     value.locker == null || value.locker.Length != 5 || value.known == null || value.found == null ||
                     value.doses == null) return null;
+                value.scpRosterPatients??=new List<string>();
+                value.scpRosterPatients.RemoveAll(s=>string.IsNullOrEmpty(s)||s.Length>160||
+                    (!s.StartsWith("scp049/patient/converted/",StringComparison.Ordinal)&&
+                     !s.StartsWith("scp049/patient/dead/",StringComparison.Ordinal)));
+                if(value.scpRosterPatients.Count>64)value.scpRosterPatients.RemoveRange(64,value.scpRosterPatients.Count-64);
                 if(value.pack.Length<Supplies.Id.Length)
                 {
                     int oldLength=value.pack.Length;
