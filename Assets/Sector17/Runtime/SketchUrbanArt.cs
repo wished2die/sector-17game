@@ -97,6 +97,8 @@ namespace Sector17
                     if(district){StreetFacade();ServiceFrontage(frontageArt);}
                 }
                 Scatter(loot);
+                if(kind!=UrbanBuildingKind.Rubble)BuildingInteriorAudio.Box(root,new Bounds(new Vector3(0,levels*h*.5f,0),new Vector3(Mathf.Max(.2f,w-.4f),levels*h,Mathf.Max(.2f,d-.4f))),false,industrial);
+                solids.gameObject.AddComponent<SurfaceMaterialTag>().Material=RustSurface.Stone;
                 var node=IndustrialArt.Group(root,"Корпус · сборная геометрия",Vector3.zero).gameObject;
                 var mesh=batch.Bake(out var slots);
                 node.AddComponent<MeshFilter>().sharedMesh=mesh;

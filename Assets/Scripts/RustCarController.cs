@@ -96,7 +96,7 @@ public sealed class RustCarController : MonoBehaviour
         steeringWheel.localRotation = wheelRest;
         SetLights(false, false);
         enabled = occupied;
-        if (occupied) body.WakeUp();
+        if (occupied){Sector17.RustRoadRollingAudio.Attach(this,wheels);body.WakeUp();}
     }
 
     public void Drive(Vector2 input, bool brake, bool toggleLights, bool push)
@@ -122,6 +122,8 @@ public sealed class RustCarController : MonoBehaviour
         lights = headlights[0].enabled;
         SetLights(lights, false);
         if (!GetComponent<RustCarAudio>()) gameObject.AddComponent<RustCarAudio>();
+        // Physical wheel audio belongs to the actual wheel controller, not an engine/remote speaker.
+        Sector17.RustRoadRollingAudio.Attach(this,wheels);
     }
 
     void Update()

@@ -235,10 +235,36 @@ namespace Sector17
             {
                 yield return Advance(1.1f,new RustPlayerInput{Move=Vector2.up});
                 Check(pickup.SpeedKmh>5,"occupied real WheelCollider truck moves under WASD");
+                if(RustEnvironmentLaunch.HasFlag("-sector17-rust-audio-range-check"))
+                {
+                    bool heard=false;RustRoadRollingAudio rolling=null;
+                    // Sample the real ongoing physical drive for up to another .65 sec if its first contact survey
+                    // has not yet qualified. Never invent grounded/contact values or bypass the audio component.
+                    for(int i=0;i<7;i++)
+                    {
+                        rolling=pickup.GetComponent<RustRoadRollingAudio>();
+                        heard=rolling&&rolling.GroundedWheelCount>0&&rolling.LooseWheelCount>0&&rolling.ContactFraction>0&&
+                            rolling.RollingSource&&rolling.RollingSource.isPlaying&&rolling.RollingSource.volume>.001f;
+                        if(heard)break;
+                        if(i<6)yield return Advance(.10f,new RustPlayerInput{Move=Vector2.up});
+                    }
+                    var playerSource=rolling?rolling.RollingSource:null;
+                    Debug.Log($"RUST_PLAYER wheel rolling proof exists={rolling!=null} enabled={(rolling&&rolling.enabled)} configured={(rolling&&rolling.Configured)} authoredWheels={(rolling?rolling.WheelCount:0)} clip={(playerSource&&playerSource.clip?playerSource.clip.name:"none")} speed={pickup.SpeedKmh:F2} sampled={(rolling?rolling.SurveySpeed:0):F2} grounded={(rolling?rolling.GroundedWheelCount:0)} loose={(rolling?rolling.LooseWheelCount:0)} fraction={(rolling?rolling.ContactFraction:0):F3} target={(rolling?rolling.TargetGain:0):F4} volume={(playerSource?playerSource.volume:0):F4} source={playerSource} playing={(playerSource&&playerSource.isPlaying)}");
+                    Check(heard,"real moving WheelHit loose terrain activates actual recorded gravel layer");
+                    var motor=pickup.GetComponent<RustCarAudio>();
+                    Check(motor&&motor.EngineRunning&&motor.EngineIdle&&motor.EngineHigh&&motor.EngineIdle.clip&&motor.EngineHigh.clip&&
+                        motor.EngineIdle.isPlaying&&motor.EngineHigh.isPlaying,
+                        "range occupied physical pickup drives the original recorded engine layers alongside rolling");
+                }
                 yield return Snap("Driver");
                 for(int i=0;i<180&&pickup.SpeedKmh>2;i++){p.Step(new RustPlayerInput{Jump=true},.025f);yield return null;}
                 p.Step(new RustPlayerInput{Interact=true},.025f);yield return Advance(.18f,default);
                 Check(!p.Vehicle.Driving&&c.enabled&&p.InRange(p.transform.position),"safe E exit restores grounded capsule");
+                if(RustEnvironmentLaunch.HasFlag("-sector17-rust-audio-range-check")){
+                    var motor=pickup.GetComponent<RustCarAudio>();
+                    Check(motor&&!motor.EngineRunning&&motor.EngineIdle&&!motor.EngineIdle.isPlaying&&motor.EngineHigh&&!motor.EngineHigh.isPlaying,
+                        "safe E exit stops both actual existing recorded engine layers");
+                }
             }
 
             Replenish();s.TryConsumeEnergy(20);s.Step(1.48f,false,false);
@@ -322,6 +348,7 @@ namespace Sector17
             Check(!p.ThirdPerson&&downDot>.95f&&bodyVisible&&headCulled&&footFrustum,
                 "ordinary first-person downward look keeps real body renderable, feet in camera frustum and hides only local head");
             yield return Snap("BodyLookDown");
+            if(RustEnvironmentLaunch.HasFlag("-sector17-rust-audio-range-check"))yield return VerifyRangeAudio(p,Check);
             Debug.Log("RUST_PLAYER CHECK Errors: "+errors);
             Application.Quit(errors==0?0:1);
         }

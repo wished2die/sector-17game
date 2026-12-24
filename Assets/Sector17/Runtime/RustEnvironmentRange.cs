@@ -130,6 +130,9 @@ namespace Sector17
             fireRig.SetLit(true);fireData=fireRig.GlowData;fireAudio=fireRig.Crackle;
             wind = RealEnvironmentAudio.CreateNightWind(transform);
             if (wind && wind.clip) { wind.volume = .18f; wind.Play(); }
+            RustFullAudioRuntime.ForRange(this,gameCamera.transform,true);
+            RustTerrainAudioGrid.RegisterRange(terrain);
+            RustRangeAudioProp.BindCamp(camp);
 
             // Keep the actual 0.47 pickup and controller. Toggle its front lamps only once if needed.
             if (!pickup.HeadlightsOn) pickup.ToggleHeadlights();

@@ -42,6 +42,7 @@ namespace Sector17
                     side>0?new Color(.97f,.84f,.63f):new Color(.73f,.84f,.89f),11f,3.77f);
                 light.enabled = lightsOn;
                 lights.Add(light);
+                PropAudioBinder.Bind(light.transform,RustPropAudioKind.Fluorescent,false,light);
             }
             Vector3 post = new Vector3(-6.48f,2.28f,6.42f);
             art.Box(block,"Колонна",post,new Vector3(.66f,4.62f,.66f),blue,true);

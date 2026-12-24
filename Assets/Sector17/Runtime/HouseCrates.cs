@@ -105,8 +105,8 @@ namespace Sector17
         {
             activeHouseCrate=HouseCrateContents(action.Key,WorldLayout.TextSeed(state.seed+"/"+action.Key),action.Item);
             crateCaption=action.Key.EndsWith("/tools",StringComparison.Ordinal)?"ИНСТРУМЕНТЫ":location==Location.Laboratory?"РЕЗЕРВ  /  B1":location==Location.Wing?"РЕЗЕРВ  /  B2":"ПОЛЕВОЙ ЯЩИК";
+            RustCrateOpened(action);
             Open(Panel.Inventory);
-            Sound("relay",.31f);
         }
 
         void OpenHouseCrate(Interaction action)
@@ -114,8 +114,8 @@ namespace Sector17
             if(state==null || action==null || string.IsNullOrEmpty(action.Key))return;
             crateCaption="ДЕРЕВЯННЫЙ ЯЩИК";
             activeHouseCrate=HouseCrateContents(action.Key,action.Variant);
+            RustCrateOpened(action);
             Open(Panel.Inventory);
-            Sound("page",.34f);
         }
 
         internal static int CrateStackLimit(int item)

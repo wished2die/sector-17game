@@ -139,6 +139,7 @@ namespace Sector17
             data.size=new Vector3(Size,range,Size);
             data.SetHeights(0,0,heights);
             data.SetAlphamaps(0,0,paint);
+            RustTerrainAudioGrid.Register(parent,paint,Size);
             var go=IndustrialArt.Group(parent,"Подлесок • TerrainLit",Vector3.up*floor).gameObject;
             var surface=go.AddComponent<UnityEngine.Terrain>();
             surface.terrainData=data;

@@ -162,6 +162,7 @@ namespace Sector17
             var fire=IndustrialArt.Group(holder,"Угли",new Vector3(0,.3f,-.27f));
             art.Box(fire,"Жар",Vector3.zero,new Vector3(.35f,.13f,.024f),art.Paint("#AD522B",.32f,.89f));
             fire.gameObject.SetActive(false);
+            PropAudioBinder.Bind(fire,RustPropAudioKind.Furnace,true);
             var use=game.Attach(holder,new Vector3(0,.44f,-.38f),"Полевая печка",ActionKind.Stove,key);
             var stove=use.gameObject.AddComponent<FieldStove>();
             stove.Device=device;stove.Fire=fire.gameObject;

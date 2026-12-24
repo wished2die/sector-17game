@@ -171,3 +171,6 @@ Source SHA-256: 1f6714a7920bbb1d303ffd406f89e67e57b01e04c608b9ca61a7c709376fd977
 Crop and dark-background alpha matte of original photo; no synthesized pixels
 
 Campfire flame reuses Thisik (Wikimedia Commons CC0), https://commons.wikimedia.org/wiki/File:Fire_in_night.jpg
+
+## Rust Full Audio 0.53
+40 logical clip references: 38 licensed recorded preparations (18 reused from the player footstep bank, 20 new files) and two existing 0.46 recordings. Individual creators, CC0 licenses, source links, exact SHA-256 and preparation details: `Assets/Audio/Rust_Full/CREDITS.md`, `RecordingManifest.json` and `SourceManifest.json`. Only existing field/foley recordings, no synthetic audio or music.

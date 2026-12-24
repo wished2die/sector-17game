@@ -631,7 +631,8 @@ namespace Sector17
             monitor.Helmet = true;
             viewArms.gameObject.SetActive(panel!=Panel.Inventory && !driving && !passengerRiding && !metroRiding);
             roomTone.mute = !Indoor || Frozen;
-            UpdateNightWind(started && outdoorsVisible && !Indoor && Night && !Frozen);
+            EnsureRustAudio();
+            UpdateNightWind(started && outdoorsVisible && !Indoor && Night && !Frozen,RustExteriorAudio());
             string atmosphere = location == Location.Store ? "store_hum0" : "drip";
             if (Indoor && clips[atmosphere] != null && (!roomTone.isPlaying || roomTone.clip != clips[atmosphere]))
             {

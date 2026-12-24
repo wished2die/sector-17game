@@ -110,9 +110,9 @@ namespace Sector17
             if (input == 10) SubmitAccess(false);
             else if (input < 0)
             {
-                if (codeBuffer.Length > 0) codeBuffer = codeBuffer.Substring(0, codeBuffer.Length - 1);
+                if (codeBuffer.Length > 0){codeBuffer = codeBuffer.Substring(0, codeBuffer.Length - 1);RustKeySound(RustAudioCue.CodeBeep);}
             }
-            else if (codeBuffer.Length < 4) codeBuffer += input.ToString();
+            else if (codeBuffer.Length < 4){codeBuffer += input.ToString();RustKeySound(RustAudioCue.CodeBeep);}
         }
 
         void SubmitAccess(bool card)
@@ -124,7 +124,7 @@ namespace Sector17
             interior.UnlockVault(pass);
             codeBuffer = "";
             Open(null);
-            Sound(pass ? "relay" : "cry");
+            if(card)Sound(pass ? "relay" : "cry");else RustKeySound(pass?RustAudioCue.CodeSuccess:RustAudioCue.CodeDenied);
             Notice(pass ? "Шлюз открыт на 12 секунд" : "Неверный код · блокировка на 8 секунд");
         }
 

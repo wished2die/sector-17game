@@ -50,8 +50,9 @@ namespace Sector17
         internal AudioSource NightWind => nightWind;
         bool windPlaying;
 
-        internal void UpdateNightWind(bool target)
+        internal void UpdateNightWind(bool target,float exterior=1f)
         {
+            target=target&&exterior>.01f;
             if (!nightWind)
             {
                 if (!target) return;
@@ -63,7 +64,7 @@ namespace Sector17
                 nightWind.Play();
                 windPlaying = true;
             }
-            nightWind.volume = Mathf.MoveTowards(nightWind.volume, target ? .22f : 0f, .48f * Time.unscaledDeltaTime);
+            nightWind.volume = Mathf.MoveTowards(nightWind.volume, target ? .22f*Mathf.Clamp01(exterior) : 0f, .48f * Time.unscaledDeltaTime);
             if (!target && windPlaying && nightWind.volume <= .001f)
             {
                 nightWind.Stop();

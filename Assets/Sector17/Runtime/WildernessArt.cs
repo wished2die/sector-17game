@@ -11,6 +11,7 @@ namespace Sector17
         readonly System.Random rng;
         readonly Func<float,float,float> ground;
         readonly WildernessSite site;
+        Bounds? audioRoom;bool timberFloor;
         readonly Color plaster=new Color(.59f,.565f,.485f),brick=new Color(.51f,.31f,.218f),stone=new Color(.46f,.448f,.399f),
             timber=new Color(.32f,.242f,.176f),charcoal=new Color(.126f,.123f,.113f),iron=new Color(.345f,.253f,.197f),
             zinc=new Color(.318f,.346f,.333f),moss=new Color(.314f,.339f,.198f),ash=new Color(.34f,.331f,.304f);
@@ -57,6 +58,7 @@ namespace Sector17
             go.AddComponent<MeshFilter>().sharedMesh=marker.Visual;
             go.AddComponent<MeshRenderer>().sharedMaterial=material;
             go.AddComponent<MeshCollider>().sharedMesh=marker.Collision;
+            if(a.audioRoom.HasValue){BuildingInteriorAudio.Box(marker.transform,a.audioRoom.Value,a.timberFloor,false);go.AddComponent<SurfaceMaterialTag>().Material=a.timberFloor?RustSurface.Wood:RustSurface.Stone;}
         }
 
         void Camp(){
@@ -118,6 +120,7 @@ namespace Sector17
         void Cottage(bool farm){
             float w=farm?3.5f:N(2.55f,3.10f),l=farm?3.82f:N(2.68f,3.55f);
             float baseY=Mathf.Max(ground(w,l),Mathf.Max(ground(-w,l),Mathf.Max(ground(w,-l),ground(-w,-l))))+.07f;
+            audioRoom=new Bounds(V(0,baseY+1.23f,0),V(w*2-.42f,2.46f,l*2-.42f));timberFloor=!farm;
             void AtWall(float ax,float az,float bx,float bz,float a,float b,float floor=0){
                 Wall(V(ax,0,az),V(bx,0,bz),baseY+a,baseY+b,baseY+floor,farm?stone:plaster);
             }

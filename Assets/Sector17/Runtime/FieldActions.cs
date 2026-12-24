@@ -133,7 +133,7 @@ namespace Sector17
                 if (stepClock >= Mathf.PI * 2)
                 {
                     stepClock -= Mathf.PI * 2;
-                    Sound("step", crouched ? .11f : sprinting ? .33f : .21f);
+                    if(strideDistance>.002f)RustStep(crouched ? .40f : sprinting ? .80f : .58f);
                     EmitRosterNoise(RosterNoiseKind.Footstep,PlayerPosition+Vector3.up*.45f,
                         crouched?.13f:sprinting?.64f:.34f);
                 }
@@ -293,6 +293,7 @@ namespace Sector17
             }
             bool knife=Supplies.Knife(swingItem);
             bool connected=MeleeTrace(out var strike);
+            if(connected){var prop=strike.collider.GetComponentInParent<PropAudioBinder>();if(prop)prop.Hit(strike.point);}
             if(connected&&HitFactionCollider(strike.collider,(knife?KnifePower(swingItem):14+(swingItem==Supplies.Hatchet?10:0))+Stat(0)*3,PlayerPosition)){
                 if(knife)BladeContact(strike);else Spatial("thud",strike.point,.48f,10);return;
             }
@@ -621,7 +622,7 @@ namespace Sector17
                     EnterDungeon(action);
                     break;
                 case ActionKind.DungeonDoor:
-                    if(action.Door!=null && !action.Door.Open){action.Door.Open=true;Sound("relay",.55f);}
+                    if(action.Door!=null && !action.Door.Open){action.Door.Open=true;}
                     break;
                 case ActionKind.HouseCrate:
                     OpenHouseCrate(action);
@@ -728,7 +729,6 @@ namespace Sector17
                     if (!state.clearance[action.Variant]) { Notice("Закрыто · нужен допуск «" + Interior.Departments[action.Variant] + "»"); break; }
                     if (relayDown || blackout > 0) { Notice("Шлюз обесточен"); break; }
                     action.Door.Open = true;
-                    Sound("relay");
                     break;
                 case ActionKind.Relay:
                     relayDown = false;

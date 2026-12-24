@@ -33,7 +33,7 @@ namespace Sector17
                 var h=groundHits[i];if(!h.collider||h.collider.transform.IsChildOf(transform)||h.distance>=nearest)continue;
                 nearest=h.distance;collider=h.collider;at=h.point;
             }
-            return SurfaceMaterialTag.Resolve(collider,at);
+            return RustSurfaceAudio.Resolve(collider,at,false,false);
         }
         public void Tick(float actualMetres,bool grounded,bool sprint,bool crouch,float energy,bool driving)
         {

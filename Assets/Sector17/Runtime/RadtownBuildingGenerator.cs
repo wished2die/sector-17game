@@ -142,6 +142,7 @@ namespace Sector17
                     var pieces=res.Root.GetComponentsInChildren<MeshFilter>(true); bool first=true;
                     foreach(var piece in pieces){if(!piece.sharedMesh)continue;var bounds=piece.sharedMesh.bounds;
                         if(first){res.LocalBounds=bounds;first=false;}else res.LocalBounds.Encapsulate(bounds);}
+                    BuildingInteriorAudio.Cells(res.Root,h,X,Z,cw,cd,H,false,s.Kind==RadtownBuildingKind.Industrial||s.Kind==RadtownBuildingKind.Military||s.Kind==RadtownBuildingKind.Depot);
                     return res;
                 }catch{Free(res.Root.gameObject);throw;}
                 finally{foreach(var m in facade.Values){Free(m.RenderMesh);Free(m.ColliderMesh);}}
@@ -372,7 +373,7 @@ namespace Sector17
                 if(hits.Count>0){
                     var shape=new Mesh{name="Radtown "+label+" / structure",indexFormat=IndexFormat.UInt32};lease.Take(shape);
                     shape.CombineMeshes(hits.ToArray(),true,true,false);shape.RecalculateBounds();
-                    go.AddComponent<MeshCollider>().sharedMesh=shape;}
+                    go.AddComponent<MeshCollider>().sharedMesh=shape;go.AddComponent<SurfaceMaterialTag>().Material=RustSurface.Stone;}
             }
             public void Cleanup(){for(int i=0;i<scratch.Count;i++)Free(scratch[i]);}
         }

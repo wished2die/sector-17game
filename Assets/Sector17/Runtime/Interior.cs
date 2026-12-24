@@ -144,6 +144,7 @@ namespace Sector17
             var light = art.Lamp(holder, position - Vector3.up * .26f, color, range, kind==Location.Laboratory?1.52f:kind==Location.Wing?1.65f:2.4f);
             light.enabled = lightsOn;
             lights.Add(light);
+            PropAudioBinder.Bind(light.transform,RustPropAudioKind.Fluorescent,false,light);
         }
 
         void BuildLab()
@@ -753,6 +754,7 @@ namespace Sector17
         readonly Collider collider;
         readonly Vector3 closed;
         internal bool Open;
+        bool audioState, audioInitialized;
 
         internal Door(Transform panel, Collider collider)
         {
@@ -764,6 +766,8 @@ namespace Sector17
         internal void Tick(float dt)
         {
             if (panel == null) return;
+            if(!audioInitialized){audioState=Open;audioInitialized=true;}
+            else if(audioState!=Open){audioState=Open;RustDoorAudio.Transition(panel,Open);}
             Vector3 goal = closed + Vector3.up * (Open ? 2.53f : 0);
             panel.localPosition = Vector3.MoveTowards(panel.localPosition, goal, dt * 3.9f);
             collider.enabled = panel.localPosition.y < closed.y + 1.91f;

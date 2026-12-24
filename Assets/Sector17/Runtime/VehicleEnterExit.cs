@@ -9,14 +9,16 @@ namespace Sector17
         readonly Collider[] overlaps=new Collider[20];
         RustPlayerController player;
         RustCarController rangeCar;
+        RustCarAudio occupiedMotor;
         public RustCarController Occupied {get;private set;}
         public bool Driving=>Occupied!=null;
         public void Initialize(RustPlayerController controller,RustCarController car)
         {
-            player=controller;rangeCar=car;
+            player=controller;rangeCar=car;occupiedMotor=null;
             if(car)
             {
                 bool lamps=car.HeadlightsOn;car.SetDriver(false);
+                var parked=car.GetComponent<RustCarAudio>();if(parked)parked.SetMotor(false,0);
                 if(lamps&&!car.HeadlightsOn)car.ToggleHeadlights();
             }
         }
@@ -41,6 +43,8 @@ namespace Sector17
                 return false;
             Occupied=car;player.Controller.enabled=false;
             bool lamps=car.HeadlightsOn;car.SetDriver(true);
+            occupiedMotor=car.GetComponent<RustCarAudio>();
+            if(occupiedMotor)occupiedMotor.SetMotor(true,car.ForwardSpeed,car.AudioThrottle);
             if(lamps&&!car.HeadlightsOn)car.ToggleHeadlights();
             player.SetDrivingPose(true,car.transform.eulerAngles.y);
             player.Footsteps.Sit();return true;
@@ -79,11 +83,20 @@ namespace Sector17
                 !ClearExit(p+flat*new Vector3(0,0,3.35f),out landing))
             {player.Status("Вокруг нет безопасного места для выхода");return false;}
             bool lamps=car.HeadlightsOn;car.SetDriver(false);
+            if(occupiedMotor)occupiedMotor.SetMotor(false,0);
+            occupiedMotor=null;
             if(lamps&&!car.HeadlightsOn)car.ToggleHeadlights();
             Occupied=null;player.SetDrivingPose(false,car.transform.eulerAngles.y);
             player.Warp(landing,car.transform.eulerAngles.y);player.Footsteps.Stand();return true;
         }
         public void Drive(Vector2 input,bool brake,bool lamps,bool reset)
-        {if(Occupied)Occupied.Drive(input,brake,lamps,reset);}
+        {
+            if(!Occupied)return;
+            Occupied.Drive(input,brake,lamps,reset);
+            if(!occupiedMotor)occupiedMotor=Occupied.GetComponent<RustCarAudio>();
+            // Range seat is actual physical authority; update existing recorded motor rig, never create a second one.
+            if(occupiedMotor)occupiedMotor.SetMotor(true,Occupied.ForwardSpeed,Occupied.AudioThrottle);
+        }
+        void OnDisable(){if(occupiedMotor)occupiedMotor.SetMotor(false,0);occupiedMotor=null;}
     }
 }
