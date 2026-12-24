@@ -90,6 +90,7 @@ namespace Sector17
                 var p=CPos(i==0?-5:5,0,20.21f);art.Crate(h,p,true);
                 game.Attach(h,p+Vector3.up*.48f,"Резерв отдела",ActionKind.Supply,key+"/supply/"+(i==0?-1:1),"",i==0?"serum":"sample");
             }
+            BuildInteractiveScpBatchA(service,kit);
             BatchFixed(h);
         }
         internal string Read096Panel(){

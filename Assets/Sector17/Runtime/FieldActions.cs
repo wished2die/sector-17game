@@ -57,7 +57,7 @@ namespace Sector17
             float regen=Mathf.Max(1,(7+Stat(1))*(1-trauma[1]*.59f));
             bool sprinting=StepSprintStamina(wantsSprint,dt,MaxStamina,regen,ref stamina,ref sprintRecovering);
             Running=sprinting;
-            float speed=FootMoveSpeed(sprinting);
+            float speed=FootMoveSpeed(sprinting)*InteractiveMoveMultiplier();
             if (GameKeys.Down(KeyCode.B)) Blink();
             if (GameKeys.Down(KeyCode.I))
             {
@@ -214,6 +214,7 @@ namespace Sector17
             blinkClock = Mathf.Max(0, blinkClock - dt);
             TickFlashlight(dt);
             RestAtFire(dt);
+            TickInteractiveScp(dt);
             energy = Mathf.Min(MaxEnergy, energy + dt * (2.25f + Stat(2) * .36f) * (1 - trauma[0] * .68f));
             if (infection > 0)
             {
@@ -411,6 +412,7 @@ namespace Sector17
 
         void Lose()
         {
+            ResetInteractiveScpOnLoss();
             if(passengerRiding) ResetPassenger(true);
             if(driving) ExitVehicle(true);
             if(noclipActive) SetNoclip(false);
@@ -798,6 +800,7 @@ namespace Sector17
 
         void UseExhibit(Interaction item)
         {
+            if(TryInteractiveScp(item))return;
             Discover(item.Code);
             if(item.Variant==1 && (item.Code=="155" || item.Code=="261"))
             {

@@ -1,0 +1,241 @@
+{
+    "scope": "PartA",
+    "checkedUtc": "2026-12-24T02:43:52.2927110Z",
+    "successful": true,
+    "results": [
+        {
+            "resource": "Sector17/SCPInteractive/079",
+            "model": "079_crt",
+            "source": "https://mint.gg/free-3d-models/old-crt-computer-monitor",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/079.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/079.prefab",
+            "assetPath": "Assets/Models/SCPProps/079_crt/079_crt.fbx",
+            "meshes": 1,
+            "triangles": 18762,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.4178922772407532,
+                "y": 0.4800000488758087,
+                "z": 0.4512578845024109
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.2417635275596695e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 1.0855841914422446e-14,
+                "y": 1.0,
+                "z": 1.2417635275596695e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/035",
+            "model": "035_mask",
+            "source": "https://grab3d.com/models/props/porcelain-mask/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/035.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/035.prefab",
+            "assetPath": "Assets/Models/SCPProps/035_mask/035_mask.fbx",
+            "meshes": 1,
+            "triangles": 12682,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.17042690515518189,
+                "y": 0.2444332242012024,
+                "z": 0.1389630138874054
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.2192417386813759e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 1.0658950799899078e-14,
+                "y": 1.0,
+                "z": 1.2192417386813759e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/035_Wearable",
+            "model": "035_mask",
+            "source": "https://grab3d.com/models/props/porcelain-mask/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/035_Wearable.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/035_Wearable.prefab",
+            "assetPath": "Assets/Models/SCPProps/035_mask/035_mask_wearable.fbx",
+            "meshes": 1,
+            "triangles": 9878,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 0,
+            "dimensions": {
+                "x": 0.152454674243927,
+                "y": 0.20499998331069947,
+                "z": 0.054234594106674197
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": 0.0,
+                "y": 1.4537720005591837e-7,
+                "z": 1.0
+            },
+            "up": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": -1.4537720005591837e-7
+            },
+            "wearableBackClearance": 0.005999989807605743,
+            "wearable": true,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/500",
+            "model": "500_bottle_real",
+            "source": "https://mint.gg/free-3d-models/prescription-pill-bottle",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/500.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/500.prefab",
+            "assetPath": "Assets/Models/SCPProps/500_bottle_real/500_bottle_real.fbx",
+            "meshes": 1,
+            "triangles": 19978,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.05642513930797577,
+                "y": 0.10500000417232514,
+                "z": 0.0559917613863945
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.4191583375122719e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 1.2406676231616239e-14,
+                "y": 1.0,
+                "z": 1.4191583375122719e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/500_Pill",
+            "model": "500_capsule",
+            "source": "https://mint.gg/free-3d-models/red-white-pill-capsule",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/500_Pill.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/500_Pill.prefab",
+            "assetPath": "Assets/Models/SCPProps/500_capsule/500_capsule.fbx",
+            "meshes": 1,
+            "triangles": 19728,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.02199999988079071,
+                "y": 0.00868232175707817,
+                "z": 0.008202364668250084
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 8.466569312304273e-8,
+                "z": -1.0
+            },
+            "up": {
+                "x": 7.401710165188137e-15,
+                "y": 1.0,
+                "z": 8.466569312304273e-8
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/409",
+            "model": "409_geode",
+            "source": "https://stuffin3d.com/en/model/amethyst-geode",
+            "license": "CC0",
+            "prefab": "Assets/Prefabs/SCPInteractive/409.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/409.prefab",
+            "assetPath": "Assets/Models/SCPProps/409_geode/409_geode.fbx",
+            "meshes": 1,
+            "triangles": 29934,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.3867541253566742,
+                "y": 0.44999998807907107,
+                "z": 0.35986003279685976
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.3245477248347016e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 1.1579564652248412e-14,
+                "y": 1.0,
+                "z": 1.3245477248347016e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        }
+    ]
+}

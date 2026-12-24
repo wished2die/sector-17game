@@ -1,0 +1,3675 @@
+{
+  "models": [
+    {
+      "id": "035_mask",
+      "path": "Assets/Models/SCPProps/035_mask/035_mask.fbx",
+      "gltfPrepared": "Prepared/035_mask/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/props/porcelain-mask/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/porcelain-mask/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "035_mask_mat_00",
+          "originalSlot": "porcelain-mask_body_pbr",
+          "albedo": "Assets/Models/SCPProps/035_mask/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/035_mask/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/035_mask/textures/035_mask_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/035_mask/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "d0c87d68774108eb0d50a2ba7f5b50c6e317e2c5ba4df1769eea004776f9f22a",
+          "bytes": 66376
+        },
+        {
+          "path": "Assets/Models/SCPProps/035_mask/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "befac47ddfa06bab9ba5f4f59b1c42a2b55e869a5b7677a5442c54b89982e91a",
+          "bytes": 186357
+        },
+        {
+          "path": "Assets/Models/SCPProps/035_mask/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "5001ed546f102d0a462fad1dc9073823ecc8f4e0c52b40293b96fa791d09edea",
+          "bytes": 208058
+        }
+      ],
+      "sourceTriangles": 12682,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.1704268902540207,
+        0.24443325400352478,
+        0.13896296918392181
+      ],
+      "triangles": 12682,
+      "meshes": [
+        {
+          "name": "porcelain-mask_body",
+          "triangles": 12682,
+          "materials": [
+            "035_mask_mat_00"
+          ],
+          "pivotUnity": [
+            -0.00111,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "rootName": "SCPProp_035_mask",
+      "sourceScale": 1.0,
+      "bytes": 834396,
+      "sha256": "a561059e443ad626a665f61768b2f6c20663cc5f54a438d22dc7e8c94811daac",
+      "wearablePath": "Assets/Models/SCPProps/035_mask/035_mask_wearable.fbx",
+      "wearableTriangles": 9878,
+      "wearableDimensionsUnity": [
+        0.15245468248538097,
+        0.205,
+        0.054234575402662286
+      ],
+      "wearableSHA256": "ce643dc2bb8e31b7706d41c7cc1db8bfac88d300e33f80ab7d11cc7290bdee06",
+      "wearableNotes": "Existing porcelain face and painted source islands; original display stand removed. Rebased to 0.205 m height. Share 035 source material/texture. Non-rendering SCP_SourceWearAnchor marks estimated eye-bridge plane 0.121 m above lower edge and 0.006 m behind the back.",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ],
+      "wearableOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp",
+        "SCP_SourceWearAnchor"
+      ]
+    },
+    {
+      "id": "500_bottle",
+      "path": "Assets/Models/SCPProps/500_bottle/500_bottle.fbx",
+      "gltfPrepared": "Prepared/500_bottle/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/props/pill-bottle/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/pill-bottle/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "500_bottle_mat_00",
+          "originalSlot": "cap_white_pp",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.9046611785888672,
+            0.9046611785888672,
+            0.8796223998069763,
+            1
+          ],
+          "smoothness": 0.550000011920929,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "500_bottle_mat_01",
+          "originalSlot": "label_paper",
+          "albedo": "Assets/Models/SCPProps/500_bottle/textures/image00.jpg",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 0.30000001192092896,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "500_bottle_mat_02",
+          "originalSlot": "tablet",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.9301108717918396,
+            0.9130986332893372,
+            0.8549926280975342,
+            1
+          ],
+          "smoothness": 0.3999999761581421,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "500_bottle_mat_03",
+          "originalSlot": "amber_plastic",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.7454041838645935,
+            0.1946178376674652,
+            0.006048833020031452,
+            1
+          ],
+          "smoothness": 0.880000002682209,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": true,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.8500000238418579,
+          "ior": 1.4900000095367432
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/500_bottle/textures/image00.jpg",
+          "width": 1536,
+          "height": 512,
+          "sourceSha256": "c3da4f6ec9f535002087f9658239fdf4b87feabdb9e0e7bed14f758ae919f89f",
+          "bytes": 39865
+        }
+      ],
+      "sourceTriangles": 10688,
+      "sourceMeshCount": 4,
+      "native2kImageCount": 0,
+      "dimensionsUnity": [
+        0.04595400020480156,
+        0.07699999958276749,
+        0.04595400020480156
+      ],
+      "triangles": 10688,
+      "meshes": [
+        {
+          "name": "pill-bottle_cap",
+          "triangles": 4032,
+          "materials": [
+            "500_bottle_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "pill-bottle_label",
+          "triangles": 96,
+          "materials": [
+            "500_bottle_mat_01"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "pill-bottle_tablets",
+          "triangles": 5280,
+          "materials": [
+            "500_bottle_mat_02"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "pill-bottle_vial",
+          "triangles": 1280,
+          "materials": [
+            "500_bottle_mat_03"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "rootName": "SCPProp_500_bottle",
+      "sourceScale": 1.0,
+      "bytes": 405484,
+      "sha256": "3402d7d605f5dee4312d3a558d6f03ea5dd573bfe7f133b0ccd0e77c263f50b3",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "500_medicine",
+      "path": "Assets/Models/SCPProps/500_medicine/500_medicine.fbx",
+      "gltfPrepared": "Prepared/500_medicine/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/props/medicine-pills/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/medicine-pills/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "500_medicine_mat_00",
+          "originalSlot": "medicine-pills_glass_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.7230551242828369,
+            0.8796223998069763,
+            0.9046611785888672,
+            0.30000001192092896
+          ],
+          "smoothness": 0.9499999992549419,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": true,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "500_medicine_mat_01",
+          "originalSlot": "medicine-pills_body_pbr",
+          "albedo": "Assets/Models/SCPProps/500_medicine/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/500_medicine/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/500_medicine/textures/500_medicine_mat_01_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/500_medicine/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "403e2895534af70652d3b2eb39f09ab833c2074c2cf00cff51671c9f46680ef4",
+          "bytes": 71399
+        },
+        {
+          "path": "Assets/Models/SCPProps/500_medicine/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "7b727251b4b9dcd9ab9967f754efbc9ff02ff80ccd0f32e5da1ad91d4273efcb",
+          "bytes": 200823
+        },
+        {
+          "path": "Assets/Models/SCPProps/500_medicine/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "48052406770e0a8048aebd6ee31868d03660b282d52bbc8e61e342c1041f6a97",
+          "bytes": 238399
+        }
+      ],
+      "sourceTriangles": 10880,
+      "sourceMeshCount": 2,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.18702521920204163,
+        0.054959483444690704,
+        0.1342836171388626
+      ],
+      "triangles": 10880,
+      "meshes": [
+        {
+          "name": "medicine-pills_blister_glass",
+          "triangles": 1120,
+          "materials": [
+            "500_medicine_mat_00"
+          ],
+          "pivotUnity": [
+            -0.00084,
+            0.00018,
+            0.00987
+          ]
+        },
+        {
+          "name": "medicine-pills_body",
+          "triangles": 9760,
+          "materials": [
+            "500_medicine_mat_01"
+          ],
+          "pivotUnity": [
+            -0.00084,
+            0.00018,
+            0.00987
+          ]
+        }
+      ],
+      "rootName": "SCPProp_500_medicine",
+      "sourceScale": 1.0,
+      "bytes": 752252,
+      "sha256": "006c5e7954925dd8d7004f6161a9a701b2ec5ff1d59fd9f673bc149de805b021",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "914_engine",
+      "path": "Assets/Models/SCPProps/914_engine/914_engine.fbx",
+      "gltfPrepared": "Prepared/914_engine/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/props/steam-engine/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/steam-engine/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "914_engine_mat_00",
+          "originalSlot": "steam-engine_body_pbr",
+          "albedo": "Assets/Models/SCPProps/914_engine/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/914_engine/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/914_engine/textures/914_engine_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_engine_mat_01",
+          "originalSlot": "steam-engine_fire_glow_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.8549926280975342,
+            0.19806931912899017,
+            0.14995978772640228,
+            1
+          ],
+          "smoothness": 0.699999988079071,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            1,
+            0.23166201978807613,
+            0.17539307685036024
+          ],
+          "emissionStrength": 1.3679882253406674,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_engine_mat_02",
+          "originalSlot": "steam-engine_fly_disc_pbr",
+          "albedo": "Assets/Models/SCPProps/914_engine/textures/image04.jpg",
+          "normal": "Assets/Models/SCPProps/914_engine/textures/image03.jpg",
+          "mask": "Assets/Models/SCPProps/914_engine/textures/914_engine_mat_02_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_engine_mat_03",
+          "originalSlot": "steam-engine_gauge_case_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.8631572127342224,
+            0.5457244515419006,
+            0.10224173218011856,
+            1
+          ],
+          "smoothness": 0.6599999964237213,
+          "metallic": 0.3499999940395355,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_engine_mat_04",
+          "originalSlot": "steam-engine_gauge_face_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.8879231214523315,
+            0.8879231214523315,
+            0.8549926280975342,
+            1
+          ],
+          "smoothness": 0.6500000059604645,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_engine_mat_05",
+          "originalSlot": "steam-engine_gauge_marks_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.04970656707882881,
+            0.05951123684644699,
+            0.0802198201417923,
+            1
+          ],
+          "smoothness": 0.5,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_engine_mat_06",
+          "originalSlot": "steam-engine_gauge_green_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.2746773064136505,
+            0.6514056324958801,
+            0.4677838087081909,
+            1
+          ],
+          "smoothness": 0.5999999940395355,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_engine_mat_07",
+          "originalSlot": "steam-engine_gauge_coral_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.8549926280975342,
+            0.19806931912899017,
+            0.14995978772640228,
+            1
+          ],
+          "smoothness": 0.5999999940395355,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/914_engine/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "0552039913042b2e529aff9cab13d1c1d3c56508a5a1b03338d5fbf56fc0ed67",
+          "bytes": 67997
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_engine/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "f3b0ea5df35a77dec5cc045b9159005786f18f66e14f5cafd06bf634bbd79039",
+          "bytes": 265448
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_engine/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "c15bd263ea1f0150983ece7a8089652e93b3affd5d06354f3e95419576ee0857",
+          "bytes": 248795
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_engine/textures/image03.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "5e24056ff64121de70a5f43ba75984a69db255a1088dc6125c5173aa7c58059c",
+          "bytes": 66345
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_engine/textures/image04.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "83fdadeb762e6a55d6b8d2c9af3dd79701dec064bd46ad8f0584c9abd567db87",
+          "bytes": 88661
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_engine/textures/image05.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "80a73c6b48c5a9754165f31931ffd96dc3fbd867cfb777de5ad20e0f285d360f",
+          "bytes": 98107
+        }
+      ],
+      "sourceTriangles": 19852,
+      "sourceMeshCount": 4,
+      "native2kImageCount": 6,
+      "dimensionsUnity": [
+        3.9000000953674316,
+        3.509999990463257,
+        2.75
+      ],
+      "triangles": 19852,
+      "meshes": [
+        {
+          "name": "steam-engine_body",
+          "triangles": 17000,
+          "materials": [
+            "914_engine_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            -0.125
+          ]
+        },
+        {
+          "name": "steam-engine_fire_lens",
+          "triangles": 36,
+          "materials": [
+            "914_engine_mat_01"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            -0.125
+          ]
+        },
+        {
+          "name": "steam-engine_fly_disc",
+          "triangles": 1848,
+          "materials": [
+            "914_engine_mat_02"
+          ],
+          "pivotUnity": [
+            0.95,
+            1.05,
+            -0.745
+          ]
+        },
+        {
+          "name": "steam-engine_gauge_pressure",
+          "triangles": 968,
+          "materials": [
+            "914_engine_mat_03",
+            "914_engine_mat_04",
+            "914_engine_mat_05",
+            "914_engine_mat_06",
+            "914_engine_mat_07"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            -0.125
+          ]
+        }
+      ],
+      "rootName": "SCPProp_914_engine",
+      "sourceScale": 1.0,
+      "bytes": 1247372,
+      "sha256": "038b69e7f49537d9ddd616f6eb6be81201e03a46d165c5c0c95309b471842d37",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "914_gears",
+      "path": "Assets/Models/SCPProps/914_gears/914_gears.fbx",
+      "gltfPrepared": "Prepared/914_gears/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/tools/gear-set/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/gear-set/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "914_gears_mat_00",
+          "originalSlot": "gear-set_body_pbr",
+          "albedo": "Assets/Models/SCPProps/914_gears/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/914_gears/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/914_gears/textures/914_gears_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_gears_mat_01",
+          "originalSlot": "gear-set_rotor_a_pbr",
+          "albedo": "Assets/Models/SCPProps/914_gears/textures/image04.jpg",
+          "normal": "Assets/Models/SCPProps/914_gears/textures/image03.jpg",
+          "mask": "Assets/Models/SCPProps/914_gears/textures/914_gears_mat_01_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_gears_mat_02",
+          "originalSlot": "gear-set_rotor_b_pbr",
+          "albedo": "Assets/Models/SCPProps/914_gears/textures/image07.jpg",
+          "normal": "Assets/Models/SCPProps/914_gears/textures/image06.jpg",
+          "mask": "Assets/Models/SCPProps/914_gears/textures/914_gears_mat_02_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_gears_mat_03",
+          "originalSlot": "gear-set_rotor_c_pbr",
+          "albedo": "Assets/Models/SCPProps/914_gears/textures/image10.jpg",
+          "normal": "Assets/Models/SCPProps/914_gears/textures/image09.jpg",
+          "mask": "Assets/Models/SCPProps/914_gears/textures/914_gears_mat_03_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_gears_mat_04",
+          "originalSlot": "gear-set_rotor_d_pbr",
+          "albedo": "Assets/Models/SCPProps/914_gears/textures/image13.jpg",
+          "normal": "Assets/Models/SCPProps/914_gears/textures/image12.jpg",
+          "mask": "Assets/Models/SCPProps/914_gears/textures/914_gears_mat_04_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "28d7c616caaf7a190c63642b07ef98c6307e408a9fe2f73eb598011349b0a931",
+          "bytes": 66342
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "53baf20d41f1e2148fcd7126c6caca8deff27dbb3f1e626bf71060c4a01ca249",
+          "bytes": 105239
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "7c49dc08d779b88cfea30c7aef5cd7d4afdc97ef49839fb0f3ea39ea17b15b90",
+          "bytes": 116898
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image03.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "28d7c616caaf7a190c63642b07ef98c6307e408a9fe2f73eb598011349b0a931",
+          "bytes": 66342
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image04.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "bba610574d9b05bc5e1891ce44df0900043bd0b4f502086467100ed4ea733d6f",
+          "bytes": 111506
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image05.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "f62a12207104bedd16d8c05e62ac675b0f49bec5a5513a3145aab4f2243b317c",
+          "bytes": 152453
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image06.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "28d7c616caaf7a190c63642b07ef98c6307e408a9fe2f73eb598011349b0a931",
+          "bytes": 66342
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image07.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "b78c448063028fa72c54743e93d11559be71f8f51cb079e7ca2a8ed5df4403ae",
+          "bytes": 95721
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image08.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "02795e15bdf41effa814952f44ab8ae9e349b1f21f672af98aca0762727f45b9",
+          "bytes": 127766
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image09.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "28d7c616caaf7a190c63642b07ef98c6307e408a9fe2f73eb598011349b0a931",
+          "bytes": 66342
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image10.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "fca2bdc52333d73a28e7b6eb7e18afcc17407df65388d84764c4db7933521467",
+          "bytes": 100936
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image11.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "fe452d17e69eedd2e8f7ca23fe48293863ad33bdbcb2a31f6a79ea5d1a6726fb",
+          "bytes": 145655
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image12.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "28d7c616caaf7a190c63642b07ef98c6307e408a9fe2f73eb598011349b0a931",
+          "bytes": 66342
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image13.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "3eb8ba71a78512acc1c871ecef465e995560ece69a95156752881161243b9946",
+          "bytes": 93454
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_gears/textures/image14.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "20420ac54853187816db0b1ff1088f142ab3b553b529efd87f297ec77a68c9f6",
+          "bytes": 124329
+        }
+      ],
+      "sourceTriangles": 25016,
+      "sourceMeshCount": 5,
+      "native2kImageCount": 15,
+      "dimensionsUnity": [
+        0.2614603638648987,
+        0.05349999666213989,
+        0.14132067561149597
+      ],
+      "triangles": 25016,
+      "meshes": [
+        {
+          "name": "gear-set_body",
+          "triangles": 3892,
+          "materials": [
+            "914_gears_mat_00"
+          ],
+          "pivotUnity": [
+            -0.00023,
+            0.0,
+            -0.01106
+          ]
+        },
+        {
+          "name": "gear-set_rotor_a",
+          "triangles": 7412,
+          "materials": [
+            "914_gears_mat_01"
+          ],
+          "pivotUnity": [
+            -0.06223,
+            0.036,
+            0.00094
+          ]
+        },
+        {
+          "name": "gear-set_rotor_b",
+          "triangles": 4032,
+          "materials": [
+            "914_gears_mat_02"
+          ],
+          "pivotUnity": [
+            0.00731,
+            0.036,
+            -0.02716
+          ]
+        },
+        {
+          "name": "gear-set_rotor_c",
+          "triangles": 6288,
+          "materials": [
+            "914_gears_mat_03"
+          ],
+          "pivotUnity": [
+            0.05376,
+            0.036,
+            0.01466
+          ]
+        },
+        {
+          "name": "gear-set_rotor_d",
+          "triangles": 3392,
+          "materials": [
+            "914_gears_mat_04"
+          ],
+          "pivotUnity": [
+            0.09223,
+            0.036,
+            -0.02807
+          ]
+        }
+      ],
+      "rootName": "SCPProp_914_gears",
+      "sourceScale": 1.0,
+      "bytes": 1613372,
+      "sha256": "a82d3da4de418020c20d43bb76976edc15716e75c89bf0326cc38aabc471bf37",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "294_vending",
+      "path": "Assets/Models/SCPProps/294_vending/294_vending.fbx",
+      "gltfPrepared": "Prepared/294_vending/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/city/vending-machine/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/vending-machine/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "294_vending_mat_00",
+          "originalSlot": "vending-machine_body_pbr",
+          "albedo": "Assets/Models/SCPProps/294_vending/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/294_vending/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/294_vending/textures/294_vending_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "294_vending_mat_01",
+          "originalSlot": "vending-machine_key_green_lamp",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.09758734703063965,
+            0.4793201684951782,
+            0.10224173218011856,
+            1
+          ],
+          "smoothness": 0.6500000059604645,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.1498480886220932,
+            0.9667195379734039,
+            0.17165306210517883
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "294_vending_mat_02",
+          "originalSlot": "vending-machine_key_amber_lamp",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.7454041838645935,
+            0.35153260827064514,
+            0.02955683507025242,
+            1
+          ],
+          "smoothness": 0.6500000059604645,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            1,
+            0.44520118832588196,
+            0.0423114113509655
+          ],
+          "emissionStrength": 1.5,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "294_vending_mat_03",
+          "originalSlot": "vending-machine_goods_pbr",
+          "albedo": "Assets/Models/SCPProps/294_vending/textures/image04.jpg",
+          "normal": "Assets/Models/SCPProps/294_vending/textures/image03.jpg",
+          "mask": "Assets/Models/SCPProps/294_vending/textures/294_vending_mat_03_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "294_vending_mat_04",
+          "originalSlot": "vending-machine_key_lamp",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.838798999786377,
+            0.8307698965072632,
+            0.7912979125976562,
+            1
+          ],
+          "smoothness": 0.6500000059604645,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            1,
+            0.8962693810462952,
+            0.715693473815918
+          ],
+          "emissionStrength": 1.2000000476837158,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "294_vending_mat_05",
+          "originalSlot": "vending-machine_led_strip_lamp",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.9046611785888672,
+            0.9215818643569946,
+            0.9046611785888672,
+            1
+          ],
+          "smoothness": 0.699999988079071,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.9215818643569946,
+            0.9386857151985168,
+            1
+          ],
+          "emissionStrength": 4,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "294_vending_mat_06",
+          "originalSlot": "vending-machine_menu_display",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.0043914420530200005,
+            0.024157632142305374,
+            0.027320891618728638,
+            1
+          ],
+          "smoothness": 0.8499999940395355,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.07128359308369792,
+            0.6424862881679161,
+            0.5798266298083092
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "294_vending_mat_07",
+          "originalSlot": "vending-machine_front_glass",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.48514994978904724,
+            0.5906188488006592,
+            0.5647115111351013,
+            0.10000000149011612
+          ],
+          "smoothness": 0.9600000008940697,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": true,
+          "cutoff": 0.5,
+          "doubleSided": false,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/294_vending/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "9d3ab7371f704377d9dffdf12b04e5d61d2c80679fcb9789a49fb12360d709e5",
+          "bytes": 81807
+        },
+        {
+          "path": "Assets/Models/SCPProps/294_vending/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "0008cf2c0e4b59d7a00c74357f405b728b0e333a40ae07c32cfb15be9bdc5d47",
+          "bytes": 202504
+        },
+        {
+          "path": "Assets/Models/SCPProps/294_vending/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "3b37ea553b0f8f6f75098b09d758d1a8a8f4b0f0fa3a43fe4e188dbe497c5e30",
+          "bytes": 211804
+        },
+        {
+          "path": "Assets/Models/SCPProps/294_vending/textures/image03.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "65516b479718cb8b1abe2c1c4acb8ae2d4c64de0425ee3a12d1b1c22df3ed5e0",
+          "bytes": 130406
+        },
+        {
+          "path": "Assets/Models/SCPProps/294_vending/textures/image04.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "328db95eeea59a494b60f3859b036d3721c4b68710827ddc4cc62c17587fe005",
+          "bytes": 548601
+        },
+        {
+          "path": "Assets/Models/SCPProps/294_vending/textures/image05.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "e0a0865aea4048a3ac6c9e76d4eba12f6332bfd53812c9ff7edada59baa07539",
+          "bytes": 469594
+        }
+      ],
+      "sourceTriangles": 17700,
+      "sourceMeshCount": 7,
+      "native2kImageCount": 6,
+      "dimensionsUnity": [
+        0.906999945640564,
+        1.850000023841858,
+        0.8460000157356262
+      ],
+      "triangles": 17700,
+      "meshes": [
+        {
+          "name": "vending-machine_body",
+          "triangles": 3432,
+          "materials": [
+            "294_vending_mat_00"
+          ],
+          "pivotUnity": [
+            0.0035,
+            0.0,
+            0.023
+          ]
+        },
+        {
+          "name": "vending-machine_function_keys_lamp",
+          "triangles": 132,
+          "materials": [
+            "294_vending_mat_01",
+            "294_vending_mat_02"
+          ],
+          "pivotUnity": [
+            0.0035,
+            0.0,
+            0.023
+          ]
+        },
+        {
+          "name": "vending-machine_goods",
+          "triangles": 12804,
+          "materials": [
+            "294_vending_mat_03"
+          ],
+          "pivotUnity": [
+            0.0035,
+            0.0,
+            0.023
+          ]
+        },
+        {
+          "name": "vending-machine_keypad_lamp",
+          "triangles": 1296,
+          "materials": [
+            "294_vending_mat_04"
+          ],
+          "pivotUnity": [
+            0.0035,
+            0.0,
+            0.023
+          ]
+        },
+        {
+          "name": "vending-machine_led_strip_lamp",
+          "triangles": 12,
+          "materials": [
+            "294_vending_mat_05"
+          ],
+          "pivotUnity": [
+            0.0035,
+            0.0,
+            0.023
+          ]
+        },
+        {
+          "name": "vending-machine_menu_display",
+          "triangles": 12,
+          "materials": [
+            "294_vending_mat_06"
+          ],
+          "pivotUnity": [
+            0.0035,
+            0.0,
+            0.023
+          ]
+        },
+        {
+          "name": "vending-machine_window_glass",
+          "triangles": 12,
+          "materials": [
+            "294_vending_mat_07"
+          ],
+          "pivotUnity": [
+            0.0035,
+            0.0,
+            0.023
+          ]
+        }
+      ],
+      "rootName": "SCPProp_294_vending",
+      "sourceScale": 1.0,
+      "bytes": 1186844,
+      "sha256": "ccfb9903a911cbabdb8a862171fa0e7d913d06d52d974e43b89fed27deea2b89",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "gramophone",
+      "path": "Assets/Models/SCPProps/gramophone/gramophone.fbx",
+      "gltfPrepared": "Prepared/gramophone/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/music/gramophone/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/gramophone/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "gramophone_mat_00",
+          "originalSlot": "gramophone_body_pbr",
+          "albedo": "Assets/Models/SCPProps/gramophone/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/gramophone/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/gramophone/textures/gramophone_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "gramophone_mat_01",
+          "originalSlot": "gramophone_tonearm_pbr",
+          "albedo": "Assets/Models/SCPProps/gramophone/textures/image04.jpg",
+          "normal": "Assets/Models/SCPProps/gramophone/textures/image03.jpg",
+          "mask": "Assets/Models/SCPProps/gramophone/textures/gramophone_mat_01_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/gramophone/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "3823d1cf924acad6b295432d6db2e83a67e2ae80dabf952d131518c36ed6434b",
+          "bytes": 68170
+        },
+        {
+          "path": "Assets/Models/SCPProps/gramophone/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "6b9ed24005920d82fbf68f3dbe85cae21fc223a81b745457fa94d0c4b993af77",
+          "bytes": 236932
+        },
+        {
+          "path": "Assets/Models/SCPProps/gramophone/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "40966063f2a3caaaf9a1147db1b4fa1d136b0e0dd5cf916f3387a2d790b1d117",
+          "bytes": 161643
+        },
+        {
+          "path": "Assets/Models/SCPProps/gramophone/textures/image03.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "f026aade85acde269a68716e59cae08da000205e17fef8e461f688822f84b27e",
+          "bytes": 66436
+        },
+        {
+          "path": "Assets/Models/SCPProps/gramophone/textures/image04.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "f1d1218cdc71181f0dba283e02ce114e9d128afafbc3479a4d5ae273323190c5",
+          "bytes": 99243
+        },
+        {
+          "path": "Assets/Models/SCPProps/gramophone/textures/image05.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "c23a94ecdd1627cab8c8a22d908882a15d5e0d1bb91169c506e5a5cf272f8d2d",
+          "bytes": 84831
+        }
+      ],
+      "sourceTriangles": 19520,
+      "sourceMeshCount": 2,
+      "native2kImageCount": 6,
+      "dimensionsUnity": [
+        0.42158597707748413,
+        0.6947919130325317,
+        0.4664572477340698
+      ],
+      "triangles": 19520,
+      "meshes": [
+        {
+          "name": "gramophone_body",
+          "triangles": 17904,
+          "materials": [
+            "gramophone_mat_00"
+          ],
+          "pivotUnity": [
+            -0.04021,
+            0.0,
+            0.03798
+          ]
+        },
+        {
+          "name": "gramophone_tonearm",
+          "triangles": 1616,
+          "materials": [
+            "gramophone_mat_01"
+          ],
+          "pivotUnity": [
+            0.07779,
+            0.2,
+            0.15998
+          ]
+        }
+      ],
+      "rootName": "SCPProp_gramophone",
+      "sourceScale": 1.0,
+      "bytes": 1323052,
+      "sha256": "6d4250ca43779e865b2651f24fd18d5a0565a96267e18d94dc824dfe71940c9c",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "handbell",
+      "path": "Assets/Models/SCPProps/handbell/handbell.fbx",
+      "gltfPrepared": "Prepared/handbell/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/props/bell/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/bell/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "handbell_mat_00",
+          "originalSlot": "bell_body_pbr",
+          "albedo": "Assets/Models/SCPProps/handbell/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/handbell/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/handbell/textures/handbell_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/handbell/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "e7374faff9be553ee09f57c17f69abc3c820fb07a533752955dddc2912927c2d",
+          "bytes": 66381
+        },
+        {
+          "path": "Assets/Models/SCPProps/handbell/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "65a4323e65d0233f203f0ebc6497eea9869948fd0aa5bb8c67b4c3020c7be512",
+          "bytes": 126812
+        },
+        {
+          "path": "Assets/Models/SCPProps/handbell/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "ae3215821244a8212e1bb0562958cd8600eb2585aab68a43e8740bcff050ca19",
+          "bytes": 143069
+        }
+      ],
+      "sourceTriangles": 7240,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.10239999741315842,
+        0.20149999856948853,
+        0.10239999741315842
+      ],
+      "triangles": 7240,
+      "meshes": [
+        {
+          "name": "bell_body",
+          "triangles": 7240,
+          "materials": [
+            "handbell_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "rootName": "SCPProp_handbell",
+      "sourceScale": 1.0,
+      "bytes": 428204,
+      "sha256": "bf7646693470aecce88d21804fc806b71c8c64def092b21c574d5dc310854fa1",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "458_box",
+      "path": "Assets/Models/SCPProps/458_box/458_box.fbx",
+      "gltfPrepared": "Prepared/458_box/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/food/pizza-box/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/pizza-box/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "458_box_mat_00",
+          "originalSlot": "pizza-box_body_pbr",
+          "albedo": "Assets/Models/SCPProps/458_box/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/458_box/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/458_box/textures/458_box_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "458_box_mat_01",
+          "originalSlot": "pizza-box_lid_pbr",
+          "albedo": "Assets/Models/SCPProps/458_box/textures/image04.jpg",
+          "normal": "Assets/Models/SCPProps/458_box/textures/image03.jpg",
+          "mask": "Assets/Models/SCPProps/458_box/textures/458_box_mat_01_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/458_box/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "50cb0065be549c3701e062c26c0ae1e58ac67edede49b8171c33b1278c2facb1",
+          "bytes": 69959
+        },
+        {
+          "path": "Assets/Models/SCPProps/458_box/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "20284ee16371781d2b5daeb0bf7673716ad65daa9da0eb39d2012e91394d4b3c",
+          "bytes": 394161
+        },
+        {
+          "path": "Assets/Models/SCPProps/458_box/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "b57327169df0851b49ec21b6714e412bcaefbaba304ef1692721069e812a5299",
+          "bytes": 202352
+        },
+        {
+          "path": "Assets/Models/SCPProps/458_box/textures/image03.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "663e2123cf99a25ab506b7a9cc079d2450f51cd6a4a02d50907280501a6a07f0",
+          "bytes": 66661
+        },
+        {
+          "path": "Assets/Models/SCPProps/458_box/textures/image04.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "b9bf7dd3c530866a5e838fab977516db29af1c45886eece6c40712e78c1cde83",
+          "bytes": 227232
+        },
+        {
+          "path": "Assets/Models/SCPProps/458_box/textures/image05.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "7a0ec1ddf8ea45ba6134c6d7a2950e5dd4616d6353cd8f72234ec5e7690f1551",
+          "bytes": 92836
+        }
+      ],
+      "sourceTriangles": 14648,
+      "sourceMeshCount": 2,
+      "native2kImageCount": 6,
+      "dimensionsUnity": [
+        0.34299999475479126,
+        0.3454568386077881,
+        0.3384058177471161
+      ],
+      "triangles": 14648,
+      "meshes": [
+        {
+          "name": "pizza-box_body",
+          "triangles": 14264,
+          "materials": [
+            "458_box_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            -0.0017
+          ]
+        },
+        {
+          "name": "pizza-box_lid",
+          "triangles": 384,
+          "materials": [
+            "458_box_mat_01"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0432,
+            0.1698
+          ]
+        }
+      ],
+      "rootName": "SCPProp_458_box",
+      "sourceScale": 1.0,
+      "bytes": 1113884,
+      "sha256": "7ce030ff216a8172830fe848dedf6935cf81e0567ff2b34b43f2aa221cd5f0a0",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "458_slice",
+      "path": "Assets/Models/SCPProps/458_slice/458_slice.fbx",
+      "gltfPrepared": "Prepared/458_slice/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/food/pizza-slice/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/pizza-slice/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "458_slice_mat_00",
+          "originalSlot": "pizza-slice_body_pbr",
+          "albedo": "Assets/Models/SCPProps/458_slice/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/458_slice/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/458_slice/textures/458_slice_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/458_slice/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "d7239f284ec2297ba480a0cc97279389f4f2f528c635e57ad1360aea41eab16c",
+          "bytes": 68863
+        },
+        {
+          "path": "Assets/Models/SCPProps/458_slice/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "11431c6e62fab742a4d3028a920e06e47f3bb778bd2660ada57b33dfe29ca96e",
+          "bytes": 147264
+        },
+        {
+          "path": "Assets/Models/SCPProps/458_slice/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "c8d6676f734f5017ae737253eb5999505edd5c29e92fd90046e435792e2a10c7",
+          "bytes": 146873
+        }
+      ],
+      "sourceTriangles": 9768,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.26386845111846924,
+        0.02720787189900875,
+        0.26386845111846924
+      ],
+      "triangles": 9768,
+      "meshes": [
+        {
+          "name": "pizza-slice_body",
+          "triangles": 9768,
+          "materials": [
+            "458_slice_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "rootName": "SCPProp_458_slice",
+      "sourceScale": 1.0,
+      "bytes": 636556,
+      "sha256": "1c5600743f8a49e9069dd7f9d5f26abaf331e0c0578680316f637f97b8f81f1e",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "409_crystal",
+      "path": "Assets/Models/SCPProps/409_crystal/409_crystal.fbx",
+      "gltfPrepared": "Prepared/409_crystal/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/nature/crystal-cluster/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/crystal-cluster/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "409_crystal_mat_00",
+          "originalSlot": "crystal-cluster_body_pbr",
+          "albedo": "Assets/Models/SCPProps/409_crystal/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/409_crystal/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/409_crystal/textures/409_crystal_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "409_crystal_mat_01",
+          "originalSlot": "crystal-cluster_crystal_lilac_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.5840784311294556,
+            0.38642942905426025,
+            0.8879231214523315,
+            1
+          ],
+          "smoothness": 0.7999999970197678,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.2628352870454975,
+            0.17389323846781934,
+            0.39956539406868075
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "409_crystal_mat_02",
+          "originalSlot": "crystal-cluster_crystal_lilac_base_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.4677838087081909,
+            0.37123769521713257,
+            0.7454041838645935,
+            1
+          ],
+          "smoothness": 0.75,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.07016757409443741,
+            0.05568565649531898,
+            0.11181063202264419
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "409_crystal_mat_03",
+          "originalSlot": "crystal-cluster_crystal_cyan_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.21223075687885284,
+            0.7681511640548706,
+            0.8713670969009399,
+            1
+          ],
+          "smoothness": 0.7999999970197678,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.095503838065496,
+            0.3456680146676163,
+            0.3921151832179177
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "409_crystal_mat_04",
+          "originalSlot": "crystal-cluster_crystal_cyan_base_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.20507873594760895,
+            0.48514994978904724,
+            0.8069522380828857,
+            1
+          ],
+          "smoothness": 0.75,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.030761811614505863,
+            0.07277249536007613,
+            0.12104284052224301
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/409_crystal/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "3b82ca0df4a6af7a8cef623c8ccbb12dc322878e1c6c4ce7d805d89aed9d4160",
+          "bytes": 67073
+        },
+        {
+          "path": "Assets/Models/SCPProps/409_crystal/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "103fed99ea5909916b3e29179f8d9b590965645691bc8a458ea9632253cecb54",
+          "bytes": 131980
+        },
+        {
+          "path": "Assets/Models/SCPProps/409_crystal/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "2c2b0f2cfc9b99b86c06af93c4aa1a1eee34b8000868235de632f111de8b0e06",
+          "bytes": 145825
+        }
+      ],
+      "sourceTriangles": 7898,
+      "sourceMeshCount": 2,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.6669245362281799,
+        0.5622928142547607,
+        0.47495153546333313
+      ],
+      "triangles": 7898,
+      "meshes": [
+        {
+          "name": "crystal-cluster_body",
+          "triangles": 4720,
+          "materials": [
+            "409_crystal_mat_00"
+          ],
+          "pivotUnity": [
+            -0.00709,
+            0.0,
+            0.02862
+          ]
+        },
+        {
+          "name": "crystal-cluster_crystals",
+          "triangles": 3178,
+          "materials": [
+            "409_crystal_mat_01",
+            "409_crystal_mat_02",
+            "409_crystal_mat_03",
+            "409_crystal_mat_04"
+          ],
+          "pivotUnity": [
+            -0.00709,
+            0.0,
+            0.02862
+          ]
+        }
+      ],
+      "rootName": "SCPProp_409_crystal",
+      "sourceScale": 1.0,
+      "bytes": 641788,
+      "sha256": "c8194d5b1940a76afab81b6a19a4b544f2c9c0db29ad89ffa49682f7223d6fb2",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "goggles",
+      "path": "Assets/Models/SCPProps/goggles/goggles.fbx",
+      "gltfPrepared": "Prepared/goggles/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/props/safety-goggles/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/safety-goggles/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "goggles_mat_00",
+          "originalSlot": "safety-goggles_body_pbr",
+          "albedo": "Assets/Models/SCPProps/goggles/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/goggles/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/goggles/textures/goggles_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "goggles_mat_01",
+          "originalSlot": "safety-goggles_glass_x",
+          "albedo": "",
+          "normal": "",
+          "mask": "",
+          "normalDX": false,
+          "color": [
+            0.6239603757858276,
+            0.8069522380828857,
+            0.9130986332893372,
+            0.2800000011920929
+          ],
+          "smoothness": 0.9499999992549419,
+          "metallic": 0,
+          "alphaCutout": false,
+          "transparent": true,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/goggles/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "b51ca064974595124fdefbad1dd2f59f79e7e4c88a101fb01b557bcaf4dc1f38",
+          "bytes": 66353
+        },
+        {
+          "path": "Assets/Models/SCPProps/goggles/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "72ca659258251b77b34a651ea2fd51e6ee65c05cd764e4e5c99f89201b5bfaa7",
+          "bytes": 121801
+        },
+        {
+          "path": "Assets/Models/SCPProps/goggles/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "015324384b7a530dc33db2de2ed5141e8751082e9834508010efaf490b891b77",
+          "bytes": 89166
+        }
+      ],
+      "sourceTriangles": 10560,
+      "sourceMeshCount": 2,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.21762634813785553,
+        0.06795600056648254,
+        0.19149959087371826
+      ],
+      "triangles": 10560,
+      "meshes": [
+        {
+          "name": "safety-goggles_body",
+          "triangles": 7772,
+          "materials": [
+            "goggles_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            -0.09575
+          ]
+        },
+        {
+          "name": "safety-goggles_lens_glass",
+          "triangles": 2788,
+          "materials": [
+            "goggles_mat_01"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            -0.09575
+          ]
+        }
+      ],
+      "rootName": "SCPProp_goggles",
+      "sourceScale": 1.0,
+      "bytes": 677132,
+      "sha256": "7bcb3bd3cc6faa0ff24e3f823a183716fcf1eaac5c4195e561cd7d6a1a4b5e22",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "500_bottle_real",
+      "path": "Assets/Models/SCPProps/500_bottle_real/500_bottle_real.fbx",
+      "gltfPrepared": "Prepared/500_bottle_real/model.gltf",
+      "provider": "Mint",
+      "source": "https://mint.gg/free-3d-models/prescription-pill-bottle",
+      "license": "CC0 1.0",
+      "licensePage": "https://mint.gg/free-3d-models/prescription-pill-bottle",
+      "origin": "Mint author disclosed generated source art where stated; asset downloaded and not locally synthesized",
+      "materials": [
+        {
+          "slot": "500_bottle_real_mat_00",
+          "originalSlot": "(unnamed)",
+          "albedo": "Assets/Models/SCPProps/500_bottle_real/textures/image00.jpg",
+          "normal": "Assets/Models/SCPProps/500_bottle_real/textures/image02.jpg",
+          "mask": "Assets/Models/SCPProps/500_bottle_real/textures/500_bottle_real_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": false,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/500_bottle_real/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "44148a7e9ae9cfc7e88e5f252f4c8fa450f7e19959a900de751c21c5d82aac55",
+          "bytes": 202944
+        },
+        {
+          "path": "Assets/Models/SCPProps/500_bottle_real/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "5347249b75a4e7106926c844d370616fb596f763ebeab5db86ef2cb04eaf63f5",
+          "bytes": 227983
+        },
+        {
+          "path": "Assets/Models/SCPProps/500_bottle_real/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "b5d85d1b957196f3f59037df25a9aa98eb20091b208e62f6555887f824552d61",
+          "bytes": 275717
+        }
+      ],
+      "sourceTriangles": 19978,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.056425135906108495,
+        0.105,
+        0.05599174715215478
+      ],
+      "triangles": 19978,
+      "meshes": [
+        {
+          "name": "Mesh",
+          "triangles": 19978,
+          "materials": [
+            "500_bottle_real_mat_00"
+          ],
+          "pivotUnity": [
+            1e-05,
+            0.05311,
+            -4e-05
+          ]
+        }
+      ],
+      "rootName": "SCPProp_500_bottle_real",
+      "sourceScale": 0.05476182997719635,
+      "bytes": 1279196,
+      "sha256": "192a4cfde3b14c6cdfc16471d8da2048d2f4551db91612bcb661b9c114ebd1f9",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "079_crt",
+      "path": "Assets/Models/SCPProps/079_crt/079_crt.fbx",
+      "gltfPrepared": "Prepared/079_crt/model.gltf",
+      "provider": "Mint",
+      "source": "https://mint.gg/free-3d-models/old-crt-computer-monitor",
+      "license": "CC0 1.0",
+      "licensePage": "https://mint.gg/free-3d-models/old-crt-computer-monitor",
+      "origin": "Mint author disclosed generated source art where stated; asset downloaded and not locally synthesized",
+      "materials": [
+        {
+          "slot": "079_crt_mat_00",
+          "originalSlot": "(unnamed)",
+          "albedo": "Assets/Models/SCPProps/079_crt/textures/image00.jpg",
+          "normal": "Assets/Models/SCPProps/079_crt/textures/image02.jpg",
+          "mask": "Assets/Models/SCPProps/079_crt/textures/079_crt_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": false,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/079_crt/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "1d752877241a00563214583aab41d7bb959fe9aeb94475f05170520068121234",
+          "bytes": 190480
+        },
+        {
+          "path": "Assets/Models/SCPProps/079_crt/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "3c3d05d5e18e23db6244b0bdf6f6fc79c262d470334c0a516b158e99a9bfac85",
+          "bytes": 192438
+        },
+        {
+          "path": "Assets/Models/SCPProps/079_crt/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "8639c9ec266eb88a6180b85881e7c237b76f80de2c3260804c1423e1370b004f",
+          "bytes": 142668
+        }
+      ],
+      "sourceTriangles": 18762,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.41789223970087475,
+        0.48,
+        0.45125782779712487
+      ],
+      "triangles": 18762,
+      "meshes": [
+        {
+          "name": "Mesh",
+          "triangles": 18762,
+          "materials": [
+            "079_crt_mat_00"
+          ],
+          "pivotUnity": [
+            -7e-05,
+            0.24144,
+            -0.0004
+          ]
+        }
+      ],
+      "rootName": "SCPProp_079_crt",
+      "sourceScale": 0.25272721292888595,
+      "bytes": 1300940,
+      "sha256": "6aaa165759f55d359bdccca1a46a927b3ca49f45ef82dff9408bb2bdeb4614db",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "500_capsule",
+      "path": "Assets/Models/SCPProps/500_capsule/500_capsule.fbx",
+      "gltfPrepared": "Prepared/500_capsule/model.gltf",
+      "provider": "Mint",
+      "source": "https://mint.gg/free-3d-models/red-white-pill-capsule",
+      "license": "CC0 1.0",
+      "licensePage": "https://mint.gg/free-3d-models/red-white-pill-capsule",
+      "origin": "Mint author disclosed generated source art where stated; asset downloaded and not locally synthesized",
+      "materials": [
+        {
+          "slot": "500_capsule_mat_00",
+          "originalSlot": "(unnamed)",
+          "albedo": "Assets/Models/SCPProps/500_capsule/textures/image00.jpg",
+          "normal": "Assets/Models/SCPProps/500_capsule/textures/image02.jpg",
+          "mask": "Assets/Models/SCPProps/500_capsule/textures/500_capsule_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": false,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/500_capsule/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "ce60c4fc97d613a77c9a8e5d52eca735cf72c1f09ffb6ff11bdc0f832e25d9d5",
+          "bytes": 160755
+        },
+        {
+          "path": "Assets/Models/SCPProps/500_capsule/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "9195a6f5b773110e97685db9f14e3ad777ba34c060927aac175ad4225d15f887",
+          "bytes": 196593
+        },
+        {
+          "path": "Assets/Models/SCPProps/500_capsule/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "a42e9d8eb98b590f699955ad0c5f2a64c23d475978afd9e202543180965bf08e",
+          "bytes": 283619
+        }
+      ],
+      "sourceTriangles": 19728,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.022,
+        0.008682322535043755,
+        0.00820236303035654
+      ],
+      "triangles": 19728,
+      "meshes": [
+        {
+          "name": "Mesh",
+          "triangles": 19728,
+          "materials": [
+            "500_capsule_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.00434,
+            -0.0
+          ]
+        }
+      ],
+      "rootName": "SCPProp_500_capsule",
+      "sourceScale": 0.011588799009545233,
+      "bytes": 1120556,
+      "sha256": "eddb593b7207e16b303b4f679e1fa0b1d5d2bd510db5d331e11bb08758849579",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "409_geode",
+      "path": "Assets/Models/SCPProps/409_geode/409_geode.fbx",
+      "gltfPrepared": "Prepared/409_geode/model.gltf",
+      "provider": "Stuffin3D",
+      "source": "https://stuffin3d.com/en/model/amethyst-geode",
+      "license": "CC0",
+      "licensePage": "https://stuffin3d.com/en/model/amethyst-geode",
+      "origin": "Published source model by Stuffin3D (CC0); authoring method not asserted.",
+      "materials": [
+        {
+          "slot": "409_geode_mat_00",
+          "originalSlot": "Material_0",
+          "albedo": "Assets/Models/SCPProps/409_geode/textures/image02.png",
+          "normal": "Assets/Models/SCPProps/409_geode/textures/image00.png",
+          "mask": "Assets/Models/SCPProps/409_geode/textures/409_geode_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": false,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/409_geode/textures/image00.png",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "16ad514380f34c4ba6140d1bca15eb52b46f942bfc4ae3f024d43f83c4e41c1e",
+          "bytes": 3423238
+        },
+        {
+          "path": "Assets/Models/SCPProps/409_geode/textures/image01.png",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "c3051d194c2dc11654be0446e196b0543cc6ba2703a4c85dc527beef68708147",
+          "bytes": 4039136
+        },
+        {
+          "path": "Assets/Models/SCPProps/409_geode/textures/image02.png",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "ca812dc9f64a0644c6355fa286f56b103fd19ab0d3c9c9e4917157d5c2bd52f0",
+          "bytes": 4225082
+        }
+      ],
+      "sourceTriangles": 29934,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.3867541015148163,
+        0.45,
+        0.35985999405384067
+      ],
+      "triangles": 29934,
+      "meshes": [
+        {
+          "name": "amethyst-geode",
+          "triangles": 29934,
+          "materials": [
+            "409_geode_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "rootName": "SCPProp_409_geode",
+      "sourceScale": 1.8,
+      "bytes": 2360220,
+      "sha256": "334f27345c558f2e53c3a01a224724658c0ac2a2833ec9a16c2e4a590eba3b91",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "1499_gasmask",
+      "path": "Assets/Models/SCPProps/1499_gasmask/1499_gasmask.fbx",
+      "gltfPrepared": "Prepared/1499_gasmask/model.gltf",
+      "provider": "Poly Haven",
+      "source": "https://polyhaven.com/a/old_gas_mask",
+      "license": "CC0 1.0",
+      "licensePage": "https://polyhaven.com/license",
+      "origin": "Poly Haven original source artwork",
+      "materials": [
+        {
+          "slot": "1499_gasmask_mat_00",
+          "originalSlot": "old_gas_mask",
+          "albedo": "Assets/Models/SCPProps/1499_gasmask/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/1499_gasmask/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/1499_gasmask/textures/1499_gasmask_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/1499_gasmask/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "9d7d5ce6a5ebb64f28b6096099c1eeb38cabcec38370beb0105ad302f3bb9617",
+          "bytes": 1933705
+        },
+        {
+          "path": "Assets/Models/SCPProps/1499_gasmask/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "0c0be14ee94d0809ea5d56b723948219541db63b7e564c7b2ba945668f5d913a",
+          "bytes": 1738685
+        },
+        {
+          "path": "Assets/Models/SCPProps/1499_gasmask/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "1bfc43c2bf51e76ac85a5903db2e676c93e01f8d7cc5216d58874796735c993f",
+          "bytes": 2830866
+        }
+      ],
+      "sourceTriangles": 18900,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        0.2105255424976349,
+        1.1256647109985352,
+        0.3087272644042969
+      ],
+      "triangles": 18900,
+      "meshes": [
+        {
+          "name": "old_gas_mask",
+          "triangles": 18900,
+          "materials": [
+            "1499_gasmask_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            1.00469,
+            0.03206
+          ]
+        }
+      ],
+      "rootName": "SCPProp_1499_gasmask",
+      "sourceScale": 1.0,
+      "bytes": 1573772,
+      "sha256": "d8d222c5e348bd0ee19e352a893da30237e4e23be8e2ec9469baf5669bfade4d",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "radio",
+      "path": "Assets/Models/SCPProps/radio/radio.fbx",
+      "gltfPrepared": "Prepared/radio/model.gltf",
+      "provider": "Poly Haven",
+      "source": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "license": "CC0 1.0",
+      "licensePage": "https://polyhaven.com/license",
+      "origin": "Poly Haven original source artwork",
+      "materials": [
+        {
+          "slot": "radio_mat_00",
+          "originalSlot": "vintage_radio_transceiver",
+          "albedo": "Assets/Models/SCPProps/radio/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/radio/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/radio/textures/radio_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "radio_mat_01",
+          "originalSlot": "vintage_radio_transceiver_accessories",
+          "albedo": "Assets/Models/SCPProps/radio/textures/image04.jpg",
+          "normal": "Assets/Models/SCPProps/radio/textures/image03.jpg",
+          "mask": "Assets/Models/SCPProps/radio/textures/radio_mat_01_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/radio/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "0847075bff7d68574dcf65986f6c441cfb46c4619878786b1beffe3ad853622a",
+          "bytes": 1809010
+        },
+        {
+          "path": "Assets/Models/SCPProps/radio/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "87f03f8ce4b48d78083609a91afc9172f09ffe572c622342c6352b04ab90356f",
+          "bytes": 2978698
+        },
+        {
+          "path": "Assets/Models/SCPProps/radio/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "3b301d0a23ccc10711e88380af600e12b74c5e564b6bb3b94f002bfd86124bc1",
+          "bytes": 3683828
+        },
+        {
+          "path": "Assets/Models/SCPProps/radio/textures/image03.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "fb0a8dc541d9b6337405354df580144c95804490f1ba0bc24a46ed7b79128979",
+          "bytes": 1927802
+        },
+        {
+          "path": "Assets/Models/SCPProps/radio/textures/image04.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "67124a78e7de97188ddee5f43b5dc58068dacd679a03cfc15da3c768bd495991",
+          "bytes": 2759700
+        },
+        {
+          "path": "Assets/Models/SCPProps/radio/textures/image05.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "f9c03b0960f0e0723327ff9f73e9818a8c17fdbc28fa931c82b295647067397c",
+          "bytes": 3430814
+        }
+      ],
+      "sourceTriangles": 42350,
+      "sourceMeshCount": 14,
+      "native2kImageCount": 6,
+      "dimensionsUnity": [
+        0.6181803941726685,
+        0.4343927800655365,
+        0.41787415742874146
+      ],
+      "triangles": 42350,
+      "meshes": [
+        {
+          "name": "vintage_radio_transceiver",
+          "triangles": 13382,
+          "materials": [
+            "radio_mat_00"
+          ],
+          "pivotUnity": [
+            0.05694,
+            0.06991,
+            0.05939
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_dial",
+          "triangles": 652,
+          "materials": [
+            "radio_mat_00"
+          ],
+          "pivotUnity": [
+            0.01235,
+            0.05095,
+            -0.03276
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_cable",
+          "triangles": 528,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            0.04806,
+            0.00149,
+            0.07073
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_antenna",
+          "triangles": 4941,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            -0.18661,
+            0.10286,
+            0.06788
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_antenna_plug_a",
+          "triangles": 672,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            -0.06182,
+            0.07544,
+            -0.05124
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_antenna_plug_b",
+          "triangles": 576,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            -0.04844,
+            0.1135,
+            -0.04998
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_microphone",
+          "triangles": 6143,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            0.24101,
+            0.11214,
+            -0.1067
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_microphone_plug",
+          "triangles": 572,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            0.16852,
+            0.07516,
+            -0.04101
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_morse_key_arm",
+          "triangles": 1914,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            0.12186,
+            0.02038,
+            -0.14353
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_morse_key_base",
+          "triangles": 3736,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            0.13139,
+            0.01141,
+            -0.14577
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_morse_key_plug",
+          "triangles": 384,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            0.16852,
+            0.05296,
+            -0.03878
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_speaker",
+          "triangles": 958,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            0.00442,
+            0.16713,
+            0.00016
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_speaker_plug",
+          "triangles": 510,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            0.16852,
+            0.10235,
+            -0.04116
+          ]
+        },
+        {
+          "name": "vintage_radio_transceiver_cables",
+          "triangles": 7382,
+          "materials": [
+            "radio_mat_01"
+          ],
+          "pivotUnity": [
+            -0.01028,
+            0.00364,
+            -0.08775
+          ]
+        }
+      ],
+      "rootName": "SCPProp_radio",
+      "sourceScale": 1.0,
+      "bytes": 3126572,
+      "sha256": "958881077c9fcba9123bcf2fc5e15e185208181cdfc65c8782ff8aa83ffc91d9",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "914_clock",
+      "path": "Assets/Models/SCPProps/914_clock/914_clock.fbx",
+      "gltfPrepared": "Prepared/914_clock/model.gltf",
+      "provider": "Poly Haven",
+      "source": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+      "license": "CC0 1.0",
+      "licensePage": "https://polyhaven.com/license",
+      "origin": "Poly Haven original source artwork",
+      "materials": [
+        {
+          "slot": "914_clock_mat_00",
+          "originalSlot": "vintage_grandfather_clock_01",
+          "albedo": "Assets/Models/SCPProps/914_clock/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/914_clock/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/914_clock/textures/914_clock_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        },
+        {
+          "slot": "914_clock_mat_01",
+          "originalSlot": "vintage_grandfather_clock_01_glass",
+          "albedo": "Assets/Models/SCPProps/914_clock/textures/image03.jpg",
+          "normal": "",
+          "mask": "Assets/Models/SCPProps/914_clock/textures/914_clock_mat_01_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": true,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/914_clock/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "1562948ddb6dd0cc505d0e04aa0798a97e481c92595c85073739e0269f3ac162",
+          "bytes": 2151531
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_clock/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "568aa20873f72f7a3fd57e90cdf756e6ddd32f1e7e2d2e91656600d7070d34ba",
+          "bytes": 2165017
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_clock/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "a1e8a24a439cc98fde64549ff4b70ac4ac99ca7c2d827a353914fb350d57ad11",
+          "bytes": 2463597
+        },
+        {
+          "path": "Assets/Models/SCPProps/914_clock/textures/image03.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "568aa20873f72f7a3fd57e90cdf756e6ddd32f1e7e2d2e91656600d7070d34ba",
+          "bytes": 2165017
+        }
+      ],
+      "sourceTriangles": 8582,
+      "sourceMeshCount": 3,
+      "native2kImageCount": 4,
+      "dimensionsUnity": [
+        0.6256247162818909,
+        2.190591812133789,
+        0.4266165494918823
+      ],
+      "triangles": 8582,
+      "meshes": [
+        {
+          "name": "vintage_grandfather_clock_01_Body",
+          "triangles": 8382,
+          "materials": [
+            "914_clock_mat_00",
+            "914_clock_mat_01"
+          ],
+          "pivotUnity": [
+            0.0,
+            6e-05,
+            0.0251
+          ]
+        },
+        {
+          "name": "vintage_grandfather_clock_01_HourHand",
+          "triangles": 84,
+          "materials": [
+            "914_clock_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            1.732,
+            -0.10043
+          ]
+        },
+        {
+          "name": "vintage_grandfather_clock_01_MinuteHand",
+          "triangles": 116,
+          "materials": [
+            "914_clock_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            1.732,
+            -0.10043
+          ]
+        }
+      ],
+      "rootName": "SCPProp_914_clock",
+      "sourceScale": 1.0,
+      "bytes": 640748,
+      "sha256": "93ca2156590e65733b898fd5f5c094984579cf9cfeb2698876b8fe8adc8a392a",
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ]
+    },
+    {
+      "id": "895_coffin",
+      "path": "Assets/Models/SCPProps/895_coffin/895_coffin.fbx",
+      "gltfPrepared": "Prepared/895_coffin/model.gltf",
+      "provider": "Mint",
+      "source": "https://mint.gg/free-3d-models/wooden-coffin",
+      "license": "CC0 1.0",
+      "licensePage": "https://mint.gg/free-3d-models/wooden-coffin",
+      "origin": "Mint disclosed model generation; downloaded source art, not official SCP model",
+      "materials": [
+        {
+          "slot": "895_coffin_mat_00",
+          "originalSlot": "(unnamed)",
+          "albedo": "Assets/Models/SCPProps/895_coffin/textures/image00.jpg",
+          "normal": "Assets/Models/SCPProps/895_coffin/textures/image02.jpg",
+          "mask": "Assets/Models/SCPProps/895_coffin/textures/895_coffin_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": false,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/895_coffin/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "dd985213652907508b2c660e2acbcf048556cf449801b4fcb9dffca67190527b",
+          "bytes": 559717
+        },
+        {
+          "path": "Assets/Models/SCPProps/895_coffin/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "87cf18c068dc93b0ef7a83072e592e2757a09ce4739bbe9fe327251986e91f8f",
+          "bytes": 496770
+        },
+        {
+          "path": "Assets/Models/SCPProps/895_coffin/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "1dbe4175e941ff10face3f84cb6b5a2781fc3ee4929a28a8dee02fb630c8a7ab",
+          "bytes": 464588
+        }
+      ],
+      "sourceTriangles": 18590,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "dimensionsUnity": [
+        1.0594753435019504,
+        0.852855052850915,
+        2.0
+      ],
+      "triangles": 18590,
+      "meshes": [
+        {
+          "name": "Mesh",
+          "triangles": 18590,
+          "materials": [
+            "895_coffin_mat_00"
+          ],
+          "pivotUnity": [
+            -0.00063,
+            0.41764,
+            -0.00071
+          ]
+        }
+      ],
+      "rootName": "SCPProp_895_coffin",
+      "sourceScale": 1.051859444998779,
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ],
+      "bytes": 1754108,
+      "sha256": "6788150b0d7a3c7e61f766e2933904d5b4938f1a0d89d2f8a2be8a47ad0cb450"
+    },
+    {
+      "id": "012_parchment",
+      "path": "Assets/Models/SCPProps/012_parchment/012_parchment.fbx",
+      "gltfPrepared": "Prepared/012_parchment/model.gltf",
+      "provider": "Grab3D",
+      "source": "https://grab3d.com/models/props/scroll/",
+      "license": "CC0 1.0",
+      "licensePage": "https://grab3d.com/dl/scroll/LICENSE.txt",
+      "origin": {
+        "method": "procedural",
+        "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+        "ai_content": false,
+        "ai_assisted_code": true
+      },
+      "materials": [
+        {
+          "slot": "012_parchment_mat_00",
+          "originalSlot": "scroll_body_pbr",
+          "albedo": "Assets/Models/SCPProps/012_parchment/textures/image01.jpg",
+          "normal": "Assets/Models/SCPProps/012_parchment/textures/image00.jpg",
+          "mask": "Assets/Models/SCPProps/012_parchment/textures/012_parchment_mat_00_hdrp_mask.png",
+          "normalDX": false,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1.0,
+          "metallic": 1.0,
+          "alphaCutout": false,
+          "transparent": false,
+          "cutoff": 0.5,
+          "doubleSided": true,
+          "emissionMap": "",
+          "emissionColor": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "emissionStrength": 1.0,
+          "normalStrength": 1.0,
+          "transmission": 0.0,
+          "ior": 1.5
+        }
+      ],
+      "sourceImages": [
+        {
+          "path": "Assets/Models/SCPProps/012_parchment/textures/image00.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "71b2c4a98bb283a0302b85080e919700040a73572fca7a269ae7cb0c7a9d0773",
+          "bytes": 66458
+        },
+        {
+          "path": "Assets/Models/SCPProps/012_parchment/textures/image01.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "ec4b94229f8d455d6092dbe4b2ae99b812f56a2f6892ce0a703826c60dd822b0",
+          "bytes": 156771
+        },
+        {
+          "path": "Assets/Models/SCPProps/012_parchment/textures/image02.jpg",
+          "width": 2048,
+          "height": 2048,
+          "sourceSha256": "e4b83226316c178c57e7db6fa13158ca6dae44fafbce2f6be31385d9b81610f9",
+          "bytes": 144489
+        }
+      ],
+      "sourceTriangles": 7660,
+      "sourceMeshCount": 1,
+      "native2kImageCount": 3,
+      "derivation": "Source connected paper-only extraction. Original blank parchment geometry and original 2K atlas retained; removed rod, rings and ribbon. No music, notes, writing or playable score.",
+      "dimensionsUnity": [
+        0.29,
+        0.06223867648165814,
+        0.14679118394133336
+      ],
+      "triangles": 3708,
+      "meshes": [
+        {
+          "name": "scroll_body",
+          "triangles": 3708,
+          "materials": [
+            "012_parchment_mat_00"
+          ],
+          "pivotUnity": [
+            0.0,
+            -0.00382,
+            -0.00474
+          ]
+        }
+      ],
+      "rootName": "SCPProp_012_parchment",
+      "sourceScale": 1.3615023504657977,
+      "sourceOrientationMarkers": [
+        "SCP_SourceFloor",
+        "SCP_SourceFront",
+        "SCP_SourceUp"
+      ],
+      "bytes": 261260,
+      "sha256": "e96840d865277178ddfe47a4521f09b87d01a730f5ce7c44fa4bd3e05eb71508"
+    }
+  ]
+}

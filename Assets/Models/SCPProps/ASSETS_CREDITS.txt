@@ -1,0 +1,164 @@
+Sector 17 | interactive SCP visual analogs (not official SCP model reproductions)
+CC0 1.0 Universal | https://creativecommons.org/publicdomain/zero/1.0/
+Original downloaded models and source maps only. No local procedural visual stand-ins.
+
+035_mask | Grab3D | CC0 1.0
+https://grab3d.com/models/props/porcelain-mask/
+https://grab3d.com/dl/porcelain-mask/LICENSE.txt
+https://grab3d.com/dl/porcelain-mask/porcelain-mask.glb
+a53dd21f54b98c9a1e2ddb7a6d4b774a6c5429d5f3f75d7a6c8459d8e2ed8d8b
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+500_bottle | Grab3D | CC0 1.0
+https://grab3d.com/models/props/pill-bottle/
+https://grab3d.com/dl/pill-bottle/LICENSE.txt
+https://grab3d.com/dl/pill-bottle/pill-bottle.glb
+9b92fe40fc07e75b0041ec498f4cf4af41fe9868180823f8c0bd573ac30aef86
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+500_medicine | Grab3D | CC0 1.0
+https://grab3d.com/models/props/medicine-pills/
+https://grab3d.com/dl/medicine-pills/LICENSE.txt
+https://grab3d.com/dl/medicine-pills/medicine-pills.glb
+8d14d0f8a6e00bf1a9068044f1d9443af5b9273f39f039773c3eb4775894af58
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+914_engine | Grab3D | CC0 1.0
+https://grab3d.com/models/props/steam-engine/
+https://grab3d.com/dl/steam-engine/LICENSE.txt
+https://grab3d.com/dl/steam-engine/steam-engine.glb
+0ad3746d9f2c648906f51f6e9037329d3d7f0efe3fe5034e420239090e9851dd
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+914_gears | Grab3D | CC0 1.0
+https://grab3d.com/models/tools/gear-set/
+https://grab3d.com/dl/gear-set/LICENSE.txt
+https://grab3d.com/dl/gear-set/gear-set.glb
+b730a288a2e6d760d87e1347ff68f1aab0a122c80b45d1411cef2b01680a7a78
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+294_vending | Grab3D | CC0 1.0
+https://grab3d.com/models/city/vending-machine/
+https://grab3d.com/dl/vending-machine/LICENSE.txt
+https://grab3d.com/dl/vending-machine/vending-machine.glb
+a06d8a71f5c2e22133e532d29f4979368a94b3f58181b776d3b852e5da2109b7
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+gramophone | Grab3D | CC0 1.0
+https://grab3d.com/models/music/gramophone/
+https://grab3d.com/dl/gramophone/LICENSE.txt
+https://grab3d.com/dl/gramophone/gramophone.glb
+996b105a09bff4f9fbc6cf0be9bda555d06f86019ba51372d28ad575056910dc
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+handbell | Grab3D | CC0 1.0
+https://grab3d.com/models/props/bell/
+https://grab3d.com/dl/bell/LICENSE.txt
+https://grab3d.com/dl/bell/bell.glb
+f943b427f8f0fcfe99dc194bf4fc4db62457d5d9ca5ad8dcf7385daccf82e47f
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+458_box | Grab3D | CC0 1.0
+https://grab3d.com/models/food/pizza-box/
+https://grab3d.com/dl/pizza-box/LICENSE.txt
+https://grab3d.com/dl/pizza-box/pizza-box.glb
+d56586c67e9d74bf319eefaa6bd3ee7faf3fdf0944c74cc8780b518e5fc4f352
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+458_slice | Grab3D | CC0 1.0
+https://grab3d.com/models/food/pizza-slice/
+https://grab3d.com/dl/pizza-slice/LICENSE.txt
+https://grab3d.com/dl/pizza-slice/pizza-slice.glb
+3c36711868d4888e2a4b6e891f2b4b442e0ffed5b17d166d266b7be94ba336d0
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+409_crystal | Grab3D | CC0 1.0
+https://grab3d.com/models/nature/crystal-cluster/
+https://grab3d.com/dl/crystal-cluster/LICENSE.txt
+https://grab3d.com/dl/crystal-cluster/crystal-cluster.glb
+04bfd9b3f3af9e7b60f07a932f12dd1916fbd4da57699768555f0bf89a8a4fb2
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+goggles | Grab3D | CC0 1.0
+https://grab3d.com/models/props/safety-goggles/
+https://grab3d.com/dl/safety-goggles/LICENSE.txt
+https://grab3d.com/dl/safety-goggles/safety-goggles.glb
+ec069bf436392abda37b649b3fde1f6c6345f1be969a7c89313fd58d646ba36a
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+500_bottle_real | Mint | CC0 1.0
+https://mint.gg/free-3d-models/prescription-pill-bottle
+https://mint.gg/free-3d-models/prescription-pill-bottle
+https://mint.gg/free-3d-models/download/prescription-pill-bottle.glb
+26e273b8c0cbf00219149f30bd7f83416adccca7207d09034a9b818826708747
+Mint author disclosed generated source art where stated; asset downloaded and not locally synthesized
+
+079_crt | Mint | CC0 1.0
+https://mint.gg/free-3d-models/old-crt-computer-monitor
+https://mint.gg/free-3d-models/old-crt-computer-monitor
+https://mint.gg/free-3d-models/download/old-crt-computer-monitor.glb
+8c8c61799b08caf328327277b6f6008d964677196fe8ec84490274cfa0da316e
+Mint author disclosed generated source art where stated; asset downloaded and not locally synthesized
+
+500_capsule | Mint | CC0 1.0
+https://mint.gg/free-3d-models/red-white-pill-capsule
+https://mint.gg/free-3d-models/red-white-pill-capsule
+https://mint.gg/free-3d-models/download/red-white-pill-capsule.glb
+c99b2346533a01972fe3093e2a63bdd87c83af2264d2efb3c8241c9748f50bdb
+Mint author disclosed generated source art where stated; asset downloaded and not locally synthesized
+
+409_geode | Stuffin3D | CC0
+https://stuffin3d.com/en/model/amethyst-geode
+https://stuffin3d.com/en/model/amethyst-geode
+https://stuffin3d.com/assets/amethyst-geode.glb
+0de37857f16d6e640fbd1ede45fed3e5df9442fef54b787dbc3bd301caec406e
+Published source model; authoring method not asserted
+
+1499_gasmask | Poly Haven | CC0 1.0
+https://polyhaven.com/a/old_gas_mask
+https://polyhaven.com/license
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/old_gas_mask/old_gas_mask_2k.gltf
+f12309d09555e2bf809a8e9e01ee552c07fe7b8877cb901cea1ad6a49f31b628
+Poly Haven original source artwork
+
+radio | Poly Haven | CC0 1.0
+https://polyhaven.com/a/vintage_radio_transceiver
+https://polyhaven.com/license
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/vintage_radio_transceiver/vintage_radio_transceiver_2k.gltf
+97a942911b68440da250ae0d829a5ae0075df121148c07bf941bef7c6da9f07d
+Poly Haven original source artwork
+
+914_clock | Poly Haven | CC0 1.0
+https://polyhaven.com/a/vintage_grandfather_clock_01
+https://polyhaven.com/license
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/vintage_grandfather_clock_01/vintage_grandfather_clock_01_2k.gltf
+2b25571b438ca9f225f9f611e422e071ef76bea0c3f38a269042dd07c681d734
+Poly Haven original source artwork
+
+Derivative 035_mask_wearable: detached the published porcelain face and painted source geometry from its display stand; preserved original mapped material, size normalized to 0.205 m. Original licensed visual analogs only.
+
+ADDITIONAL VISUALS | source-only staged, no actual SCP official model reproduction
+Sector 17 | interactive SCP visual analogs (not official SCP model reproductions)
+CC0 1.0 Universal | https://creativecommons.org/publicdomain/zero/1.0/
+Original downloaded models and source maps only. No local procedural visual stand-ins.
+
+895_coffin | Mint | CC0 1.0
+https://mint.gg/free-3d-models/wooden-coffin
+https://mint.gg/free-3d-models/wooden-coffin
+https://mint.gg/free-3d-models/download/wooden-coffin.glb
+42078f2c47f531ba7ef213254dbaa9f09d07828d07fcba615794849faa1ecd8c
+Mint disclosed model generation; downloaded source art, not official SCP model
+
+012_parchment | Grab3D | CC0 1.0
+https://grab3d.com/models/props/scroll/
+https://grab3d.com/dl/scroll/LICENSE.txt
+https://grab3d.com/dl/scroll/scroll.glb
+27e7a9303208f852b24f6c5f46ca63c89112e48e56d79e30565fdad6e18db4a0
+{'method': 'procedural', 'detail': 'Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.', 'ai_content': False, 'ai_assisted_code': True}
+
+662_helper | Microsoft Rocketbox | MIT License | Copyright (c) 2020 Microsoft
+https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/
+https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/LICENSE.md
+Original professionally authored formal black-suit male avatar; not official SCP model or tailored period butler, full rig and native 2K diffuse, normal, specular and opacity textures. Static Mint exact-butler source rejected due fused tray/no rig.
+MIT copyright and original license grant preserved: 662_helper/MICROSOFT_ROCKETBOX_LICENSE.md
+Original source 2K diffuse, normal, specular and opacity maps retained losslessly; original Idle, Greet and Walk motions retargeted to actual original skinned figure.

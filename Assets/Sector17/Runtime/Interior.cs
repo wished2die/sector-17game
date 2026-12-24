@@ -122,6 +122,7 @@ namespace Sector17
 
             foreach (var door in doors)
                 door.Tick(Time.deltaTime);
+            UpdateInteractiveScpPower(hasPower);
             TickCreatures(night);
         }
 

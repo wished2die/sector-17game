@@ -586,7 +586,8 @@ namespace Sector17
         {
             string code = machine != null ? machine.Code : "";
             Frame(code=="tier1" ? "Верстак I уровня" : code.Length == 0 ? "Полевой верстак" : "Установка SCP-" + code, "СЕКТОР 17");
-            if (code == "294")
+            if(code=="079"){Draw079Panel();}
+            else if (code == "294")
             {
                 for(int i=0;i<Drinks.Length;i++)
                 {
@@ -671,7 +672,9 @@ namespace Sector17
             Label(703, 182, 420, 40, "Симптомы", header);
             Label(705, 239, 417, 34, Infected ? "Чума · требуется сыворотка" : "Инфекция отсутствует", text, Infected ? Signal : Moss);
             Label(705, 281, 417, 34, cardiacAt >= 0 ? "Сердечная недостаточность" : "Пульс стабилен", text, cardiacAt >= 0 ? Signal : Moss);
-            Label(705, 331, 417, 194, ActiveEffects(),body,Moss);
+            Label(705, 331, 417, 194, ActiveEffects()+InteractiveScpStatus(),body,Moss);
+            if(!string.IsNullOrEmpty(state?.scpInteractive?.mask035)&&Button(705,535,415,36,"Снять SCP-035"))
+                Remove035();
             if (Button(119, 567, 224, 49, "Закрыть")) Open(null);
         }
 

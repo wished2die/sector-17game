@@ -68,6 +68,7 @@ namespace Sector17
     internal sealed class ExpeditionSave
     {
         public FactionWarSave factionWar;
+        public ScpInteractiveSave scpInteractive;
         public bool backpackEquipped;
         public int noiseWornItem;
         public NoiseCondition[] noiseKit;
@@ -159,6 +160,8 @@ namespace Sector17
                     value.ranks == null || value.ranks.Length != 3 || value.clearance == null || value.clearance.Length != 4 ||
                     value.locker == null || value.locker.Length != 5 || value.known == null || value.found == null ||
                     value.doses == null) return null;
+                value.scpInteractive??=new ScpInteractiveSave();
+                value.scpInteractive.Normalize();
                 value.scpRosterPatients??=new List<string>();
                 value.scpRosterPatients.RemoveAll(s=>string.IsNullOrEmpty(s)||s.Length>160||
                     (!s.StartsWith("scp049/patient/converted/",StringComparison.Ordinal)&&
