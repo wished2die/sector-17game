@@ -89,3 +89,32 @@ test('rate limit does not duplicate a POST or disclose the hook in errors',async
     err=>{assert.match(err.message,/429/); assert.ok(!err.message.includes('A'.repeat(68)));return true;});
   assert.equal(calls,2);
 });
+
+test('fleet release posts seven Unity JPEGs in one verified channel message',async ()=>{
+  let calls=0;
+  const receipt=await publish({...sample,gallery:'fleet-065'},hook,async(_url,options)=>{
+    if(++calls===1)return meta();
+    const form=options.body;
+    assert.ok(form instanceof FormData);
+    assert.equal(options.headers,undefined);
+    const data=JSON.parse(form.get('payload_json'));
+    assert.deepEqual(data.allowed_mentions,{parse:[]});
+    assert.equal(data.attachments.length,7);
+    for(const {id,filename} of data.attachments) {
+      const file=form.get('files['+id+']');
+      assert.equal(file.name,filename);
+      assert.equal(file.type,'image/jpeg');
+      assert.ok(file.size>50000);
+    }
+    return json({id:'123456789012345678',channel_id:channel,attachments:data.attachments});
+  });
+  assert.equal(calls,2);
+  assert.equal(receipt.channel_id,channel);
+});
+
+test('missing attachments in a Discord receipt are reported without a retry',async ()=>{
+  let calls=0;
+  await assert.rejects(publish({...sample,gallery:'fleet-065'},hook,async()=>
+    ++calls===1?meta():json({id:'123456789012345678',channel_id:channel,attachments:[]})),/семь снимков/);
+  assert.equal(calls,2);
+});

@@ -56,8 +56,9 @@ namespace Sector17.Editor
             Lit("Steel","Steel.png",rough,"Steel",Color.white,.42f);
             Lit("Frame","Steel.png",rough,"Steel",new Color(.22f,.24f,.235f),.65f);
             Lit("Rust","rusty_metal_04_Diffuse.jpg",rough,"Rust",Color.white,.87f);
-            Lit("Canvas","denim_fabric_Diffuse.jpg","denim_fabric_nor_gl.jpg","Canvas",new Color(.36f,.25f,.19f));
-            Lit("Rubber","rubber_tiles_Diffuse.jpg","rubber_tiles_nor_gl.jpg","Rubber",new Color(.7f,.66f,.65f),.32f);
+            Lit("Canvas","denim_fabric_Diffuse.jpg","denim_fabric_nor_gl.jpg","Canvas",new Color(.62f,.44f,.31f));
+            Lit("Rubber","Tire.png","rubber_tiles_nor_gl.jpg","Tire",Color.white,.19f);
+            Lit("Instrument","Instrument.png","Glass_Normal.png","Glass",Color.white,.13f);
             Lit("Glass","Glass.png","Glass_Normal.png","Glass",Color.white);
             Lit("Solar","Cobalt.png","Glass_Normal.png","Glass",new Color(.12f,.18f,.36f));
             Lit("Signal","Mustard.png","Paint_Normal.png","Paint",new Color(1,.68f,.27f));
@@ -93,7 +94,7 @@ namespace Sector17.Editor
                 float roof=new[]{1.81f,2.13f,1.53f,2.13f,3.04f,2.56f,1.425f}[i];
                 float nose=new[]{.58f,.97f,1.04f,1,3.73f,2.21f,.82f}[i];
                 float tail=new[]{-.87f,-.78f,-1.43f,-1.79f,1.29f,-2.78f,-1.44f}[i];
-                float lampY=new[]{.75f,.897f,.777f,.897f,1.28f,.896f,.777f}[i];
+                float lampY=new[]{.832f,.922f,.688f,.924f,1.281f,.824f,.721f}[i];
                 var rb=obj.AddComponent<Rigidbody>();rb.isKinematic=true;rb.collisionDetectionMode=CollisionDetectionMode.ContinuousSpeculative;
                 var car=obj.AddComponent<RustVehiclePhysics>();
                 car.vehicleName=Titles[i];car.mass=new[]{1100,1960,1460,3640,4200,2690,1690}[i];
@@ -146,7 +147,7 @@ namespace Sector17.Editor
                 foreach(int s in new[]{-1,1})
                 {
                     fronts.Add(Beam(t,"Driving "+s,new Vector3(s*w*.731f,lampY,half+.306f)));
-                    stops.Add(Beam(t,"Brake "+s,new Vector3(s*w*.798f,r+.223f,-half-.18f),true));
+                    stops.Add(Beam(t,"Brake "+s,new Vector3(s*w*.762f,i==2||i==6?.756f:r+.308f,-half-.18f),true));
                 }
                 car.auxiliary=i==5?new[]{Beam(t,"Roof L",new Vector3(-.43f,roof+.13f,1.72f)),Beam(t,"Roof R",new Vector3(.43f,roof+.13f,1.72f))}:Array.Empty<Light>();
                 var so=new SerializedObject(car);

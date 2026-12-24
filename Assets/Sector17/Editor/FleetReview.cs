@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 using Object=UnityEngine.Object;
 namespace Sector17.Editor
 {
-    public static class FleetReview
+    public static partial class FleetReview
     {
         const string QA="Assets/Scenes/FleetQA.unity";
         static Material Ground()
