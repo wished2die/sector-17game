@@ -93,29 +93,8 @@ namespace Sector17
             Debug.Log($"Sector 17 canopy telemetry: blend={sketch.BiomeWeights(forest).x:F2}; solid trees in 39m radius={canopy}; open lowland={openGround}; understory={undergrowth}");
             Check(canopy>=24 && canopy>=openGround+7 && undergrowth,
                 "terrain V2: dense forest has more real fellable trunks than open country plus layered understory geometry");
-            var crowns=new HashSet<Mesh>();
-            bool anchored=true,animated=true;
-            foreach(var tree in generated.GetComponentsInChildren<FellableTree>())
-            {
-                if(tree.GetComponent<LODGroup>()==null) continue;
-                foreach(var filter in tree.GetComponentsInChildren<MeshFilter>())
-                {
-                    var mesh=filter.sharedMesh;
-                    if(!crowns.Add(mesh))continue;
-                    var points=mesh.vertices;
-                    var weights=mesh.colors32;
-                    bool bends=false;
-                    for(int i=0;i<points.Length;i++)
-                    {
-                        if(points[i].y<=3.35f && weights[i].a!=0)anchored=false;
-                        if(points[i].y>3.35f && weights[i].a>80)bends=true;
-                    }
-                    var mat=filter.GetComponent<Renderer>().sharedMaterial;
-                    animated &= bends && mat.IsKeywordEnabled("ZONE_WIND") && mat.shader.isSupported;
-                }
-            }
-            Check(crowns.Count>=10 && anchored && animated,
-                "woodland: diverse full and distant crowns sway above stationary bark");
+            // The same exact 10-crown/3.35m/alpha>80 requirements, but no illegal CPU reads on uploaded LODs.
+            VerifyWoodlandWindGeometryAndGpu();
 
             SelectBelt(BeltCount-1);
             Teleport(treeView,32);

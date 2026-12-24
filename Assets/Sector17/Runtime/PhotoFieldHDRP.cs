@@ -11,6 +11,16 @@ namespace Sector17
         const string SurveyDir="FieldSurvey/";
         static readonly Mesh[] surveyTreeMesh=new Mesh[TreeVariants*2];
         static readonly Material[][] surveyTreeMats=new Material[4][];
+        // The calibrated renderer is GPU-only. Retain O(variants) measured wind envelope summaries, never vertices.
+        internal readonly struct SurveyWindEnvelope
+        {
+            internal readonly int vertices, anchoredVertices, invalidAnchors, upperBends;
+            internal readonly byte maximum;
+            internal SurveyWindEnvelope(int vertices,int anchoredVertices,int invalidAnchors,int upperBends,byte maximum)
+            {this.vertices=vertices;this.anchoredVertices=anchoredVertices;this.invalidAnchors=invalidAnchors;this.upperBends=upperBends;this.maximum=maximum;}
+        }
+        static readonly System.Collections.Generic.Dictionary<Mesh,SurveyWindEnvelope> surveyWindEnvelopes=new System.Collections.Generic.Dictionary<Mesh,SurveyWindEnvelope>(TreeVariants*2);
+        internal static bool TrySurveyWindEnvelope(Mesh mesh,out SurveyWindEnvelope envelope)=>surveyWindEnvelopes.TryGetValue(mesh,out envelope);
         static Material surveyBoulderMat;static Mesh surveyBoulderNear,surveyBoulderMid;
         static T Survey<T>(string id) where T:UObject
         {var v=Resources.Load<T>(SurveyDir+id);if(!v)throw new InvalidOperationException("Missing foliage resource: "+id);return v;}
@@ -69,6 +79,25 @@ namespace Sector17
             }
             var shape=UObject.Instantiate(input);shape.name="Field survey calibrated "+source;
             shape.vertices=vertices;shape.normals=normals;shape.RecalculateBounds();shape.RecalculateTangents();
+            // Use identical height/bend semantics to the procedural proxy. Lower struck bark remains zero.
+            var colors=input.colors32;
+            if(colors==null||colors.Length!=vertices.Length)colors=new Color32[vertices.Length];
+            int anchors=0,invalid=0,bends=0;byte max=0;
+            float windHeight=Mathf.Max(.01f,target[target.Length-1].y+.48f-3.35f);
+            float strength=v==Oak?166:232;
+            for(int i=0;i<vertices.Length;i++)
+            {
+                var c=colors[i];
+                float t=Mathf.Clamp01((vertices[i].y-3.35f)/windHeight);
+                c.a=(byte)(strength*t*(.49f+.51f*t));
+                colors[i]=c;
+                if(vertices[i].y<=3.35f){anchors++;if(c.a!=0)invalid++;}
+                else if(c.a>80)bends++;
+                if(c.a>max)max=c.a;
+            }
+            shape.colors32=colors;
+            var bounds=shape.bounds;bounds.Expand(new Vector3(1.7f,0,1.7f));shape.bounds=bounds;
+            surveyWindEnvelopes.Add(shape,new SurveyWindEnvelope(vertices.Length,anchors,invalid,bends,max));
             // The input remains resident for the resource lifetime; calibrated copies never need CPU reads again.
             shape.UploadMeshData(true);return surveyTreeMesh[cache]=shape;
         }
