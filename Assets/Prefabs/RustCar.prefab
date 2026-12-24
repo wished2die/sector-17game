@@ -1042,9 +1042,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 0
-  m_Color: {r: 1, g: 0.8862745, b: 0.6901961, a: 1}
+  m_Color: {r: 1, g: 0.8784314, b: 0.65882355, a: 1}
   m_Intensity: 38500
-  m_Range: 45
+  m_Range: 50
   m_SpotAngle: 55
   m_InnerSpotAngle: 32
   m_CookieSize: 10
@@ -1494,9 +1494,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 0
-  m_Color: {r: 1, g: 0.8862745, b: 0.6901961, a: 1}
+  m_Color: {r: 1, g: 0.8784314, b: 0.65882355, a: 1}
   m_Intensity: 38500
-  m_Range: 45
+  m_Range: 50
   m_SpotAngle: 55
   m_InnerSpotAngle: 32
   m_CookieSize: 10
