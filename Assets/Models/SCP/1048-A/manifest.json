@@ -1,0 +1,63 @@
+{
+  "code": "1048-A",
+  "source_file": "SCP1048-A-ear-base.glb",
+  "source_sha256": "2182569c7c640e07d857b5911107afea9da8657e2b6fc520e67481bf5eae435b",
+  "source_title": "Human Outer Ear",
+  "author": "Mint",
+  "source_license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://mint.gg/free-3d-models/human-outer-ear",
+  "pretriangles": 19042,
+  "triangles": 71540,
+  "dimensions_blender_m": [
+    0.2528281509876251,
+    0.19503720104694366,
+    0.32999998331069946
+  ],
+  "ground_z": 0.0,
+  "root_scale": [
+    1,
+    1,
+    1
+  ],
+  "rig_bones": 7,
+  "actions": [
+    "Idle",
+    "Run",
+    "Scream",
+    "Walk"
+  ],
+  "fbx": "1048-A\\SCP1048-A.fbx",
+  "fbx_sha256": "7ee5f97ac877e3713ec6561cb12c96f2b9c1795aedec50e7dff67911832ba1a8",
+  "style_adaptation": "Entire visible mesh built from repeated actual CC0 ear anatomy mesh arranged on licensed teddy surface. No hidden teddy mesh or fake geometric primitives. Both original sources static; genuinely skinned custom toy rig and Idle/Walk/Run/Scream clips.",
+  "lore_source": "https://scp-wiki.wikidot.com/scp-1048",
+  "source_static": true,
+  "ear_instances": 196,
+  "ear_source_triangles": 19042,
+  "ear_triangles_per_piece": 365,
+  "secondary_source": {
+    "sha256": "4117b09c9a355c161c3141b6611ac4d58ad3e269fbe01917a44c4b1de1800fdf",
+    "skinCount": 0,
+    "materials": 1,
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "name": "SCP1048-teddy-bear.glb",
+    "images": 3,
+    "url": "https://mint.gg/free-3d-models/download/brown-teddy-bear.glb",
+    "bytes": 2338044,
+    "author": "Mint",
+    "note": "Existing realistic textured toy in CC0 Mint library, no newly generated mesh. Static base; scale to 33cm and rig.",
+    "triangles": 18436.0,
+    "verifiedUtc": "2026-12-24T01:09:38.910877Z",
+    "animationNames": [],
+    "embeddedCopyright": null,
+    "page": "https://mint.gg/free-3d-models/brown-teddy-bear",
+    "title": "Brown Teddy Bear",
+    "vertexAccessors": 13459,
+    "meshes": 1,
+    "slug": "brown-teddy-bear",
+    "role": "1048",
+    "license": "CC0 1.0"
+  },
+  "authored_bones": true,
+  "authored_clips": true
+}

@@ -13,10 +13,38 @@ MonoBehaviour:
   m_Name: ScpVisualBank
   m_EditorClassIdentifier: 
   entries:
+  - code: 682
+    prefab: {fileID: 2018090103559080692, guid: 48317fdf00eef6e4c8bdb2cb8e156862, type: 3}
+    modelHeight: 1.22
+    animated: 1
+    preserveAuthoredSize: 1
+    stepSounds: []
+    voiceSounds:
+    - {fileID: 8300000, guid: ce50806edc973304b8d9982d52f6a114, type: 3}
+    attackSounds:
+    - {fileID: 8300000, guid: 8551ab4e7133f6b4a930ab53528c3f14, type: 3}
+  - code: 1048
+    prefab: {fileID: 4004593323336778727, guid: 5b4794f5e0b25ab4fab5e65b865aa2e7, type: 3}
+    modelHeight: 0.33
+    animated: 1
+    preserveAuthoredSize: 1
+    stepSounds: []
+    voiceSounds: []
+    attackSounds: []
+  - code: 1048-A
+    prefab: {fileID: 9014097736804810231, guid: f4b179d5fa9c4fe4ea347da720bcec4e, type: 3}
+    modelHeight: 0.33
+    animated: 1
+    preserveAuthoredSize: 1
+    stepSounds: []
+    voiceSounds: []
+    attackSounds:
+    - {fileID: 8300000, guid: 6f9c336dcc3c61549baa78c099c8f0a4, type: 3}
   - code: 173
     prefab: {fileID: 3935253282725333894, guid: e712e494b4f82f04988cb6b7ce3bd6d3, type: 3}
     modelHeight: 1.9
     animated: 0
+    preserveAuthoredSize: 0
     stepSounds:
     - {fileID: 8300000, guid: 07155272591da1e47980432210678f31, type: 3}
     - {fileID: 8300000, guid: a95b3bbcb9366444ca933507c06a66c7, type: 3}
@@ -26,6 +54,7 @@ MonoBehaviour:
     prefab: {fileID: 6278727691262276506, guid: f0563764522ca2f4194e4672cb00e370, type: 3}
     modelHeight: 1.9
     animated: 1
+    preserveAuthoredSize: 0
     stepSounds:
     - {fileID: 8300000, guid: d7dd569c31ca0ae488da0437370f6327, type: 3}
     - {fileID: 8300000, guid: 2e37bb1bc3c8c814596ed00a73212a9a, type: 3}
@@ -37,6 +66,7 @@ MonoBehaviour:
     prefab: {fileID: 744068007320916161, guid: 27082aa401e4d444c8ebf2ab7fe2c9be, type: 3}
     modelHeight: 1.9
     animated: 1
+    preserveAuthoredSize: 0
     stepSounds: []
     voiceSounds:
     - {fileID: 8300000, guid: abb99249140d2e44fbc3fc008083b4e0, type: 3}
@@ -46,6 +76,7 @@ MonoBehaviour:
     prefab: {fileID: 7279398499122485510, guid: f7d8a62fd0fce39499a582bdf3621bcf, type: 3}
     modelHeight: 1.42
     animated: 1
+    preserveAuthoredSize: 0
     stepSounds:
     - {fileID: 8300000, guid: 43dbabd82e1004846bcc8b4fb8b5814c, type: 3}
     - {fileID: 8300000, guid: 668f510e6455d4d4cb2920bcd7805206, type: 3}
@@ -60,6 +91,7 @@ MonoBehaviour:
     prefab: {fileID: 5512754343904219895, guid: ca7a9b829a09edf4eb12a2d9e45dc796, type: 3}
     modelHeight: 1.9
     animated: 1
+    preserveAuthoredSize: 0
     stepSounds: []
     voiceSounds:
     - {fileID: 8300000, guid: 15dfef11c95a0e647828e22d2bd96657, type: 3}

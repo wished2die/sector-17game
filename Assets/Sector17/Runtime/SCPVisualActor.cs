@@ -10,13 +10,14 @@ namespace Sector17
         public Animator animator;
         public AudioSource footSource;
         public AudioSource voiceSource;
-        public bool hasIdle, hasWalk, hasRun, hasAttack;
+        public bool hasIdle, hasWalk, hasRun, hasAttack, hasHug;
         public string sourceCode;
         SCPVisualRegistry.Entry data;
         static readonly int idle = Animator.StringToHash("Base Layer.Idle");
         static readonly int walk = Animator.StringToHash("Base Layer.Walk");
         static readonly int run = Animator.StringToHash("Base Layer.Run");
         static readonly int attack = Animator.StringToHash("Base Layer.Attack");
+        static readonly int hug = Animator.StringToHash("Base Layer.Hug");
         int state;
         float attackUntil, nextStep, nextVoice;
         int steps, voices, attacks;
@@ -42,7 +43,7 @@ namespace Sector17
             transform.localPosition = Vector3.zero;
             transform.localRotation = Quaternion.identity;
             // Preserve the established collider height even for test-spawned creatures without a profile.
-            transform.localScale = Vector3.one * Mathf.Clamp(height / entry.modelHeight, .6f, 1.4f);
+            transform.localScale = entry.preserveAuthoredSize?Vector3.one:Vector3.one * Mathf.Clamp(height / entry.modelHeight, .6f, 1.4f);
             foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
             if (animator) { animator.applyRootMotion = false; animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms; }
             nextStep = Time.time;
@@ -102,15 +103,40 @@ namespace Sector17
             }
             if (HasVoice && distance < 13f && now >= nextVoice)
             {
-                Voice(sourceCode=="939"?.43f:.37f);
-                nextVoice = now + (sourceCode=="106"?5.8f:6.4f);
+                Voice(sourceCode=="682"?.56f:sourceCode=="939"?.43f:.37f);
+                nextVoice = now + (sourceCode=="682"?9.0f:sourceCode=="106"?5.8f:6.4f);
             }
         }
-        internal void Attack()
+        public bool HasAttackSounds=>HasClips(data?.attackSounds);
+        public int PriorityAttackCueCount{get;private set;}
+        public AudioClip LastPriorityAttackCue{get;private set;}
+        /// <summary>Behavior-driven attack sound only. Real 682 hiss and 1048-A shriek
+        /// interrupt periodic voice playback; no restarted animation or random scream.</summary>
+        internal bool AttackCue(float level=.72f)
+        {
+            if(!Valid)return false;
+            if(sourceCode=="682"||sourceCode=="1048-A")
+            {
+                if(!HasAttackSounds||!voiceSource)return false;
+                var clip=data.attackSounds[attacks%data.attackSounds.Length];attacks=(attacks+1)%data.attackSounds.Length;
+                if(!clip)return false;
+                voiceSource.Stop();voiceSource.PlayOneShot(clip,Mathf.Clamp01(level));
+                LastPriorityAttackCue=clip;PriorityAttackCueCount++;
+                return true;
+            }
+            return Play(voiceSource,data.attackSounds,ref attacks,level);
+        }
+        internal void Attack(bool playSound=true)
         {
             if(!Valid)return;
             if (hasAttack) { attackUntil = Time.time + .68f; SetState(attack, "Attack", 1f, true); }
-            if(!Play(voiceSource, data.attackSounds, ref attacks, .72f)) Voice(.65f);
+            if(playSound&&!AttackCue(.72f)) Voice(.65f);
+        }
+        internal void Hug()
+        {
+            if(!Valid||!hasHug)return;
+            attackUntil=Time.time+1.05f;
+            SetState(hug,"Hug",1f,true);
         }
         internal void Fall()
         {

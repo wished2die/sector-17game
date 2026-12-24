@@ -1,0 +1,129 @@
+[
+  {
+    "slot": "SCP682__Claw",
+    "originalSlot": "Claw",
+    "BaseColorValue": [
+      0.04477425664663315,
+      0.04396813362836838,
+      0.031549759209156036,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.3499999940395355,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP682__Eye_Gold",
+    "originalSlot": "Eye_Gold",
+    "BaseColor": "Textures/01_Eye_Gold_Albedo_Adapted.png",
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.05000000074505806,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP682__Scales",
+    "originalSlot": "Scales",
+    "BaseColor": "Textures/02_Scales_Albedo_Adapted.png",
+    "Normal": "Textures/03_d_scales_normal.png",
+    "RoughnessValue": 0.5,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP682__Spike",
+    "originalSlot": "Spike",
+    "BaseColorValue": [
+      0.2444000095129013,
+      0.2529999911785126,
+      0.16359999775886536,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.5,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP682__Tooth",
+    "originalSlot": "Tooth",
+    "BaseColorValue": [
+      0.38405802845954895,
+      0.35526973009109497,
+      0.2589048743247986,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.30000001192092896,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP682__Weathered_Skull",
+    "originalSlot": "Weathered_Skull",
+    "BaseColor": "Textures/04_Weathered_Skull_Albedo_Adapted.png",
+    "Normal": "Textures/03_d_scales_normal.png",
+    "RoughnessValue": 0.5,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  }
+]

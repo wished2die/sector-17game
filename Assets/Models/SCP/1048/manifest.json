@@ -1,0 +1,37 @@
+{
+  "code": "1048",
+  "source_file": "SCP1048-teddy-bear.glb",
+  "source_sha256": "4117b09c9a355c161c3141b6611ac4d58ad3e269fbe01917a44c4b1de1800fdf",
+  "source_title": "Brown Teddy Bear",
+  "author": "Mint",
+  "source_license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://mint.gg/free-3d-models/brown-teddy-bear",
+  "pretriangles": 18436,
+  "triangles": 15000,
+  "dimensions_blender_m": [
+    0.24403108656406403,
+    0.1793380230665207,
+    0.32999998331069946
+  ],
+  "ground_z": 0.0,
+  "root_scale": [
+    1,
+    1,
+    1
+  ],
+  "rig_bones": 7,
+  "actions": [
+    "Hug",
+    "Idle",
+    "Run",
+    "Walk"
+  ],
+  "fbx": "1048\\SCP1048.fbx",
+  "fbx_sha256": "f370a8dd7fc8e000142f6d8b81f6fa6cd92397745d9c6cebe694f24e62c05561",
+  "style_adaptation": "Actual CC0 brown teddy mesh/cloth texture adapted to real 33cm humanoid toy articulation. Original source was STATIC; 7-bone skin rig and Idle/Walk/Run/Hug are newly keyed local character animation.",
+  "lore_source": "https://scp-wiki.wikidot.com/scp-1048",
+  "source_static": true,
+  "authored_bones": true,
+  "authored_clips": true
+}

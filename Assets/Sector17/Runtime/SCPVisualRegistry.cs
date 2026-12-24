@@ -14,6 +14,7 @@ namespace Sector17
             public GameObject prefab;
             public float modelHeight;
             public bool animated;
+            public bool preserveAuthoredSize;
             public AudioClip[] stepSounds = Array.Empty<AudioClip>();
             public AudioClip[] voiceSounds = Array.Empty<AudioClip>();
             public AudioClip[] attackSounds = Array.Empty<AudioClip>();
@@ -36,7 +37,15 @@ namespace Sector17
             foreach (var e in entries) if(e != null && e.code == code) return e;
             return null;
         }
-        public static bool Handles(string code) => code == "173" || code == "049" || code == "106" || code == "939" || code == "049-2";
+        public static bool Handles(string code) => code == "173" || code == "049" || code == "106" || code == "939" || code == "049-2" || code == "682" || code == "1048" || code == "1048-A";
+        // The current catalog gives normal/A/C the same code. Preserve C's existing visual.
+        public static string VisualCode(string code,string profileKey)
+        {
+            if(code!="1048")return code;
+            if(profileKey=="ld_builder_bear_a")return "1048-A";
+            if(profileKey=="ld_builder_bear_c")return "1048-C";
+            return "1048";
+        }
         internal static SCPVisualActor Attach(string code, Transform shell, float gameplayHeight)
         {
             // Do not touch the specialized 4m 096 or any other unconverted roster member.

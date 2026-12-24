@@ -322,15 +322,16 @@ namespace Sector17
                     var h=rangedHits[i];
                     if(ShotSurface(h.collider) && h.distance<closest){nearest=h;closest=h.distance;}
                 }
+            Stage5ProxyRay(start,direction,ref closest,ref nearest);
             return nearest.collider!=null;
         }
 
         bool ShotSurface(Collider surface)=>surface!=controller && !surface.GetComponent<FenceMovementBarrier>();
 
-        bool RangedHurt(Creature creature,float damage,Vector3 origin)
+        bool RangedHurt(Creature creature,float damage,Vector3 origin,Stage5Damage damageClass=Stage5Damage.Ranged)
         {
             if(creature==null || !creature.gameObject.activeInHierarchy || creature.Minion || creature.HitPoints<=0)return false;
-            creature.HitPoints=Mathf.Max(0,creature.HitPoints-Mathf.Max(0,damage));
+            if(!creature.Stage5DamageIfBoss(Mathf.Max(0,damage),damageClass))creature.HitPoints=Mathf.Max(0,creature.HitPoints-Mathf.Max(0,damage));
             if(creature.Code!="096")creature.Stun=Mathf.Max(creature.Stun,.18f);
             if(damage>=36)creature.Knockback(origin);
             return true;
@@ -349,7 +350,7 @@ namespace Sector17
                 Vector3 start=center+delta.normalized*.08f;
                 if(RangedRay(start,delta.normalized,Mathf.Max(.1f,distance-.10f),out var h) &&
                     h.collider.GetComponentInParent<Creature>()!=creature)continue;
-                struck|=RangedHurt(creature,damage*(1-distance/4.2f),center);
+                struck|=RangedHurt(creature,damage*(1-distance/4.2f),center,Stage5Damage.Pulse);
             }
             return struck;
         }

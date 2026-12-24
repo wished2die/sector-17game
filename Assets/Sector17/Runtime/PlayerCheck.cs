@@ -35,6 +35,12 @@ namespace Sector17
             }
             if(Array.IndexOf(args,"-sector17-architecture-only")>=0){yield return VerifyRustArchitecture();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust architecture checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-rust-full-audio-only")>=0){yield return VerifyRustFullAudio();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust full audio checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
+            if(Array.IndexOf(args,"-sector17-scp-stage5-only")>=0){
+                yield return VerifyScpStage5();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("SCP stage 5 checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-roster049-only")>=0){
                 yield return VerifyScpRoster049();
                 Application.logMessageReceived-=CountCheckErrors;
@@ -769,7 +775,8 @@ namespace Sector17
             {
                 var profile = Profiles[i];
                 Creature fixture = Creature.Create(art, shapes, Vector3.right * (i * 4), profile.code, profile);
-                Check(fixture.GetComponentInChildren<MeshRenderer>() != null, profile.key);
+                var skin=fixture.GetComponentInChildren<SkinnedMeshRenderer>();
+                Check(fixture.GetComponentInChildren<MeshRenderer>() != null || (skin&&skin.sharedMesh&&skin.sharedMesh.vertexCount>0), profile.key);
             }
             Destroy(shapes.gameObject);
             BackToTitle();

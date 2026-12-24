@@ -10,7 +10,7 @@ namespace Sector17
         bool creativeMode;
         string consoleInput = "", lastCommand = "";
         string consoleResult = "Введите команду и нажмите Enter. Стрелка вверх повторяет последнюю команду.";
-        static readonly string[] ExtraCodes = { "243", "3008-2" };
+        static readonly string[] ExtraCodes = { "243", "3008-2", "1048-A" };
 
 
         void DrawConsole()
@@ -185,7 +185,8 @@ namespace Sector17
                     string code = args[1];
                     if (code.StartsWith("scp-",StringComparison.Ordinal)) code = code.Substring(4);
                     if (code.Length < 3) code = code.PadLeft(3,'0');
-                    var file = Array.Find(Profiles,p => p.code == code);
+                    if(string.Equals(code,"1048-a",StringComparison.OrdinalIgnoreCase))code="1048-A";
+                    var file = code=="1048-A"?Array.Find(Profiles,p=>p.key=="ld_builder_bear_a"):Array.Find(Profiles,p => p.code == code);
                     if (file == null && Array.IndexOf(ExtraCodes,code) < 0) return "Неизвестный номер. Введите mobs для списка.";
                     int made = SpawnTestGroup(code,file,count);
                     return "SCP-" + code + "   ·   Создано " + made + " из " + count +
@@ -210,6 +211,16 @@ namespace Sector17
                     hit.collider is CharacterController || !Interior.Clear(PlayerPosition,hit.point)) continue;
                 float height = file == null ? 2.1f : Mathf.Clamp(file.height,.4f,2.71f);
                 float radius = Mathf.Min(.49f,height*.44f);
+                if(Creature.Stage5Body(code,file,out float bodyHeight,out float bodyRadius))
+                {
+                    height=Mathf.Max(bodyHeight,2f*bodyRadius+.02f);radius=bodyRadius;
+                }
+                if(code=="682")
+                {
+                    var forward=Vector3.ProjectOnPlane(PlayerPosition-hit.point,Vector3.up).normalized;
+                    if(Physics.CheckCapsule(hit.point+Vector3.up*.62f+forward*1.52f,
+                        hit.point+Vector3.up*.62f-forward*1.60f,.52f,1<<8,QueryTriggerInteraction.Ignore))continue;
+                }
                 if (Physics.CheckCapsule(hit.point + Vector3.up*(radius+.05f),
                     hit.point + Vector3.up*(height-radius+.05f),radius,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) continue;
                 var mob = Encounter.SpawnAt(hit.point,code,file);

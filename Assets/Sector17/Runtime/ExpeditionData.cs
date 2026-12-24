@@ -108,6 +108,8 @@ namespace Sector17
         public List<string> encounters = new List<string>();
         // Additive optional 0.49 state: stable non-faction medical-patient transitions.
         public List<string> scpRosterPatients = new List<string>();
+        // Optional additive SCP-1048 build records, independent of factions and 049.
+        public List<ScpBuilderRecord> scpBuilderRecords = new List<ScpBuilderRecord>();
         public List<int> notes = new List<int>();
         public List<long> doses = new List<long>();
         public string lastArchive = "";
@@ -167,6 +169,11 @@ namespace Sector17
                     (!s.StartsWith("scp049/patient/converted/",StringComparison.Ordinal)&&
                      !s.StartsWith("scp049/patient/dead/",StringComparison.Ordinal)));
                 if(value.scpRosterPatients.Count>64)value.scpRosterPatients.RemoveRange(64,value.scpRosterPatients.Count-64);
+                value.scpBuilderRecords??=new List<ScpBuilderRecord>();
+                var builderIds=new HashSet<string>(StringComparer.Ordinal);
+                value.scpBuilderRecords.RemoveAll(r=>r==null||!SectorGame.ValidStage5BuilderId(r.id)||!builderIds.Add(r.id));
+                if(value.scpBuilderRecords.Count>SectorGame.Stage5BuilderLimit)
+                    value.scpBuilderRecords.RemoveRange(SectorGame.Stage5BuilderLimit,value.scpBuilderRecords.Count-SectorGame.Stage5BuilderLimit);
                 if(value.pack.Length<Supplies.Id.Length)
                 {
                     int oldLength=value.pack.Length;

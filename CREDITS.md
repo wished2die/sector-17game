@@ -181,3 +181,6 @@ Licensed third-party model analogues, source links, exact credits and modificati
 
 ## SCP Interactive B 0.56
 Model sources and modifications: Assets/Models/SCPProps/ASSETS_CREDITS.txt. SCP-662 helper derives from Microsoft Rocketbox MIT; actual CC0 bell by WebbFilmsUK https://freesound.org/people/WebbFilmsUK/sounds/200318/. SCP Wiki CC BY-SA 3.0: https://scp-wiki.wikidot.com/scp-914 (Dr Gears), /scp-294 (Arcibi), /scp-895 (Aelanna), /scp-178 (91stCataclysm), /scp-1499 (Trasknari), /scp-012 (ITIFAMCO), /scp-662 (Rick Revelry), /scp-458 (Palhinuk). SCP-012 abstract paper uses no musical notation or audio.
+
+## SCP Stage 5 0.57
+Licensed source-derived meshes, modified models, rigs and clips, authors, exact source URLs and licenses in Assets/Models/SCP/manifest-stage5.json and the 682, 1048, 1048-A manifests. Real recorded audio from USFWS (public domain) and CC0 in Assets/Audio/SCP/CREDITS-STAGE5-SOUNDS.md. SCP lore CC BY-SA 3.0: https://scp-wiki.wikidot.com/scp-682 (Dr Gears, Epic Phail Spy), https://scp-wiki.wikidot.com/scp-1048. No new synthetic audio or music.

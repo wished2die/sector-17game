@@ -318,7 +318,9 @@ namespace Sector17
             float contactDamage=12+Stat(0)*3+Level(Perk.Might)*4;
             if(swingItem==Supplies.Hatchet)contactDamage+=8;
             if(knife)contactDamage+=KnifePower(swingItem)-12;
-            targetCreature.HitPoints=Mathf.Max(0,targetCreature.HitPoints-(rageLeft>0 && targetCreature==rageTarget?2:1)*contactDamage*(1-trauma[2]*.62f));
+            float dealt=(rageLeft>0 && targetCreature==rageTarget?2:1)*contactDamage*(1-trauma[2]*.62f);
+            if(!targetCreature.Stage5DamageIfBoss(dealt,Stage5Damage.Contact))
+                targetCreature.HitPoints=Mathf.Max(0,targetCreature.HitPoints-dealt);
             if(knife)targetCreature.RetreatUntil=Time.time+1.6f;
             if(knife || swingItem==Supplies.Hatchet)targetCreature.Knockback(pawn.position);
             if (targetCreature.Code != "096") targetCreature.Stun = Mathf.Max(targetCreature.Stun, .32f);
@@ -352,7 +354,7 @@ namespace Sector17
             {
                 if (creature == null || creature.HitPoints <= 0 || creature.Minion || Vector3.Distance(creature.Position, pawn.position) > radius) continue;
                 if (!Interior.Clear(creature.Position,PlayerPosition)) continue;
-                creature.HitPoints -= damage;
+                if(!creature.Stage5DamageIfBoss(damage,Stage5Damage.Pulse))creature.HitPoints -= damage;
                 if(damage>0) creature.Knockback(PlayerPosition);
                 creature.Stun = Mathf.Max(creature.Stun, stun);
             }

@@ -1,0 +1,46 @@
+{
+  "code": "682",
+  "source_file": "SCP682-crocodile-rigged.glb",
+  "source_sha256": "f8bd61995a71c339b86ca036a085cdf2cea30cc61d1865e508c698c055842494",
+  "source_title": "Nile Crocodile",
+  "author": "vinish.dev",
+  "source_license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://vinish.dev/free-3d-models/premium-wild-animals#nile-crocodile",
+  "pretriangles": 54473,
+  "triangles": 54473,
+  "dimensions_blender_m": [
+    1.559999942779541,
+    4.899999618530273,
+    1.21999990940094
+  ],
+  "ground_z": 0.0,
+  "root_scale": [
+    1,
+    1,
+    1
+  ],
+  "rig_bones": 33,
+  "actions": [
+    "Attack",
+    "Bask",
+    "Death",
+    "Death Roll",
+    "Eat",
+    "Hit",
+    "Idle",
+    "Jump",
+    "Look Around",
+    "Run",
+    "Sleep",
+    "Swim",
+    "Tail Swipe",
+    "Walk"
+  ],
+  "fbx": "682\\SCP682.fbx",
+  "fbx_sha256": "0d1583d3f9d66a37627f4501c0437e596b335415a10cc0dc5c81f217bd85f5ce",
+  "style_adaptation": "Broad 4.90m reptile, charcoal/olive retexturing and pale weathered upper skull scales. Original rig and all 14 original clips preserved.",
+  "lore_source": "https://scp-wiki.wikidot.com/scp-682",
+  "weathered_skull_faces": 7888,
+  "original_animations": true
+}

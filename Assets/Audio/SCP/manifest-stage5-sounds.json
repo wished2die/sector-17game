@@ -1,0 +1,158 @@
+{
+  "purpose": "SCP Stage5 real recorded audio, no synth/Music",
+  "items": [
+    {
+      "source": {
+        "key": "1048AShriek",
+        "title": "Scream, female x2",
+        "creator": "peridactyloptrix",
+        "description": "Actual performed piercing human female alto screams, indoor Zoom H4n recording.",
+        "page": "https://freesound.org/people/peridactyloptrix/sounds/208893/",
+        "media": "https://cdn.freesound.org/previews/208/208893_2737063-hq.mp3",
+        "final_url": "https://cdn.freesound.org/previews/208/208893_2737063-hq.mp3",
+        "license": "CC0-1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download_kind": "Official Freesound public full HQ preview (MP3, not original WAV)",
+        "advertised_duration_s": 7.475,
+        "filename": "1048AShriek.mp3",
+        "encoded_bytes": 128568,
+        "sha256": "8c543a2020883c6cdca143fcf637290d550ecc0039d7d9f237857bec9a1b8cd1",
+        "mime": "audio/mpeg",
+        "source_rate": 48000,
+        "source_channels": 2,
+        "decoded_duration_s": 7.536,
+        "source_full_decode_frames": 332338
+      },
+      "final": {
+        "peak_dbfs": -6.5001,
+        "rms_dbfs": -18.1532,
+        "clipped_samples": 0,
+        "filename": "1048AShriek.wav",
+        "bytes": 144692,
+        "sha256": "9e5c2a0529853db0384c428a0eb4face86d277fc8b66dea196b289d03b1da3f9",
+        "frames": 72324,
+        "seconds": 1.64,
+        "sample_rate": 44100,
+        "channels": 1,
+        "bit_depth": 16,
+        "format": "PCM WAV",
+        "source_crop_s": [
+          4.48,
+          6.12
+        ],
+        "source_crop_stats": {
+          "peak_dbfs": -3.0831,
+          "rms_dbfs": -14.7347,
+          "clipped_samples": 0
+        },
+        "gain_db": -3.4182,
+        "decode_verified": true,
+        "kind": "one-shot",
+        "note": "Second isolated performed human shriek, no spoken words or music; original voice retained without pitch/formant alteration.",
+        "processing": "Existing decoded audio only; 44.1kHz conversion and mono, contiguous crop, remove DC mean, 12ms fade-in/60ms fade-out, gain. No generation, no pitch shift, no music."
+      }
+    },
+    {
+      "source": {
+        "key": "682Growl",
+        "title": "Alligatorbellow1.ogg",
+        "creator": "United States Fish and Wildlife Service (USFWS); Borisblue original uploader/OGG conversion",
+        "description": "Actual American alligator bellow recording from USFWS collection.",
+        "page": "https://commons.wikimedia.org/wiki/File:Alligatorbellow1.ogg",
+        "media": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Alligatorbellow1.ogg",
+        "final_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Alligatorbellow1.ogg",
+        "license": "PD-USGov-FWS (U.S. federal government work in public domain)",
+        "license_url": "https://commons.wikimedia.org/wiki/Template:PD-USGov-FWS",
+        "download_kind": "Original publicly available Wikimedia Commons Ogg Vorbis recording",
+        "filename": "682Growl.ogg",
+        "encoded_bytes": 300273,
+        "sha256": "72a5612e99b6a941d751efbccf1e44f816c06c7884e3108c5298a2ba84b25169",
+        "mime": "application/ogg",
+        "source_rate": 48000,
+        "source_channels": 2,
+        "decoded_duration_s": 24.239999771118164,
+        "source_full_decode_frames": 1068984
+      },
+      "final": {
+        "peak_dbfs": -5.0004,
+        "rms_dbfs": -16.0515,
+        "clipped_samples": 0,
+        "filename": "682Growl.wav",
+        "bytes": 247004,
+        "sha256": "7a0237e9db62592a78d2c34f0a9570069642945dbfd89d7d395f9bcbfb76b7fe",
+        "frames": 123480,
+        "seconds": 2.8,
+        "sample_rate": 44100,
+        "channels": 1,
+        "bit_depth": 16,
+        "format": "PCM WAV",
+        "source_crop_s": [
+          1.45,
+          4.25
+        ],
+        "source_crop_stats": {
+          "peak_dbfs": -15.4907,
+          "rms_dbfs": -26.5407,
+          "clipped_samples": 0
+        },
+        "gain_db": 10.492,
+        "decode_verified": true,
+        "kind": "one-shot",
+        "note": "First substantial actual alligator bellow and natural decay; original USFWS field signal.",
+        "processing": "Existing decoded audio only; 44.1kHz conversion and mono, contiguous crop, remove DC mean, 12ms fade-in/60ms fade-out, gain. No generation, no pitch shift, no music."
+      }
+    },
+    {
+      "source": {
+        "key": "682Hiss",
+        "title": "Alligatorhiss.ogg",
+        "creator": "United States Fish and Wildlife Service (USFWS); Borisblue original uploader/OGG conversion",
+        "description": "Actual American alligator hiss recording from USFWS collection.",
+        "page": "https://commons.wikimedia.org/wiki/File:Alligatorhiss.ogg",
+        "media": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Alligatorhiss.ogg",
+        "final_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Alligatorhiss.ogg",
+        "license": "PD-USGov-FWS (U.S. federal government work in public domain)",
+        "license_url": "https://commons.wikimedia.org/wiki/Template:PD-USGov-FWS",
+        "download_kind": "Original publicly available Wikimedia Commons Ogg Vorbis recording",
+        "filename": "682Hiss.ogg",
+        "encoded_bytes": 136776,
+        "sha256": "b019246ade92f25ea00c2185e1b5f2e023770513691ba9ef71e47e6b3d0ca4b1",
+        "mime": "application/ogg",
+        "source_rate": 48000,
+        "source_channels": 2,
+        "decoded_duration_s": 11.32800006866455,
+        "source_full_decode_frames": 499565
+      },
+      "final": {
+        "peak_dbfs": -6.0005,
+        "rms_dbfs": -22.1645,
+        "clipped_samples": 0,
+        "filename": "682Hiss.wav",
+        "bytes": 213488,
+        "sha256": "c6fee0a872da5319bf3935b8fe05273459a00c84895351ffef5910e7e94de5a9",
+        "frames": 106722,
+        "seconds": 2.42,
+        "sample_rate": 44100,
+        "channels": 1,
+        "bit_depth": 16,
+        "format": "PCM WAV",
+        "source_crop_s": [
+          4.3,
+          6.72
+        ],
+        "source_crop_stats": {
+          "peak_dbfs": -19.0441,
+          "rms_dbfs": -35.197,
+          "clipped_samples": 0
+        },
+        "gain_db": 13.0468,
+        "decode_verified": true,
+        "kind": "one-shot",
+        "note": "Cluster of genuine alligator hissing from original USFWS recording.",
+        "processing": "Existing decoded audio only; 44.1kHz conversion and mono, contiguous crop, remove DC mean, 12ms fade-in/60ms fade-out, gain. No generation, no pitch shift, no music."
+      }
+    }
+  ],
+  "source_provenance": "Logs/SCP049/Staging/PropsSupplement/Audio/manifest.json",
+  "no_synthesis": true
+}

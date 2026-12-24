@@ -1,0 +1,20 @@
+[
+  {
+    "slot": "SCP1048__Material_0",
+    "originalSlot": "Material_0",
+    "BaseColor": "Textures/01_diffuse.png",
+    "Normal": "Textures/02_normal.png",
+    "Roughness": "Textures/03_orm.png",
+    "Metallic": "Textures/03_orm.png",
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0,
+    "MaskHDRP": "Textures/04_MaskHDRP.png",
+    "MaskHDRPChannels": "R metallic; G AO; B detail 1; A smoothness"
+  }
+]

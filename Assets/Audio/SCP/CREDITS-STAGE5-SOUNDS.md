@@ -1,0 +1,7 @@
+# SCP Stage5 recorded audio credits
+
+- **682Growl.wav**: Alligatorbellow1.ogg, United States Fish and Wildlife Service, Borisblue original uploader/OGG conversion. [Specific recording](https://commons.wikimedia.org/wiki/File:Alligatorbellow1.ogg), [PD-USGov-FWS](https://commons.wikimedia.org/wiki/Template:PD-USGov-FWS). Original actual alligator bellow cropped 1.45–4.25 s; 44.1kHz mono PCM16, 2.80s. Ambient voice cue.
+- **682Hiss.wav**: Alligatorhiss.ogg, United States Fish and Wildlife Service, Borisblue original uploader/OGG conversion. [Specific recording](https://commons.wikimedia.org/wiki/File:Alligatorhiss.ogg), [PD-USGov-FWS](https://commons.wikimedia.org/wiki/Template:PD-USGov-FWS). Original actual alligator hiss cropped 4.30–6.72 s; 44.1kHz mono PCM16, 2.42s. Priority attack telegraph cue, replaces ambient bellow if in progress.
+- **1048AShriek.wav**: Scream, female x2, peridactyloptrix. [Specific recording](https://freesound.org/people/peridactyloptrix/sounds/208893/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Actual performed human shriek, public HQ Freesound preview cropped 4.48–6.12 s; 44.1kHz mono PCM16, 1.64s. One-shot scream effect after behavior charge resolves, not a random ambient sound.
+
+All original and derived SHA-256 values, source download URLs and exact crop details are in `manifest-stage5-sounds.json`. Existing recordings only; no synthesis, pitch/formant alteration, music or unlicensed game assets. No 662 bell included in this bank; 662 has a separate prop/behavior integration.

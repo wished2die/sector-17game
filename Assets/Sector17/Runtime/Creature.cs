@@ -5,7 +5,7 @@ namespace Sector17
     internal sealed partial class Creature : MonoBehaviour
     {
         internal string Code { get; private set; }
-        internal Vector3 Eyes => rig096&&rig096.Eyes?rig096.Eyes.position:transform.position + Vector3.up * (height * .84f);
+        internal Vector3 Eyes => rig096&&rig096.Eyes?rig096.Eyes.position:Stage5==Stage5Kind.Reptile?Stage5ViewCentre(this):transform.position + Vector3.up * (height * .84f);
         internal Vector3 Face => rig096&&rig096.Face?rig096.Face.position:transform.position + Vector3.up * (height * .925f) + transform.forward * .15f;
         internal bool FaceVisible(SectorGame game) => Code=="096"?game.Direct096Face(this):game.CanSee(Face,.985f) &&
             Vector3.Dot(transform.forward, (game.EyePosition-Face).normalized) > .27f;
@@ -13,8 +13,8 @@ namespace Sector17
         internal Vector3 Position => transform.position;
         internal bool TestSpawn;
         float stun,hitPoints;
-        internal float Stun {get=>stun;set=>stun=Code=="096"?0:value;}
-        internal float HitPoints {get=>hitPoints;set{if(Code!="096"||value>=hitPoints)hitPoints=value;}}
+        internal float Stun {get=>stun;set=>stun=Code=="096"?0:Stage5==Stage5Kind.Reptile?Mathf.Clamp(value,0,.24f):value;}
+        internal float HitPoints {get=>hitPoints;set{if(Code=="682"&&maxHealth>0&&value<hitPoints){Stage5ReceiveDamage(hitPoints-value,Stage5Damage.Generic);return;}if(Code!="096"||value>=hitPoints)hitPoints=value;}}
         internal SpecimenProfile Profile { get; private set; }
         bool phaseHidden;
         float maxHealth, specialAt;
@@ -32,7 +32,7 @@ namespace Sector17
 
         internal void Knockback(Vector3 origin)
         {
-            if(Code=="096")return;
+            if(Code=="096"||Code=="682")return;
             Vector3 impulse = Position-origin;
             impulse.y=0;
             recoil = impulse.normalized*7;
@@ -52,6 +52,8 @@ namespace Sector17
                 entity.height = Mathf.Clamp(profile.height, .4f, 2.71f);
                 entity.HitPoints = Mathf.Clamp(profile.health, 7, 620);
             }
+            if(profile==null&&entity.Stage5==Stage5Kind.Reptile)entity.HitPoints=500;
+            else if(profile==null&&(entity.Stage5==Stage5Kind.Builder||entity.Stage5==Stage5Kind.Replica))entity.HitPoints=40;
             entity.maxHealth = entity.HitPoints;
             entity.body = node.gameObject.AddComponent<CharacterController>();
             entity.body.height = entity.height;
@@ -61,9 +63,10 @@ namespace Sector17
             entity.body.slopeLimit = 51;
             entity.body.stepOffset = Mathf.Min(entity.height * .39f, .27f);
             entity.body.minMoveDistance = 0;
+            entity.Stage5SetUp();
             entity.shell = IndustrialArt.Group(node, "Каркас", Vector3.zero);
             if(code=="096")entity.BuildShy096();
-            else if ((entity.RosterVisual=SCPVisualRegistry.Attach(code,entity.shell,entity.height))!=null)
+            else if ((entity.RosterVisual=SCPVisualRegistry.Attach(SCPVisualRegistry.VisualCode(code,profile?.key),entity.shell,entity.height))!=null)
                 entity.limbs=System.Array.Empty<Transform>();
             else if (profile == null || profile.form == "walker" || profile.form == "armour") entity.Draw(art);
             else entity.DrawSpecimen(art);
@@ -156,7 +159,7 @@ namespace Sector17
         internal bool Forgotten { get; private set; }
         internal bool Minion => life > 0;
         internal bool Companion => Code == "131" || Code == "529" || Code == "2295";
-        bool Friendly => Minion || Companion || (Profile != null && Profile.passive && HitPoints >= maxHealth);
+        bool Friendly => Minion || Companion || Stage5IsBuilder || (Profile != null && Profile.passive && HitPoints >= maxHealth);
         internal bool Treatable => gameObject.activeInHierarchy && !Minion &&
             (Companion ? HitPoints <= maxHealth * .25f : fallen > 0);
 
@@ -182,7 +185,7 @@ namespace Sector17
 
         internal void Raise()
         {
-            if(Code=="096")return;
+            if(Code=="096"||Code=="682")return;
             life = 30;
             HitPoints = maxHealth = 20;
         }
@@ -222,6 +225,7 @@ namespace Sector17
             if (!gameObject.activeInHierarchy) return;
             if(Code=="096"){TickShy096(game,interior,dt);return;}
             if (Minion) { TickMinion(game,interior,dt); return; }
+            if(Stage5==Stage5Kind.Reptile){TickStage5Boss(game,interior,dt);return;}
             if (fallen > 0)
             {
                 fallen -= dt;
@@ -230,6 +234,13 @@ namespace Sector17
             }
             if (HitPoints <= 0)
             {
+                if(Stage5==Stage5Kind.Replica&&!string.IsNullOrEmpty(Stage5ReplicaId))
+                {
+                    if(!TestSpawn)game.Stage5RecordBuilder(Stage5ReplicaId,true);
+                    if(RosterVisual)RosterVisual.Fall();
+                    FallenArrowSurface(false);
+                    gameObject.SetActive(false);Destroy(gameObject);return;
+                }
                 if (Code=="049-2") game.Spatial("patient_end0",Position,.78f,15);
                 if (!TestSpawn && (!game.CanRevive || !Companion))
                 {
@@ -258,6 +269,7 @@ namespace Sector17
                 phaseHidden=false;
                 if(!shell.gameObject.activeSelf)shell.gameObject.SetActive(true);
             }
+            if(Stage5==Stage5Kind.Builder||Stage5==Stage5Kind.Replica){TickStage5Bear(game,interior,dt);return;}
             Stun = Mathf.Max(0, Stun - dt);
             attackTimer -= dt;
             var player = game.PlayerPosition;

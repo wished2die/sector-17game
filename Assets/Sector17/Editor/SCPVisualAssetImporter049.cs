@@ -12,7 +12,7 @@ namespace Sector17.Editor
 {
     /// <summary>Repeatable import of exactly five documented real models and recorded sounds.
     /// Does not access the live scene, change gameplay colliders, or modify any unrelated prefab.</summary>
-    public static class SCPVisualAssetImporter049
+    public static partial class SCPVisualAssetImporter049
     {
         const string Models="Assets/Models/SCP/", Audio="Assets/Audio/SCP/", Prefabs="Assets/Prefabs/SCP/", BankPath="Assets/Resources/Sector17/ScpVisualBank.asset";
         static readonly string[] Codes={"173","049","106","939","049-2"};
@@ -120,9 +120,9 @@ namespace Sector17.Editor
         static AnimatorController Animation(string code,string fbx,SCPVisualActor actor)
         {
             var clips=AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__",StringComparison.Ordinal)).ToArray();
-            var states=new Dictionary<string,AnimationClip>{["Idle"]=Pick(clips,"idle"),["Walk"]=Pick(clips,"walk","trot"),["Run"]=Pick(clips,"run","trot"),["Attack"]=Pick(clips,"attack","bite","bark")};
+            var states=new Dictionary<string,AnimationClip>{["Idle"]=Pick(clips,"idle"),["Walk"]=Pick(clips,"walk","trot"),["Run"]=Pick(clips,"run","trot"),["Attack"]=Pick(clips,"attack","bite","bark","scream"),["Hug"]=Pick(clips,"hug")};
             Require(states["Walk"],"real walking clip "+code+" available: "+string.Join(", ",clips.Select(c=>c.name)));
-            actor.hasIdle=states["Idle"];actor.hasWalk=states["Walk"];actor.hasRun=states["Run"];actor.hasAttack=states["Attack"];
+            actor.hasIdle=states["Idle"];actor.hasWalk=states["Walk"];actor.hasRun=states["Run"];actor.hasAttack=states["Attack"];actor.hasHug=states["Hug"];
             string path=Folder(code)+FileCode(code)+".controller";
             var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
             if(!controller)controller=AnimatorController.CreateAnimatorControllerAtPath(path);
@@ -145,15 +145,16 @@ namespace Sector17.Editor
             var src=go.AddComponent<AudioSource>();src.playOnAwake=false;src.loop=false;src.spatialBlend=1;src.rolloffMode=AudioRolloffMode.Linear;
             src.minDistance=1.2f;src.maxDistance=max;src.dopplerLevel=0;src.volume=volume;src.priority=128;return src;
         }
-        static AudioClip AudioClipFile(string name)
+        static AudioClip AudioClipFile(string name)=>AudioClipFile(name,48000);
+        static AudioClip AudioClipFile(string name,int expectedRate)
         {
             string path=Audio+name+".wav";Require(File.Exists(path)&&new FileInfo(path).Length>10000,"real WAV "+path);
             var i=AssetImporter.GetAtPath(path) as AudioImporter;Require(i!=null,"audio importer "+path);
             var s=i.defaultSampleSettings;bool changed=i.forceToMono!=true||s.loadType!=AudioClipLoadType.DecompressOnLoad||s.compressionFormat!=AudioCompressionFormat.PCM||s.sampleRateSetting!=AudioSampleRateSetting.PreserveSampleRate;
             if(changed){i.forceToMono=true;s.loadType=AudioClipLoadType.DecompressOnLoad;s.compressionFormat=AudioCompressionFormat.PCM;s.sampleRateSetting=AudioSampleRateSetting.PreserveSampleRate;i.defaultSampleSettings=s;i.SaveAndReimport();}
-            var c=AssetDatabase.LoadAssetAtPath<AudioClip>(path);Require(c&&c.channels==1&&c.frequency==48000&&c.samples>6000,"decoded mono 48k actual clip "+path);return c;
+            var c=AssetDatabase.LoadAssetAtPath<AudioClip>(path);Require(c&&c.channels==1&&c.frequency==expectedRate&&c.samples>6000,"decoded mono "+expectedRate+"Hz actual clip "+path);return c;
         }
-        static AudioClip[] Clips(params string[] names)=>names.Select(AudioClipFile).ToArray();
+        static AudioClip[] Clips(params string[] names)=>names.Select(name=>AudioClipFile(name)).ToArray();
         static void AudioBank(SCPVisualRegistry.Entry e)
         {
             switch(e.code)
@@ -163,6 +164,8 @@ namespace Sector17.Editor
                 case "106":e.voiceSounds=Clips("scp106_breath","scp106_breath_2");break;
                 case "939":e.stepSounds=Clips("scp939_step_1","scp939_step_2","scp939_step_3");e.voiceSounds=Clips("scp939_growl","scp939_growl_2");e.attackSounds=e.voiceSounds;break;
                 case "049-2":e.voiceSounds=Clips("scp049_2_groan","scp049_2_groan_2");e.attackSounds=e.voiceSounds;break;
+                case "682":e.voiceSounds=new[]{AudioClipFile("682Growl",44100)};e.attackSounds=new[]{AudioClipFile("682Hiss",44100)};break;
+                case "1048-A":e.attackSounds=new[]{AudioClipFile("1048AShriek",44100)};break;
             }
         }
         // Renderer.bounds on a skinned model is an animation/culling envelope, not the actual rest mesh.

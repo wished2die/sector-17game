@@ -1,0 +1,148 @@
+[
+  {
+    "code": "682",
+    "source_file": "SCP682-crocodile-rigged.glb",
+    "source_sha256": "f8bd61995a71c339b86ca036a085cdf2cea30cc61d1865e508c698c055842494",
+    "source_title": "Nile Crocodile",
+    "author": "vinish.dev",
+    "source_license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://vinish.dev/free-3d-models/premium-wild-animals#nile-crocodile",
+    "pretriangles": 54473,
+    "triangles": 54473,
+    "dimensions_blender_m": [
+      1.559999942779541,
+      4.899999618530273,
+      1.21999990940094
+    ],
+    "ground_z": 0.0,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 33,
+    "actions": [
+      "Attack",
+      "Bask",
+      "Death",
+      "Death Roll",
+      "Eat",
+      "Hit",
+      "Idle",
+      "Jump",
+      "Look Around",
+      "Run",
+      "Sleep",
+      "Swim",
+      "Tail Swipe",
+      "Walk"
+    ],
+    "fbx": "682\\SCP682.fbx",
+    "fbx_sha256": "0d1583d3f9d66a37627f4501c0437e596b335415a10cc0dc5c81f217bd85f5ce",
+    "style_adaptation": "Broad 4.90m reptile, charcoal/olive retexturing and pale weathered upper skull scales. Original rig and all 14 original clips preserved.",
+    "lore_source": "https://scp-wiki.wikidot.com/scp-682",
+    "weathered_skull_faces": 7888,
+    "original_animations": true
+  },
+  {
+    "code": "1048",
+    "source_file": "SCP1048-teddy-bear.glb",
+    "source_sha256": "4117b09c9a355c161c3141b6611ac4d58ad3e269fbe01917a44c4b1de1800fdf",
+    "source_title": "Brown Teddy Bear",
+    "author": "Mint",
+    "source_license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://mint.gg/free-3d-models/brown-teddy-bear",
+    "pretriangles": 18436,
+    "triangles": 15000,
+    "dimensions_blender_m": [
+      0.24403108656406403,
+      0.1793380230665207,
+      0.32999998331069946
+    ],
+    "ground_z": 0.0,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 7,
+    "actions": [
+      "Hug",
+      "Idle",
+      "Run",
+      "Walk"
+    ],
+    "fbx": "1048\\SCP1048.fbx",
+    "fbx_sha256": "f370a8dd7fc8e000142f6d8b81f6fa6cd92397745d9c6cebe694f24e62c05561",
+    "style_adaptation": "Actual CC0 brown teddy mesh/cloth texture adapted to real 33cm humanoid toy articulation. Original source was STATIC; 7-bone skin rig and Idle/Walk/Run/Hug are newly keyed local character animation.",
+    "lore_source": "https://scp-wiki.wikidot.com/scp-1048",
+    "source_static": true,
+    "authored_bones": true,
+    "authored_clips": true
+  },
+  {
+    "code": "1048-A",
+    "source_file": "SCP1048-A-ear-base.glb",
+    "source_sha256": "2182569c7c640e07d857b5911107afea9da8657e2b6fc520e67481bf5eae435b",
+    "source_title": "Human Outer Ear",
+    "author": "Mint",
+    "source_license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://mint.gg/free-3d-models/human-outer-ear",
+    "pretriangles": 19042,
+    "triangles": 71540,
+    "dimensions_blender_m": [
+      0.2528281509876251,
+      0.19503720104694366,
+      0.32999998331069946
+    ],
+    "ground_z": 0.0,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 7,
+    "actions": [
+      "Idle",
+      "Run",
+      "Scream",
+      "Walk"
+    ],
+    "fbx": "1048-A\\SCP1048-A.fbx",
+    "fbx_sha256": "7ee5f97ac877e3713ec6561cb12c96f2b9c1795aedec50e7dff67911832ba1a8",
+    "style_adaptation": "Entire visible mesh built from repeated actual CC0 ear anatomy mesh arranged on licensed teddy surface. No hidden teddy mesh or fake geometric primitives. Both original sources static; genuinely skinned custom toy rig and Idle/Walk/Run/Scream clips.",
+    "lore_source": "https://scp-wiki.wikidot.com/scp-1048",
+    "source_static": true,
+    "ear_instances": 196,
+    "ear_source_triangles": 19042,
+    "ear_triangles_per_piece": 365,
+    "secondary_source": {
+      "sha256": "4117b09c9a355c161c3141b6611ac4d58ad3e269fbe01917a44c4b1de1800fdf",
+      "skinCount": 0,
+      "materials": 1,
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "SCP1048-teddy-bear.glb",
+      "images": 3,
+      "url": "https://mint.gg/free-3d-models/download/brown-teddy-bear.glb",
+      "bytes": 2338044,
+      "author": "Mint",
+      "note": "Existing realistic textured toy in CC0 Mint library, no newly generated mesh. Static base; scale to 33cm and rig.",
+      "triangles": 18436.0,
+      "verifiedUtc": "2026-12-24T01:09:38.910877Z",
+      "animationNames": [],
+      "embeddedCopyright": null,
+      "page": "https://mint.gg/free-3d-models/brown-teddy-bear",
+      "title": "Brown Teddy Bear",
+      "vertexAccessors": 13459,
+      "meshes": 1,
+      "slug": "brown-teddy-bear",
+      "role": "1048",
+      "license": "CC0 1.0"
+    },
+    "authored_bones": true,
+    "authored_clips": true
+  }
+]

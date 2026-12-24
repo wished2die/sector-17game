@@ -189,7 +189,7 @@ namespace Sector17
 
         void SpecimenEffects(SectorGame game, float distance, float dt)
         {
-            if (Code == "682") HitPoints = Mathf.Min(maxHealth, HitPoints + 8 * dt);
+            // SCP-682 regeneration is owned by the dedicated boss state machine.
             if (Code == "966" || Code == "178")
             {
                 phaseHidden = Code=="178"?!game.Wearing178:!game.Scanning && !game.LitByFlashlight(Eyes);
