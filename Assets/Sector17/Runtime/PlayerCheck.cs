@@ -21,6 +21,7 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-recorded-transit-only")>=0){yield return VerifyRecordedTransit();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Recorded transit audio checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-woodland-wind-only")>=0){yield return VerifyWoodlandWindOnly();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Woodland wind checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-compact-hud-only")>=0){yield return VerifyCompactExpeditionHUD();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Compact Expedition HUD checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-scp-interactive-b-only")>=0){

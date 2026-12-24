@@ -164,7 +164,7 @@ namespace Sector17
         Transform metroScene,metroCoach;
         Interaction metroDoor;
         AudioSource metroSound;
-        AudioClip metroLoop;
+        bool metroAudioPaused;
         internal bool MetroTripActive=>metroRiding;
         internal int MetroStationId=>metroAt;
         internal int MetroTargetId=>metroDestination;
@@ -262,8 +262,13 @@ namespace Sector17
             metroStopped=false;metroRiding=true;
             ResetSprintCamera();ClearMetroHands();
             controller.enabled=false;vertical=rollClock=dashClock=phaseDelay=0;
-            metroSound=metroCoach.gameObject.AddComponent<AudioSource>();metroSound.clip=MetroSoundLoop();
-            metroSound.loop=true;metroSound.spatialBlend=0;metroSound.volume=.16f*volume;metroSound.Play();
+            metroAudioPaused=false;
+            var recorded=MetroSoundLoop();
+            if(recorded){
+                metroSound=metroCoach.gameObject.AddComponent<AudioSource>();metroSound.clip=recorded;
+                metroSound.playOnAwake=false;metroSound.loop=true;metroSound.spatialBlend=0;metroSound.dopplerLevel=0;
+                metroSound.volume=.16f*volume;metroSound.Play();
+            }
             PositionMetroCoach(metroAt,0,metroDirection);pitch=-1;SeatInMetro(0);
             Notice("Следующая остановка: «"+MetroTitle(metroDestination)+"»");
         }
@@ -316,7 +321,7 @@ namespace Sector17
                 metroSound.pitch=.76f+.36f*throttle;metroSound.volume=(.072f+.13f*throttle)*volume;
             }
             if(progress>=1){
-                metroStopped=true;world.LoadAround(world.MetroPlatformSpawn(metroDestination),true);
+                metroStopped=true;if(metroSound)metroSound.Stop();metroAudioPaused=false;world.LoadAround(world.MetroPlatformSpawn(metroDestination),true);
                 world.RefreshMetroTube(metroCoach.position);Physics.SyncTransforms();
                 Notice("«"+MetroTitle(metroDestination)+$"». Поезд остановился. [{GameKeys.Label(KeyCode.F)}] Выйти на платформу.");metroLabelAt=Time.time+4;
             }
@@ -338,7 +343,9 @@ namespace Sector17
                         Physics.DefaultRaycastLayers & ~(1<<HoldLayer) & ~(1<<11),QueryTriggerInteraction.Ignore))continue;
                     metroRiding=metroStopped=false;metroAt=metroDestination;metroDestination=-1;
                     metroPulloutAt=Time.time+5;metroDoor=null;metroLabelAt=0;
-                    if(metroSound!=null)metroSound.Stop();
+                    // The coach remains for its visible departure, but the passenger's 2D loop ends here.
+                    if(metroSound){metroSound.Stop();metroSound.clip=null;Destroy(metroSound);metroSound=null;}
+                    metroAudioPaused=false;
                     var outward=Vector3.ProjectOnPlane(land-metroCoach.position,Vector3.up);
                     Teleport(land,Mathf.Atan2(outward.x,outward.z)*Mathf.Rad2Deg);
                     viewArms.gameObject.SetActive(true);RefreshHeldItem();Sound("relay",.42f);
@@ -351,7 +358,7 @@ namespace Sector17
         {
             if(metroSound!=null)metroSound.Stop();
             if(metroScene!=null){metroScene.gameObject.SetActive(false);Destroy(metroScene.gameObject);}
-            metroScene=metroCoach=null;metroSound=null;
+            metroScene=metroCoach=null;metroSound=null;metroAudioPaused=false;
         }
         void ResetMetroSession()
         {
@@ -363,17 +370,17 @@ namespace Sector17
 
         AudioClip MetroSoundLoop()
         {
-            if(metroLoop!=null)return metroLoop;
-            const int hz=16000,n=16000;
-            var data=new float[n];
-            for(int i=0;i<n;i++){
-                float t=(float)i/n;
-                float low=.30f*Mathf.Sin(2*Mathf.PI*44*t)+.18f*Mathf.Sin(2*Mathf.PI*73*t);
-                float ripple=.16f*Mathf.Sin(2*Mathf.PI*136*t)*(.61f+.39f*Mathf.Sin(2*Mathf.PI*6*t));
-                data[i]=low+ripple+.08f*Mathf.Sin(2*Mathf.PI*211*t);
-            }
-            metroLoop=AudioClip.Create("Ход вагона метро",n,1,hz,false);
-            metroLoop.SetData(data,0);return metroLoop;
+            var bank=RustFullAudioBank.Current;
+            return bank?bank.Clip(RustAudioCue.MetroTrainRunning):null;
+        }
+
+        // Match the exact existing simulation freeze rule. No re-start at a stopped train,
+        // and no destruction of a shared imported bank clip during the session's cleanup.
+        void SyncMetroRecordingPause(bool paused)
+        {
+            if(!metroSound||!metroSound.clip||!metroRiding||metroStopped)return;
+            if(paused&&!metroAudioPaused){metroAudioPaused=true;metroSound.Pause();}
+            else if(!paused&&metroAudioPaused){metroAudioPaused=false;metroSound.UnPause();}
         }
 
         void MetroScheduleScreen()

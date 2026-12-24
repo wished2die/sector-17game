@@ -7,6 +7,7 @@ namespace Sector17
         MetalCreakWind,WoodCreakIndoor,FluorescentHum,GeneratorLoop,WindmillCreak,
         DoorMetalOpen,DoorMetalClose,DoorWoodOpen,DoorWoodClose,CodeBeep,CodeSuccess,CodeDenied,
         BarrelHitMetal,BarrelBreak,CrateOpen,CampfireLoop,FurnaceFire,GeigerClick,WindOpenWorld,ForestBirdsDay,ForestCrickets,TireRollGravel,
+        LiftDoorOpen,LiftDoorClose,LiftDriveLoop,MetroTrainRunning,
         Count
     }
     public sealed class RustFullAudioBank : ScriptableObject

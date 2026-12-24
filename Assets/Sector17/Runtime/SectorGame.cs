@@ -245,7 +245,9 @@ namespace Sector17
             if(!lanBlocks)Windows();
             if (panel == Panel.Security) RefreshSecurity();
             RefreshDroppedItems();
-            if (Frozen && (!LanActive || panel==Panel.Lost)) return;
+            bool freezeSimulation=Frozen&&(!LanActive||panel==Panel.Lost);
+            SyncMetroRecordingPause(freezeSimulation);
+            if(freezeSimulation)return;
             float dt = Mathf.Min(.05f, Time.deltaTime);
             StepEffects(dt);
             TickRosterVehicleNoise();
@@ -651,7 +653,6 @@ namespace Sector17
             discordPresence?.Dispose();
             DisposeEffects();
             DropIntakePreview();
-            if(metroLoop!=null)Destroy(metroLoop);
             if(rangedTraceMaterial!=null)Destroy(rangedTraceMaterial);
             if(opticShade!=null)Destroy(opticShade);
             if(sleeveProfile!=null) Destroy(sleeveProfile);

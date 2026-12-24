@@ -20,7 +20,7 @@ namespace Sector17
             foreach(RustSurface surface in Enum.GetValues(typeof(RustSurface)))for(int variant=0;variant<3;variant++){
                 var c=bank.Step(surface,variant);Check(c&&c.samples>0&&c.channels==1&&c.frequency==44100&&clips.Add(c),tag+"distinct real step "+surface+" "+variant);
             }
-            Check(clips.Count==40,tag+"40 imported unique recordings including two reused clips");
+            Check(clips.Count==(int)RustAudioCue.Count+18,tag+"44 imported unique recordings including two reused clips");
             verifySketchWorld=true;verifyTerrainVersion=4;verifyShopVersion=verifyBridgeStyleVersion=1;
             verifyUrbanStyleVersion=4;verifyWorldLayoutVersion=SketchRegion.CurrentLayout;
             Begin(874321,AntiMemory,newWorld:true,respawn:true);

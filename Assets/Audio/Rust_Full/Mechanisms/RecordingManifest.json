@@ -1,0 +1,218 @@
+{
+  "purpose": "Real recorded active DeepMetroLift and subway ride audio; no Assets changed",
+  "created_utc": "2026-12-24T04:03:40.328241+00:00",
+  "items": [
+    {
+      "source": {
+        "key": "lift_door_open",
+        "title": "elevator door open 6a",
+        "creator": "Yoyodaman234",
+        "description": "Actual elevator doors opening, Queensland Conservatorium, Zoom H6 XY.",
+        "page": "https://freesound.org/people/Yoyodaman234/sounds/341188/",
+        "media": "https://cdn.freesound.org/previews/341/341188_2792951-hq.mp3",
+        "final_url": "https://cdn.freesound.org/previews/341/341188_2792951-hq.mp3",
+        "license": "CC0-1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download_kind": "Official Freesound public full HQ preview (MP3, not original WAV)",
+        "advertised_duration_s": 5.259,
+        "filename": "lift_door_open.mp3",
+        "encoded_bytes": 126171,
+        "sha256": "09c28dce0d04f9733f5206aaf9f5c9a48aac22db3bf1dc33b047c88ac480e81b",
+        "mime": "audio/mpeg",
+        "source_rate": 44100,
+        "source_channels": 2,
+        "decoded_duration_s": 5.328979591836735,
+        "source_full_decode_frames": 235008
+      },
+      "final": {
+        "peak_dbfs": -5.0004,
+        "rms_dbfs": -27.1477,
+        "clipped_samples": 0,
+        "filename": "lift_door_open.wav",
+        "bytes": 98828,
+        "sha256": "e0e40f18f9bdbbc2efb3d5c075ed062a8a24231f78bd6abc67d95c8b996baf27",
+        "frames": 49392,
+        "seconds": 1.12,
+        "sample_rate": 44100,
+        "channels": 1,
+        "bit_depth": 16,
+        "format": "PCM WAV",
+        "source_crop_s": [
+          3.31,
+          4.43
+        ],
+        "source_crop_stats": {
+          "peak_dbfs": -16.8781,
+          "rms_dbfs": -39.0109,
+          "clipped_samples": 0
+        },
+        "gain_db": 11.8787,
+        "decode_verified": true,
+        "kind": "one-shot",
+        "crossfade_s": 0,
+        "note": "Final real sliding opening motion and mechanical stop; shorter cut fits rapidly animated game leaf and keeps natural tail.",
+        "processing": "Existing decoded audio only; 44.1kHz conversion and mono, contiguous crop, remove DC mean, short source-only overlap or fade, gain. No generation, no music."
+      }
+    },
+    {
+      "source": {
+        "key": "lift_door_close",
+        "title": "elevator door close 6b",
+        "creator": "Yoyodaman234",
+        "description": "Actual elevator doors closing, Queensland Conservatorium, Zoom H6 XY.",
+        "page": "https://freesound.org/people/Yoyodaman234/sounds/341184/",
+        "media": "https://cdn.freesound.org/previews/341/341184_2792951-hq.mp3",
+        "final_url": "https://cdn.freesound.org/previews/341/341184_2792951-hq.mp3",
+        "license": "CC0-1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download_kind": "Official Freesound public full HQ preview (MP3, not original WAV)",
+        "advertised_duration_s": 5.828,
+        "filename": "lift_door_close.mp3",
+        "encoded_bytes": 139270,
+        "sha256": "55c61621f1e042aa70fdb351db0b3828958108930c428697efc51faa77443ab6",
+        "mime": "audio/mpeg",
+        "source_rate": 44100,
+        "source_channels": 2,
+        "decoded_duration_s": 5.903673469387755,
+        "source_full_decode_frames": 260352
+      },
+      "final": {
+        "peak_dbfs": -5.2626,
+        "rms_dbfs": -21.0003,
+        "clipped_samples": 0,
+        "filename": "lift_door_close.wav",
+        "bytes": 149984,
+        "sha256": "b4fed4a3937ad03ee8b3d8bfede7348a3e5deda3d09cc35f5b6f34ffba1580e7",
+        "frames": 74970,
+        "seconds": 1.7,
+        "sample_rate": 44100,
+        "channels": 1,
+        "bit_depth": 16,
+        "format": "PCM WAV",
+        "source_crop_s": [
+          3.04,
+          4.74
+        ],
+        "source_crop_stats": {
+          "peak_dbfs": -15.4341,
+          "rms_dbfs": -31.1717,
+          "clipped_samples": 0
+        },
+        "gain_db": 10.1726,
+        "decode_verified": true,
+        "kind": "one-shot",
+        "crossfade_s": 0,
+        "note": "Real closing slide and latch/decay, contiguous existing source.",
+        "processing": "Existing decoded audio only; 44.1kHz conversion and mono, contiguous crop, remove DC mean, short source-only overlap or fade, gain. No generation, no music."
+      }
+    },
+    {
+      "source": {
+        "key": "lift_drive_loop",
+        "title": "elevator travel 6d",
+        "creator": "Yoyodaman234",
+        "description": "Actual travel in the same elevator, Queensland Conservatorium, Zoom H6 XY.",
+        "page": "https://freesound.org/people/Yoyodaman234/sounds/341193/",
+        "media": "https://cdn.freesound.org/previews/341/341193_2792951-hq.mp3",
+        "final_url": "https://cdn.freesound.org/previews/341/341193_2792951-hq.mp3",
+        "license": "CC0-1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download_kind": "Official Freesound public full HQ preview (MP3, not original WAV)",
+        "advertised_duration_s": 18.947,
+        "filename": "lift_drive_loop.mp3",
+        "encoded_bytes": 431722,
+        "sha256": "6fc028b023ec198ebc0740b5516efdf2cf8140fc3181ab9b59cbcbbc72ae0fcb",
+        "mime": "audio/mpeg",
+        "source_rate": 44100,
+        "source_channels": 2,
+        "decoded_duration_s": 19.017142857142858,
+        "source_full_decode_frames": 838656
+      },
+      "final": {
+        "peak_dbfs": -9.6454,
+        "rms_dbfs": -22.0003,
+        "clipped_samples": 0,
+        "filename": "lift_drive_loop.wav",
+        "bytes": 665954,
+        "sha256": "a3f57af6e9810f6aa64660b7802e17936139666822635262774cdce0e32fddc0",
+        "frames": 332955,
+        "seconds": 7.55,
+        "sample_rate": 44100,
+        "channels": 1,
+        "bit_depth": 16,
+        "format": "PCM WAV",
+        "source_crop_s": [
+          4.1,
+          12.3
+        ],
+        "source_crop_stats": {
+          "peak_dbfs": -26.7467,
+          "rms_dbfs": -39.0652,
+          "clipped_samples": 0
+        },
+        "gain_db": 17.0993,
+        "decode_verified": true,
+        "kind": "loop",
+        "crossfade_s": 0.65,
+        "note": "Stable central section of actual running elevator, source-only cyclic overlap.",
+        "processing": "Existing decoded audio only; 44.1kHz conversion and mono, contiguous crop, remove DC mean, short source-only overlap or fade, gain. No generation, no music.",
+        "loop_boundary_sample_jump": 0.00592041015625
+      }
+    },
+    {
+      "source": {
+        "key": "metro_train_running",
+        "title": "Subway hum",
+        "creator": "MBPL",
+        "description": "Recording from inside subway as actual motor runs and slows; slight natural pitch bend.",
+        "page": "https://freesound.org/people/MBPL/sounds/668826/",
+        "media": "https://cdn.freesound.org/previews/668/668826_14585550-hq.mp3",
+        "final_url": "https://cdn.freesound.org/previews/668/668826_14585550-hq.mp3",
+        "license": "CC0-1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download_kind": "Official Freesound public full HQ preview (MP3, not original WAV)",
+        "advertised_duration_s": 21.993,
+        "filename": "metro_train_running.mp3",
+        "encoded_bytes": 506400,
+        "sha256": "98d2549cc4348f271fec3a2c6e0bdcaaf1281c75ac5e988cb126b2235b6528dc",
+        "mime": "audio/mpeg",
+        "source_rate": 48000,
+        "source_channels": 2,
+        "decoded_duration_s": 22.056,
+        "source_full_decode_frames": 972670
+      },
+      "final": {
+        "peak_dbfs": -4.0001,
+        "rms_dbfs": -15.6948,
+        "clipped_samples": 0,
+        "filename": "metro_train_running.wav",
+        "bytes": 798254,
+        "sha256": "aae4bd4aedabf901abcc89109500a94002ef294444d22fed9c3be704f43e963a",
+        "frames": 399105,
+        "seconds": 9.05,
+        "sample_rate": 44100,
+        "channels": 1,
+        "bit_depth": 16,
+        "format": "PCM WAV",
+        "source_crop_s": [
+          1.0,
+          10.8
+        ],
+        "source_crop_stats": {
+          "peak_dbfs": -2.1636,
+          "rms_dbfs": -13.8481,
+          "clipped_samples": 0
+        },
+        "gain_db": -1.8374,
+        "decode_verified": true,
+        "kind": "loop",
+        "crossfade_s": 0.75,
+        "note": "Continuous actual subway motor/rail hum before stronger deceleration; no inserted material. Replaces prior generated ride audio.",
+        "processing": "Existing decoded audio only; 44.1kHz conversion and mono, contiguous crop, remove DC mean, short source-only overlap or fade, gain. No generation, no music.",
+        "loop_boundary_sample_jump": 0.002838134765625
+      }
+    }
+  ],
+  "analysis": "Direct source page legal notices and advertised duration, complete source and final file decode, actual waveform/spectrogram visual review. Current model has no audio listening input, no subjective listening claim.",
+  "no_synthesis": true
+}

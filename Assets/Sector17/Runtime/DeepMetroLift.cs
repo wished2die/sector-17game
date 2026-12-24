@@ -66,6 +66,10 @@ namespace Sector17
         bool atUpper, targetUpper;
         float bottomY, door, elapsed, travelSeconds;
         Transform car;
+        PropAudioBinder liftDriveAudio;
+        int doorAudioDirection;
+        internal PropAudioBinder DriveAudio=>liftDriveAudio;
+        internal bool ActualTravelAudioRequested=>liftDriveAudio&&liftDriveAudio.Powered;
         readonly Transform[] leaves = new Transform[6];  // car, upper landing, lower landing
         TextMesh destination, carLevel, upperLevel, lowerLevel;
         internal Interaction UpperCall { get; private set; }
@@ -127,6 +131,7 @@ namespace Sector17
             var sampleCollider=sample.GetComponent<Collider>(); if(sampleCollider) sampleCollider.enabled=false;
 
             car=IndustrialArt.Group(transform,"Кабина",V(0,atUpper?0:bottomY,0));
+            liftDriveAudio=PropAudioBinder.Bind(car,RustPropAudioKind.ElevatorDrive,false);
             a.Box(car,"Несущая платформа",V(0,-.105f,0),V(3.16f,.21f,3.24f),a.Metal,true);
             a.Box(car,"Порог",V(0,.015f,-1.46f),V(1.95f,.03f,.25f),a.Amber);
             a.Box(car,"Крыша кабины",V(0,2.58f,0),V(3.14f,.13f,3.16f),a.Beam,true);
@@ -171,6 +176,7 @@ namespace Sector17
         }
         Mesh grilleMesh;
         void OnDestroy() { if(grilleMesh) Destroy(grilleMesh); }
+        void OnDisable(){if(liftDriveAudio)liftDriveAudio.SetPowered(false);doorAudioDirection=0;}
 
         static void Guard(Transform root,Vector3 pos,Vector3 size)
         {
@@ -245,6 +251,17 @@ namespace Sector17
             return prompt==CarControl?(to?"Подъём в вестибюль":"Спуск на платформу"):"Лифт вызван";
         }
 
+        void DoorSound(float oldDoor)
+        {
+            float delta=door-oldDoor;
+            int direction=delta>.00001f?1:delta<-.00001f?-1:0;
+            if(direction==doorAudioDirection)return;
+            doorAudioDirection=direction;
+            if(direction==0||!car)return;
+            RustFullAudioRuntime.WorldEvent(direction>0?RustAudioCue.LiftDoorOpen:RustAudioCue.LiftDoorClose,
+                car.TransformPoint(V(0,1.10f,-1.48f)),.66f,16f);
+        }
+
         internal void Step(float dt, CharacterController rider)
         {
             while(dt>.000001f && IsMoving)
@@ -252,11 +269,14 @@ namespace Sector17
                 float t=Mathf.Min(.05f,dt); dt-=t;
                 if(phase==Phase.Closing)
                 {
+                    float oldDoor=door;
                     door=Mathf.MoveTowards(door,Obstructed(rider)?1:0,t*1.6f);
                     SetDoors();
+                    DoorSound(oldDoor);
                     if(door<=0)
                     {
                         phase=Phase.Travel; elapsed=0;
+                        doorAudioDirection=0;
                         travelSeconds=Mathf.Max(1f,Mathf.Abs(bottomY)/5.3f+1.1f);
                         SetLabels();
                     }
@@ -268,19 +288,22 @@ namespace Sector17
                     float curve=progress*progress*(3f-2f*progress);
                     float y=targetUpper?Mathf.Lerp(bottomY,0,curve):Mathf.Lerp(0,bottomY,curve);
                     float dy=y-car.localPosition.y;
+                    if(liftDriveAudio&&Mathf.Abs(dy)>.00001f)liftDriveAudio.SetPowered(true);
                     bool carry=rider && rider.enabled && InCab(rider.transform.position);
                     // Carry upwards before raising the floor, downwards after lowering it.
                     if(carry && dy>0) rider.Move(Vector3.up*dy);
                     car.localPosition=V(0,y,0);
                     Physics.SyncTransforms();
                     if(carry && dy<0) rider.Move(Vector3.up*dy);
-                    if(progress>=1) {atUpper=targetUpper;phase=Phase.Opening;SetLabels();}
+                    if(progress>=1) {if(liftDriveAudio)liftDriveAudio.SetPowered(false);atUpper=targetUpper;phase=Phase.Opening;doorAudioDirection=0;SetLabels();}
                 }
                 else if(phase==Phase.Opening)
                 {
+                    float oldDoor=door;
                     door=Mathf.MoveTowards(door,1,t*1.6f);
                     SetDoors();
-                    if(door>=1){phase=Phase.Docked;SetLabels();}
+                    DoorSound(oldDoor);
+                    if(door>=1){phase=Phase.Docked;doorAudioDirection=0;SetLabels();}
                 }
             }
         }

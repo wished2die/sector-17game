@@ -52,7 +52,7 @@ namespace Sector17
             return Mathf.SmoothStep(0f,1f,Mathf.Clamp01(edge/1.10f));
         }
     }
-    internal enum RustPropAudioKind { MetalBarrel,WoodBarrel,Crate,Campfire,Furnace,Fluorescent,Generator,Windmill,RadiationDetector }
+    internal enum RustPropAudioKind { MetalBarrel,WoodBarrel,Crate,Campfire,Furnace,Fluorescent,Generator,Windmill,RadiationDetector,ElevatorDrive }
     /// <summary>Lightweight lifetime registration, real state/event providers; does not add an AudioSource to every prop.</summary>
     public sealed class PropAudioBinder : MonoBehaviour
     {
@@ -81,6 +81,7 @@ namespace Sector17
                 case RustPropAudioKind.Fluorescent:cue=RustAudioCue.FluorescentHum;range=8;gain=.31f;break;
                 case RustPropAudioKind.Generator:cue=RustAudioCue.GeneratorLoop;range=32;gain=.55f;break;
                 case RustPropAudioKind.Windmill:cue=RustAudioCue.WindmillCreak;range=28;gain=.52f;break;
+                case RustPropAudioKind.ElevatorDrive:cue=RustAudioCue.LiftDriveLoop;range=18;gain=.52f;break;
                 default:cue=default;range=gain=0;return false;
             }
             return Powered;

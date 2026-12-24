@@ -187,3 +187,6 @@ Licensed source-derived meshes, modified models, rigs and clips, authors, exact 
 
 ## SCP Shadows 0.58
 Source-derived 017 and 280 models, authored transformations, rig/animation data, source URLs and license credit in individual Assets/Models/SCP manifests, Assets/Models/SCP/manifest-shadows.json and ArtSource/AssetPipeline/SCP/CREDITS-SHADOWS.md. SCP lore CC BY-SA 3.0: https://scp-wiki.wikidot.com/scp-017 and https://scp-wiki.wikidot.com/scp-280. No new audio or music.
+
+## Recorded transit 0.63
+Four genuine CC0 recordings: elevator door open/close and drive recordings by Yoyodaman234, subway train by MBPL, Freesound. Exact public source URLs, licenses, checksums, and editing steps in Assets/Audio/Rust_Full/Mechanisms/CREDITS.md and accompanying manifests. Replaces the old synthetic metro loop; no new music or synthesized recordings.

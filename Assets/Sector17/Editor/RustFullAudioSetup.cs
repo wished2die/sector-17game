@@ -13,7 +13,8 @@ namespace Sector17.EditorTools
             "Buildings/metal_creak_wind","Buildings/wood_creak_indoor","Buildings/fluorescent_hum","Buildings/generator_loop","Buildings/windmill_creak",
             "Doors_Locks/door_metal_open","Doors_Locks/door_metal_close","Doors_Locks/door_wood_open","Doors_Locks/door_wood_close","Doors_Locks/codelock_beep","Doors_Locks/codelock_success","Doors_Locks/codelock_denied",
             "Props/barrel_hit_metal","Props/barrel_break","Props/crate_open","../Environment/campfire_crackle","Props/furnace_fire","Props/geiger_click",
-            "Ambience/wind_open_world","Ambience/forest_birds_day","../Environment/night_wind_ambience","Car/tire_roll_gravel"
+            "Ambience/wind_open_world","Ambience/forest_birds_day","../Environment/night_wind_ambience","Car/tire_roll_gravel",
+            "Mechanisms/lift_door_open","Mechanisms/lift_door_close","Mechanisms/lift_drive_loop","Mechanisms/metro_train_running"
         };
         static readonly string[] Surfaces={"dirt","grass","wood","metal","concrete","water"};
         static string PathFor(string stem)=>stem.StartsWith("../",StringComparison.Ordinal)?"Assets/Audio/"+stem.Substring(3)+".wav":Root+stem+".wav";
@@ -38,7 +39,7 @@ namespace Sector17.EditorTools
                 if(!importer)throw new InvalidOperationException("Not an audio asset: "+path);
                 bool alias=i==15||i==20;
                 bool diffuse=i==18||i==19;
-                bool longLoop=i==0||i==2||i==3||i==4||i==16||i==21;
+                bool longLoop=i==0||i==2||i==3||i==4||i==16||i==21||i==24||i==25;
                 if(!alias){
                     var settings=importer.defaultSampleSettings;
                     settings.loadType=diffuse?AudioClipLoadType.Streaming:longLoop?AudioClipLoadType.CompressedInMemory:AudioClipLoadType.DecompressOnLoad;
@@ -66,7 +67,7 @@ namespace Sector17.EditorTools
             var steps=serialized.FindProperty("footsteps");steps.arraySize=18;
             for(int i=0;i<18;i++)steps.GetArrayElementAtIndex(i).objectReferenceValue=all[Stems.Length+i];
             serialized.ApplyModifiedPropertiesWithoutUndo();EditorUtility.SetDirty(bank);AssetDatabase.SaveAssets();
-            Debug.Log("RustFullAudioBank: 22 event/ambient references (two old assets reused) and 18 distinct surface steps. No generated audio.");
+            Debug.Log("RustFullAudioBank: 26 event/ambient references (two old assets reused) and 18 distinct surface steps. No generated audio.");
         }
     }
 }

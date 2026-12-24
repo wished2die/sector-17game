@@ -35,6 +35,10 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 9222357ec22da3546b4d680c9456a6ca, type: 3}
   - {fileID: 8300000, guid: eb3d78783a716dc4485d2f228b21a410, type: 3}
   - {fileID: 8300000, guid: c8c11585091b44d4fa7f992be24706f2, type: 3}
+  - {fileID: 8300000, guid: 63ee1c8e8b9430e49be5ffe890bd388c, type: 3}
+  - {fileID: 8300000, guid: abfc6174fff82674ba583ad97c2bb5c1, type: 3}
+  - {fileID: 8300000, guid: 24819fd49ec4d0544a43170dedc69c6a, type: 3}
+  - {fileID: 8300000, guid: c6878c437e8d30c46b6a6ad38d0fb510, type: 3}
   footsteps:
   - {fileID: 8300000, guid: e20b23d60ac8cf84392a4f9ee70037f0, type: 3}
   - {fileID: 8300000, guid: 0cc85959c50e2ce4e8883c5058f31f99, type: 3}
