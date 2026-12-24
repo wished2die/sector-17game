@@ -41,7 +41,7 @@ namespace Sector17
             internal Scp939Agent(Creature actor)
             {
                 owner=actor;
-                patrolIndex=(int)(actor.GetEntityId().GetRawData()&127UL);
+                patrolIndex=actor.GetInstanceID()&127;
                 Reset();
             }
 
