@@ -285,6 +285,7 @@ namespace Sector17
             }
             if (MenuChoice(505, "Сетевая игра и друзья"))OpenLanPanel(Panel.Main);
             if (MenuChoice(558, "Выйти")) Application.Quit();
+            Label(81, 618, 450, 24, "SCP-939  /  DeathYou", small, Muted);
         }
 
         bool MenuChoice(float y, string caption, bool primary = false)
@@ -316,6 +317,7 @@ namespace Sector17
         {
             RetireSurveyMap();
             SuspendNoiseCapture();
+            Reset939Habitat();
             if(lan!=null)EndLan("Мир закрыт");
             ResetMetroSession();
             ResetPassenger();
@@ -566,6 +568,7 @@ namespace Sector17
 
         static string ItemDescription(int slot)
         {
+            if(slot==Supplies.Scp714)return "На поясе в активной руке удерживайте "+GameKeys.Label(KeyCode.E)+" непрерывно: прямой положительный урон — 1 HP; движение ×0,5 → ×0,25. КД 7 с.";
             if(RangedCatalog.TryGet(slot,out var weapon))return "ЛКМ · выстрел. R · зарядить.\n"+Supplies.Name[weapon.Ammo]+" · ёмкость "+weapon.Capacity+".";
             if(RangedCatalog.IsAmmo(slot))return "Резерв для совместимого предмета. Запас: до "+RangedCatalog.AmmoCapacity(slot)+".";
             switch (slot)
@@ -606,15 +609,8 @@ namespace Sector17
                 Label(707,241,419,109,"Стоимость порции — 2 детали. Между заказами требуется перезапуск подачи.",body);
                 if(drinkReady>Time.time) Label(707,355,424,65,"Вернитесь в игру на "+Mathf.CeilToInt(drinkReady-Time.time)+" с",body,Signal);
             }
-            else if(code=="914"&&Draw914Panel()){}
-            else if (code == "914")
-            {
-                Craft(173, "Очень грубо · разобрать батарею", "cell", 1, "scrap", 3);
-                Craft(421, "Грубо · разобрать аптечку", "kit", 1, "bandage", 2);
-                Craft(235, "Один к одному · обменять рацион", "food", 1, "bandage");
-                Craft(297, "Точно · собрать батарею", "scrap", 3, "cell");
-                Craft(359, "Очень точно · сжать фазовый образец", "sample", 2, "soul");
-            }
+            else if(code=="914")
+            {if(!Draw914Panel())Label(125,220,860,56,"Станция недоступна. Подойдите к пульту SCP-914.",body,Signal);}
             else if (code == "216")
             {
                 LockerScreen();
@@ -636,7 +632,7 @@ namespace Sector17
                 Label(708, 479, 430, 48, creativeMode ? "Креатив · приборы устанавливаются без затрат." : "Камера — 4 детали и батарея. Терминал — 6 деталей и батарея.", body);
                 if(Button(706,533,437,39,"Оружейные чертежи")){EnsurePackArt();rangedRecipesScroll=Vector2.zero;Open(Panel.RangedWorkbench);}
             }
-            if(code != "216") Label(707, 175, 438, 32, "Детали " + state.pack[6] + "    Образцы " + state.pack[7] + "    Души " + state.pack[8]);
+            if(code != "216" && code!="914") Label(707, 175, 438, 32, "Детали " + state.pack[6] + "    Образцы " + state.pack[7] + "    Души " + state.pack[8]);
             if (Button(119, 567, 224, 49, "Закрыть")) Open(null);
         }
 
@@ -706,7 +702,7 @@ namespace Sector17
             sightings.Clear();
             foreach (var creature in Encounter.Creatures)
             {
-                if (creature == null || (creature.Position - PlayerPosition).sqrMagnitude > 625 || !CanSee(creature.Eyes, .44f)) continue;
+                if (creature == null || (creature.Position - PlayerPosition).sqrMagnitude > ClockworkScanRange*ClockworkScanRange || !CanSee(creature.Eyes, .44f)) continue;
                 sightings.Add(creature);
             }
             sightings.Sort((a,b) => (a.Position-PlayerPosition).sqrMagnitude.CompareTo((b.Position-PlayerPosition).sqrMagnitude));
@@ -721,7 +717,9 @@ namespace Sector17
                 var specimen = creature.Profile;
                 string caption = (specimen != null ? specimen.name : "SCP-" + creature.Code) +
                     "   " + Mathf.RoundToInt(Vector3.Distance(PlayerPosition,creature.Position)) + " м";
-                float width = Mathf.Min(415, small.CalcSize(new GUIContent(caption)).x + 26);
+                if(creature.Code=="939")
+                    caption="939 · слеп · слышит шум · имитирует речь · "+Mathf.RoundToInt(Vector3.Distance(PlayerPosition,creature.Position))+" м";
+                float width = Mathf.Min(creature.Code=="939"?540:415, small.CalcSize(new GUIContent(caption)).x + 26);
                 Color signal = specimen != null && specimen.passive ? Moss : Signal;
                 var box = new Rect(Mathf.Clamp(x + 33, 25, 1255 - width), Mathf.Clamp(y - 70, 116, 503), width, 29);
                 if (x > 1230 - width) box.x = x - width - 33;

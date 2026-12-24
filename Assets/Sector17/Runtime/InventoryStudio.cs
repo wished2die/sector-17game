@@ -92,6 +92,7 @@ namespace Sector17
 
         internal static void CreateItem(IndustrialArt a,Transform t,int id)
         {
+            if(id==Supplies.Scp714){Scp714Art.Build(a,t);return;}
             if(id>=Supplies.Leather){SurvivalArt.Item(a,t,id);return;}
             if(RangedCatalog.TryGet(id,out var ranged)){RangedArt.Build(a,t,ranged);return;}
             if(RangedCatalog.IsAmmo(id)){RangedArt.BuildAmmo(a,t,RangedCatalog.AmmoKind(id));return;}

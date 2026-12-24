@@ -26,8 +26,8 @@ namespace Sector17
     // LAN only. Bounded nonblocking IO drained on the game thread, so admission and shared claims are atomic.
     internal sealed partial class LanSession:IDisposable
     {
-        const int Revision=10,MaxFrame=16384,MaxQueue=98304;
-        enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye}
+        const int Revision=11,MaxFrame=16384,MaxQueue=98304;
+        enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye,MimicRevoke}
         sealed class Link{
             internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
             internal readonly byte[] Rx=new byte[MaxFrame+2];internal int N,Offset,Bytes;
@@ -55,7 +55,7 @@ namespace Sector17
         internal LanWorldData World;
         internal readonly Dictionary<string,ushort> NoiseWorldDamage=new Dictionary<string,ushort>(StringComparer.Ordinal);
         internal Action<int,byte[]> NoiseMeasured;
-        internal Action<int,string,string> Chat;internal Action<int,byte[]> Voice;
+        internal Action<int,string,string> Chat;internal Action<int,byte[]> Voice;internal Action<int,byte[]> MimicFrame;internal Action<int> MimicRevoked;
         internal Action<int,string,int> Gathered;
         internal Func<LanPeer,string,int> ValidateGather;
         internal string Ticket=>ticket;internal int Face,Skin,Hair;internal string Nick="";
@@ -203,7 +203,7 @@ namespace Sector17
         }
         void Reject(Link l,string reason){Enqueue(l,Frame(Op.Reject,w=>Str(w,reason,240)));l.Closing=true;}
         void Remove(Link l){Close(l.Sock);links.Remove(l);if(l.Peer!=null){peers.Remove(l.Peer);
-            if(prior.Count>=24)prior.Clear();prior[l.Ticket]=new Prior{Id=l.Peer.Id,Role=l.Peer.Origin,Time=time.ElapsedMilliseconds};}}
+            RevokeMimic(l.Peer.Id);if(prior.Count>=24)prior.Clear();prior[l.Ticket]=new Prior{Id=l.Peer.Id,Role=l.Peer.Origin,Time=time.ElapsedMilliseconds};}}
         void Fail(string reason){Dispose();Status=reason;}
         internal Func<LanPeer,LanPeer,bool> AuthoredSiteLift;
         internal void SetPose(Vector3 pos,float yaw,int area,string space){
@@ -289,7 +289,8 @@ namespace Sector17
                     p.NoiseSight=candidate.NoiseSight;p.CarAudio=area==0?candidate.CarAudio:default;return;
                 }
                 if(op==Op.Text){var msg=Clean(Str(r,720));if(msg.Length>0&&(l.LastText==0||now-l.LastText>=350)){l.LastText=now;ServerText(p,msg);}return;}
-                if(op==Op.Voice){if(r.BaseStream.Length-r.BaseStream.Position!=LanSpeech.Bytes)throw new IOException();var b=r.ReadBytes(LanSpeech.Bytes);if(!LanSpeech.Valid(b))throw new IOException();if(++l.Voices<=60)ServerVoice(p,b);return;}
+                if(op==Op.Voice){if(r.BaseStream.Length-r.BaseStream.Position!=LanSpeech.Bytes+1)throw new IOException();byte consent=r.ReadByte();if(consent>1)throw new IOException();var b=r.ReadBytes(LanSpeech.Bytes);if(!LanSpeech.Valid(b))throw new IOException();if(++l.Voices<=60)ServerVoice(p,b,consent==1);return;}
+                if(op==Op.MimicRevoke){if(r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();RevokeMimic(p.Id);return;}
                 if(op==Op.Claim){var k=Str(r,80);if(l.LastClaim==0||now-l.LastClaim>=100){l.LastClaim=now;Grant(p,k);}return;}
                 if(op==Op.Bye){l.Closing=true;return;}throw new IOException();
             }
@@ -302,7 +303,8 @@ namespace Sector17
                 if(!fresh.Exists(p=>p.Id==Self))throw new IOException();peers.Clear();peers.AddRange(fresh);return;
             }
             if(op==Op.Text){int id=r.ReadInt32();string msg=Clean(Str(r,720));if(msg.Length>0)Chat?.Invoke(id,Find(id)?.Label??("Игрок "+id),msg);return;}
-            if(op==Op.Voice){int id=r.ReadInt32();if(r.BaseStream.Length-r.BaseStream.Position!=LanSpeech.Bytes)throw new IOException();var b=r.ReadBytes(LanSpeech.Bytes);if(!LanSpeech.Valid(b))throw new IOException();Voice?.Invoke(id,b);return;}
+            if(op==Op.Voice){int id=r.ReadInt32();if(r.BaseStream.Length-r.BaseStream.Position!=LanSpeech.Bytes+1)throw new IOException();byte consent=r.ReadByte();if(consent>1)throw new IOException();var b=r.ReadBytes(LanSpeech.Bytes);if(!LanSpeech.Valid(b))throw new IOException();if(consent==1)MimicFrame?.Invoke(id,b);else MimicRevoked?.Invoke(id);Voice?.Invoke(id,b);return;}
+            if(op==Op.MimicRevoke){int id=r.ReadInt32();if(r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();MimicRevoked?.Invoke(id);return;}
             if(op==Op.SyncTaken){int n=r.ReadByte();if(n==FactionSnapshotKind){ReadFactionSnapshot(r);return;}if(n==255){n=r.ReadByte();if(n<1||n>12)throw new IOException();for(int i=0;i<n;i++){
                     string k=Str(r,100);ushort wear=r.ReadUInt16();if(!NoiseKeys.Valid(k)||wear<1||wear>1000||NoiseWorldDamage.Count>=8192&&!NoiseWorldDamage.ContainsKey(k))throw new IOException();
                     NoiseWorldDamage.TryGetValue(k,out var old);if(wear>old)NoiseWorldDamage[k]=wear;}return;}if(n>96)throw new IOException();for(int i=0;i<n;i++){string key=Str(r,80);if(World.Taken.Count>=8192&&!World.Taken.Contains(key))throw new IOException();World.Taken.Add(key);}return;}
@@ -313,12 +315,15 @@ namespace Sector17
         void ServerText(LanPeer p,string m){Chat?.Invoke(p.Id,p.Label,m);Broadcast(Frame(Op.Text,w=>{w.Write(p.Id);Str(w,m,720);}));}
         internal bool SendText(string s){s=Clean(s);if(!Active||s.Length==0)return false;if(Hosting)ServerText(Find(Self),s);else Enqueue(upstream,Frame(Op.Text,w=>Str(w,s,720)));return true;}
         static bool Near(LanPeer a,LanPeer b)=>a.Area==b.Area&&a.Space==b.Space&&(a.Position-b.Position).sqrMagnitude<45*45;
-        void ServerVoice(LanPeer sender,byte[] b){
+        void ServerVoice(LanPeer sender,byte[] b,bool consent){
             NoiseMeasured?.Invoke(sender.Id,b);
-            if(sender.Id!=Self&&Near(sender,Find(Self)))Voice?.Invoke(sender.Id,b);
-            var msg=Frame(Op.Voice,w=>{w.Write(sender.Id);w.Write(b);});foreach(var l in links)if(l.Peer!=null&&l.Peer.Id!=sender.Id&&Near(sender,l.Peer))Enqueue(l,msg,true);
+            if(!consent)MimicRevoked?.Invoke(sender.Id);
+            if(sender.Id!=Self&&Near(sender,Find(Self))){if(consent)MimicFrame?.Invoke(sender.Id,b);Voice?.Invoke(sender.Id,b);}
+            var msg=Frame(Op.Voice,w=>{w.Write(sender.Id);w.Write((byte)(consent?1:0));w.Write(b);});foreach(var l in links)if(l.Peer!=null&&l.Peer.Id!=sender.Id&&Near(sender,l.Peer))Enqueue(l,msg,true);
         }
-        internal bool SendVoice(byte[] b){if(!Active||!LanSpeech.Valid(b))return false;if(Hosting)ServerVoice(Find(Self),b);else Enqueue(upstream,Frame(Op.Voice,w=>w.Write(b)),true);return true;}
+        internal bool SendVoice(byte[] b,bool consent=false){if(!Active||!LanSpeech.Valid(b))return false;if(Hosting)ServerVoice(Find(Self),b,consent);else Enqueue(upstream,Frame(Op.Voice,w=>{w.Write((byte)(consent?1:0));w.Write(b);}),true);return true;}
+        void RevokeMimic(int id){MimicRevoked?.Invoke(id);Broadcast(Frame(Op.MimicRevoke,w=>w.Write(id)));}
+        internal void RevokeVoiceMimic(){if(!Active)return;if(Hosting)RevokeMimic(Self);else Enqueue(upstream,Frame(Op.MimicRevoke,w=>{}));}
         void Grant(LanPeer p,string key){if(World.Taken.Count>=8192||World.Taken.Contains(key)||p.Area!=0||p.Space!="0")return;
             int item=ValidateGather?.Invoke(p,key)??-1;if(item!=Supplies.Stone&&item!=Supplies.Stick)return;
             World.Taken.Add(key);Gathered?.Invoke(p.Id,key,item);Broadcast(Frame(Op.Award,w=>{w.Write(p.Id);Str(w,key,80);w.Write(item);}));}

@@ -230,8 +230,8 @@ namespace Sector17
             rangedDrift=Mathf.Sin(rangedShotsFired*2.39f)*1.53f;
             RangedKick=Mathf.Min(1,RangedKick+KickFor(item.Family)*(crouched?.83f:1));
             Report(item,power);
-            if(FiresBrass(item)||item.Family==RangedFamily.Shotgun||item.Family==RangedFamily.Nail)
-                EmitRosterNoise(RosterNoiseKind.Shot,eye.transform.position,1f);
+            float reportRadius=item.Family==RangedFamily.Bow?26:item.Family==RangedFamily.Crossbow?32:60;
+            EmitNoise(new NoiseEvent(NoiseSource.Shot,eye.transform.position,reportRadius,reportRadius==60?1:.82f));
             if(item.Family==RangedFamily.Bow||item.Family==RangedFamily.Crossbow){
                 releasedPull=RangedCharge;stringCycle=true;
             }

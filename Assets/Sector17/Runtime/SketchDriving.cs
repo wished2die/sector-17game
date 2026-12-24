@@ -145,9 +145,38 @@ namespace Sector17
             holder.transform.localPosition=car.Pickup?new Vector3(0,.1625f,.30f):new Vector3(0,1.05f,.24f);
             return car.AudioRig=holder.AddComponent<VehicleSoundEmitter>();
         }
-        void ToggleCabinRadio(bool personal=false)
+        const float RadioHold=.28f;
+        bool radioPress,radioMenu;
+        float radioPressedAt;
+        int radioChoice,radioLastPoll=-1;
+        void CancelRadioMenu(){radioPress=radioMenu=false;}
+        bool PollCabinRadio()
         {
-            if(drivenCar)CarSpeaker(drivenCar).ToggleMusic(personal,Notice);
+            if(Time.frameCount-radioLastPoll>1)CancelRadioMenu();
+            radioLastPoll=Time.frameCount;
+            if(!drivenCar || drivenCar.Wrecked || !Application.isFocused || LanTyping){CancelRadioMenu();return false;}
+            bool tune=GameKeys.Down(KeyCode.U),shift=GameKeys.Held(KeyCode.LeftShift);
+            bool held=GameKeys.Held(KeyCode.U)&&shift;
+            if(tune && shift){
+                radioPress=true;radioPressedAt=Time.unscaledTime;radioMenu=false;
+            }
+            if(!radioPress)return false;
+            var rig=CarSpeaker(drivenCar);
+            if(held){
+                float wheel=Input.mouseScrollDelta.y;
+                if(!radioMenu && (Time.unscaledTime-radioPressedAt>=RadioHold || Mathf.Abs(wheel)>.01f)){
+                    var deck=rig.EnsureDeck();deck.Refresh();radioChoice=deck.SelectedOption;radioMenu=true;
+                }
+                if(radioMenu && rig.Music.OptionCount>0 && Mathf.Abs(wheel)>.01f){
+                    int step=Mathf.Max(1,Mathf.RoundToInt(Mathf.Abs(wheel)))*(wheel>0?-1:1);
+                    int n=rig.Music.OptionCount;radioChoice=((radioChoice+step)%n+n)%n;
+                }
+            }else{
+                if(radioMenu)rig.EnsureDeck().Select(radioChoice,Notice);
+                else rig.EnsureDeck().TogglePersonal(Notice);
+                CancelRadioMenu();
+            }
+            return true;
         }
         void CarOneShot(SketchDriveCar car,byte kind,float strength,float relativeSpeed=0f)
         {
@@ -229,6 +258,7 @@ namespace Sector17
             }
             if(!driving)return;
             var car=drivenCar;
+            CancelRadioMenu();
             drivenCar=null;
             if(car.Pickup)car.Pickup.SetDriver(false);
             car.Speed=car.AudioThrottle=0;
@@ -284,10 +314,7 @@ namespace Sector17
                 pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sensitivity,-41,32);
             }
             bool brake=GameKeys.Held(KeyCode.Space);
-            bool tune=GameKeys.Down(KeyCode.U);
-            if(tune && (GameKeys.Held(KeyCode.LeftShift))){
-                if(!drivenCar.Wrecked)ToggleCabinRadio(GameKeys.Held(KeyCode.LeftControl));
-            }else if(tune)
+            if(!PollCabinRadio() && GameKeys.Down(KeyCode.U) && !GameKeys.Held(KeyCode.LeftShift))
             {
                 drivenCar.Radio=(drivenCar.Radio+1)%RadioRanges.Length;
                 RememberVehicle(drivenCar);
@@ -474,11 +501,11 @@ namespace Sector17
                     if(station!=null)radio=station+" · "+Mathf.RoundToInt(Mathf.Sqrt(nearest))+" м";
                 }
             }
-            if(car.Pickup is RustVehiclePhysics motor)return $"{motor.SpeedKmh:0} КМ/Ч   ·   {(motor.Gear<0?"R":motor.Gear.ToString())}   ·   [{GameKeys.Label(KeyCode.F)}] ФАРЫ   [{GameKeys.Label(KeyCode.R)}] ПЕРЕВЕРНУТЬ   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.G)}] ВЫХОД";
+            if(car.Pickup is RustVehiclePhysics motor)return $"{motor.SpeedKmh:0} КМ/Ч   ·   {(motor.Gear<0?"R":motor.Gear.ToString())}   ·   [{GameKeys.Label(KeyCode.F)}] ФАРЫ   [{GameKeys.Label(KeyCode.U)}] РАДИО   [{GameKeys.Label(KeyCode.LeftShift)}+{GameKeys.Label(KeyCode.U)}] МУЗЫКА   [{GameKeys.Label(KeyCode.R)}] ПЕРЕВЕРНУТЬ   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.G)}] ВЫХОД";
             if(car.Pickup)return $"{Mathf.RoundToInt(car.Pickup.SpeedKmh)} КМ/Ч   ·   {(car.Pickup.Gear<0?"R":car.Pickup.Gear.ToString())}   ·   [{GameKeys.Label(KeyCode.E)}] ФАРЫ   [{GameKeys.Label(KeyCode.R)}] ТОЛКНУТЬ   [{GameKeys.Label(KeyCode.U)}] РАДИО   [{GameKeys.Label(KeyCode.LeftShift)}+{GameKeys.Label(KeyCode.U)}] МУЗЫКА   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.F)}] ВЫХОД";
             if(car.Wrecked)return $"МАШИНА РАЗБИТА   ·   [{GameKeys.Label(KeyCode.F)}] ВЫЙТИ";
             return Mathf.RoundToInt(Mathf.Abs(car.Speed)*3.6f)+" КМ/Ч   ·   КУЗОВ "+Mathf.RoundToInt((1-car.Damage)*100)+$"%   ·   [{GameKeys.Label(KeyCode.U)}] РАДИО "+radio+$"   ·   [{GameKeys.Label(KeyCode.LeftShift)}+{GameKeys.Label(KeyCode.U)}] "+
-                (cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Playing?(cabinRadio.IsBundled?"ДИНАСТИЯ":"ЛИЧНАЯ ЗАПИСЬ"):cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Loading?"ЗАГРУЗКА":"МУЗЫКА")+$"   ·   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.F)}] ВЫХОД";
+                "МУЗЫКА"+$"   ·   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.F)}] ВЫХОД";
         }
     }
 }

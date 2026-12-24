@@ -10,10 +10,14 @@ namespace Sector17
         public int mode;
         // 0 empty, 1 paid input locked, 2 processed output waiting for pickup.
         public int phase;
+        // Append-only paid recipe and deterministic processing outcome. Zero denotes a legacy paid recipe.
+        public int recipe914,target914,serial914;
+        public bool failed914;
     }
     internal sealed partial class ScpInteractiveSave
     {
         public List<Scp914Record> machines914=new List<Scp914Record>();
+        public int tool914Flash,tool914Scan;
         public List<string> received662=new List<string>();
         public bool glasses178,mask1499Owned;
         public string mask1499Key="";
@@ -25,6 +29,7 @@ namespace Sector17
             var seen=new HashSet<string>(StringComparer.Ordinal);
             machines914.RemoveAll(r=>r==null||!Key(r.key)||!seen.Add(r.key)||r.mode<0||r.mode>4||r.phase<0||r.phase>2);
             if(machines914.Count>32)machines914.RemoveRange(32,machines914.Count-32);
+            Normalize914();
             seen.Clear();received662.RemoveAll(k=>!Key(k)||!seen.Add(k));if(received662.Count>32)received662.RemoveRange(32,received662.Count-32);
             if(!Key(mask1499Key)){mask1499Key="";mask1499Owned=false;}
             if(float.IsNaN(influence012)||float.IsInfinity(influence012))influence012=0;
@@ -104,12 +109,6 @@ namespace Sector17
 
     internal sealed partial class SectorGame
     {
-        // Match the five recipes already shipped for 914. Phase storage means inputs
-        // are physically held even across a checkpoint; outputs are not awarded twice.
-        static readonly string[] R914Names={"ОЧЕНЬ ГРУБО","ГРУБО","1:1","ТОЧНО","ОЧЕНЬ ТОЧНО"};
-        static readonly string[] R914Input={"cell","kit","food","scrap","sample"};
-        static readonly string[] R914Output={"scrap","bandage","bandage","cell","soul"};
-        static readonly int[] R914InCount={1,1,1,3,2},R914OutCount={3,2,1,1,1};
         Scp662Helper active662;
         float next662,view895Until,exposure895,notice012At;
         bool wearing1499;
@@ -137,68 +136,13 @@ namespace Sector17
             r=Record914(station.StableKey,write);
             return !write||r!=null;
         }
-        bool Set914Mode(Interaction use,int mode)
-        {
-            if(mode<0||mode>=R914Names.Length||!Valid914(use,out _,out var r,true)||r.phase!=0)return false;
-            int old=r.mode;r.mode=mode;if(SaveInteractiveScp())return true;r.mode=old;return false;
-        }
-        bool Insert914(Interaction use)
-        {
-            if(!Valid914(use,out var s,out var r,true)||r.phase!=0)return false;
-            int m=r.mode,qty=R914InCount[m];string id=R914Input[m];int slot=Supplies.Slot(id);
-            if(slot<0||state.pack[slot]<qty){Notice("Вход SCP-914: недостаточно материалов.");return false;}
-            int old=state.pack[slot];
-            if(!Spend(id,qty))return false;
-            r.phase=1;
-            if(!SaveInteractiveScp()){r.phase=0;state.pack[slot]=old;return false;}
-            interior.Refresh914(s);Notice("SCP-914: материалы заперты во входном отсеке.");return true;
-        }
-        bool Process914(Interaction use)
-        {
-            if(!Valid914(use,out var s,out var r,true)||r.phase!=1||relayDown||blackout>0)return false;
-            r.phase=2;if(!SaveInteractiveScp()){r.phase=1;return false;}
-            interior.Refresh914(s);Sound("relay",.55f);
-            Notice("SCP-914: обработка завершена. Заберите содержимое выходного отсека.");return true;
-        }
-        bool Collect914(Interaction use)
-        {
-            if(!Valid914(use,out var s,out var r,true)||r.phase!=2)return false;
-            string id=R914Output[r.mode];int qty=R914OutCount[r.mode];
-            if(!CanReceiveAll(id,qty)){Notice("В рюкзаке нет места; выход останется заперт.");return false;}
-            var pack=(int[])state.pack.Clone();
-            var layout=state.packLayout==null?null:(int[])state.packLayout.Clone();
-            var belt=state.packBelt==null?null:(int[])state.packBelt.Clone();
-            int got=Receive(id,qty);
-            if(got!=qty){state.pack=pack;state.packLayout=layout;state.packBelt=belt;return false;}
-            r.phase=0;
-            if(!SaveInteractiveScp())
-            {r.phase=2;state.pack=pack;state.packLayout=layout;state.packBelt=belt;return false;}
-            interior.Refresh914(s);Notice("SCP-914: выход получен.");return true;
-        }
-        bool Draw914Panel()
-        {
-            if(!Valid914(machine,out var station,out var r,false))return false;
-            int mode=r?.mode??0,phase=r?.phase??0;
-            Label(125,170,910,37,"SCP-914 · ВХОД / ПЕРЕКЛЮЧАТЕЛЬ / ВЫХОД",header,Moss);
-            for(int i=0;i<5;i++)
-                if(Button(125,220+i*58,515,45,R914Names[i],mode==i))Set914Mode(machine,i);
-            string input=Supplies.Name[Supplies.Slot(R914Input[mode])]+" ×"+R914InCount[mode];
-            string output=Supplies.Name[Supplies.Slot(R914Output[mode])]+" ×"+R914OutCount[mode];
-            Label(680,219,430,45,"Вход: "+input,text);
-            Label(680,272,430,45,"Выход: "+output,text);
-            if(phase==0)
-            {if(Button(680,335,430,48,"Положить во вход"))Insert914(machine);}
-            else if(phase==1)
-            {Label(680,328,430,38,"Вход занят и сохранён.",text,Moss);if(Button(680,379,430,48,"Запустить механизм"))Process914(machine);}
-            else {Label(680,328,430,38,"Выход готов, сохранён.",text,Moss);if(Button(680,379,430,48,"Забрать выход"))Collect914(machine);}
-            return true;
-        }
-
         bool TryInteractiveScpB(Interaction item)
         {
             if(!item)return false;
-            if(item.Code=="914"&&Valid914(item,out _,out _,false))
+            if(Try1499TowerInteraction(item))return true;
+            if(item.Code=="914")
             {
+                if(!Valid914(item,out _,out _,false)){Notice("SCP-914: станция недоступна.");return true;}
                 Discover("914");
                 if(item.Variant==92){Collect914(item);return true;}
                 machine=item;Open(Panel.Workbench);return true;
@@ -249,10 +193,13 @@ namespace Sector17
             if(!SaveInteractiveScp()){d.mask1499Owned=old;d.mask1499Key=oldKey;return false;}
             wearing1499=true;Open(null);
             MoveTo(Location.Anomaly1499,stable+"/dimension");
-            if(location!=Location.Anomaly1499){wearing1499=false;return false;}return true;
+            if(location!=Location.Anomaly1499){wearing1499=false;return false;}
+            Begin1499Session();
+            Notice("SCP-1499 · пять секунд тишины. Ищите три знака в чёрной башне.");
+            return true;
         }
         void ResetInteractiveBTransient()
-        {wearing1499=false;view895Until=exposure895=0;next662=notice012At=0;if(active662)Destroy(active662.gameObject);active662=null;}
+        {Reset1499Session();Stop714();view895Until=exposure895=0;next662=notice012At=0;if(active662)Destroy(active662.gameObject);active662=null;}
         void VitalsInteractiveB()
         {
             var d=state?.scpInteractive;if(d==null)return;
@@ -264,7 +211,7 @@ namespace Sector17
         bool Remove1499()
         {
             if(!wearing1499||location!=Location.Anomaly1499||previous.Count==0)return false;
-            wearing1499=false;Open(null);Leave();Notice("SCP-1499: возврат к сохранённой точке входа.");
+            Reset1499Session();Stop714();Open(null);Leave();Notice("SCP-1499: возврат к сохранённой точке входа.");
             return true;
         }
         bool Ring662(ScpInteractiveStation station)
@@ -414,10 +361,11 @@ namespace Sector17
         }
         internal void Refresh914(Scp914Station s)
         {
-            if(!s)return;int phase=game.Read914(s.StableKey)?.phase??0;
+            if(!s)return;var record=game.Read914(s.StableKey);int phase=record?.phase??0;
             s.InToken.gameObject.SetActive(phase==1);s.OutToken.gameObject.SetActive(phase==2);
+            if(s.OutToken.GetComponent<Renderer>() is Renderer signal)signal.sharedMaterial=phase==2&&record.failed914?art.Red:art.Green;
             s.Intake.Label=phase==1?"SCP-914: вход занят":"SCP-914: вход";
-            s.Output.Label=phase==2?"SCP-914: забрать выход":"SCP-914: выход пуст";
+            s.Output.Label=phase==2?(record.failed914?"SCP-914: очистить неудачный цикл":"SCP-914: забрать выход"):"SCP-914: выход пуст";
         }
 
         void BuildInteractiveScpBatchB(Transform service,Transform medical)
@@ -499,31 +447,7 @@ namespace Sector17
             return helper;
         }
 
-        // Bounded, deterministic, separate Location. The previous stack is the return
-        // point, so no change to 106 Pocket, Maze, 3008 or world generator. No imported
-        // 1499-1 creature is claimed while the licensed model is absent.
-        void Build1499Dimension()
-        {
-            art.Box(root,"1499 dimension floor",new Vector3(0,-.18f,0),new Vector3(39,.36f,39),art.Paint("#53565A",.88f,0,Stock.Masonry),true);
-            foreach(int side in new[]{-1,1})
-            {
-                art.Box(root,"Dimension limit",new Vector3(side*19.5f,2.2f,0),new Vector3(.6f,4.4f,39),art.Concrete,true);
-                art.Box(root,"Dimension limit",new Vector3(0,2.2f,side*19.5f),new Vector3(39,4.4f,.6f),art.Concrete,true);
-            }
-            var random=new System.Random(interiorSeed);
-            for(int i=0;i<19;i++)
-            {
-                float x=(float)random.NextDouble()*30-15,z=(float)random.NextDouble()*30-15;
-                if(x*x+z*z<30)continue;
-                float h=3+random.Next(0,7);
-                art.Box(root,"1499 | distant silhouette",new Vector3(x,h*.5f,z),
-                    new Vector3(1.0f,h,1.0f),art.Paint("#33353D"),true);
-            }
-            var marker=IndustrialArt.Group(root,"1499 | return",new Vector3(0,0,2.1f));
-            art.Box(marker,"Возвратный ориентир",new Vector3(0,.5f,0),Vector3.one,art.Beam,true);
-            IndustrialArt.Sign(marker,"СНЯТЬ SCP-1499",new Vector3(0,.8f,-.54f),.093f,Color.white);
-            game.Attach(marker,new Vector3(0,1.1f,-.53f),"Снять SCP-1499",ActionKind.Exhibit,key+"/return","1499",variant:95);
-            lights.Add(art.Lamp(root,new Vector3(0,5,0),new Color(.54f,.66f,.84f),16,2.3f));
-        }
+        // Reuse the same independent Interior and ReturnFrame lifecycle.
+        void Build1499Dimension()=>Build1499Tower();
     }
 }

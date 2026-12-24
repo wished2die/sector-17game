@@ -107,7 +107,8 @@ namespace Sector17
         {
             string name=$"[{GameKeys.Label(KeyCode.I)}] Сканер";
             if(scanUntil>Time.time)return new CompactSkillReadout(name,Mathf.CeilToInt(scanUntil-Time.time)+" с",true);
-            return new CompactSkillReadout(name,energy>=16?"16 эн.":"Нужно 16 эн.",energy>=16);
+            int cost=ClockworkScanCost;
+            return new CompactSkillReadout(name,energy>=cost?cost+" эн.":"Нужно "+cost+" эн.",energy>=cost);
         }
         CompactSkillReadout ReadCompactDash()
         {

@@ -6,88 +6,8 @@ namespace Sector17
 {
     // SCP-049 first roster increment: additive helpers. The existing Creature rig and
     // profile path are retained; special 096 dispatch remains the first branch.
-    internal enum RosterNoiseKind : byte { Footstep, Shot, Vehicle }
-
     internal sealed partial class SectorGame
     {
-        struct RosterNoise
-        {
-            internal Interior Room;
-            internal Vector3 Ear;
-            internal float Level,Radius,Until;
-        }
-        readonly RosterNoise[] rosterSounds=new RosterNoise[32];
-        readonly RaycastHit[] rosterSoundOccluders=new RaycastHit[24];
-        int rosterSoundCursor;
-        float rosterVehicleNoiseAt;
-
-        // Only existing accepted gameplay events are pushed here, not arbitrary Unity
-        // AudioSource playback (which would incorrectly attract monsters to themselves).
-        void EmitRosterNoise(RosterNoiseKind kind,Vector3 position,float strength)
-        {
-            if(!started||state==null||panel==Panel.Lost||Encounter==null||!(strength>0))return;
-            float radius=kind==RosterNoiseKind.Shot?44f:kind==RosterNoiseKind.Vehicle?38f:14f;
-            float ttl=kind==RosterNoiseKind.Vehicle?.7f:kind==RosterNoiseKind.Shot?2.5f:1.05f;
-            rosterSounds[rosterSoundCursor++%rosterSounds.Length]=new RosterNoise{
-                Room=Encounter,Ear=position,Level=Mathf.Clamp01(strength),Radius=radius,Until=Time.time+ttl};
-            if(rosterSoundCursor>=rosterSounds.Length)rosterSoundCursor=0;
-        }
-
-        void TickRosterVehicleNoise()
-        {
-            if(Indoor||Time.time<rosterVehicleNoiseAt)return;
-            rosterVehicleNoiseAt=Time.time+.24f;
-            var car=drivenCar?drivenCar:lastSoundCar;
-            if(!car||!car.gameObject.activeInHierarchy||!car.AudioRig||!car.AudioRig.EngineRunning)return;
-            float strength=Mathf.Clamp01(.28f+Mathf.Abs(car.Speed)*.025f+Mathf.Abs(car.AudioThrottle)*.28f);
-            EmitRosterNoise(RosterNoiseKind.Vehicle,car.transform.position+Vector3.up*.8f,strength);
-        }
-
-        internal bool Sample939Sound(Creature who,out Vector3 clue,out float strength)
-        {
-            clue=default;strength=0;
-            if(!who||who.Code!="939")return false;
-            var listener=who.Eyes;
-            for(int i=0;i<rosterSounds.Length;i++)
-            {
-                var s=rosterSounds[i];
-                if(s.Room!=Encounter||s.Until<Time.time||s.Radius<=0)continue;
-                Vector3 delta=s.Ear-listener;
-                float distance=delta.magnitude;
-                if(distance>=s.Radius)continue;
-                float gain=s.Level*(1-Mathf.Clamp01(distance/s.Radius));
-                if(gain<=strength||gain<MobVoiceHearing.Threshold)continue;
-                Vector3 point=s.Ear;
-                if(distance>.16f)
-                {
-                    Vector3 direction=delta/distance;
-                    int count=Physics.RaycastNonAlloc(listener+direction*.06f,direction,rosterSoundOccluders,
-                        distance-.12f,1<<8,QueryTriggerInteraction.Ignore);
-                    if(count>=rosterSoundOccluders.Length)continue;
-                    float nearest=float.PositiveInfinity;
-                    for(int j=0;j<count;j++)
-                    {
-                        var hit=rosterSoundOccluders[j];
-                        if(!hit.collider||hit.collider.transform.IsChildOf(who.transform))continue;
-                        nearest=Mathf.Min(nearest,hit.distance+.06f);
-                    }
-                    if(!float.IsPositiveInfinity(nearest))
-                    {
-                        gain*=.24f;
-                        // Hidden sources never hand the creature the exact remote position.
-                        point=listener+direction*Mathf.Max(.12f,nearest-.85f);
-                    }
-                }
-                if(gain<=strength||gain<MobVoiceHearing.Threshold)continue;
-                strength=gain;clue=new Vector3(point.x,who.Position.y,point.z);
-            }
-            // Existing PCM-derived proximity voice clues already validate area, space,
-            // energy and occlusion. Reuse them without reading/storing anyone's voice.
-            float voice=VoiceAtMob(listener,who.transform,out var voicePoint);
-            if(voice>strength){strength=voice;clue=voicePoint;}
-            return strength>=MobVoiceHearing.Threshold;
-        }
-
         internal bool StatueObserved(Creature statue)
         {
             if(!statue||statue.Code!="173")return false;

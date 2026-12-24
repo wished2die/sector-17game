@@ -62,11 +62,12 @@ namespace Sector17
         internal string VoiceHudLabel=>lanVoiceMuted?"МИКР. ВЫКЛ":lanVoiceLive?(LanActive?"МИКР. В ЭФИРЕ":"МИКР. СЛЫШНО"):
             Time.unscaledTime<lanFaultUntil?"МИКР. НЕДОСТУПЕН":lanMic?(voiceAuto?"МИКР. СЛУШАЕТ":"МИКР. ОТКРЫТ"):voiceAuto?"МИКР. НА ПАУЗЕ":"["+GameKeys.Label(KeyCode.V)+"] ГОЛОС";
         void DrawVoiceBadge(){
-            if(!started||(!voiceAuto&&!lanMic)||Event.current.type!=EventType.Repaint)return;
+            if(!started||(!voiceAuto&&!lanMic&&!VoiceMimicConsent)||Event.current.type!=EventType.Repaint)return;
             // Keep the opt-in listening state visible even in on-session menus and with chat open.
             float x=16-uiPadX/uiScale,y=10-uiPadY/uiScale;
             Fill(new Rect(x,y,224,24),new Color(.024f,.04f,.035f,.93f));Fill(new Rect(x,y,3,24),lanVoiceLive?Signal:Moss);
             Label(x+9,y,211,24,VoiceHudLabel,small,lanVoiceLive?Signal:Ink);
+            if(VoiceMimicConsent){Fill(new Rect(x,y+25,300,25),new Color(.024f,.04f,.035f,.93f));Fill(new Rect(x,y+25,3,25),Signal);Label(x+9,y+25,291,25,"939: фразы разрешены (F8 — выключить)",small,Signal);}
         }
         bool CloseVoiceSettings(){if(!voiceSettings)return false;voiceSettings=false;StoreVoicePrefs();return true;}
         void VoiceSettingsScreen(){
@@ -85,7 +86,15 @@ namespace Sector17
             Label(857,410,230,25,"Громче · меньше шума",small,Muted);
             Label(122,459,982,42,!started?"Микрофон не используется в главном меню.":LanVoiceStatus+(lanMic?"   /   "+Mathf.RoundToInt(voiceMeter)+" дБ":""),text,lanVoiceLive?Signal:Moss);
             if(Button(122,515,509,44,(lanVoiceMuted?"Включить":"Заглушить")+" голос ["+GameKeys.Label(KeyCode.F8)+"]",lanVoiceMuted))ToggleLanVoiceMute();
-            if(Button(122,587,240,46,"Готово",true))CloseVoiceSettings();
+            if(started&&Button(650,515,428,44,VoiceMimicConsent?"939: остановить и удалить фразы":"939: разрешить короткие фразы",VoiceMimicConsent)){
+                if(VoiceMimicConsent)Disable939Voice();else mimicConfirm=true;
+            }
+            if(mimicConfirm&&!VoiceMimicConsent){
+                Label(380,563,698,65,"Фразы 1–3 с из передаваемого чата; могут звучать рядом с 939. Только память игры, не файлы. До 45 с, до смены или отзыва. F8 отключает и удаляет.",small,Signal);
+                if(Button(380,630,330,42,"Согласен: разрешить")){Enable939Voice();mimicConfirm=false;}
+                if(Button(720,630,330,42,"Отмена"))mimicConfirm=false;
+            }
+            if(Button(122,587,240,46,"Готово",true)){mimicConfirm=false;CloseVoiceSettings();}
         }
     }
 }

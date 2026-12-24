@@ -8,6 +8,7 @@ namespace Sector17
     {
         internal static float TargetExtent(int supplyId)
         {
+            if(supplyId==Supplies.Scp714)return .075f;
             if(RangedCatalog.TryGet(supplyId,out var item)){
                 switch(item.Family){
                     case RangedFamily.Pistol:case RangedFamily.Revolver:return .32f;

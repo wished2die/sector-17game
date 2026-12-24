@@ -42,6 +42,7 @@ namespace Sector17
                 return;
             }
             ReadHotbarInput();
+            Tick714Input();
             bool armed=RangedCatalog.IsWeapon(HeldSupply);
             bool pressedR=GameKeys.Down(KeyCode.R);
             bool altR=Input.GetKey(KeyCode.LeftAlt)||Input.GetKey(KeyCode.RightAlt);
@@ -57,27 +58,29 @@ namespace Sector17
             float regen=Mathf.Max(1,(7+Stat(1))*(1-trauma[1]*.59f))*Sleep966Recovery;
             bool sprinting=StepSprintStamina(wantsSprint,dt,MaxStamina,regen,ref stamina,ref sprintRecovering);
             Running=sprinting;
-            float speed=FootMoveSpeed(sprinting)*InteractiveMoveMultiplier();
+            float speed=FootMoveSpeed(sprinting)*InteractiveMoveMultiplier()*Ring714MoveFactor;
             if (GameKeys.Down(KeyCode.B)) Blink();
             if (GameKeys.Down(KeyCode.I))
             {
-                if (energy < 16) Notice("Для сканирования нужно 16 энергии");
+                int scanCost=ClockworkScanCost;
+                if (energy < scanCost) Notice("Для сканирования нужно "+scanCost+" энергии");
                 else
                 {
-                    energy -= 16;
-                    scanUntil = Mathf.Max(scanUntil, Time.time + 5.5f);
+                    energy -= scanCost;
+                    scanUntil = Mathf.Max(scanUntil, Time.time + ClockworkScanSeconds);
                     Sound("relay", .43f);
                 }
             }
             bool acrobat = Level(Perk.Roll)>0;
             int rollCost = acrobat ? 8 : 18;
-            if (GameKeys.Down(KeyCode.Y) && stamina >= rollCost && rollClock <= 0 && dashClock <= 0)
+            if (!Ring714Active && GameKeys.Down(KeyCode.Y) && stamina >= rollCost && rollClock <= 0 && dashClock <= 0)
             {
                 rollClock = acrobat ? .56f : .34f;
                 surge = direction.sqrMagnitude > .1f ? direction.normalized : pawn.forward;
                 stamina -= rollCost;
+                EmitNoise(new NoiseEvent(NoiseSource.Player,PlayerPosition+Vector3.up*.5f,28,.85f));
             }
-            if (pressedR && (!armed||altR) && dashClock <= 0 && rollClock <= 0)
+            if (!Ring714Active && pressedR && (!armed||altR) && dashClock <= 0 && rollClock <= 0)
             {
                 int cost = 28 - Level(Perk.Economy)*3;
                 if (Level(Perk.Dash)==0) Notice($"Изучите рывок в ветви ловкости [{GameKeys.Label(KeyCode.J)}]");
@@ -90,6 +93,7 @@ namespace Sector17
                     damageGrace = Time.time + .2f;
                     surge = direction.sqrMagnitude > .1f ? direction.normalized : pawn.forward;
                     dashClock = .38f;
+                    EmitNoise(new NoiseEvent(NoiseSource.Player,PlayerPosition+Vector3.up*.7f,36,1));
                 }
                 else Notice("Для рывка нужно " + cost + " выносливости");
             }
@@ -120,6 +124,7 @@ namespace Sector17
             }
             vertical = Mathf.Max(-27, vertical - 15.5f * dt);
             var velocity=FootVelocity(direction,speed,grounded,takeoff,sprinting,dt);
+            if(Ring714Active)velocity=Vector3.ClampMagnitude(velocity,speed);
             float strideDistance=ApplyFootTranslation(velocity,1,dt);
             if (pawn.position.y < (Indoor ? -124 : -40) && !(world!=null && world.InMetroBore(pawn.position)))
             {
@@ -133,9 +138,11 @@ namespace Sector17
                 if (stepClock >= Mathf.PI * 2)
                 {
                     stepClock -= Mathf.PI * 2;
-                    if(strideDistance>.002f)RustStep(crouched ? .40f : sprinting ? .80f : .58f);
-                    EmitRosterNoise(RosterNoiseKind.Footstep,PlayerPosition+Vector3.up*.45f,
-                        crouched?.13f:sprinting?.64f:.34f);
+                    if(strideDistance>.002f)
+                    {
+                        RustStep(crouched ? .40f : sprinting ? .80f : .58f);
+                        EmitNoise(NoiseEvent.Step(PlayerPosition+Vector3.up*.45f,crouched,sprinting));
+                    }
                 }
             }
             float sway = moving ? Mathf.Sin(stepClock) * (sprinting ? .038f : .017f) : 0;
@@ -193,6 +200,8 @@ namespace Sector17
             Sound("relay");
         }
 
+        float biteBleed;
+
         void Status(float dt)
         {
             rollClock = Mathf.Max(0, rollClock - dt);
@@ -201,6 +210,11 @@ namespace Sector17
             blackout = Mathf.Max(0, blackout - dt);
             flashlightBuzz = Mathf.Max(0, flashlightBuzz - dt);
             adrenaline = Mathf.Max(0, adrenaline - dt);
+            if(biteBleed>0)
+            {
+                health-=Mathf.Min(biteBleed,dt);
+                biteBleed=Mathf.Max(0,biteBleed-dt);
+            }
             health=Mathf.Min(MaxHealth,health);
             nightVision=Mathf.Max(0,nightVision-dt);
             if(phaseDelay>0)
@@ -400,7 +414,13 @@ namespace Sector17
             Vector3 impulse = PlayerPosition-attacker;
             impulse.y = 0;
             recoil = impulse.normalized * 3.45f * (1-Level(Perk.Anchor)*.25f);
+            float before=health;
             Damage((protection > 0 ? amount * .48f : amount) * (1-Level(Perk.Armor)*.07f), Random.Range(0, trauma.Length));
+            if(code=="939" && health<before && health>0)
+            {
+                biteBleed=5;
+                Notice("Укус · кровотечение. Используйте бинт или аптечку.");
+            }
         }
 
         bool pendingPocket;
@@ -408,6 +428,7 @@ namespace Sector17
         void Damage(float amount, int region)
         {
             if (passengerRiding || Time.time < damageGrace) return;
+            amount=Ring714Damage(amount);
             health -= amount;
             recoveryAt = Time.time + 11;
             hitFlash = Mathf.Min(1, hitFlash + amount * .045f);
@@ -471,8 +492,10 @@ namespace Sector17
             if (slot <= 2 && slot != 1 && cardiacAt >= 0) { Notice("Нужна сыворотка · лечение заблокировано"); return; }
             switch (id)
             {
+                case "scp714": Notice("SCP-714: удерживайте "+GameKeys.Label(KeyCode.E)+" в активной руке"); return;
                 case "hatchet": Notice("Наведите на ствол и нажмите ЛКМ"); return;
                 case "kit":
+                    biteBleed=0;
                     health = Mathf.Min(MaxHealth, health + 47);
                     Array.Clear(trauma, 0, trauma.Length);
                     break;
@@ -481,6 +504,7 @@ namespace Sector17
                     battery = Mathf.Min(100, battery + 52);
                     break;
                 case "bandage":
+                    biteBleed=0;
                     int worst = 0;
                     for (int i = 1; i < trauma.Length; i++)
                         if (trauma[i] > trauma[worst]) worst = i;
@@ -545,6 +569,7 @@ namespace Sector17
             if (pendingPocket)
             {
                 pendingPocket = false;
+                if(location==Location.Anomaly1499){Remove1499();return;}
                 MoveTo(Location.Pocket, "106");
                 return;
             }
@@ -795,6 +820,7 @@ namespace Sector17
                 Notice("Не удалось записать контрольную точку");
                 return;
             }
+            biteBleed=0;
             health = MaxHealth;
             stamina = MaxStamina;
             energy = MaxEnergy;

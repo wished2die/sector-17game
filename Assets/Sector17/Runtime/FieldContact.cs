@@ -67,7 +67,11 @@ namespace Sector17
                 WildlifeSpecies.Hare=>hurt?"rustle":null,
                 _=>"deer"
             };
-            if(id!=null)Spatial(id,n.Root.position,hurt?.61f:.28f,hurt?21:17);
+            if(id!=null && n.Root)
+            {
+                Spatial(id,n.Root.position,hurt?.61f:.28f,hurt?21:17);
+                EmitNoise(new NoiseEvent(NoiseSource.Animal,n.Root.position+Vector3.up*.6f,hurt?21:17,hurt?.61f:.28f));
+            }
         }
     }
 

@@ -85,21 +85,25 @@ namespace Sector17
             nine.TestSpawn=true;
             Check(nine.RosterVisual&&nine.RosterVisual.Valid&&nine.RosterVisual.animator&&nine.RosterVisual.HasFootsteps&&nine.RosterVisual.HasVoice,RosterProof+"939 real rig, steps and recorded voice active");
             Teleport(fixture.position+new Vector3(0,.04f,0),0);controller.Move(Vector3.down*.25f);
-            Physics.SyncTransforms();Array.Clear(rosterSounds,0,rosterSounds.Length);rosterSoundCursor=0;
+            Physics.SyncTransforms();EncounterSounds.Clear();
             float priorHealth=health;
             nine.Tick(this,wing,false,.02f);
             Check(!nine.InvestigatingVoice&&health==priorHealth,RosterProof+"silent nearby target creates no 939 hearing lock");
-            EmitRosterNoise(RosterNoiseKind.Footstep,PlayerPosition+Vector3.up*.45f,.64f);
+            EmitNoise(NoiseEvent.Step(PlayerPosition+Vector3.up*.45f,false,false));
             nine.Tick(this,wing,false,.02f);
             Check(nine.InvestigatingVoice,RosterProof+"accepted footstep clue starts real 939 investigation");
-            Array.Clear(rosterSounds,0,rosterSounds.Length);rosterSoundCursor=0;
+            long once=0;
+            Check(EncounterSounds.Listen(nine.Eyes,Time.time,ref once,out _,out _,out _) &&
+                !EncounterSounds.Listen(nine.Eyes,Time.time,ref once,out _,out _,out _),RosterProof+"one footstep consumed once");
+            EncounterSounds.Clear();
             var gun=RangedCatalog.All[0];
             foreach(var item in RangedCatalog.All)
                 if(FiresBrass(item)){gun=item;break;}
             RangedTestEquip(gun);SetLoadedRanged(gun.Item,1);airBulletSpent=false;
             eye.transform.LookAt(eye.transform.position+Vector3.up*25+Vector3.forward);
             bool fired=FireRanged(gun,1);
-            Check(fired&&Sample939Sound(nine,out var soundPoint,out float strength)&&strength>.12f,
+            long reader=0;
+            Check(fired&&EncounterSounds.Listen(nine.Eyes,Time.time,ref reader,out _,out float strength,out _) && strength>.12f,
                 RosterProof+"real accepted gun shot supplies 939 acoustic clue");
             nine.gameObject.SetActive(false);Destroy(nine.gameObject);
             fixture.gameObject.SetActive(false);Destroy(fixture.gameObject);
