@@ -12,6 +12,8 @@ namespace Sector17
         readonly Func<float,float,float> ground;
         readonly WildernessSite site;
         Bounds? audioRoom;bool timberFloor;
+        WildernessRoofModules roof;
+        System.Collections.Generic.List<WildernessRoofSpan> roofProof;
         readonly Color plaster=new Color(.59f,.565f,.485f),brick=new Color(.51f,.31f,.218f),stone=new Color(.46f,.448f,.399f),
             timber=new Color(.32f,.242f,.176f),charcoal=new Color(.126f,.123f,.113f),iron=new Color(.345f,.253f,.197f),
             zinc=new Color(.318f,.346f,.333f),moss=new Color(.314f,.339f,.198f),ash=new Color(.34f,.331f,.304f);
@@ -42,9 +44,13 @@ namespace Sector17
             for(int i=0;i<n;i++)mesh.Tri(mid,rim[i],rim[(i+1)%n],Fade(c,.12f));
         }
 
-        internal static void Build(WildernessRuinMarker marker,Material material,Func<float,float,float> floor)
+        internal static void Build(WildernessRuinMarker marker,Material material,Func<float,float,float> floor,bool preserveOriginalRoof=false)
         {
             var a=new WildernessArt(marker.Site,floor);
+            if(marker.Site.Kind==WildernessKind.Shelter){
+                if(!preserveOriginalRoof)a.roof=WildernessRoofModules.TryCreate();
+                if(SaveDisk.TestMode)a.roofProof=new System.Collections.Generic.List<WildernessRoofSpan>(9);
+            }
             switch(marker.Site.Kind){
                 case WildernessKind.Firepit:a.Camp();break;
                 case WildernessKind.Cottage:a.Cottage(false);break;
@@ -54,9 +60,13 @@ namespace Sector17
             }
             marker.Visual=a.mesh.Finish(Title(marker.Site.Kind)+" · поверхности");
             marker.Collision=a.shell.Finish(Title(marker.Site.Kind)+" · преграды");
+            marker.RoofProof=a.roofProof;
+            if(a.roof!=null)marker.Visual=a.roof.Join(marker.Visual);
             var go=marker.gameObject;go.layer=8;
             go.AddComponent<MeshFilter>().sharedMesh=marker.Visual;
-            go.AddComponent<MeshRenderer>().sharedMaterial=material;
+            var renderer=go.AddComponent<MeshRenderer>();
+            if(a.roof!=null)renderer.sharedMaterials=new[]{material,a.roof.Material};
+            else renderer.sharedMaterial=material;
             go.AddComponent<MeshCollider>().sharedMesh=marker.Collision;
             if(a.audioRoom.HasValue){BuildingInteriorAudio.Box(marker.transform,a.audioRoom.Value,a.timberFloor,false);go.AddComponent<SurfaceMaterialTag>().Material=a.timberFloor?RustSurface.Wood:RustSurface.Stone;}
         }
@@ -183,6 +193,17 @@ namespace Sector17
             }
         }
 
+        void ShelterRoofStrip(Vector3 a,Vector3 b,Color c)
+        {
+            var v=b-a;
+            var center=(a+b)*.5f;var size=V(.35f,.078f,v.magnitude);
+            var q=Quaternion.LookRotation(v.normalized,Mathf.Abs(v.normalized.y)>.995f?Vector3.right:Vector3.up);
+            if(roofProof!=null)roofProof.Add(new WildernessRoofSpan(center,size,q,mesh.Count,roof?.VertexCount??-1));
+            // Consume the same single Fade draw as the old Beam/Box even though the
+            // photographed material does not use this old per-strip vertex tint.
+            var tone=Fade(c);
+            if(roof!=null)roof.Add(center,size,q);else mesh.Block(center,size,tone,q);
+        }
         void Shelter(){
             float baseY=Mathf.Max(ground(-2,-.89f),ground(2,.89f))+.065f;
             Box(V(0,baseY-.41f,0),V(5.1f,.86f,2.29f),stone,true);
@@ -197,7 +218,7 @@ namespace Sector17
             for(int i=0;i<12;i++){
                 var p=Vector3.Lerp(a,b,i/12f);
                 if(i==4||i==5||i==10)continue;
-                var end=p+V(0,N(-.54f,-.15f),-N(.95f,1.95f));Beam(p,end,.35f,.078f,i%3==0?iron:zinc);
+                var end=p+V(0,N(-.54f,-.15f),-N(.95f,1.95f));ShelterRoofStrip(p,end,i%3==0?iron:zinc);
                 Beam(p+V(.14f,.046f,0),end+V(.14f,.046f,0),.044f,.054f,zinc);
             }
             for(int j=0;j<2;j++){float x=j==0?-1.35f:.32f;Box(V(x,baseY+.28f,.22f),V(.15f,.54f,.56f),iron,true);}

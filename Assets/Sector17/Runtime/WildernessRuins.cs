@@ -18,6 +18,8 @@ namespace Sector17
     {
         internal WildernessSite Site;
         internal Mesh Visual, Collision;
+        // Test-only descriptor snapshot; null in normal play.
+        internal System.Collections.Generic.List<WildernessRoofSpan> RoofProof;
         void OnDestroy() { if(Visual!=null) Destroy(Visual); if(Collision!=null) Destroy(Collision); }
     }
 
@@ -125,6 +127,18 @@ namespace Sector17
             if(!chunks.TryGetValue(cell,out var chunk)||!chunk.Wilderness.HasValue)return false;
             var s=chunk.Wilderness.Value;
             float reach=s.Radius+margin;return (p-s.Center).sqrMagnitude<reach*reach;
+        }
+
+        internal WildernessRuinMarker WildernessRoofAuditReference(WildernessRuinMarker actual,Transform fixture)
+        {
+            if(!SaveDisk.TestMode||!actual||!fixture||actual.Site.Kind!=WildernessKind.Shelter)return null;
+            var s=actual.Site;var pos=new Vector3(s.Center.x,Ground(s.Center.x,s.Center.y),s.Center.y);
+            var rot=Quaternion.Euler(0,s.Yaw,0);
+            var g=IndustrialArt.Group(fixture,WildernessArt.Title(s.Kind),Vector3.zero);
+            g.position=pos+Vector3.up*160;g.rotation=rot;
+            float Floor(float x,float z){var q=rot*new Vector3(x,0,z);return Ground(pos.x+q.x,pos.z+q.z)-pos.y;}
+            var mark=g.gameObject.AddComponent<WildernessRuinMarker>();mark.Site=s;
+            WildernessArt.Build(mark,art.Soil,Floor,true);return mark;
         }
 
         void BuildWildernessRuin(Transform holder,Vector2Int cell,Vector3 origin)
