@@ -59,6 +59,42 @@ namespace Sector17
         internal const uint StudioLayer=1u<<6;
         const int StudioVolumeLayer=30;
         static VolumeProfile studioProfile;
+        // Layer25 is unused by production world29, PlayerHead26, studio30 or ordinary cameras.
+        // Optics use their own sensor sensitivity; the actual world lights/exposure do not change.
+        const int WorldOpticExposureLayer=25;
+        internal const int WorldOpticExposureMask=1<<WorldOpticExposureLayer;
+        internal const float WorldOpticEV=2.15f;
+        const string WorldOpticExposureNode="CCTV | private low-light sensor exposure";
+        static VolumeProfile worldOpticProfile;
+
+        static void SetWorldOpticSensor(Camera cam,HDAdditionalCameraData source,HDAdditionalCameraData hd)
+        {
+            int worldMask=source.volumeLayerMask.value;
+            if((worldMask&WorldOpticExposureMask)!=0)
+                throw new System.InvalidOperationException("The player's world volume mask cannot contain the private CCTV exposure layer.");
+            if(!worldOpticProfile)
+            {
+                worldOpticProfile=ScriptableObject.CreateInstance<VolumeProfile>();
+                worldOpticProfile.name="CCTV fixed low-light sensor EV 2.15";
+                worldOpticProfile.hideFlags=HideFlags.HideAndDontSave;
+                var exposure=worldOpticProfile.Add<Exposure>(true);
+                exposure.mode.Override(ExposureMode.Fixed);
+                // Fixed mode ignores compensation. 6.10 -> 2.15 EV is a real ~4-stop
+                // sensor exposure increase, not a second light or a brightened screenshot.
+                exposure.fixedExposure.Override(WorldOpticEV);
+            }
+            // All opted-in lenses share one immutable tiny profile. Each registered Volume
+            // lives under its real Camera and unregisters automatically on camera destruction.
+            var node=cam.transform.Find(WorldOpticExposureNode);
+            if(!node)
+            {
+                var obj=new GameObject(WorldOpticExposureNode);obj.layer=WorldOpticExposureLayer;
+                node=obj.transform;node.SetParent(cam.transform,false);
+            }
+            var volume=node.GetComponent<Volume>();if(!volume)volume=node.gameObject.AddComponent<Volume>();
+            volume.isGlobal=true;volume.priority=80f;volume.weight=1f;volume.sharedProfile=worldOpticProfile;
+            hd.volumeLayerMask=worldMask|WorldOpticExposureMask;
+        }
 
         static void SetPhotoExposure(Camera cam,HDAdditionalCameraData hd)
         {
@@ -109,6 +145,31 @@ namespace Sector17
             hd.renderingPathCustomFrameSettings.SetEnabled(field,on);
             hd.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)field]=true;
         }
+        /// <summary>Real remote optics use the same world exposure/lighting volume as the player,
+        /// not HDRP's default studio/daylight volume. The remote lens is its own anchor; no player visor
+        /// or temporal lens effects are copied. This method never moves a lens or reports observation.</summary>
+        internal static HDAdditionalCameraData SetupWorldOptic(Camera cam,Camera gameplay)
+        {
+            if(!cam||!gameplay)throw new System.ArgumentException("World optic requires actual gameplay and remote cameras.");
+            var source=Data(gameplay);var hd=Data(cam);
+            cam.allowHDR=true;cam.clearFlags=CameraClearFlags.SolidColor;
+            hd.clearColorMode=HDAdditionalCameraData.ClearColorMode.Color;
+            hd.backgroundColorHDR=cam.backgroundColor;
+            SetWorldOpticSensor(cam,source,hd);
+            hd.volumeAnchorOverride=cam.transform;
+            hd.allowDynamicResolution=false;hd.dithering=false;
+            hd.antialiasing=HDAdditionalCameraData.AntialiasingMode.None;
+            hd.customRenderingSettings=true;
+            Set(hd,FrameSettingsField.ExposureControl,true);
+            Set(hd,FrameSettingsField.Postprocess,true);
+            Set(hd,FrameSettingsField.Tonemapping,true);
+            Set(hd,FrameSettingsField.CustomPass,false);
+            Set(hd,FrameSettingsField.MotionBlur,false);
+            Set(hd,FrameSettingsField.DepthOfField,false);
+            Set(hd,FrameSettingsField.FilmGrain,false);
+            return hd;
+        }
+
         internal static void SetupStudio(Camera cam,bool aaTest=false){
             var hd=Data(cam);hd.clearColorMode=HDAdditionalCameraData.ClearColorMode.Color;
             hd.backgroundColorHDR=cam.backgroundColor;hd.volumeLayerMask=0;hd.allowDynamicResolution=false;hd.dithering=false;
