@@ -10,7 +10,7 @@ namespace Sector17
         bool creativeMode;
         string consoleInput = "", lastCommand = "";
         string consoleResult = "Введите команду и нажмите Enter. Стрелка вверх повторяет последнюю команду.";
-        static readonly string[] ExtraCodes = { "243", "3008-2", "1048-A" };
+        static readonly string[] ExtraCodes = { "243", "3008-2", "1048-A", "017" };
 
 
         void DrawConsole()
@@ -186,7 +186,7 @@ namespace Sector17
                     if (code.StartsWith("scp-",StringComparison.Ordinal)) code = code.Substring(4);
                     if (code.Length < 3) code = code.PadLeft(3,'0');
                     if(string.Equals(code,"1048-a",StringComparison.OrdinalIgnoreCase))code="1048-A";
-                    var file = code=="1048-A"?Array.Find(Profiles,p=>p.key=="ld_builder_bear_a"):Array.Find(Profiles,p => p.code == code);
+                    var file = code=="017"?Shadow017Profile:code=="1048-A"?Array.Find(Profiles,p=>p.key=="ld_builder_bear_a"):Array.Find(Profiles,p => p.code == code);
                     if (file == null && Array.IndexOf(ExtraCodes,code) < 0) return "Неизвестный номер. Введите mobs для списка.";
                     int made = SpawnTestGroup(code,file,count);
                     return "SCP-" + code + "   ·   Создано " + made + " из " + count +
@@ -211,6 +211,7 @@ namespace Sector17
                     hit.collider is CharacterController || !Interior.Clear(PlayerPosition,hit.point)) continue;
                 float height = file == null ? 2.1f : Mathf.Clamp(file.height,.4f,2.71f);
                 float radius = Mathf.Min(.49f,height*.44f);
+                if(code=="017")radius=.2025f;
                 if(Creature.Stage5Body(code,file,out float bodyHeight,out float bodyRadius))
                 {
                     height=Mathf.Max(bodyHeight,2f*bodyRadius+.02f);radius=bodyRadius;

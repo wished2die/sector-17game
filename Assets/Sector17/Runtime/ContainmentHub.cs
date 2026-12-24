@@ -123,7 +123,7 @@ namespace Sector17
             art.Portal(h,CPos(3.9f,0,4.59f),art.Amber);Caption(h,"ГРУЗОВОЙ  B3",3.9f,2.69f,4.46f,.11f);
             game.Attach(h,CPos(3.9f,1.21f,4.43f),"Грузовой спуск на B3",ActionKind.Freight,key+"/Wing/"+WorldLayout.Key(0,0)).Hold=1;
             Caption(h,"ГАЛЕРЕЯ ДОПОЛНИТЕЛЬНЫХ КАМЕР",0,3.25f,-6.69f,.085f,180);
-            FitB2Isolation(h);FitDutyStaff(h);BatchFixed(h);
+            FitB2Isolation(h);FitB2ShadowCell(h);FitDutyStaff(h);BatchFixed(h);
         }
     }
 }

@@ -10,7 +10,10 @@ namespace Sector17
         public Animator animator;
         public AudioSource footSource;
         public AudioSource voiceSource;
-        public bool hasIdle, hasWalk, hasRun, hasAttack, hasHug;
+        public bool hasIdle, hasWalk, hasRun, hasAttack, hasHug, hasRetreat;
+        public Renderer[] retreatEyeRenderers=System.Array.Empty<Renderer>();
+        public bool HasRetreatEyes=>retreatEyeRenderers!=null&&retreatEyeRenderers.Length>0;
+        public bool RetreatEyesVisible{get;private set;}
         public string sourceCode;
         SCPVisualRegistry.Entry data;
         static readonly int idle = Animator.StringToHash("Base Layer.Idle");
@@ -18,6 +21,7 @@ namespace Sector17
         static readonly int run = Animator.StringToHash("Base Layer.Run");
         static readonly int attack = Animator.StringToHash("Base Layer.Attack");
         static readonly int hug = Animator.StringToHash("Base Layer.Hug");
+        static readonly int retreat = Animator.StringToHash("Base Layer.Retreat");
         int state;
         float attackUntil, nextStep, nextVoice;
         int steps, voices, attacks;
@@ -49,6 +53,7 @@ namespace Sector17
             nextStep = Time.time;
             nextVoice = Time.time + 1.5f;
             Valid = true;
+            SetRetreatEyes(false);
             SetMotionState(false, false, 0, true);
             return true;
         }
@@ -94,7 +99,11 @@ namespace Sector17
             if (!Valid) return;
             float now = Time.time;
             if (frozen) { if (animator) animator.speed = 0; return; }
-            if(now>=attackUntil) SetMotionState(moving, running, speed);
+            if(now>=attackUntil)
+            {
+                if(RetreatEyesVisible&&hasRetreat)SetState(retreat,"Retreat",1f);
+                else SetMotionState(moving,running,speed);
+            }
             // Only play discrete recorded footsteps, never create emitters every frame.
             if(moving && HasFootsteps && distance<16 && now>=nextStep)
             {
@@ -132,6 +141,13 @@ namespace Sector17
             if (hasAttack) { attackUntil = Time.time + .68f; SetState(attack, "Attack", 1f, true); }
             if(playSound&&!AttackCue(.72f)) Voice(.65f);
         }
+        /// <summary>Only 280 has this explicit renderer bank. Behavior controls when the eyes appear.</summary>
+        public void SetRetreatEyes(bool visible)
+        {
+            if(!HasRetreatEyes)return;
+            RetreatEyesVisible=visible;
+            foreach(var eye in retreatEyeRenderers)if(eye&&eye.enabled!=visible)eye.enabled=visible;
+        }
         internal void Hug()
         {
             if(!Valid||!hasHug)return;
@@ -140,6 +156,7 @@ namespace Sector17
         }
         internal void Fall()
         {
+            SetRetreatEyes(false);
             if(animator) animator.enabled=false;
             if(footSource) footSource.Stop();
             if(voiceSource) voiceSource.Stop();

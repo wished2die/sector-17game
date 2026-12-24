@@ -24,6 +24,8 @@ namespace Sector17.Editor
             public string slot,originalSlot,BaseColor,Normal,MaskHDRP;
             public float[] BaseColorValue;
             public float RoughnessValue=.65f, MetallicValue, EmissionStrength;
+            public string ShadowMode;
+            public float ShadowAlpha=1f;
         }
         static void Require(bool ok,string detail) { if(!ok)throw new InvalidOperationException("SCP049 import: "+detail); }
         static string Folder(string code)=>Models+code+"/";
@@ -77,6 +79,7 @@ namespace Sector17.Editor
                 if(m.HasProperty("_EmissiveColor"))m.SetColor("_EmissiveColor",Color.black);
                 if(m.HasProperty("_EmissiveColorLDR"))m.SetColor("_EmissiveColorLDR",Color.black);
                 if(m.HasProperty("_EmissiveColorMap"))m.SetTexture("_EmissiveColorMap",null);
+                ApplyShadowMaterialMode(m,s);
                 m.EnableKeyword("_DISABLE_DECALS");HDMaterial.ValidateMaterial(m);EditorUtility.SetDirty(m);
                 material.Add(s.slot,m);
             }
@@ -120,9 +123,9 @@ namespace Sector17.Editor
         static AnimatorController Animation(string code,string fbx,SCPVisualActor actor)
         {
             var clips=AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__",StringComparison.Ordinal)).ToArray();
-            var states=new Dictionary<string,AnimationClip>{["Idle"]=Pick(clips,"idle"),["Walk"]=Pick(clips,"walk","trot"),["Run"]=Pick(clips,"run","trot"),["Attack"]=Pick(clips,"attack","bite","bark","scream"),["Hug"]=Pick(clips,"hug")};
+            var states=new Dictionary<string,AnimationClip>{["Idle"]=Pick(clips,"idle"),["Walk"]=Pick(clips,"walk","trot"),["Run"]=Pick(clips,"run","trot"),["Attack"]=Pick(clips,"attack","bite","bark","scream"),["Hug"]=Pick(clips,"hug"),["Retreat"]=Pick(clips,"retreat")};
             Require(states["Walk"],"real walking clip "+code+" available: "+string.Join(", ",clips.Select(c=>c.name)));
-            actor.hasIdle=states["Idle"];actor.hasWalk=states["Walk"];actor.hasRun=states["Run"];actor.hasAttack=states["Attack"];actor.hasHug=states["Hug"];
+            actor.hasIdle=states["Idle"];actor.hasWalk=states["Walk"];actor.hasRun=states["Run"];actor.hasAttack=states["Attack"];actor.hasHug=states["Hug"];actor.hasRetreat=states["Retreat"];
             string path=Folder(code)+FileCode(code)+".controller";
             var controller=AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
             if(!controller)controller=AnimatorController.CreateAnimatorControllerAtPath(path);
@@ -249,6 +252,7 @@ namespace Sector17.Editor
                     actor.animator=animator;animator.runtimeAnimatorController=Animation(code,fbx,actor);animator.applyRootMotion=false;
                     animator.cullingMode=AnimatorCullingMode.CullUpdateTransforms;
                 }
+                ConfigureShadowRenderers(code,vis,actor);
                 actor.footSource=Emitter(root.transform,"Recorded steps",.18f,17f,1f);
                 actor.voiceSource=Emitter(root.transform,"Recorded voice",height*.72f,15f,1f);
                 var path=Prefabs+FileCode(code)+".prefab";var prefab=PrefabUtility.SaveAsPrefabAsset(root,path);Require(prefab,"visual prefab "+path);

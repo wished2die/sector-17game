@@ -517,7 +517,7 @@
       "title": "Тёмное пятно",
       "id": "280",
       "field": true,
-      "body": "Тень ослепляет при атаке. Направьте фонарь на тень с близкого расстояния, чтобы остановить и повредить её."
+      "body": "Тёмная фигура охотится на людей в темноте. Реальные лучи фонарей и ламп заставляют её отступать, а сильное освещение может вынудить её исчезнуть и появиться дальше в тени. Свет не наносит обычный урон."
     },
     {
       "title": "Ржавый меч",
@@ -938,6 +938,13 @@
       "id": "4307",
       "field": false,
       "body": "\nIt's an amphibious mob. Although he is neutral, he will defend when attacked.\nPraetorian has 2 attacks - melee and ranged. He will use his melee attack if his target is near, and will\nuse a ranged attack if it is far.\nHe is also able to deactivate some redstone-aware blocks using electro-magnetic pulse in a 15 block range."
+    }
+    ,
+    {
+      "id": "017",
+      "title": "Тень",
+      "field": false,
+      "body": "SCP-017 реагирует на тень, которую человек отбрасывает прямо на него. Обычная темнота сама по себе не запускает нападение. В камере B2 поддерживайте свет с разных сторон и не перекрывайте лучи."
     }
   ],
   "notes": [

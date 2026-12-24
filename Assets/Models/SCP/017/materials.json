@@ -1,0 +1,46 @@
+[
+  {
+    "slot": "SCP017__BlackFeaturelessCore",
+    "originalSlot": "BlackFeaturelessCore",
+    "BaseColor": "Textures/01_BlackFeaturelessCore_Albedo_Adapted.png",
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9200000166893005,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "ShadowMode": "Core",
+    "ShadowAlpha": 1,
+    "EmissionStrength": 0
+  },
+  {
+    "slot": "SCP017__OuterSmokeShroud",
+    "originalSlot": "OuterSmokeShroud",
+    "BaseColor": "Textures/01_BlackFeaturelessCore_Albedo_Adapted.png",
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9200000166893005,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 0.1899999976158142,
+    "ShadowMode": "Shroud",
+    "ShadowAlpha": 0.19,
+    "EmissionStrength": 0
+  }
+]

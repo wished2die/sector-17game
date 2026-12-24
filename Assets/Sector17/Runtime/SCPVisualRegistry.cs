@@ -37,7 +37,7 @@ namespace Sector17
             foreach (var e in entries) if(e != null && e.code == code) return e;
             return null;
         }
-        public static bool Handles(string code) => code == "173" || code == "049" || code == "106" || code == "939" || code == "049-2" || code == "682" || code == "1048" || code == "1048-A";
+        public static bool Handles(string code) => code == "173" || code == "049" || code == "106" || code == "939" || code == "049-2" || code == "682" || code == "1048" || code == "1048-A" || code == "017" || code == "280";
         // The current catalog gives normal/A/C the same code. Preserve C's existing visual.
         public static string VisualCode(string code,string profileKey)
         {

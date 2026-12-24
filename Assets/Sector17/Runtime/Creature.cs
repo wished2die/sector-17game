@@ -42,6 +42,7 @@ namespace Sector17
         {
             var node = IndustrialArt.Group(parent, "SCP-" + code, position + Vector3.up * .03f);
             var entity = node.gameObject.AddComponent<Creature>();
+            if(code=="017"&&profile==null)profile=SectorGame.Shadow017Profile;
             entity.Code = code;
             entity.Profile = profile;
             entity.Home = node.position;
@@ -234,6 +235,7 @@ namespace Sector17
             }
             if (HitPoints <= 0)
             {
+                if(Code=="280")ShadowResetFade();
                 if(Stage5==Stage5Kind.Replica&&!string.IsNullOrEmpty(Stage5ReplicaId))
                 {
                     if(!TestSpawn)game.Stage5RecordBuilder(Stage5ReplicaId,true);
@@ -270,6 +272,8 @@ namespace Sector17
                 if(!shell.gameObject.activeSelf)shell.gameObject.SetActive(true);
             }
             if(Stage5==Stage5Kind.Builder||Stage5==Stage5Kind.Replica){TickStage5Bear(game,interior,dt);return;}
+            if(Code=="017"){Shadow017Tick(game,interior,dt);return;}
+            if(Code=="280"){Shadow280Tick(game,interior,dt);return;}
             Stun = Mathf.Max(0, Stun - dt);
             attackTimer -= dt;
             var player = game.PlayerPosition;
@@ -289,9 +293,8 @@ namespace Sector17
                 observed = true;
             }
 
-            bool illuminated = shade && game.LitByFlashlight(Eyes);
-            if (illuminated) HitPoints -= dt * 30;
-            bool frozen = Stun > 0 || (statue && visible) || illuminated || (Profile != null && Profile.speed <= 0);
+            // 280 direct-light retreat/fade is handled by Shadow280Tick before the generic path.
+            bool frozen = Stun > 0 || (statue && visible) || (Profile != null && Profile.speed <= 0);
             bool peaceful = (game.CanRevive && Companion) || (Profile != null && Profile.passive && HitPoints >= maxHealth);
             float acquire = Profile != null ? Mathf.Clamp(Profile.range, 5, 16) : shade ? 15 : Code == "049" && game.Infected ? 24 : 12;
             bool chasing = !game.Hidden && (echo ? windup == 0 : (employee ? night && distance < 20 :

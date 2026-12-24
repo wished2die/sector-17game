@@ -108,6 +108,7 @@ namespace Sector17
 
         internal void Tick(Vector3 position, bool night, bool hasPower)
         {
+            if(kind==Location.Wing)ShadowCellPower(hasPower);
             if(kind==Location.Wing||kind==Location.Vault) UpdateContainmentState(position);
             if (kind == Location.Vault) UpdateVault(position);
             else if (kind != Location.Laboratory && kind != Location.Factory && kind != Location.Retail && kind != Location.Dungeon && kind != Location.Metro && kind != Location.Anomaly1499) Stream(position, false);

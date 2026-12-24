@@ -184,3 +184,6 @@ Model sources and modifications: Assets/Models/SCPProps/ASSETS_CREDITS.txt. SCP-
 
 ## SCP Stage 5 0.57
 Licensed source-derived meshes, modified models, rigs and clips, authors, exact source URLs and licenses in Assets/Models/SCP/manifest-stage5.json and the 682, 1048, 1048-A manifests. Real recorded audio from USFWS (public domain) and CC0 in Assets/Audio/SCP/CREDITS-STAGE5-SOUNDS.md. SCP lore CC BY-SA 3.0: https://scp-wiki.wikidot.com/scp-682 (Dr Gears, Epic Phail Spy), https://scp-wiki.wikidot.com/scp-1048. No new synthetic audio or music.
+
+## SCP Shadows 0.58
+Source-derived 017 and 280 models, authored transformations, rig/animation data, source URLs and license credit in individual Assets/Models/SCP manifests, Assets/Models/SCP/manifest-shadows.json and ArtSource/AssetPipeline/SCP/CREDITS-SHADOWS.md. SCP lore CC BY-SA 3.0: https://scp-wiki.wikidot.com/scp-017 and https://scp-wiki.wikidot.com/scp-280. No new audio or music.

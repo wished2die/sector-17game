@@ -1,0 +1,37 @@
+{
+  "code": "017",
+  "source_file": "RealisticBoy.glb",
+  "source_title": "Realistic Boy",
+  "author": "Mint",
+  "source_license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://mint.gg/free-3d-models/realistic-boy",
+  "source_sha256": "13cfadfcd88c36b3fee8b9b7a631f76b14c269a19c28f21b782c4a3ea7187b39",
+  "pretriangles": 19554,
+  "triangles": 22700,
+  "dimensions_blender_m": [
+    0.3735905885696411,
+    0.1535181999206543,
+    0.800000011920929
+  ],
+  "ground_z": 0.0,
+  "root_scale": [
+    1,
+    1,
+    1
+  ],
+  "rig_bones": 18,
+  "actions": [
+    "Attack",
+    "Idle",
+    "Run",
+    "Walk"
+  ],
+  "fbx": "017\\SCP017.fbx",
+  "fbx_sha256": "7d897482078291dac19cb8b31f8c93dce8a0399505145f16b349f7a91ae6b57a",
+  "style_adaptation": "Featureless .8 m child-shaped shadow: real generic clothed CC0 mesh, smoothed head and nearly black source-derived albedo, actual translucent geometry-derived outer shroud, new real weighted bones and Idle/Walk/Run/Attack engulf gesture keys.",
+  "lore_source": "https://scp-wiki.wikidot.com/scp-017",
+  "source_static": true,
+  "authored_animation": true,
+  "shroud_triangles": 8200
+}

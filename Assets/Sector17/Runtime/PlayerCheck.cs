@@ -35,6 +35,12 @@ namespace Sector17
             }
             if(Array.IndexOf(args,"-sector17-architecture-only")>=0){yield return VerifyRustArchitecture();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust architecture checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-rust-full-audio-only")>=0){yield return VerifyRustFullAudio();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust full audio checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
+            if(Array.IndexOf(args,"-sector17-scp-shadow-only")>=0){
+                yield return VerifyScpShadowStage();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("SCP shadow checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-scp-stage5-only")>=0){
                 yield return VerifyScpStage5();
                 Application.logMessageReceived-=CountCheckErrors;
@@ -775,8 +781,25 @@ namespace Sector17
             {
                 var profile = Profiles[i];
                 Creature fixture = Creature.Create(art, shapes, Vector3.right * (i * 4), profile.code, profile);
-                var skin=fixture.GetComponentInChildren<SkinnedMeshRenderer>();
-                Check(fixture.GetComponentInChildren<MeshRenderer>() != null || (skin&&skin.sharedMesh&&skin.sharedMesh.vertexCount>0), profile.key);
+                // The verified visual bank deliberately omits the old primitive shell and
+                // uses true imported skinned meshes. Assert drawable geometry, not class name.
+                bool drawable = false;
+                foreach(var renderer in fixture.GetComponentsInChildren<Renderer>(true))
+                {
+                    if(!renderer||!renderer.enabled||!renderer.gameObject.activeInHierarchy)continue;
+                    Mesh mesh=null;
+                    if(renderer is SkinnedMeshRenderer skinned)mesh=skinned.sharedMesh;
+                    else if(renderer is MeshRenderer&&renderer.TryGetComponent<MeshFilter>(out var filter))mesh=filter.sharedMesh;
+                    if(!mesh||mesh.vertexCount==0||mesh.subMeshCount==0)continue;
+                    for(int sub=0;sub<mesh.subMeshCount;sub++)
+                        if(mesh.GetTopology(sub)==MeshTopology.Triangles&&mesh.GetIndexCount(sub)>=3){drawable=true;break;}
+                    if(drawable)break;
+                }
+                // A missing registered imported prefab must not silently pass by using the
+                // procedural compatibility fallback. 096 and unconverted 1048-C remain valid
+                // on their existing dedicated/generic visual paths.
+                bool requiresImportedVisual=SCPVisualRegistry.Handles(SCPVisualRegistry.VisualCode(profile.code,profile.key));
+                Check(drawable&&(!requiresImportedVisual||(fixture.RosterVisual&&fixture.RosterVisual.Valid)),profile.key);
             }
             Destroy(shapes.gameObject);
             BackToTitle();

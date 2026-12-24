@@ -1,0 +1,113 @@
+[
+  {
+    "code": "017",
+    "source_file": "RealisticBoy.glb",
+    "source_title": "Realistic Boy",
+    "author": "Mint",
+    "source_license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://mint.gg/free-3d-models/realistic-boy",
+    "source_sha256": "13cfadfcd88c36b3fee8b9b7a631f76b14c269a19c28f21b782c4a3ea7187b39",
+    "pretriangles": 19554,
+    "triangles": 22700,
+    "dimensions_blender_m": [
+      0.3735905885696411,
+      0.1535181999206543,
+      0.800000011920929
+    ],
+    "ground_z": 0.0,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 18,
+    "actions": [
+      "Attack",
+      "Idle",
+      "Run",
+      "Walk"
+    ],
+    "fbx": "017\\SCP017.fbx",
+    "fbx_sha256": "7d897482078291dac19cb8b31f8c93dce8a0399505145f16b349f7a91ae6b57a",
+    "style_adaptation": "Featureless .8 m child-shaped shadow: real generic clothed CC0 mesh, smoothed head and nearly black source-derived albedo, actual translucent geometry-derived outer shroud, new real weighted bones and Idle/Walk/Run/Attack engulf gesture keys.",
+    "lore_source": "https://scp-wiki.wikidot.com/scp-017",
+    "source_static": true,
+    "authored_animation": true,
+    "shroud_triangles": 8200
+  },
+  {
+    "code": "280",
+    "source_file": "SCP939-blind-stalker-rigged.glb",
+    "source_title": "Blind Stalker",
+    "author": "vinish.dev",
+    "source_license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://vinish.dev/free-3d-models/monsters#blind-stalker",
+    "source_sha256": "65d38bf162f7222370b35a7ed45d2b195e3faaf392c455f775b8e3d87938642e",
+    "pretriangles": 53169,
+    "triangles": 56454,
+    "dimensions_blender_m": [
+      1.1438021659851074,
+      1.2243504524230957,
+      1.899999976158142
+    ],
+    "ground_z": 0.0,
+    "root_scale": [
+      1,
+      1,
+      1
+    ],
+    "rig_bones": 43,
+    "actions": [
+      "Attack",
+      "Idle",
+      "Retreat",
+      "Run",
+      "Walk"
+    ],
+    "fbx": "280\\SCP280.fbx",
+    "fbx_sha256": "68d60b32ea3cf65104eed317f46effa27e200f4d6e1cb6005d0ae284749e08ac",
+    "style_adaptation": "Black faceless humanoid mass; real long individually articulated fingers, original licensed body silhouette/rig. Actual lower foot faces removed/tapered into translucent shroud; real licensed eye geometry as separate retreat-only mesh. New genuine gliding arm poses and Idle/Walk/Run/Attack/Retreat bone keys; no unsupported source locomotion claimed.",
+    "lore_source": "https://scp-wiki.wikidot.com/scp-280",
+    "source_original_anim": false,
+    "authored_animation": true,
+    "removed_foot_faces": 5747,
+    "retreat_eye_triangles": 1904,
+    "secondary_source": {
+      "skinCount": 1,
+      "verifiedUtc": "2026-12-24T01:08:23.4492092Z",
+      "author": "vinish.dev",
+      "license": "CC BY 4.0",
+      "note": "Rigged rotten humanoid base; dark corrosion/burnt textures still required. Not a ready SCP-106 likeness.",
+      "bytes": 2733152,
+      "sha256": "4d29de066f62035d650c05c70434dccb13f54a2c2f1100c7cc1e48c5c096a7a3",
+      "meshes": 1,
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "animationNames": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Attack",
+        "Bite",
+        "Hit",
+        "Death",
+        "Scream"
+      ],
+      "images": 7,
+      "url": "https://vinish-models.pages.dev/zombies/zombie-rotten.glb",
+      "materials": 7,
+      "role": "106",
+      "embeddedCopyright": "\"Rotten Zombie\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0",
+      "name": "SCP106-rotten-corpse-rigged.glb",
+      "title": "Zombie Rotten",
+      "page": "https://vinish.dev/free-3d-models/zombies#zombie-rotten",
+      "triangles": 59721.0,
+      "vertexAccessors": 33630
+    },
+    "retreat_eye_object": "SCP280_RetreatEyes",
+    "refined_continuous_smoke_tail": true,
+    "removed_additional_lower_faces": 1372,
+    "mirrored_eye_normals_corrected": true
+  }
+]

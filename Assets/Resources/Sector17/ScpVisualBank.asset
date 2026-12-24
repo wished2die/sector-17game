@@ -13,6 +13,22 @@ MonoBehaviour:
   m_Name: ScpVisualBank
   m_EditorClassIdentifier: 
   entries:
+  - code: 017
+    prefab: {fileID: 4489490675092871142, guid: d2a0a81b42c43b8419538ce1a82edc33, type: 3}
+    modelHeight: 0.8
+    animated: 1
+    preserveAuthoredSize: 1
+    stepSounds: []
+    voiceSounds: []
+    attackSounds: []
+  - code: 280
+    prefab: {fileID: 6025966773425973305, guid: 322fd85c0ab70d84bb5e9a31665325f5, type: 3}
+    modelHeight: 1.9
+    animated: 1
+    preserveAuthoredSize: 1
+    stepSounds: []
+    voiceSounds: []
+    attackSounds: []
   - code: 682
     prefab: {fileID: 2018090103559080692, guid: 48317fdf00eef6e4c8bdb2cb8e156862, type: 3}
     modelHeight: 1.22

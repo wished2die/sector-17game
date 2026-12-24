@@ -1,0 +1,213 @@
+[
+  {
+    "slot": "SCP280__BlackShadowMass",
+    "originalSlot": "BlackShadowMass",
+    "BaseColor": "Textures/01_BlackShadowMass_Albedo_Adapted.png",
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9200000166893005,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "ShadowMode": "Core",
+    "ShadowAlpha": 1,
+    "EmissionStrength": 0
+  },
+  {
+    "slot": "SCP280__Black_Claw",
+    "originalSlot": "Black_Claw",
+    "BaseColorValue": [
+      0.001248745946213603,
+      0.001455469522625208,
+      0.002067235764116049,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9200000166893005,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "ShadowMode": "Core",
+    "ShadowAlpha": 1,
+    "EmissionStrength": 0
+  },
+  {
+    "slot": "SCP280__Black_Tongue_Dark",
+    "originalSlot": "Black_Tongue_Dark",
+    "BaseColorValue": [
+      0.0014235804555937648,
+      0.0016544192330911756,
+      0.002308386843651533,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9200000166893005,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "ShadowMode": "Core",
+    "ShadowAlpha": 1,
+    "EmissionStrength": 0
+  },
+  {
+    "slot": "SCP280__Black_Tooth",
+    "originalSlot": "Black_Tooth",
+    "BaseColorValue": [
+      0.005206020548939705,
+      0.005958574824035168,
+      0.007525545544922352,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9200000166893005,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "ShadowMode": "Core",
+    "ShadowAlpha": 1,
+    "EmissionStrength": 0
+  },
+  {
+    "slot": "SCP280__OuterSmokeShroud",
+    "originalSlot": "OuterSmokeShroud",
+    "BaseColorValue": [
+      0.001248745946213603,
+      0.001455469522625208,
+      0.002067235764116049,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9200000166893005,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 0.15000000596046448,
+    "ShadowMode": "Shroud",
+    "ShadowAlpha": 0.15,
+    "EmissionStrength": 0
+  },
+  {
+    "slot": "SCP280__RetreatEyes",
+    "originalSlot": "RetreatEyes",
+    "BaseColorValue": [
+      0.9200000166893005,
+      0.9300000071525574,
+      0.949999988079071,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9300000071525574,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.8500000238418579,
+      0.8799999952316284,
+      0.949999988079071,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "ShadowMode": "RetreatEyes",
+    "ShadowAlpha": 1,
+    "EmissionStrength": 0.8
+  },
+  {
+    "slot": "SCP280__SmokeTail",
+    "originalSlot": "SmokeTail",
+    "BaseColorValue": [
+      0.0020000000949949026,
+      0.003000000026077032,
+      0.004000000189989805,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9300000071525574,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 0.1599999964237213,
+    "ShadowMode": "Shroud",
+    "ShadowAlpha": 0.16,
+    "EmissionStrength": 0
+  },
+  {
+    "slot": "SCP280__SmokeTransition",
+    "originalSlot": "SmokeTransition",
+    "BaseColorValue": [
+      0.0020000000949949026,
+      0.003000000026077032,
+      0.004000000189989805,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9300000071525574,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 0.46000000834465027,
+    "ShadowMode": "Shroud",
+    "ShadowAlpha": 0.46,
+    "EmissionStrength": 0
+  }
+]
