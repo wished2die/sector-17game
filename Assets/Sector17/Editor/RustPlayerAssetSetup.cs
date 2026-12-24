@@ -38,7 +38,7 @@ namespace Sector17
             public int triangles;
         }
 
-        [Serializable] sealed class SurvivorManifes
+        [Serializable] sealed class SurvivorManifest
         {
             public string modelPath, source, sourceLicense, license, clipSource, clipLicense;
             public string animationsAvatarPath, bodyRenderer, headRenderer, hdrpMask, albedo, normal;
@@ -47,7 +47,7 @@ namespace Sector17
             public Record[] clips, renderers, materialSlots;
         }
 
-        [Serializable] sealed class Resul
+        [Serializable] sealed class Result
         {
             public string prefab = PrefabPath;
             public string resourcesPrefab = ResourcePrefab;
@@ -150,7 +150,7 @@ namespace Sector17
                 AssetDatabase.SetLabels(a, labels.Concat(new[] { Ownership }).ToArray());
         }
 
-        static T ExistingOwned<T>(string p) where T : Objec
+        static T ExistingOwned<T>(string p) where T : Object
         {
             var a = AssetDatabase.LoadAssetAtPath<T>(p);
             if (a && !AssetDatabase.GetLabels(a).Contains(Ownership))
@@ -607,7 +607,7 @@ namespace Sector17
                 var cc=root.AddComponent<CharacterController>();cc.height=1.8f;cc.radius=.35f;cc.center=Vector3.up*.90f;
                 cc.stepOffset=.35f;cc.slopeLimit=45f;cc.skinWidth=.035f;cc.minMoveDistance=0;
                 root.AddComponent<RustFootsteps>();
-                var player=root.AddComponent<RustPlayerController>(); // RequireComponent owns Skills and VehicleEnterExi
+                var player=root.AddComponent<RustPlayerController>(); // RequireComponent owns Skills and VehicleEnterExit
                 var art=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(m.modelPath),preview);
                 art.transform.SetParent(root.transform,false);art.name="Survivor_Visual";
                 // Measure downloaded geometry; no hidden cube/primitive placeholders.
