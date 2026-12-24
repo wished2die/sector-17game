@@ -36,6 +36,7 @@ namespace Sector17
                 Debug.Log("SCP interactive A checks complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
+            if(Array.IndexOf(args,"-sector17-legacy-site-modules-only")>=0){yield return VerifyLegacySiteModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Legacy Site module checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-architecture-only")>=0){yield return VerifyRustArchitecture();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust architecture checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-rust-full-audio-only")>=0){yield return VerifyRustFullAudio();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust full audio checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-scp-registry-only")>=0){

@@ -61,6 +61,7 @@ namespace Sector17
 
         internal void Dispose()
         {
+            DisposeLegacySitePanelMeshes();
             foreach (var material in palette.Values) Object.Destroy(material);
             if(portalFittings!=null) Object.Destroy(portalFittings);
             if(caseFittings!=null) Object.Destroy(caseFittings);

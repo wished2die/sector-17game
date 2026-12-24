@@ -413,14 +413,23 @@ namespace Sector17
             float width = home ? 13 : 17;
             float depth = industrial ? 13 : 9;
             float y = industrial ? 5 : 3.9f;
+            // Keep the original panel objects, BoxColliders and their exact transforms.
+            // Collect the eight actual descriptors before replacing any visual mesh.
+            var sitePanels=new List<LegacySitePanelBinding>(8);
+            GameObject ShellPanel(string label,Vector3 position,Vector3 size,Material material,LegacySitePanelAxis axis)
+            {
+                var physical=art.Box(site,label,position,size,material,true);
+                sitePanels.Add(new LegacySitePanelBinding(physical,axis));
+                return physical;
+            }
             art.Box(site, "Площадка", new Vector3(0, .04f, 0), new Vector3(width + 4, .13f, depth + 5), art.Concrete, true);
-            art.Box(site, "Стена", new Vector3(0, y * .5f, depth * .5f), new Vector3(width, y, .38f), wallPanel, true);
+            ShellPanel("Стена", new Vector3(0, y * .5f, depth * .5f), new Vector3(width, y, .38f), wallPanel, LegacySitePanelAxis.WallX);
             for (int n = -1; n <= 1; n += 2)
             {
-                art.Box(site, "Боковой фасад", new Vector3(n * width * .5f, y * .5f, 0), new Vector3(.38f, y, depth), wallPanel, true);
+                ShellPanel("Боковой фасад", new Vector3(n * width * .5f, y * .5f, 0), new Vector3(.38f, y, depth), wallPanel, LegacySitePanelAxis.WallZ);
                 float span = width * .5f - 1.12f;
-                art.Box(site, "Ребристый фасад", new Vector3(n * (1.12f + span * .5f), y * .5f, -depth * .5f),
-                    new Vector3(span, y, .36f), wallPanel, true);
+                ShellPanel("Ребристый фасад", new Vector3(n * (1.12f + span * .5f), y * .5f, -depth * .5f),
+                    new Vector3(span, y, .36f), wallPanel, LegacySitePanelAxis.WallX);
                 for (int i = 1; i < 6; i++)
                     art.Box(site, "Стойка", new Vector3(n * i * (width / 12), y * .5f, -depth * .5f - .2f),
                         new Vector3(.12f, y, .18f), framing,true);
@@ -429,12 +438,13 @@ namespace Sector17
             }
             for (int side = -1; side <= 1; side += 2)
             {
-                var roof = art.Box(site, "Скат крыши", new Vector3(side * (width * .25f - .08f), y + .6f, 0),
-                    new Vector3(width * .53f, .27f, depth + .64f), roofPanel, true);
+                var roof = ShellPanel("Скат крыши", new Vector3(side * (width * .25f - .08f), y + .6f, 0),
+                    new Vector3(width * .53f, .27f, depth + .64f), roofPanel, LegacySitePanelAxis.RoofZ);
                 roof.transform.localRotation = Quaternion.Euler(0, 0, side * -13);
             }
-            art.Box(site, "Перемычка шлюза", new Vector3(0, (y + 2.37f) / 2, -depth * .5f),
-                new Vector3(2.26f, y - 2.37f, .36f), wallPanel, true);
+            ShellPanel("Перемычка шлюза", new Vector3(0, (y + 2.37f) / 2, -depth * .5f),
+                new Vector3(2.26f, y - 2.37f, .36f), wallPanel, LegacySitePanelAxis.WallX);
+            art.ApplyLegacySitePanels(sitePanels);
             art.Box(site, "Фронтон", new Vector3(0, y - .11f, -depth * .5f), new Vector3(width, .68f, .45f), art.Beam);
             art.Facet(site, "Чердак", new Vector3(0, y - .15f, 0),
                 new Vector3(width * .985f, .68f + width * .058f, depth), roofPanel, false, art.Gable);

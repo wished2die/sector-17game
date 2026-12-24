@@ -1,0 +1,587 @@
+{
+  "format": "S17PNL01/v1",
+  "source_recipe": "ArtSource\\ArchitectureRust\\build_architecture_kit.py",
+  "source_recipe_sha256": "085fd22e0b6dac139cc02c73fb0b345239a27384dd2d9466a60b446b2d0e3308",
+  "verified_donor_sha256": {
+    "rt_raidbase_2floor": "93aec5012315590b4339115846d15cf1a88c993ace49c07379bc2bee90c065cd",
+    "rt_warehouse_tower": "f841fb9263c8b9859d6d0a555e71548b4bb70d0ded83eb26b3bac4dbd629bdc4",
+    "rt_wood_shack": "6e35f153da8c918197c039661dfb5a85fcb3b7fa0d62554b99aed17ecad85d34",
+    "rt_roadside_checkpoint": "7f66f1885fbaa814ab6872c16a5cb9112f894571f5e1250304c8dcb031872e8f"
+  },
+  "material": "existing CorrugatedRust CC0 Poly Haven PBR; no new textures",
+  "axis": {
+    "0": "wall face +/- Z",
+    "1": "wall face +/- X",
+    "2": "roof face +/- Y, ridges downslope X"
+  },
+  "runtime_mesh_bounds": "unit envelope; original localScale/rotation/collider/GO unchanged",
+  "source_panel_profile": "sampled real source Batch.sheet / Batch.roof_sheet; source profile conformed inward; flush endpoints",
+  "bank_bytes": 1144912,
+  "bank_sha256": "e361b9d3b2293b5d8ce5fb1b4182426bfa839a9a85a85b8716cabe0d6cbe820e",
+  "modules": [
+    {
+      "source_ring_vertices": 712,
+      "rings": 45,
+      "triangle_count": 356,
+      "render_vertices": 368,
+      "max_recess_m": 0.03191344961151481,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        2260,
+        1530,
+        360
+      ],
+      "dimensions_m": [
+        2.2600000000000002,
+        1.53,
+        0.36
+      ],
+      "blender_object": "SM_SiteModule_0_2260x1530x360",
+      "welded_vertices": 180,
+      "manifold": true,
+      "volume_m3": 1.1352631572335166,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 712,
+      "rings": 45,
+      "triangle_count": 356,
+      "render_vertices": 368,
+      "max_recess_m": 0.03191344961151481,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        2260,
+        2630,
+        360
+      ],
+      "dimensions_m": [
+        2.2600000000000002,
+        2.63,
+        0.36
+      ],
+      "blender_object": "SM_SiteModule_0_2260x2630x360",
+      "welded_vertices": 180,
+      "manifold": true,
+      "volume_m3": 1.9514655485467882,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 1688,
+      "rings": 106,
+      "triangle_count": 844,
+      "render_vertices": 856,
+      "max_recess_m": 0.03299772049859166,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        5380,
+        3900,
+        360
+      ],
+      "dimensions_m": [
+        5.38,
+        3.9,
+        0.36
+      ],
+      "blender_object": "SM_SiteModule_0_5380x3900x360",
+      "welded_vertices": 424,
+      "manifold": true,
+      "volume_m3": 6.868055485990839,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 1688,
+      "rings": 106,
+      "triangle_count": 844,
+      "render_vertices": 856,
+      "max_recess_m": 0.03299772049859166,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        5380,
+        5000,
+        360
+      ],
+      "dimensions_m": [
+        5.38,
+        5.0,
+        0.36
+      ],
+      "blender_object": "SM_SiteModule_0_5380x5000x360",
+      "welded_vertices": 424,
+      "manifold": true,
+      "volume_m3": 8.805199125698719,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 2312,
+      "rings": 145,
+      "triangle_count": 1156,
+      "render_vertices": 1168,
+      "max_recess_m": 0.033,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        7380,
+        3900,
+        360
+      ],
+      "dimensions_m": [
+        7.38,
+        3.9,
+        0.36
+      ],
+      "blender_object": "SM_SiteModule_0_7380x3900x360",
+      "welded_vertices": 580,
+      "manifold": true,
+      "volume_m3": 9.418077059660558,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 2312,
+      "rings": 145,
+      "triangle_count": 1156,
+      "render_vertices": 1168,
+      "max_recess_m": 0.033,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        7380,
+        5000,
+        360
+      ],
+      "dimensions_m": [
+        7.38,
+        5.0,
+        0.36
+      ],
+      "blender_object": "SM_SiteModule_0_7380x5000x360",
+      "welded_vertices": 580,
+      "manifold": true,
+      "volume_m3": 12.074457473536608,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 4056,
+      "rings": 254,
+      "triangle_count": 2028,
+      "render_vertices": 2040,
+      "max_recess_m": 0.03297097012028098,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        13000,
+        3900,
+        380
+      ],
+      "dimensions_m": [
+        13.0,
+        3.9,
+        0.38
+      ],
+      "blender_object": "SM_SiteModule_0_13000x3900x380",
+      "welded_vertices": 1016,
+      "manifold": true,
+      "volume_m3": 17.60162151202651,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 4056,
+      "rings": 254,
+      "triangle_count": 2028,
+      "render_vertices": 2040,
+      "max_recess_m": 0.03297097012028098,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        13000,
+        5000,
+        380
+      ],
+      "dimensions_m": [
+        13.0,
+        5.0,
+        0.38
+      ],
+      "blender_object": "SM_SiteModule_0_13000x5000x380",
+      "welded_vertices": 1016,
+      "manifold": true,
+      "volume_m3": 22.56618087385995,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 5304,
+      "rings": 332,
+      "triangle_count": 2652,
+      "render_vertices": 2664,
+      "max_recess_m": 0.03299977033957839,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        17000,
+        3900,
+        380
+      ],
+      "dimensions_m": [
+        17.0,
+        3.9,
+        0.38
+      ],
+      "blender_object": "SM_SiteModule_0_17000x3900x380",
+      "welded_vertices": 1328,
+      "manifold": true,
+      "volume_m3": 23.01779637893597,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 5304,
+      "rings": 332,
+      "triangle_count": 2652,
+      "render_vertices": 2664,
+      "max_recess_m": 0.03299977033957839,
+      "nominal_period_m": 0.18,
+      "key": [
+        0,
+        17000,
+        5000,
+        380
+      ],
+      "dimensions_m": [
+        17.0,
+        5.0,
+        0.38
+      ],
+      "blender_object": "SM_SiteModule_0_17000x5000x380",
+      "welded_vertices": 1328,
+      "manifold": true,
+      "volume_m3": 29.509994635996804,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 2808,
+      "rings": 176,
+      "triangle_count": 1404,
+      "render_vertices": 1416,
+      "max_recess_m": 0.031365986071527005,
+      "nominal_period_m": 0.18,
+      "key": [
+        1,
+        380,
+        3900,
+        9000
+      ],
+      "dimensions_m": [
+        0.38,
+        3.9,
+        9.0
+      ],
+      "blender_object": "SM_SiteModule_1_380x3900x9000",
+      "welded_vertices": 704,
+      "manifold": true,
+      "volume_m3": 12.186069321671303,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 4056,
+      "rings": 254,
+      "triangle_count": 2028,
+      "render_vertices": 2040,
+      "max_recess_m": 0.03297097012028098,
+      "nominal_period_m": 0.18,
+      "key": [
+        1,
+        380,
+        5000,
+        13000
+      ],
+      "dimensions_m": [
+        0.38,
+        5.0,
+        13.0
+      ],
+      "blender_object": "SM_SiteModule_1_380x5000x13000",
+      "welded_vertices": 1016,
+      "manifold": true,
+      "volume_m3": 22.56618087385995,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 3552,
+      "rings": 217,
+      "triangle_count": 1732,
+      "render_vertices": 1744,
+      "max_recess_m": 0.028997273582965135,
+      "nominal_period_m": 0.18,
+      "key": [
+        2,
+        6890,
+        270,
+        9640
+      ],
+      "dimensions_m": [
+        6.890000000000001,
+        0.27,
+        9.64
+      ],
+      "blender_object": "SM_SiteModule_2_6890x270x9640",
+      "welded_vertices": 868,
+      "manifold": true,
+      "volume_m3": 16.024798338932435,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 5032,
+      "rings": 307,
+      "triangle_count": 2452,
+      "render_vertices": 2464,
+      "max_recess_m": 0.02899996277689934,
+      "nominal_period_m": 0.18,
+      "key": [
+        2,
+        6890,
+        270,
+        13640
+      ],
+      "dimensions_m": [
+        6.890000000000001,
+        0.27,
+        13.64
+      ],
+      "blender_object": "SM_SiteModule_2_6890x270x13640",
+      "welded_vertices": 1228,
+      "manifold": true,
+      "volume_m3": 22.66172158021932,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 3552,
+      "rings": 217,
+      "triangle_count": 1732,
+      "render_vertices": 1744,
+      "max_recess_m": 0.028997273582965135,
+      "nominal_period_m": 0.18,
+      "key": [
+        2,
+        9010,
+        270,
+        9640
+      ],
+      "dimensions_m": [
+        9.01,
+        0.27,
+        9.64
+      ],
+      "blender_object": "SM_SiteModule_2_9010x270x9640",
+      "welded_vertices": 868,
+      "manifold": true,
+      "volume_m3": 20.955506458552808,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    {
+      "source_ring_vertices": 5032,
+      "rings": 307,
+      "triangle_count": 2452,
+      "render_vertices": 2464,
+      "max_recess_m": 0.02899996277689934,
+      "nominal_period_m": 0.18,
+      "key": [
+        2,
+        9010,
+        270,
+        13640
+      ],
+      "dimensions_m": [
+        9.01,
+        0.27,
+        13.64
+      ],
+      "blender_object": "SM_SiteModule_2_9010x270x13640",
+      "welded_vertices": 1228,
+      "manifold": true,
+      "volume_m3": 29.634560316585414,
+      "bounds_unit": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    }
+  ],
+  "module_count": 16,
+  "total_triangle_count": 25872,
+  "max_triangles_one_site": 14280,
+  "source_blend_sha256": "b737a96ab22f51deda8ae32e6ce8323c951cd3882a7f9dae113e8ebe76d4d02c"
+}
