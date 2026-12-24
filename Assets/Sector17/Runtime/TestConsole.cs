@@ -10,7 +10,7 @@ namespace Sector17
         bool creativeMode;
         string consoleInput = "", lastCommand = "";
         string consoleResult = "Введите команду и нажмите Enter. Стрелка вверх повторяет последнюю команду.";
-        static readonly string[] ExtraCodes = { "243", "3008-2", "1048-A", "017" };
+        // SCPRegistryManager owns the local test creature catalog.
 
 
         void DrawConsole()
@@ -159,78 +159,28 @@ namespace Sector17
                 case "arsenal": case "арсенал": return ArsenalCommand(args);
                 case "items": return "Коды обычных предметов:\n" + string.Join("   ",Supplies.Id,0,Math.Min(18,Supplies.Id.Length)) + "\nОружие и боезапас: arsenal.";
                 case "mobs": case "мобы":
-                    var ids = new SortedSet<string>(ExtraCodes,StringComparer.Ordinal);
-                    foreach (var profile in Profiles) ids.Add(profile.code);
+                    var ids = new SortedSet<string>(SCPRegistryManager.ConsoleCodes(Profiles),StringComparer.Ordinal);
                     return string.Join("   ",ids);
                 case "despawn": case "убрать":
                     if(args.Length>1 && (args[1]=="animals"||args[1]=="животные"||args[1]=="животных"))return RemoveTestAnimals(args);
                     if(args.Length>1 && CarCommandTarget(args[1]))
                         return args.Length==2?ClearSummonedCarCommand():"Используйте despawn cars.";
-                    int removed = 0;
-                    for (int i = Encounter.Creatures.Count - 1; i >= 0; i--)
-                    {
-                        var c = Encounter.Creatures[i];
-                        if (c == null || !c.TestSpawn) continue;
-                        Encounter.Creatures.RemoveAt(i);
-                        c.gameObject.SetActive(false);
-                        Destroy(c.gameObject);
-                        removed++;
-                    }
+                    int removed = SCPRegistryManager.RemoveTestActors(Encounter);
                     return "Удалено тестовых существ — " + removed;
                 case "spawn": case "спавн":
                     if(args.Length>1 && CarCommandTarget(args[1]))return SummonCarCommand(args);
                     int count = 1;
                     if (args.Length < 2 || args.Length > 3 ||
-                        (args.Length == 3 && (!int.TryParse(args[2],out count) || count < 1 || count > 20))) return help;
-                    string code = args[1];
-                    if (code.StartsWith("scp-",StringComparison.Ordinal)) code = code.Substring(4);
-                    if (code.Length < 3) code = code.PadLeft(3,'0');
-                    if(string.Equals(code,"1048-a",StringComparison.OrdinalIgnoreCase))code="1048-A";
-                    var file = code=="017"?Shadow017Profile:code=="1048-A"?Array.Find(Profiles,p=>p.key=="ld_builder_bear_a"):Array.Find(Profiles,p => p.code == code);
-                    if (file == null && Array.IndexOf(ExtraCodes,code) < 0) return "Неизвестный номер. Введите mobs для списка.";
-                    int made = SpawnTestGroup(code,file,count);
+                        (args.Length == 3 && (!int.TryParse(args[2],out count) || !SCPRegistryManager.ValidCount(count)))) return help;
+                    if(!SCPRegistryManager.TryResolve(Profiles,args[1],out var selected))return "Неизвестный номер. Введите mobs для списка.";
+                    string code=selected.Code;
+                    int made=SCPRegistryManager.SpawnTestGroup(Encounter,PlayerPosition,pawn.forward,selected,count);
                     return "SCP-" + code + "   ·   Создано " + made + " из " + count +
                         (made < count ? ". Не хватает места или достигнут лимит в 60 тестовых существ." : "");
                 default: return help;
             }
         }
 
-        int SpawnTestGroup(string code, SpecimenProfile file, int count)
-        {
-            int free = 60;
-            foreach (var c in Encounter.Creatures) if (c != null && c.TestSpawn) free--;
-            int made = 0;
-            Physics.SyncTransforms();
-            for (int row = 0; row < 6 && made < count && made < free; row++)
-            for (int i = 0; i < 13 && made < count && made < free; i++)
-            {
-                float angle = (i % 2 == 0 ? 1 : -1) * ((i+1)/2) * 18;
-                var point = PlayerPosition + Quaternion.Euler(0,angle,0) * pawn.forward * (3.8f + row*1.35f);
-                if (!Physics.Raycast(point + Vector3.up*1.7f,Vector3.down,out var hit,4,
-                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || hit.normal.y < .75f ||
-                    hit.collider is CharacterController || !Interior.Clear(PlayerPosition,hit.point)) continue;
-                float height = file == null ? 2.1f : Mathf.Clamp(file.height,.4f,2.71f);
-                float radius = Mathf.Min(.49f,height*.44f);
-                if(code=="017")radius=.2025f;
-                if(Creature.Stage5Body(code,file,out float bodyHeight,out float bodyRadius))
-                {
-                    height=Mathf.Max(bodyHeight,2f*bodyRadius+.02f);radius=bodyRadius;
-                }
-                if(code=="682")
-                {
-                    var forward=Vector3.ProjectOnPlane(PlayerPosition-hit.point,Vector3.up).normalized;
-                    if(Physics.CheckCapsule(hit.point+Vector3.up*.62f+forward*1.52f,
-                        hit.point+Vector3.up*.62f-forward*1.60f,.52f,1<<8,QueryTriggerInteraction.Ignore))continue;
-                }
-                if (Physics.CheckCapsule(hit.point + Vector3.up*(radius+.05f),
-                    hit.point + Vector3.up*(height-radius+.05f),radius,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) continue;
-                var mob = Encounter.SpawnAt(hit.point,code,file);
-                mob.TestSpawn = true;
-                mob.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(PlayerPosition-hit.point,Vector3.up));
-                Physics.SyncTransforms();
-                made++;
-            }
-            return made;
-        }
+
     }
 }

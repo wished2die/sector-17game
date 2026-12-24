@@ -35,6 +35,12 @@ namespace Sector17
             }
             if(Array.IndexOf(args,"-sector17-architecture-only")>=0){yield return VerifyRustArchitecture();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust architecture checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-rust-full-audio-only")>=0){yield return VerifyRustFullAudio();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust full audio checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
+            if(Array.IndexOf(args,"-sector17-scp-registry-only")>=0){
+                yield return VerifyScpRegistry();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("SCP registry checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-scp-shadow-only")>=0){
                 yield return VerifyScpShadowStage();
                 Application.logMessageReceived-=CountCheckErrors;
@@ -311,7 +317,11 @@ namespace Sector17
             Check(panel == Panel.Main && eye.isActiveAndEnabled, "title camera");
             Check((eye.depthTextureMode & DepthTextureMode.Depth)!=0 && art.Chest.vertexCount>300 &&
                   art.Calf.vertexCount>300,"depth contour camera and anatomical profiles");
-            Check(catalog.entries.Length == 139 && catalog.logs.Length == 11 && catalog.notes.Length == 11, "archive and notes");
+            Check(catalog.entries.Length == 140 && catalog.logs.Length == 11 && catalog.notes.Length == 11 &&
+                Array.FindAll(catalog.entries, entry => entry.id == "017").Length == 1 &&
+                Array.Exists(catalog.entries, entry => entry.id == "017" &&
+                    !string.IsNullOrWhiteSpace(entry.title) && !string.IsNullOrWhiteSpace(entry.body)),
+                "archive and notes (exactly one SCP-017 dossier added)");
             Check(Profiles.Length == 69 && Array.TrueForAll(Profiles, p =>
                 Array.Exists(catalog.entries, entry => entry.id == p.code)), "specimen profiles and dossier references");
             Check(art.Soil.shader.isSupported && art.Soil.shader.name == "Sector17/Industrial", "surface shader");

@@ -128,8 +128,7 @@ namespace Sector17
                     else if(verb=="ruins"||verb=="руины")OfferAll(new[]{"camp","house","farm","shelter","substation","car"});
                     if(ConsoleSpawnWord(verb)){
                         bool withScp=prefix.StartsWith("scp-",StringComparison.OrdinalIgnoreCase);
-                        foreach(var p in Profiles)Offer(withScp?"scp-"+p.code:p.code);
-                        foreach(var code in ExtraCodes)Offer(withScp?"scp-"+code:code);
+                        foreach(var code in SCPRegistryManager.ConsoleCodes(Profiles))Offer(withScp?"scp-"+code:code);
                     }
                 } else if(slot==2&&(verb=="tp"||verb=="тп")&&completionEarlier[1]=="rt"){
                     foreach(var d in GetRtDestinations())Offer(prefix.StartsWith("rt_",StringComparison.OrdinalIgnoreCase)?d.Id:d.Id.Substring(3));
