@@ -19,13 +19,13 @@ public sealed class RustCarController : MonoBehaviour
     [SerializeField] Material lensOn, lensOff, stopOn, stopOff;
     [Header("Drivetrain")]
     [SerializeField, Range(75, 85)] float topSpeed = 82;
-    [SerializeField] float antiRoll = 7200;
+    [SerializeField] float antiRoll = 9400;
     [SerializeField] AnimationCurve torque = new AnimationCurve(
         new Keyframe(900, 135), new Keyframe(2600, 198),
         new Keyframe(3900, 211), new Keyframe(5500, 155), new Keyframe(6300, 0));
 
     // Overall ratios including the final drive. First two gears favour traction.
-    static readonly float[] Ratios = { 39, 26, 18, 13, 10 };
+    static readonly float[] Ratios = { 48.75f, 32.5f, 22.5f, 16.25f, 12.5f };
     static readonly Vector3 Column = new Vector3(0, .39f, -.921f).normalized;
     Rigidbody body;
     Quaternion wheelRest, flipFrom, flipTo;
@@ -86,7 +86,10 @@ public sealed class RustCarController : MonoBehaviour
     void Awake()
     {
         body = GetComponent<Rigidbody>();
-        body.centerOfMass = new Vector3(0, -.45f, .1f);
+        body.centerOfMass = new Vector3(0, -.56f, .125f);
+        // Keep wheels outside the nonuniformly scaled body shell so steering and spin
+        // never shear their geometry. Preserve each tire's enlarged mesh and pivot.
+        foreach (var mesh in wheelMeshes) mesh.SetParent(transform, true);
         wheelRest = steeringWheel.localRotation;
         wheels[0].ConfigureVehicleSubsteps(5, 6, 3);
         lights = headlights[0].enabled;
@@ -156,7 +159,7 @@ public sealed class RustCarController : MonoBehaviour
 
         float wheelRpm = 0;
         foreach (var w in wheels) wheelRpm += Mathf.Abs(w.rpm) * .25f;
-        float ratio = reverse ? 34 : Ratios[gear];
+        float ratio = reverse ? 42.5f : Ratios[gear];
         Rpm = Mathf.Clamp(wheelRpm * ratio, 900, 6300);
         shiftDelay -= dt;
         if (!reverse && shiftDelay <= 0)
@@ -169,13 +172,13 @@ public sealed class RustCarController : MonoBehaviour
         }
 
         float taper = Mathf.Clamp01(((reverse ? 21 : topSpeed) - speed) / 4);
-        float drive = stop ? 0 : pedal * torque.Evaluate(Rpm) * ratio * .86f * .25f * taper;
+        float drive = stop ? 0 : pedal * torque.Evaluate(Rpm) * ratio * .86f * .32f * taper;
         if (shiftDelay > .26f) drive *= .35f;
         for (int i = 0; i < wheels.Length; i++)
         {
             var w = wheels[i];
             w.motorTorque = drive;
-            w.brakeTorque = handbrake && i >= 2 ? 5200 : changing ? 2500 : 0;
+            w.brakeTorque = handbrake && i >= 2 ? 8200 : changing ? 3900 : 0;
             if (i < 2) continue;
             var grip = w.sidewaysFriction;
             float target = handbrake ? .62f : 1.35f;
@@ -254,11 +257,11 @@ public sealed class RustCarController : MonoBehaviour
         flipTime += dt;
         float t = Mathf.SmoothStep(0, 1, flipTime / .88f);
         body.MoveRotation(Quaternion.Slerp(flipFrom, flipTo, t));
-        body.MovePosition(flipOrigin + Vector3.up * (.34f * t + .87f * Mathf.Sin(Mathf.PI * t)));
+        body.MovePosition(flipOrigin + Vector3.up * (.425f * t + 1.0875f * Mathf.Sin(Mathf.PI * t)));
         if (flipTime < .88f) return;
         body.isKinematic = pushing = reverse = false;
         body.rotation = flipTo;
-        body.position = flipOrigin + Vector3.up * .34f;
+        body.position = flipOrigin + Vector3.up * .425f;
         body.AddForce(flipTo * Vector3.forward * 1.65f, ForceMode.VelocityChange);
         gear = 0;
     }

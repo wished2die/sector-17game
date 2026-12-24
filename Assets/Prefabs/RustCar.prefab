@@ -44,10 +44,10 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 67813013160339970}
   serializedVersion: 4
-  m_Mass: 1450
+  m_Mass: 1850
   m_Drag: 0.05
   m_AngularDrag: 0.5
-  m_CenterOfMass: {x: 0, y: -0.45, z: 0.1}
+  m_CenterOfMass: {x: 0, y: -0.56, z: 0.125}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:
@@ -101,7 +101,7 @@ MonoBehaviour:
   stopOn: {fileID: 2100000, guid: 644394fb479d3c84882a2338ec800980, type: 2}
   stopOff: {fileID: 2100000, guid: bad1076968205d649bc1e1d144988f6d, type: 2}
   topSpeed: 82
-  antiRoll: 7200
+  antiRoll: 9400
   torque:
     serializedVersion: 2
     m_Curve:
@@ -179,7 +179,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.08, y: 1.25, z: 1.25}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4341539919114206898}
@@ -213,7 +213,7 @@ Transform:
   m_GameObject: {fileID: 2951111969551854402}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.815, y: -0.37999997, z: 1.31}
+  m_LocalPosition: {x: -0.8802, y: -0.475, z: 1.6375}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -228,14 +228,14 @@ WheelCollider:
   m_GameObject: {fileID: 2951111969551854402}
   serializedVersion: 2
   m_Center: {x: 0, y: 0, z: 0}
-  m_Radius: 0.4
+  m_Radius: 0.5
   m_SuspensionSpring:
-    spring: 38000
-    damper: 4800
+    spring: 39000
+    damper: 5500
     targetPosition: 0.5
-  m_SuspensionDistance: 0.28
-  m_ForceAppPointDistance: 0.195
-  m_Mass: 35
+  m_SuspensionDistance: 0.35
+  m_ForceAppPointDistance: 0.244
+  m_Mass: 45
   m_WheelDampingRate: 0.45
   m_ForwardFriction:
     m_ExtremumSlip: 0.4
@@ -284,7 +284,7 @@ Transform:
   m_GameObject: {fileID: 3332868813486810638}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.815, y: -0.37999997, z: -1.32}
+  m_LocalPosition: {x: -0.8802, y: -0.475, z: -1.65}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -299,14 +299,14 @@ WheelCollider:
   m_GameObject: {fileID: 3332868813486810638}
   serializedVersion: 2
   m_Center: {x: 0, y: 0, z: 0}
-  m_Radius: 0.4
+  m_Radius: 0.5
   m_SuspensionSpring:
-    spring: 38000
-    damper: 4800
+    spring: 39000
+    damper: 5500
     targetPosition: 0.5
-  m_SuspensionDistance: 0.28
-  m_ForceAppPointDistance: 0.195
-  m_Mass: 35
+  m_SuspensionDistance: 0.35
+  m_ForceAppPointDistance: 0.244
+  m_Mass: 45
   m_WheelDampingRate: 0.45
   m_ForwardFriction:
     m_ExtremumSlip: 0.4
@@ -355,7 +355,7 @@ Transform:
   m_GameObject: {fileID: 4268324671599168781}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.815, y: -0.37999997, z: 1.31}
+  m_LocalPosition: {x: 0.8802, y: -0.475, z: 1.6375}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -370,14 +370,14 @@ WheelCollider:
   m_GameObject: {fileID: 4268324671599168781}
   serializedVersion: 2
   m_Center: {x: 0, y: 0, z: 0}
-  m_Radius: 0.4
+  m_Radius: 0.5
   m_SuspensionSpring:
-    spring: 38000
-    damper: 4800
+    spring: 39000
+    damper: 5500
     targetPosition: 0.5
-  m_SuspensionDistance: 0.28
-  m_ForceAppPointDistance: 0.195
-  m_Mass: 35
+  m_SuspensionDistance: 0.35
+  m_ForceAppPointDistance: 0.244
+  m_Mass: 45
   m_WheelDampingRate: 0.45
   m_ForwardFriction:
     m_ExtremumSlip: 0.4
@@ -426,7 +426,7 @@ Transform:
   m_GameObject: {fileID: 4663343870925180364}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.32, z: 0}
+  m_LocalPosition: {x: 0, y: -0.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -451,7 +451,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.48, y: 0.305, z: 4.14}
+  m_Size: {x: 1.5984, y: 0.38125, z: 5.175}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4810894314289613299
 GameObject:
@@ -719,7 +719,7 @@ Transform:
   m_GameObject: {fileID: 5506964932932213770}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.036, z: 1.301}
+  m_LocalPosition: {x: 0, y: 0.045, z: 1.62625}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -744,7 +744,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.27, y: 0.546, z: 1.361}
+  m_Size: {x: 1.3716, y: 0.6825, z: 1.70125}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5637202512437692888
 GameObject:
@@ -1287,7 +1287,7 @@ Transform:
   m_GameObject: {fileID: 7133626594506350485}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.056, z: -1.34}
+  m_LocalPosition: {x: 0, y: 0.07, z: -1.675}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1312,7 +1312,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.72, y: 0.471, z: 1.361}
+  m_Size: {x: 1.8576, y: 0.58875, z: 1.70125}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7194001349378277720
 GameObject:
@@ -1340,7 +1340,7 @@ Transform:
   m_GameObject: {fileID: 7194001349378277720}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.248, z: 0.048}
+  m_LocalPosition: {x: 0, y: 0.31, z: 0.06}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1365,7 +1365,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.45, y: 1.175, z: 1.242}
+  m_Size: {x: 1.566, y: 1.46875, z: 1.5525}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7455384154545751288
 GameObject:
@@ -1393,7 +1393,7 @@ Transform:
   m_GameObject: {fileID: 7455384154545751288}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.815, y: -0.37999997, z: -1.32}
+  m_LocalPosition: {x: 0.8802, y: -0.475, z: -1.65}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1408,14 +1408,14 @@ WheelCollider:
   m_GameObject: {fileID: 7455384154545751288}
   serializedVersion: 2
   m_Center: {x: 0, y: 0, z: 0}
-  m_Radius: 0.4
+  m_Radius: 0.5
   m_SuspensionSpring:
-    spring: 38000
-    damper: 4800
+    spring: 39000
+    damper: 5500
     targetPosition: 0.5
-  m_SuspensionDistance: 0.28
-  m_ForceAppPointDistance: 0.195
-  m_Mass: 35
+  m_SuspensionDistance: 0.35
+  m_ForceAppPointDistance: 0.244
+  m_Mass: 45
   m_WheelDampingRate: 0.45
   m_ForwardFriction:
     m_ExtremumSlip: 0.4

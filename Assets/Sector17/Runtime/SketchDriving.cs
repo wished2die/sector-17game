@@ -11,6 +11,7 @@ namespace Sector17
         public Vector3 position;
         public float yaw;
         public Vector2 pickupTilt;
+        public int pickupScaleVersion;
         public bool repaired; // Only procedurally restored roadside cars set this flag.
         public float damage;
         public List<BodyContact> marks;
@@ -140,7 +141,7 @@ namespace Sector17
         {
             if(car.AudioRig)return car.AudioRig;
             var holder=new GameObject("Звук машины");holder.transform.SetParent(car.transform,false);
-            holder.transform.localPosition=new Vector3(0,1.05f,.24f);
+            holder.transform.localPosition=car.Pickup?new Vector3(0,.1625f,.30f):new Vector3(0,1.05f,.24f);
             return car.AudioRig=holder.AddComponent<VehicleSoundEmitter>();
         }
         void ToggleCabinRadio(bool personal=false)
@@ -169,7 +170,7 @@ namespace Sector17
             var car=action.GetComponentInParent<SketchDriveCar>();
             if(car==null || !car.gameObject.activeInHierarchy ||
                 Vector3.Distance(PlayerPosition,car.transform.position)>4.85f)return;
-            if(!ExteriorAllows(car.transform.position,CarBoundaryMargin)){BoundaryNotice();return;}
+            if(!ExteriorAllows(car.transform.position,car.Pickup ? ZoneWorld.PickupMargin : CarBoundaryMargin)){BoundaryNotice();return;}
             if(car.Wrecked){Notice("Машина разбита · найдите другую");return;}
             if(lastSoundCar && lastSoundCar!=car && lastSoundCar.AudioRig)lastSoundCar.AudioRig.PowerOff();
             drivenCar=lastSoundCar=car;driverLook=0;pitch=0;car.AudioThrottle=0;
@@ -196,6 +197,7 @@ namespace Sector17
             if(car.Pickup){
                 var angles=car.transform.eulerAngles;
                 car.Saved.pickupTilt=new Vector2(angles.x,angles.z);
+                car.Saved.pickupScaleVersion=ZoneWorld.PickupScaleVersion;
             }
             car.Saved.damage=car.Damage;
             car.Saved.marks=car.Marks;
@@ -249,9 +251,11 @@ namespace Sector17
                 Vector3 center=at+Vector3.up*.75f;
                 return !car.Collider.bounds.Contains(center);
             }
-            bool safe=Try(new Vector3(-1.85f,0,.4f),out var landing) ||
-                Try(new Vector3(1.85f,0,.4f),out landing) || Try(new Vector3(0,0,-2.95f),out landing) ||
-                Try(new Vector3(0,0,2.95f),out landing);
+            float sideStep=car.Pickup?2.12f:1.85f, endStep=car.Pickup?3.48f:2.95f;
+            float doorZ=car.Pickup?.50f:.4f;
+            bool safe=Try(new Vector3(-sideStep,0,doorZ),out var landing) ||
+                Try(new Vector3(sideStep,0,doorZ),out landing) || Try(new Vector3(0,0,-endStep),out landing) ||
+                Try(new Vector3(0,0,endStep),out landing);
             if(!safe && !forced){Notice("Рядом нет места для выхода");return false;}
             if(!safe)landing=world.Base;
             pawn.position=landing;ReleaseSeat(true);pitch=0;driveLeaveFrame=Time.frameCount;

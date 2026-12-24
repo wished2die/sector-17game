@@ -95,7 +95,8 @@ namespace Sector17
                 if(!SummonVisible(from,p))continue;
                 foreach(float turn in SummonHeadings){
                     float heading=Mathf.Repeat(bearing+turn,360);
-                    if(!ExteriorAllows(p,CarBoundaryMargin) || !TrySummonPose(p,heading,out var position,out var rotation))continue;
+                    bool pickup=style==ZoneWorld.PickupStyle;
+                    if(!ExteriorAllows(p,pickup?ZoneWorld.PickupMargin:CarBoundaryMargin) || !TrySummonPose(p,heading,out var position,out var rotation,pickup))continue;
                     car=world.SpawnSummonedCar(position,rotation,heading,style);
                     if(car==null)return false;
                     Physics.SyncTransforms();return true;
@@ -125,12 +126,12 @@ namespace Sector17
             return true;
         }
 
-        internal bool TrySummonPose(Vector3 p,float yaw,out Vector3 position,out Quaternion rotation)
+        internal bool TrySummonPose(Vector3 p,float yaw,out Vector3 position,out Quaternion rotation,bool pickup=false)
         {
             position=default;rotation=default;
             Quaternion level=Quaternion.Euler(0,yaw,0);
             Vector3 front=level*Vector3.forward, right=level*Vector3.right;
-            const float length=SketchCarArt.HalfWheelbase,track=SketchCarArt.HalfTrack*.88f;
+            float length=pickup?1.644f:SketchCarArt.HalfWheelbase,track=pickup?.8802f:SketchCarArt.HalfTrack*.88f;
             bool Foot(float along,float across,out float h){
                 var point=p+front*along+right*across;
                 h=0;
@@ -144,20 +145,20 @@ namespace Sector17
             if(Mathf.Abs(upZ)>.23f || Mathf.Abs(upX)>.21f)return false;
             for(int s=-1;s<=1;s+=2)
             for(int t=-1;t<=1;t+=2)
-                if(!Foot(s*2.15f,t*1.10f,out _))return false;
+                if(!Foot(s*(pickup?2.76f:2.15f),t*(pickup?1.16f:1.10f),out _))return false;
             var climb=new Vector3(front.x,upZ,front.z);
             var across=new Vector3(right.x,upX,right.z);
             rotation=Quaternion.LookRotation(climb,Vector3.Cross(climb,across));
             position=new Vector3(p.x,(fl+fr+rl+rr)*.25f+.035f,p.z);
-            Vector3 hull=position+rotation*(Vector3.up*1.04f);
-            var extent=new Vector3(1.13f,.89f,2.14f);
+            Vector3 hull=position+rotation*(Vector3.up*(pickup?1.27f:1.04f));
+            var extent=pickup?new Vector3(1.17f,1.15f,2.76f):new Vector3(1.13f,.89f,2.14f);
             const int solidMask=Physics.DefaultRaycastLayers & ~(1<<HoldLayer) & ~(1<<HazardLayer);
             int n=Physics.OverlapBoxNonAlloc(hull,extent,carSolids,rotation,solidMask,QueryTriggerInteraction.Ignore);
             if(n==carSolids.Length)return false;
             for(int i=0;i<n;i++)if(!CarSurface(carSolids[i]))return false;
             if(Physics.CheckBox(hull,extent,rotation,1<<HazardLayer,QueryTriggerInteraction.Collide))return false;
             for(int side=-1;side<=1;side+=2){
-                var doorStep=p+right*(side*1.79f)+front*.39f;
+                var doorStep=p+right*(side*(pickup?2.12f:1.79f))+front*(pickup?.50f:.39f);
                 if(!CarFoot(doorStep,out float h) || Mathf.Abs(h-p.y)>.75f)continue;
                 doorStep.y=h;
                 if(!Physics.CheckCapsule(doorStep+Vector3.up*.39f,doorStep+Vector3.up*1.43f,.34f,solidMask,QueryTriggerInteraction.Ignore))
