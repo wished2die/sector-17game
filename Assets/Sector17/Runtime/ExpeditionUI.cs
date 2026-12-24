@@ -77,7 +77,8 @@ namespace Sector17
             if (choice == Panel.Inventory) { PrepPack(); if (viewArms != null) viewArms.gameObject.SetActive(false); }
             else if (wasInventory && viewArms != null) viewArms.gameObject.SetActive(started && !driving && !passengerRiding);
             if (started && !choice.HasValue) RefreshHeldItem();
-            if (choice == Panel.Map){factionBoard=false;labPlan=location==Location.Laboratory;Chart();}
+            if (choice == Panel.Map){factionBoard=false;labPlan=location==Location.Laboratory;}
+            SyncSurveyWindow(choice);
             Time.timeScale = choice.HasValue && started && !LanActive ? 0 : 1;
             holding = null;
             interactionTime = 0;
@@ -185,7 +186,11 @@ namespace Sector17
                 case Panel.Newspaper: NewspaperScreen(); break;
                 case Panel.Keypad: KeypadScreen(); break;
                 case Panel.Debrief: DebriefScreen(); break;
-                case Panel.Map: MapScreen(); break;
+                case Panel.Map:
+                    if (!surveyLegacy && surveyUI) return;
+                    MapScreen();
+                    if (Button(860,82,242,40,"Карта разведки")) SwitchSurveyAtlas();
+                    break;
                 case Panel.Metro: MetroScheduleScreen(); break;
             }
             if (panel != Panel.Talents) Toast(670);
@@ -309,6 +314,7 @@ namespace Sector17
 
         void BackToTitle()
         {
+            RetireSurveyMap();
             SuspendNoiseCapture();
             if(lan!=null)EndLan("Мир закрыт");
             ResetMetroSession();

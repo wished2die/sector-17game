@@ -92,6 +92,7 @@ namespace Sector17
         static void Boot()
         {
             if (SceneManager.GetActiveScene().name != "Expedition") return;
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-world-map-only") >= 0) return;
             if (RustEnvironmentLaunch.TryEnter()) return;
             new GameObject("Sector 17").AddComponent<SectorGame>();
         }
@@ -221,6 +222,8 @@ namespace Sector17
             TickLanNetwork();
             if(landscapeRun || (verifying&&captureWeaponPose)) return;
             bool lanBlocks=PollLanUiInput();
+            TickSurveyMap();
+            if (!lanBlocks && LanActive && panel==Panel.Map && GameKeys.Down(KeyCode.N)) { Open(null); lanBlocks=true; }
             TickLanVoice();
             if(panel==Panel.Lan&&!started)return;
             lanBlocks|=LanActive && Frozen;
@@ -243,6 +246,7 @@ namespace Sector17
             }
 
             if(!lanBlocks)Windows();
+            lanBlocks |= LanActive && Frozen; // An opening modal consumes input on this very frame.
             if (panel == Panel.Security) RefreshSecurity();
             RefreshDroppedItems();
             bool freezeSimulation=Frozen&&(!LanActive||panel==Panel.Lost);
@@ -325,6 +329,7 @@ namespace Sector17
                 loaded=slot.State;
             }
             else if(!verifying || role==-1)loaded=SaveDisk.Read(seed);
+            RetireSurveyMap();
             airBulletSpent=false;
             AmbientWildlifeReset();
             ResetMetroSession();
@@ -419,6 +424,7 @@ namespace Sector17
             Teleport(world.Base, 0);
             landmark = world.Nearest(world.Base, tracked);
             started = true;
+            BeginSurveyMap();
             Open(respawn ? (Panel?)null : Panel.Dossier);
             UpdateAmbience();
             if (!Frozen) ArrivalNotice();
@@ -649,6 +655,7 @@ namespace Sector17
 
         void OnDestroy()
         {
+            RetireSurveyMap();
             ClearOnlineRoom();
             if(lan!=null)EndLan("Мир закрыт");
             discordPresence?.Dispose();

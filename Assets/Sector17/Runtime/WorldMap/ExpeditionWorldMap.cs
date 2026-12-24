@@ -1,0 +1,267 @@
+using System.Collections.Generic;
+using Sector17.WorldMap;
+using UnityEngine;
+
+namespace Sector17
+{
+    internal sealed partial class SectorGame
+    {
+        const int SurveyLegacyMpp = 16;
+        GameObject surveyRoot;
+        Transform surveyAnchor;
+        WorldMapConfig surveyConfig;
+        MapFogOfWar surveyFog;
+        MapMarkerSystem surveyMarkers;
+        WorldMapUIController surveyUI;
+        Texture2D surveyTexture;
+        SaveDisk.MapJournal surveyJournal;
+        bool surveyLegacy, surveyPersonalDirty;
+        uint surveySavedRevision, surveyDisplayedRevision;
+        float surveyFlushTime, surveyOwnershipAt;
+        readonly int[] surveyOwners = { -1, -1, -1, -1 };
+        readonly List<SurveyPlace> surveyPlaces = new List<SurveyPlace>(64);
+
+        sealed class SurveyPlace
+        {
+            internal string id, title;
+            internal Vector3 position;
+            internal Color color;
+            internal MapMarkerType kind;
+            internal bool added;
+        }
+
+        // The player in an indoor simulation is not at that interior's coordinates on the exterior map.
+        void SyncSurveyAnchor()
+        {
+            if (surveyAnchor && pawn)
+                surveyAnchor.SetPositionAndRotation(ExteriorPoint, Quaternion.Euler(0, previous.Count == 0 ? yaw : previous[0].Yaw, 0));
+        }
+
+        void BeginSurveyMap()
+        {
+            for (int i = 0; i < surveyOwners.Length; ++i) surveyOwners[i] = -1;
+            var template = Resources.Load<WorldMapConfig>("Sector17/WorldMapConfig");
+            surveyConfig = template ? Instantiate(template) : ScriptableObject.CreateInstance<WorldMapConfig>();
+            if (BoundedAtlas) surveyConfig.SetBounds(WorldBounds.Min, WorldBounds.Max);
+            else
+            {
+                bool sketch = world.Sketch != null;
+                var center = sketch ? AtlasOverview : FlatPoint(world.Base);
+                var extent = new Vector2(170, 113) * (sketch ? AtlasInitialScale(0) : SurveyLegacyMpp);
+                surveyConfig.SetBounds(center - extent, center + extent);
+            }
+            surveyRoot = new GameObject("Карта разведки");
+            surveyRoot.transform.SetParent(transform, false);
+            surveyAnchor = new GameObject("Указатель исследователя").transform;
+            surveyAnchor.SetParent(surveyRoot.transform, false);
+            SyncSurveyAnchor();
+            surveyFog = surveyRoot.AddComponent<MapFogOfWar>();
+            surveyFog.Configure(surveyConfig, surveyAnchor);
+            surveyMarkers = surveyRoot.AddComponent<MapMarkerSystem>();
+            // Pins and exploration exist even if the player never opens the canvas.
+            var parking = new GameObject("Метки до открытия карты", typeof(RectTransform));
+            parking.transform.SetParent(surveyRoot.transform, false);
+            parking.SetActive(false);
+            surveyMarkers.Configure(surveyConfig, (RectTransform)parking.transform, surveyAnchor);
+            surveyJournal = new SaveDisk.MapJournal(activeWorldSlot, activeWorldKey, state.seed, lanGuestWorld ? lastEndpoint ?? "" : null);
+            if (surveyJournal.TryRead(out var fog, out var pins))
+            {
+                surveyFog.LoadFogData(fog);
+                surveyMarkers.LoadPersonalData(pins);
+            }
+            surveySavedRevision = surveyFog.Revision;
+            surveyPersonalDirty = false;
+            surveyMarkers.PersonalChanged += SurveyPinsChanged;
+            surveyFog.Reveal(surveyAnchor.position);
+            surveyFlushTime = Time.unscaledTime + 30;
+        }
+
+        void SurveyPinsChanged() => surveyPersonalDirty = true;
+
+        void SaveSurveyJournal()
+        {
+            if (!surveyFog || !surveyMarkers || (!surveyPersonalDirty && surveySavedRevision == surveyFog.Revision)) return;
+            if (surveyJournal.TryWrite(surveyFog.SaveFogData(), surveyMarkers.SavePersonalData()))
+            {
+                surveySavedRevision = surveyFog.Revision;
+                surveyPersonalDirty = false;
+            }
+        }
+
+        void RetireSurveyMap()
+        {
+            if (!surveyRoot) return;
+            SaveSurveyJournal();
+            surveyMarkers.PersonalChanged -= SurveyPinsChanged;
+            if (surveyUI) surveyUI.OpenChanged -= SurveyVisibilityChanged;
+            surveyRoot.SetActive(false);
+            Destroy(surveyRoot);
+            if (surveyTexture) Destroy(surveyTexture);
+            if (surveyConfig) Destroy(surveyConfig);
+            surveyRoot = null; surveyAnchor = null; surveyFog = null; surveyMarkers = null;
+            surveyUI = null; surveyConfig = null; surveyTexture = null; surveyLegacy = false;
+            surveyPlaces.Clear();
+        }
+
+        void TickSurveyMap()
+        {
+            if (!surveyRoot || !started) return;
+            SyncSurveyAnchor();
+            if (panel == Panel.Map && !surveyLegacy && surveyUI)
+            {
+                // A chat editor above a modal map owns the pointer exclusively.
+                if (surveyUI.IsOpen == lanChatOpen) surveyUI.SetOpen(!lanChatOpen);
+                if (surveyUI.IsOpen && (surveyDisplayedRevision != surveyFog.Revision || Time.unscaledTime >= surveyOwnershipAt)) RevealSurveyPlaces();
+            }
+            if (Time.unscaledTime < surveyFlushTime) return;
+            surveyFlushTime = Time.unscaledTime + 30;
+            SaveSurveyJournal();
+        }
+
+        void SyncSurveyWindow(Panel? next)
+        {
+            if (!surveyRoot) return;
+            if (next != Panel.Map)
+            {
+                if (surveyUI && surveyUI.IsOpen) { surveyUI.SetOpen(false); SaveSurveyJournal(); }
+                if (next == Panel.Lost)
+                {
+                    SyncSurveyAnchor();
+                    surveyMarkers.SetDeathMarker(surveyAnchor.position);
+                    SaveSurveyJournal();
+                }
+                return;
+            }
+            surveyLegacy = location == Location.Laboratory && interior != null;
+            if (surveyLegacy) { Chart(); return; }
+            ShowSurveyMap();
+        }
+
+        void ShowSurveyMap()
+        {
+            if (!surveyUI)
+            {
+                BakeSurveyImage();
+                var background = surveyRoot.AddComponent<MapBackgroundCapture>();
+                background.Configure(surveyConfig);
+                background.SetStaticTexture(surveyTexture);
+                surveyUI = surveyRoot.AddComponent<WorldMapUIController>();
+                surveyUI.Configure(surveyConfig, surveyAnchor, surveyFog, surveyMarkers, background, true, false);
+                surveyUI.SetAlternateAction("Атлас / сводка", SwitchSurveyAtlas);
+                surveyUI.OpenChanged += SurveyVisibilityChanged;
+            }
+            SyncSurveyAnchor();
+            surveyFog.Reveal(surveyAnchor.position);
+            RevealSurveyPlaces();
+            surveyUI.SetOpen(!lanChatOpen);
+        }
+
+        // External UI close button must release the game's modal state too. Chat and legacy atlas own their own transitions.
+        void SurveyVisibilityChanged(bool open)
+        {
+            if (!open && started && !surveyLegacy && !lanChatOpen && panel == Panel.Map)
+            {
+                // Swallow this left click even if this UI updates before SectorGame input.
+                lanInputFrame = Time.frameCount;
+                SaveSurveyJournal();
+                Open(null);
+            }
+        }
+
+        void SwitchSurveyAtlas()
+        {
+            if (panel != Panel.Map || lanChatOpen) return;
+            surveyLegacy = !surveyLegacy;
+            if (surveyLegacy)
+            {
+                if (surveyUI) surveyUI.SetOpen(false);
+                factionBoard = false;
+                labPlan = location == Location.Laboratory;
+                Chart();
+            }
+            else ShowSurveyMap();
+        }
+
+        // Reuse the same seeded full-raster survey that drives roads, rivers and rail on the classic atlas.
+        // Copy once: the legacy atlas remains free to zoom/repaint its own shared texture afterwards.
+        void BakeSurveyImage()
+        {
+            if (world.Sketch == null)
+            {
+                surveyTexture = NewSurveyTexture(340, 226);
+                world.Survey(surveyTexture, world.Base, SurveyLegacyMpp);
+                var origin = world.Coordinate(world.Base);
+                int reach = Mathf.CeilToInt(surveyConfig.WorldSize.x / (2 * WorldLayout.ChunkSize)) + 1;
+                for (int x = origin.x - reach; x <= origin.x + reach; ++x)
+                for (int z = origin.y - reach; z <= origin.y + reach; ++z)
+                {
+                    var kind = WorldLayout.Site(state.seed, x, z);
+                    if (kind != SiteKind.None)
+                        AddSurveyPlace("site/" + x + "/" + z, SiteLabels[(int)kind], world.SiteCenter(x, z), Marks[(int)kind]);
+                }
+            }
+            else
+            {
+                atlasZoom = 0; atlasManual = false;
+                SketchChart();
+                var center = atlasImageCenter;
+                float scale = atlasImageScale;
+                int width = mapImage.width, height = mapImage.height;
+                // V5 rectangle is not the same aspect ratio as the historic 340x226 IMGUI atlas.
+                var size = surveyConfig.WorldSize;
+                int w = Mathf.Clamp(Mathf.RoundToInt(size.x / scale), 1, width);
+                int h = Mathf.Clamp(Mathf.RoundToInt(size.y / scale), 1, height);
+                surveyTexture = NewSurveyTexture(w, h);
+                var src = mapImage.GetRawTextureData<Color32>();
+                var dst = surveyTexture.GetRawTextureData<Color32>();
+                for (int y = 0; y < h; ++y)
+                {
+                    int sy = Mathf.Clamp(Mathf.RoundToInt((surveyConfig.WorldMin.y + (y + .5f) * size.y / h - center.y) / scale + height * .5f), 0, height - 1);
+                    for (int x = 0; x < w; ++x)
+                    {
+                        int sx = Mathf.Clamp(Mathf.RoundToInt((surveyConfig.WorldMin.x + (x + .5f) * size.x / w - center.x) / scale + width * .5f), 0, width - 1);
+                        dst[y * w + x] = src[sy * width + sx];
+                    }
+                }
+                surveyTexture.Apply(false, true);
+                for (int i = 0; i < atlasSpots.Length; ++i)
+                {
+                    var s = atlasSpots[i];
+                    AddSurveyPlace("poi/" + i, s.Name, new Vector3(s.P.x, 0, s.P.y), s.Color);
+                }
+                foreach (var s in atlasMetroSpots)
+                    AddSurveyPlace("metro/" + s.Site, s.Name, s.Entry, new Color(.74f, .52f, .92f));
+            }
+            AddSurveyPlace("home", "Сторожевой пост", world.Post, Moss, MapMarkerType.Base);
+        }
+
+        static Texture2D NewSurveyTexture(int w, int h) => new Texture2D(w, h, TextureFormat.RGBA32, false)
+            { name = "Sector 17 • обзор региона", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+
+        void AddSurveyPlace(string id, string name, Vector3 p, Color color, MapMarkerType type = MapMarkerType.POI)
+        {
+            if (surveyConfig.Contains(p))
+                surveyPlaces.Add(new SurveyPlace { id = id, title = name, position = p, color = color, kind = type });
+        }
+
+        void RevealSurveyPlaces()
+        {
+            surveyDisplayedRevision = surveyFog.Revision;
+            surveyOwnershipAt = Time.unscaledTime + 1f;
+            foreach (var p in surveyPlaces)
+            {
+                if (p.added || (p.kind != MapMarkerType.Base && !surveyFog.IsExplored(p.position))) continue;
+                p.added = surveyMarkers.AddMarker(p.kind, p.position, p.title, p.color, 0, p.id) != null;
+            }
+            var bases = state.factionWar?.bases;
+            if (bases == null) return;
+            foreach (var b in bases)
+            {
+                if (b == null || (uint)b.id >= surveyOwners.Length || surveyOwners[b.id] == (int)b.owner) continue;
+                var p = new Vector3(b.position.x, 0f, b.position.y);
+                if (surveyFog.IsExplored(p) && surveyMarkers.AddMarker(MapMarkerType.Base, p,
+                    WarBaseName(b), WarInk(b.owner), 0, "hq/" + b.id) != null) surveyOwners[b.id] = (int)b.owner;
+            }
+        }
+    }
+}

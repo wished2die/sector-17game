@@ -21,6 +21,7 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-world-map-integration-only")>=0){yield return VerifyRustWorldMapIntegration();Application.logMessageReceived-=CountCheckErrors;Debug.Log("World map integration checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-wilderness-masonry-only")>=0){yield return VerifyWildernessMasonryModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Wilderness masonry checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-wilderness-roof-only")>=0){yield return VerifyWildernessRoofModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Wilderness roof module checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-recorded-transit-only")>=0){yield return VerifyRecordedTransit();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Recorded transit audio checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}

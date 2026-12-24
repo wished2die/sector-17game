@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42c65abed4b84e39ba15360b151470d3, type: 3}
+  m_Name: WorldMapConfig
+  m_EditorClassIdentifier: 
+  worldMin: {x: -1024, y: -1024}
+  worldMax: {x: 1024, y: 1024}
+  fogResolution: 512
+  revealRadius: 45
+  softEdge: 0.16
+  updateInterval: 0.4
+  minMoveDelta: 5
+  minZoom: 1
+  maxZoom: 8
+  zoomSensitivity: 0.22
+  panSpeed: 1
+  gridColumns: 12
+  gridRows: 12
+  backgroundMode: 1
+  staticMap: {fileID: 0}
+  captureResolution: 1024
+  captureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967263
+  captureTop: 1000
+  captureBottom: -300
+  captureClearColor: {r: 0.105, g: 0.135, b: 0.12, a: 1}
