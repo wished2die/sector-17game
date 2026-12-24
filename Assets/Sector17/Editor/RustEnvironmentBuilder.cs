@@ -93,24 +93,17 @@ namespace Sector17.EditorTools
                 camp.transform.position=Ground(c,c.Camp);
                 ScatterForest(c,forest.transform);
                 ScatterRoadside(c,roadside.transform);
-                BuildCamp(c,camp.transform);
+                var fireRig=BuildCamp(c,camp.transform);
                 var navMesh=BakeNavigation(c,terrainRoot.transform,forest.transform,roadside.transform,camp.transform,out int navAgent,out Vector3 navFrom,out Vector3 navTo);
 
                 var support=Root(c,"Range | isolated controls and production night lighting");
                 var car=CreatePickup(c,support.transform);
                 var camera=CreateCamera(c,car.transform);
                 var sun=Root(c,"Range solar directional");var sunLight=sun.AddComponent<Light>();sunLight.type=LightType.Directional;sunLight.enabled=false;
-                var fireObj=Root(c,"Campfire | physical #FF7824");
-                fireObj.transform.SetParent(camp.transform,false);fireObj.transform.localPosition=new Vector3(0,.66f,0);
-                var fire=fireObj.AddComponent<Light>();fire.type=LightType.Point;fire.useColorTemperature=false;fire.color=new Color32(255,120,36,255);
-                fire.lightUnit=LightUnit.Lumen;fire.intensity=1000f;fire.range=12f;fire.shadows=LightShadows.Soft;
-                var fireHd=fire.GetComponent<HDAdditionalLightData>();if(!fireHd)fireHd=fireObj.AddComponent<HDAdditionalLightData>();
-                fireHd.shapeRadius=.09f;fireHd.volumetricDimmer=.8f;fireHd.includeForRayTracing=true;
-                fireHd.useScreenSpaceShadows=true;fireHd.useRayTracedShadows=true;fireHd.filterTracedShadow=true;fireHd.numRayTracingSamples=4;
+                var fire=fireRig.Glow;
                 var preview=BuildEditorPreview(c);
-                var flameSprite=BuildFlamePhoto(c,camp.transform,camera.transform);
                 var range=support.AddComponent<RustEnvironmentRange>();
-                range.SetSceneReferences(c.Land,car,camera,sunLight,fire,camp.transform,forest.transform,roadside.transform,flameSprite,preview,Seed);
+                range.SetSceneReferences(c.Land,car,camera,sunLight,fire,camp.transform,forest.transform,roadside.transform,null,preview,Seed);
                 range.SetNavigation(navMesh,navAgent,navFrom,navTo);
                 EditorSceneManager.MarkSceneDirty(c.Scene);
                 if(!EditorSceneManager.SaveScene(c.Scene,ScenePath))throw new IOException("Could not save generated RustEnvironmentQA.unity.");
@@ -650,14 +643,20 @@ namespace Sector17.EditorTools
             }
         }
 
-        static void BuildCamp(BuildContext c,Transform root)
+        static RustCampfire BuildCamp(BuildContext c,Transform root)
         {
             var f=Forward(CarZ);var r=Right(f);
             float yaw=Mathf.Atan2(f.x,f.y)*Mathf.Rad2Deg;
             void At(string id,float x,float z,float rotate,float scale=1){
                 Place(c,id,root,c.Camp+r*x+f*z,yaw+rotate,scale);
             }
-            At("stone_fire_pit",0,0,22f);
+            var asset=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Sector17/RustCampfire.prefab");
+            if(!asset)throw new FileNotFoundException("Run RustVfxSetup.Configure before rebuilding the range.");
+            var campfire=(GameObject)PrefabUtility.InstantiatePrefab(asset,c.Scene);
+            campfire.transform.SetParent(root,false);campfire.transform.localPosition=Vector3.zero;
+            campfire.transform.localRotation=Quaternion.Euler(0,yaw+22f,0);campfire.transform.localScale=Vector3.one;
+            var rig=campfire.GetComponent<RustCampfire>();if(!rig)throw new InvalidDataException("Actual campfire prefab rig missing.");
+            rig.SetLit(true);
             At("barrel_03",-2.5f,1.6f,19f);At("barrel_03",-3.25f,1.35f,77f);At("barrel_03",3.1f,2.4f,-39f);
             At("old_military_crate",2.0f,.65f,14f,1.12f);At("old_military_crate",2.8f,1.12f,51f,1.07f);
             At("old_military_crate",-1.7f,-2.25f,75f);
@@ -667,6 +666,7 @@ namespace Sector17.EditorTools
             At("corrugated_sheet_barricade_fence",-.9f,4.2f,9f);
             At("corrugated_sheet_barricade_fence",3.0f,4.9f,-17f,.91f);
             At("dead_tree_trunk",-1.1f,-3.0f,22f,.62f);
+            return rig;
         }
 
         /// <summary>Actual Unity navigation bake from this scene's terrain and static obstacle colliders,

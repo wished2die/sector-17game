@@ -53,6 +53,7 @@ namespace Sector17
         MarkerState state;
         HdrpWorldLighting lighting;
         HDAdditionalLightData fireData;
+        RustCampfire fireRig;
         AudioSource fireAudio, wind;
         Light[] headlamps;
         HDAdditionalLightData[] headlampData;
@@ -124,8 +125,9 @@ namespace Sector17
             var fillData=ambient.GetComponent<HDAdditionalLightData>();if(!fillData)fillData=bounce.AddComponent<HDAdditionalLightData>();
             fillData.affectSpecular=false;fillData.interactsWithSky=false;fillData.volumetricDimmer=0f;
 
-            fireData = HdrpWorldLighting.InitFireLight(campfire);
-            fireAudio = RealEnvironmentAudio.AttachFire(campfire.transform);
+            fireRig=camp.GetComponentInChildren<RustCampfire>(true);
+            if(!fireRig){state=MarkerState.Faulted;Debug.LogError("Range scanned campfire rig missing.");return;}
+            fireRig.SetLit(true);fireData=fireRig.GlowData;fireAudio=fireRig.Crackle;
             wind = RealEnvironmentAudio.CreateNightWind(transform);
             if (wind && wind.clip) { wind.volume = .18f; wind.Play(); }
 
@@ -163,7 +165,7 @@ namespace Sector17
             bool rays = HdrpNativeRayTracing.Enabled;
             if (!force && configuredRays == rays) return;
             configuredRays = rays;
-            HdrpWorldLighting.UpdateTracedShadows(fireData, rays);
+            // RustCampfire owns its single traced light and temporal flicker.
             // Native shadows on the dominant two real light beams only; no simulated duplicate beam.
             foreach (var h in headlampData) if (h) HdrpWorldLighting.UpdateTracedShadows(h, rays);
         }
@@ -174,16 +176,17 @@ namespace Sector17
             // 20:25 game time: production moon is 20° above horizon, continuous physical sky + RTX Quality.
             lighting.Apply(true, false, false, false, false, false, (20*60+25)/1440f, 0f, 0f, 0f, 420f, 1f);
             ConfigureTracing(false);
-            float t = Time.unscaledTime;
-            campfire.intensity = 1000f + 85f*Mathf.Sin(9*t) + 55f*Mathf.Sin(14*t);
-            bool swap = false, goBack = false;
+            // The scanned fire rig owns actual flame/ember/smoke lifetimes and physical flicker.
+            // No second light or synthetic flame.
+            bool swap = false, goBack = false, toggleFire=false;
 #if ENABLE_INPUT_SYSTEM
             var k = Keyboard.current;
-            if (k != null) { swap = k.cKey.wasPressedThisFrame; goBack = k.escapeKey.wasPressedThisFrame; }
+            if (k != null) { swap = k.cKey.wasPressedThisFrame; goBack = k.escapeKey.wasPressedThisFrame;toggleFire=k.eKey.wasPressedThisFrame; }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            swap = Input.GetKeyDown(KeyCode.C); goBack = Input.GetKeyDown(KeyCode.Escape);
+            swap = Input.GetKeyDown(KeyCode.C); goBack = Input.GetKeyDown(KeyCode.Escape);toggleFire=Input.GetKeyDown(KeyCode.E);
 #endif
             if (swap&&!rangePlayer) { freeView = !freeView; velocity = Vector3.zero; }
+            if(toggleFire&&!rangePlayer&&fireRig&&Vector3.Distance(pickup.transform.position,camp.position)<=8.5f)fireRig.SetLit(!fireRig.IsLit);
             // This isolated tool never loads or writes an actual expedition save on exit.
             if(goBack)
             {
@@ -194,6 +197,8 @@ namespace Sector17
 #endif
             }
         }
+
+        void OnGUI(){if(state==MarkerState.Live&&!rangePlayer&&fireRig&&Vector3.Distance(pickup.transform.position,camp.position)<=8.5f)GUI.Label(new Rect(18,Screen.height-48,450,30),fireRig.IsLit?"[E] Потушить костёр":"[E] Разжечь костёр");}
 
         void LateUpdate()
         {
@@ -240,6 +245,9 @@ namespace Sector17
             Check(d.magnitude >= 23f && d.magnitude <= 27f, "camp distance from original pickup: "+d.magnitude.ToString("F2")+"m");
             Check(pickup.HeadlightsOn && headlamps.Length >= 2 && pickup.GetComponent<RustCarAudio>(),
                 "0.47 pickup, real recorded audio rig and active headlights");
+            Check(fireRig&&fireRig.IsLit&&fireRig.Flame.particleCount>0&&fireRig.SecondaryFlame.particleCount>0&&fireRig.Embers.particleCount>0&&fireRig.Smoke.particleCount>0&&
+                fireRig.GetComponentsInChildren<Light>(true).Length==1&&fireRig.GetComponentsInChildren<AudioSource>(true).Length==1,
+                "scanned campfire actual four live particle layers and sole physical light/audio");
             Check(fireAudio && fireAudio.clip && fireAudio.clip.name == "campfire_crackle" && fireAudio.loop && fireAudio.isPlaying &&
                 Mathf.Abs(fireAudio.maxDistance-15f)<.01f && fireAudio.spatialBlend>.99f, "one recorded 3D campfire source, 15m falloff");
             var filter=new NavMeshQueryFilter{agentTypeID=navAgentType,areaMask=NavMesh.AllAreas};

@@ -27,6 +27,12 @@ namespace Sector17
                 Debug.Log("SCP roster 0.49 checks complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
+            if(Array.IndexOf(args,"-sector17-vfx-only")>=0){
+                yield return VerifyRustVfx();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Rust VFX checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-recorded-audio-only")>=0){
                 yield return VerifyRecordedAudio();
                 Application.logMessageReceived-=CountCheckErrors;

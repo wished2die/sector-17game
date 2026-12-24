@@ -1,0 +1,145 @@
+{
+  "sprites": [
+    {
+      "id": "dust",
+      "path": "Assets/Textures/Environment/VFX/dust.png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 77838,
+      "sha256": "f7419fa4f11e346d0fb36a17ecbf616083c6962633c7847d92119c994ed9b4e4",
+      "source": {
+        "file": "smoke_07.png",
+        "page": "https://kenney.nl/assets/particle-pack",
+        "download": "https://raw.githubusercontent.com/GeorgeQLe/assets-vfx-particles/57a85ec00d559a7fea1726530c163644efd8d4d3/assets/kenney/particle-pack/PNG%20%28Transparent%29/smoke_07.png",
+        "sha256": "f7419fa4f11e346d0fb36a17ecbf616083c6962633c7847d92119c994ed9b4e4",
+        "bytes": 77838,
+        "size": [
+          512,
+          512
+        ],
+        "license": "CC0 1.0",
+        "provider": "Kenney",
+        "mirror": "GeorgeQLe/assets-vfx-particles",
+        "commit": "57a85ec00d559a7fea1726530c163644efd8d4d3"
+      },
+      "edit": "Unmodified publisher PNG"
+    },
+    {
+      "id": "dust_variant",
+      "path": "Assets/Textures/Environment/VFX/dust_variant.png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 97568,
+      "sha256": "2db2f69874cdb1e5203f2f86803d5debde30402590cf50a810afaba882184616",
+      "source": {
+        "file": "smoke_04.png",
+        "page": "https://kenney.nl/assets/particle-pack",
+        "download": "https://raw.githubusercontent.com/GeorgeQLe/assets-vfx-particles/57a85ec00d559a7fea1726530c163644efd8d4d3/assets/kenney/particle-pack/PNG%20%28Transparent%29/smoke_04.png",
+        "sha256": "2db2f69874cdb1e5203f2f86803d5debde30402590cf50a810afaba882184616",
+        "bytes": 97568,
+        "size": [
+          512,
+          512
+        ],
+        "license": "CC0 1.0",
+        "provider": "Kenney",
+        "mirror": "GeorgeQLe/assets-vfx-particles",
+        "commit": "57a85ec00d559a7fea1726530c163644efd8d4d3"
+      },
+      "edit": "Unmodified publisher PNG"
+    },
+    {
+      "id": "smoke",
+      "path": "Assets/Textures/Environment/VFX/smoke.png",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 90424,
+      "sha256": "eae1d92c205a2654254281d470ee70cce86cf4e8e849db29e4d5edff0f67c695",
+      "source": {
+        "file": "smoke_08.png",
+        "page": "https://kenney.nl/assets/particle-pack",
+        "download": "https://raw.githubusercontent.com/GeorgeQLe/assets-vfx-particles/57a85ec00d559a7fea1726530c163644efd8d4d3/assets/kenney/particle-pack/PNG%20%28Transparent%29/smoke_08.png",
+        "sha256": "eae1d92c205a2654254281d470ee70cce86cf4e8e849db29e4d5edff0f67c695",
+        "bytes": 90424,
+        "size": [
+          512,
+          512
+        ],
+        "license": "CC0 1.0",
+        "provider": "Kenney",
+        "mirror": "GeorgeQLe/assets-vfx-particles",
+        "commit": "57a85ec00d559a7fea1726530c163644efd8d4d3"
+      },
+      "edit": "Unmodified publisher PNG"
+    },
+    {
+      "id": "exhaust",
+      "path": "Assets/Textures/Environment/VFX/exhaust.png",
+      "size": [
+        368,
+        407
+      ],
+      "bytes": 59642,
+      "sha256": "8539d2d7fdb83a0710cc4519f4fae247f0ba0634be5d528bf33978aeefed370e",
+      "source": {
+        "file": "blackSmoke06.png",
+        "page": "https://kenney.nl/assets/smoke-particles",
+        "download": "https://raw.githubusercontent.com/GeorgeQLe/assets-vfx-particles/57a85ec00d559a7fea1726530c163644efd8d4d3/assets/kenney/smoke-particles/PNG/Black%20smoke/blackSmoke06.png",
+        "sha256": "8539d2d7fdb83a0710cc4519f4fae247f0ba0634be5d528bf33978aeefed370e",
+        "bytes": 59642,
+        "size": [
+          368,
+          407
+        ],
+        "license": "CC0 1.0",
+        "provider": "Kenney",
+        "mirror": "GeorgeQLe/assets-vfx-particles",
+        "commit": "57a85ec00d559a7fea1726530c163644efd8d4d3"
+      },
+      "edit": "Unmodified publisher PNG"
+    },
+    {
+      "id": "ember",
+      "path": "Assets/Textures/Environment/VFX/ember.png",
+      "size": [
+        120,
+        130
+      ],
+      "bytes": 33063,
+      "sha256": "3ba990f7fca2c5ae58431ba5361f20f7fdc456bbc08a2d560c901600723a8818",
+      "source": {
+        "provider": "Jakub Skafiriak",
+        "license": "CC0 1.0; original archived author CC0 upload",
+        "page": "https://commons.wikimedia.org/wiki/File:Sparks_(Unsplash).jpg",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/9/92/Sparks_%28Unsplash%29.jpg",
+        "sha256": "1f6714a7920bbb1d303ffd406f89e67e57b01e04c608b9ca61a7c709376fd977"
+      },
+      "edit": "Crop and dark-background alpha matte of original photo; no synthesized pixels"
+    },
+    {
+      "id": "impact_spark",
+      "path": "Assets/Textures/Environment/VFX/impact_spark.png",
+      "size": [
+        180,
+        175
+      ],
+      "bytes": 83159,
+      "sha256": "873f96f853a28002fbf924b493738da8d32813ea9cbac332c460f3d17126fda6",
+      "source": {
+        "provider": "Jakub Skafiriak",
+        "license": "CC0 1.0; original archived author CC0 upload",
+        "page": "https://commons.wikimedia.org/wiki/File:Sparks_(Unsplash).jpg",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/9/92/Sparks_%28Unsplash%29.jpg",
+        "sha256": "1f6714a7920bbb1d303ffd406f89e67e57b01e04c608b9ca61a7c709376fd977"
+      },
+      "edit": "Crop and dark-background alpha matte of original photo; no synthesized pixels"
+    }
+  ],
+  "flameReuse": "Assets/Textures/Environment/campfire_flame/campfire_flame_rgba.png"
+}

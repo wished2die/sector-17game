@@ -1,0 +1,40 @@
+Rust environmental VFX source art: CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+dust — Kenney
+https://kenney.nl/assets/particle-pack
+https://raw.githubusercontent.com/GeorgeQLe/assets-vfx-particles/57a85ec00d559a7fea1726530c163644efd8d4d3/assets/kenney/particle-pack/PNG%20%28Transparent%29/smoke_07.png
+Source SHA-256: f7419fa4f11e346d0fb36a17ecbf616083c6962633c7847d92119c994ed9b4e4
+Unmodified publisher PNG
+
+dust_variant — Kenney
+https://kenney.nl/assets/particle-pack
+https://raw.githubusercontent.com/GeorgeQLe/assets-vfx-particles/57a85ec00d559a7fea1726530c163644efd8d4d3/assets/kenney/particle-pack/PNG%20%28Transparent%29/smoke_04.png
+Source SHA-256: 2db2f69874cdb1e5203f2f86803d5debde30402590cf50a810afaba882184616
+Unmodified publisher PNG
+
+smoke — Kenney
+https://kenney.nl/assets/particle-pack
+https://raw.githubusercontent.com/GeorgeQLe/assets-vfx-particles/57a85ec00d559a7fea1726530c163644efd8d4d3/assets/kenney/particle-pack/PNG%20%28Transparent%29/smoke_08.png
+Source SHA-256: eae1d92c205a2654254281d470ee70cce86cf4e8e849db29e4d5edff0f67c695
+Unmodified publisher PNG
+
+exhaust — Kenney
+https://kenney.nl/assets/smoke-particles
+https://raw.githubusercontent.com/GeorgeQLe/assets-vfx-particles/57a85ec00d559a7fea1726530c163644efd8d4d3/assets/kenney/smoke-particles/PNG/Black%20smoke/blackSmoke06.png
+Source SHA-256: 8539d2d7fdb83a0710cc4519f4fae247f0ba0634be5d528bf33978aeefed370e
+Unmodified publisher PNG
+
+ember — Jakub Skafiriak
+https://commons.wikimedia.org/wiki/File:Sparks_(Unsplash).jpg
+https://upload.wikimedia.org/wikipedia/commons/9/92/Sparks_%28Unsplash%29.jpg
+Source SHA-256: 1f6714a7920bbb1d303ffd406f89e67e57b01e04c608b9ca61a7c709376fd977
+Crop and dark-background alpha matte of original photo; no synthesized pixels
+
+impact_spark — Jakub Skafiriak
+https://commons.wikimedia.org/wiki/File:Sparks_(Unsplash).jpg
+https://upload.wikimedia.org/wikipedia/commons/9/92/Sparks_%28Unsplash%29.jpg
+Source SHA-256: 1f6714a7920bbb1d303ffd406f89e67e57b01e04c608b9ca61a7c709376fd977
+Crop and dark-background alpha matte of original photo; no synthesized pixels
+
+Campfire flame reuses Thisik (Wikimedia Commons CC0), https://commons.wikimedia.org/wiki/File:Fire_in_night.jpg

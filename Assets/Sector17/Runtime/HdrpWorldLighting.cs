@@ -250,6 +250,7 @@ namespace Sector17
             float solarHeight=-ray.y;
             // Dusk evolves with the actual solar elevation rather than a binary game-night flag.
             float darkness=field?Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.105f,-.139f,solarHeight)):0f;
+            RustVfxLighting.SetDaylight(field?1f-darkness:(!powerless&&!storeNight?.45f:.12f));
             float clearMoon=nightWeather<0f?.72f:Mathf.Clamp01(nightWeather);
             float cloudClear=Mathf.Lerp(clear,clearMoon,darkness);
             sky.spaceEmissionMultiplier.Override(.33f*darkness*darkness);

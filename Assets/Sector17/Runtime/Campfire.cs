@@ -20,48 +20,7 @@ namespace Sector17
 
         internal static void FireRing(IndustrialArt a,Transform parent,bool solid)
         {
-            var stone=a.Paint("#676052",.85f);
-            var charred=a.Paint("#42372F",.82f,0,Stock.Timber);
-            for(int i=0;i<11;i++){
-                var turn=Quaternion.Euler(0,i*360f/11,0);
-                var p=turn*new Vector3(0,.088f,.425f);
-                a.Facet(parent,"Камень",p,new Vector3(.246f,.19f+i%3*.021f,.174f),stone)
-                    .transform.localRotation=turn*Quaternion.Euler(8*i,0,7*i);
-            }
-            for(int i=0;i<6;i++){
-                var turn=Quaternion.Euler(0,60*i,0);
-                a.Pipe(parent,turn*new Vector3(.05f,.07f,.345f),turn*new Vector3(.055f,.31f,-.11f),
-                    .114f,i%2==0?charred:a.Timber);
-            }
-            if(!solid)return;
-            var baseObject=IndustrialArt.Group(parent,"Кострище",Vector3.up*.14f).gameObject;
-            baseObject.layer=8;
-            baseObject.AddComponent<BoxCollider>().size=new Vector3(.87f,.30f,.87f);
-        }
-    }
-
-    internal sealed class FlameLight : MonoBehaviour
-    {
-        internal Light Glow;
-        internal UnityEngine.Rendering.HighDefinition.HDAdditionalLightData GlowData;
-        bool traced;
-        internal Transform[] Tongues=new Transform[7];
-        void Update()
-        {
-            float t=Time.time;
-            // Physical lumens. Limit flicker to preserve the temporal shadow/RTGI history.
-            Glow.intensity=1000f+85f*Mathf.Sin(9*t)+55f*Mathf.Sin(14*t);
-            bool next=HdrpNativeRayTracing.Enabled;
-            if(next!=traced || GlowData.useRayTracedShadows!=next){traced=next;HdrpWorldLighting.UpdateTracedShadows(GlowData,traced);}
-            for(int i=0;i<Tongues.Length;i++){
-                float h=.18f+.13f*Mathf.Sin(t*(7+i)+i*2)+.18f*(i%3);
-                var flame=Tongues[i];
-                flame.localScale=new Vector3(.125f,h,.132f);
-                var pos=flame.localPosition;
-                pos.y=.13f+h*.42f;
-                flame.localPosition=pos;
-                flame.localRotation=Quaternion.Euler(12*Mathf.Cos(9*t+i),i*60,16*Mathf.Sin(5*t+i));
-            }
+            RustCampfire.Spawn(parent,solid);
         }
     }
 
@@ -70,22 +29,13 @@ namespace Sector17
         void BuildFire(Transform holder,FieldDevice device,string key)
         {
             holder.localRotation=Quaternion.Euler(0,device.yaw,0);
-            SurvivalArt.FireRing(art,holder,true);
-            var flame=IndustrialArt.Group(holder,"Пламя",Vector3.zero);
-            var flicker=flame.gameObject.AddComponent<FlameLight>();
-            flicker.Glow=art.Lamp(flame,Vector3.up*.69f,Color.white,12,1f,true);
-            flicker.GlowData=HdrpWorldLighting.InitFireLight(flicker.Glow);
-            for(int i=0;i<flicker.Tongues.Length;i++){
-                var p=Quaternion.Euler(0,i*137,0)*Vector3.forward*(i*.029f);
-                flicker.Tongues[i]=art.Facet(flame,"Язык огня",p,Vector3.one*.1f,
-                    art.Paint(i%2==0?"#FF721F":"#FFC664",.16f,1.34f)).transform;
-            }
-            flame.gameObject.SetActive(false);
-            game.Crackle(flame);
+            var rig=RustCampfire.Spawn(holder,true);
+            if(!rig)return;
+            rig.SetLit(false);
             var use=game.Attach(holder,Vector3.up*.26f,"Костёр",ActionKind.Stove,key);
             use.GetComponent<SphereCollider>().radius=.59f;
             var stove=use.gameObject.AddComponent<FieldStove>();
-            stove.Device=device;stove.Fire=flame.gameObject;
+            stove.Device=device;stove.Fire=rig.HotRoot;
         }
     }
 

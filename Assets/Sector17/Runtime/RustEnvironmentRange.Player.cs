@@ -20,7 +20,7 @@ namespace Sector17
             var metal=pickup.GetComponent<SurfaceMaterialTag>();if(!metal)metal=pickup.gameObject.AddComponent<SurfaceMaterialTag>();
             metal.Material=RustSurface.Metal;
             var hearth=camp.GetComponent<RustRangeInteractable>();if(!hearth)hearth=camp.gameObject.AddComponent<RustRangeInteractable>();
-            hearth.Type=RustRangeInteractable.Kind.Fire;hearth.Title="Костёр";hearth.Fire=campfire;hearth.Flame=flameSprite;hearth.FireSound=fireAudio;
+            hearth.Type=RustRangeInteractable.Kind.Fire;hearth.Title="Костёр";hearth.Fire=campfire;hearth.Flame=flameSprite;hearth.FireSound=fireAudio;hearth.FireRig=fireRig;
             int inspect=0;
             foreach(var collider in props.GetComponentsInChildren<MeshCollider>())
             {
@@ -246,11 +246,44 @@ namespace Sector17
             Check(waitEnergy<81&&s.Energy>84&&s.Energy<87,"energy waits 1.5 s then regenerates about 12/s");
             var firePoint=campfire.transform.position+Vector3.right*2.7f;
             firePoint.y=terrain.SampleHeight(firePoint)+terrain.transform.position.y+.07f;
-            if(!campfire.enabled)campfire.enabled=true;
+            if(fireRig&&!fireRig.IsLit)fireRig.SetLit(true);
             p.Warp(firePoint,0);yield return Advance(.16f,default);
             Check(p.NearFire,"actual lit campfire provides nearby warmth condition");
             Replenish();s.TryConsumeEnergy(30);s.Step(1.5f,false,false);e=s.Energy;s.Step(.5f,p.NearFire,false);
             Check(s.Energy-e>8.6f,"lit campfire increases regeneration to 18/s");
+            // Aim through the real player's normal raycast at the actual low scanned fire bed.
+            // Find an unobstructed, grounded side; E must toggle the whole rig, not just its Light.
+            float savedFirePitch=Mathf.DeltaAngle(0,p.View.transform.eulerAngles.x);
+            RustRangeInteractable targetFire=null;
+            Vector3 targetPoint=fireRig.transform.position+Vector3.up*.14f;
+            for(int i=0;i<12&&!targetFire;i++)
+            {
+                Vector3 side=Quaternion.Euler(0,i*30f,0)*Vector3.forward;
+                var feet=fireRig.transform.position+side*2.2f;
+                feet.y=terrain.SampleHeight(feet)+terrain.transform.position.y+.07f;
+                if(Physics.CheckCapsule(feet+Vector3.up*.39f,feet+Vector3.up*1.45f,.34f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))continue;
+                Vector3 towards=Vector3.ProjectOnPlane(targetPoint-feet,Vector3.up).normalized;
+                p.Warp(feet,Mathf.Atan2(towards.x,towards.z)*Mathf.Rad2Deg);
+                Vector3 eyePoint=feet+towards*.32f+Vector3.up*RustPlayerController.EyeHeight;
+                float wantedPitch=Mathf.DeltaAngle(0,Quaternion.LookRotation(targetPoint-eyePoint,Vector3.up).eulerAngles.x);
+                float currentPitch=Mathf.DeltaAngle(0,p.View.transform.eulerAngles.x);
+                p.Step(new RustPlayerInput{Look=new Vector2(0,currentPitch-wantedPitch)},.025f);
+                yield return null;
+                var interact=p.Vehicle.Find(p.View);
+                if(interact&&interact.FireRig==fireRig)targetFire=interact;
+            }
+            Check(targetFire&&targetFire.FireRig==fireRig,"E ray targets exact scanned RustCampfire");
+            if(targetFire)
+            {
+                p.Step(new RustPlayerInput{Interact=true},.025f);yield return Advance(.10f,default);
+                Check(!fireRig.IsLit&&!fireRig.Crackle.isPlaying&&!fireRig.Glow.enabled&&!p.NearFire,"E extinguishes exactly one flame/audio/light rig and warmth");
+                p.Step(new RustPlayerInput{Interact=true},.025f);yield return Advance(.15f,default);
+                Check(fireRig.IsLit&&fireRig.Crackle.isPlaying&&fireRig.Glow.enabled&&p.NearFire,"E relights the whole real rig, without a second source");
+            }
+            // Restore the exact previous camera pitch/position before the .50 grounded pose assertions.
+            float nowPitch=Mathf.DeltaAngle(0,p.View.transform.eulerAngles.x);
+            p.Step(new RustPlayerInput{Look=new Vector2(0,nowPitch-savedFirePitch)},.025f);
+            p.Warp(firePoint,0);yield return Advance(.16f,default);
             yield return Snap("FirstPerson");
             // Return to a physically clear part of the actual range, away from the campfire's hot highlights.
             // Do not disable authored lights, change exposure, or manipulate the avatar for the screenshot.
