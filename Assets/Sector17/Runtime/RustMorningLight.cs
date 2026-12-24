@@ -40,6 +40,23 @@ namespace Sector17
             return p0+(p1-p0)*(3f*u2-2f*u3)+span*((u3-2f*u2+u)*slope0+(u3-u2)*slope1);
         }
 
+        internal const float SunriseFraction = Dawn;
+        public const float MoonReferenceTime=(20f*60f+25f)/1440f;
+        public const float MoonReferencePitch=20f;
+
+        /// <summary>Independent vertical lunar arc. No singular up-vector at zenith:
+        /// the quaternion makes one smooth turn with matching tangents across midnight.
+        /// Weather may dim the moon but cannot move it or reset its direction.</summary>
+        internal static Quaternion MoonRotation(float t)
+        {
+            t=Mathf.Repeat(t,1f);
+            float pitch=t<Dawn?Segment(t,0,Dawn,90,180,500,125):
+                t<Dusk?Segment(t,Dawn,Dusk,180,360,125,120):
+                t<MoonReferenceTime?Segment(t,Dusk,MoonReferenceTime,0,MoonReferencePitch,120,345):
+                Segment(t,MoonReferenceTime,1,MoonReferencePitch,90,345,500);
+            return OrbitHeading*Quaternion.Euler(0,-90,0)*Quaternion.AngleAxis(pitch,Vector3.right);
+        }
+
         /// <summary>Unit vector along sunlight rays, including continuous travel below the horizon.</summary>
         internal static Vector3 SolarRay(float t)
         {

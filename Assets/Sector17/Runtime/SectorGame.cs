@@ -81,7 +81,7 @@ namespace Sector17
         internal bool Hidden => invisible > 0;
         internal bool Infected => infection > 0;
         internal Creature Marked => markUntil > Time.time ? marked : null;
-        bool Night => clock >= ShiftLength * .73f;
+        bool Night => clock >= ShiftLength * .73f || clock < ShiftLength * RustMorningLight.SunriseFraction;
         bool Frozen => panel.HasValue;
         bool Indoor => location != Location.Zone;
         float MaxHealth => 80 + Stat(0) * 8 + state.operations * 10;
@@ -147,6 +147,7 @@ namespace Sector17
             eye.layerCullSpherical=true;
             cameraObject.AddComponent<AudioListener>();
             monitor = cameraObject.AddComponent<MonitorEffect>();
+            HdrpNativeRayTracing.Bind(monitor);
             monitor.Vhs=Mathf.Clamp01(PlayerPrefs.GetFloat("s17.vhs",.55f));
             gameObject.AddComponent<VhsScreenOverlay>().monitor=monitor;
             // Old grain/visor-width settings belonged to the pixelated style. Keep those
@@ -251,25 +252,7 @@ namespace Sector17
             if(panel==Panel.Lost)return;
             if(metroRiding){StepMetroRide(dt,!lanBlocks);UpdateAmbience();return;}
             if(!lanBlocks&&metroAt>=0)MetroPlatformTick();
-            clock += dt;
-            if (clock >= ShiftLength)
-            {
-                clock -= ShiftLength;
-                state.shifts++;
-                relayDown = false;
-                if (location == Location.Store) Sound("store_open0");
-                Notice("Наступило утро. Система перешла на дневной режим.");
-            }
-            if (Night && !lastNight)
-            {
-                relayDown = true;
-                if (location == Location.Store) Sound("store_close0");
-                Notice(state.shifts % 5 == 4 ? "Авария содержания · сеть обесточена" : "Ночная смена · сбой питания");
-                Spatial("relay", PlayerPosition, .7f, 11);
-                if (state.shifts % 5 == 4 && interior != null && (location == Location.Laboratory || location == Location.Factory))
-                    interior.SpawnAt(PlayerPosition + Vector3.down * .02f, "280");
-            }
-            lastNight = Night;
+            AdvanceShiftClock(dt);
 
             if(!lanBlocks){if(!passengerRiding)TickRole(dt);Movement(dt);}
             else Running=false;
@@ -556,13 +539,43 @@ namespace Sector17
         }
 
         int weatherOverride=-1;
+        /// <summary>The shift counter wraps at midnight; it must never replay dusk or restore dawn power.</summary>
+        void AdvanceShiftClock(float dt)
+        {
+            clock += dt;
+            if (clock >= ShiftLength)
+            {
+                clock -= ShiftLength;
+                state.shifts++;
+                // Midnight advances the shift, not daylight. Keep the nightly power state intact.
+                // Dawn (below) unlocks the daytime relay and store lighting.
+                Notice("Началась новая смена.");
+            }
+            if (!Night && lastNight)
+            {
+                relayDown=false;
+                if (location == Location.Store) Sound("store_open0");
+                Notice("Рассвет. Питание восстановлено.");
+            }
+            if (Night && !lastNight)
+            {
+                relayDown = true;
+                if (location == Location.Store) Sound("store_close0");
+                Notice(state.shifts % 5 == 4 ? "Авария содержания · сеть обесточена" : "Ночная смена · сбой питания");
+                Spatial("relay", PlayerPosition, .7f, 11);
+                if (state.shifts % 5 == 4 && interior != null && (location == Location.Laboratory || location == Location.Factory))
+                    interior.SpawnAt(PlayerPosition + Vector3.down * .02f, "280");
+            }
+            lastNight = Night;
+        }
+
         float guestLightClock;
         bool guestLightClockValid;
 
         // Only a presentation clock. Host gameplay, saves and guest network snapshots remain authoritative.
         float LightingDayFraction()
         {
-            if(lan==null || !lan.Active || lan.Hosting){guestLightClockValid=false;return clock/ShiftLength;}
+            if(lan==null || !lan.Active || lan.Hosting){guestLightClockValid=false;return Mathf.Repeat(clock,ShiftLength)/ShiftLength;}
             float target=Mathf.Repeat(lan.World.Clock,ShiftLength);
             float error=Mathf.Repeat(target-guestLightClock+ShiftLength*.5f,ShiftLength)-ShiftLength*.5f;
             // Host time arrives in 100 ms bursts. Filter the shortest path across midnight, but
@@ -611,7 +624,7 @@ namespace Sector17
             {
                 flash.transform.LookAt(eye.transform.position+eye.transform.forward*12f,eye.transform.up);
                 flash.intensity = HdrpWorldLighting.Candela(flashlightBuzz > 0 ? .95f : battery < 17 ? 2.35f + Mathf.Sin(Time.time * 17) :
-                    Indoor ? 3.65f : Mathf.Lerp(4.3f,1.52f,day));
+                    Indoor ? 3.65f : Mathf.Lerp(4.3f,1.52f,day))*s17Lighting.OutdoorBeamScale;
             }
             monitor.Helmet = true;
             viewArms.gameObject.SetActive(panel!=Panel.Inventory && !driving && !passengerRiding && !metroRiding);

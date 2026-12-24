@@ -249,5 +249,14 @@ Shader "Sector17/Workbench"
         UsePass "Sector17/Industrial/MotionVectors"
         UsePass "Sector17/Industrial/META"
     }
+    // Off-screen ray hits use the same HDRP material passes as nearby world structures.
+    SubShader
+    {
+        Tags { "RenderPipeline"="HDRenderPipeline" }
+        UsePass "Sector17/Industrial/INDIRECTDXR"
+        UsePass "Sector17/Industrial/FORWARDDXR"
+        UsePass "Sector17/Industrial/GBUFFERDXR"
+        UsePass "Sector17/Industrial/VISIBILITYDXR"
+    }
     Fallback Off
 }

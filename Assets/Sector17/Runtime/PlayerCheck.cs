@@ -27,6 +27,12 @@ namespace Sector17
                 Debug.Log("Console time: targeted checks complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
+            if(Array.IndexOf(args,"-sector17-rust-night-fallback")>=0){
+                yield return VerifyNativeNight(false);
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Rust night DX11 fallback complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-night-lighting-only")>=0){
                 yield return VerifyNightLighting();
                 Application.logMessageReceived-=CountCheckErrors;
@@ -741,8 +747,8 @@ namespace Sector17
             yield return VerifyFieldUpdate();
             yield return VerifyWorldSlots();
             yield return VerifyBorderlessMode();
+            if(monitor.CanTrace){if(started)BackToTitle();yield return VerifyNativeNight(true);}
             Application.logMessageReceived -= CountCheckErrors;
-            if(monitor.CanTrace) Check(monitor.UseRays && monitor.RayFrameVerified,"DXR: GPU returned both shadow and direct light after settings switch");
             Debug.Log("Sector 17 standalone check complete. Errors: " + checkErrors);
             Application.Quit(checkErrors == 0 ? 0 : 1);
         }
@@ -1113,44 +1119,8 @@ namespace Sector17
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) checkErrors++;
         }
 
-        // The optional launcher's --verify path uses the real camera, acceleration structure, river and shader.
-        // Camera.Render works in batch mode without a visible window; no user preferences are written.
-        IEnumerator VerifyDX12Launch()
-        {
-            bool capability=SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Direct3D12 &&
-                SystemInfo.supportsInlineRayTracing && monitor.CanTrace && monitor.UseRays;
-            Check(capability,"DX12 launcher: Direct3D12, inline ray queries and the supported world shader are active");
-            if(!capability || !SaveDisk.TestMode)yield break;
-            var oldDir=SaveDisk.SlotTestDirectory;var oldTarget=eye.targetTexture;var active=RenderTexture.active;
-            SaveDisk.SlotTestDirectory=Path.Combine(Application.temporaryCachePath,"PlayerCheck","DX12-"+Guid.NewGuid().ToString("N"));
-            var frame=RenderTexture.GetTemporary(800,500,24,RenderTextureFormat.ARGB32);
-            try{
-                verifying=false;var defaults=FreshWorldState(514783,AntiMemory);verifying=true;
-                verifySketchWorld=true;verifyTerrainVersion=defaults.terrainVersion;verifyShopVersion=defaults.shopVersion;
-                verifyBridgeStyleVersion=defaults.bridgeStyleVersion;verifyUrbanStyleVersion=defaults.urbanStyleVersion;verifyWorldLayoutVersion=defaults.worldLayoutVersion;
-                bool opened=OpenWildFixture(1,514783);
-                Check(opened,"DX12 launcher: entered fresh isolated expedition through the normal slot flow");
-                if(!opened)yield break;
-                eye.targetTexture=frame;monitor.Pixels=640;monitor.River=true;
-                monitor.UseRays=false;eye.Render();
-                Check(!monitor.HasRayScene,"DX12 launcher: turning off DXR releases the acceleration structure");
-                monitor.UseRays=true;int hits=0,views=0;
-                foreach(var c in world.Sketch.Crossings){
-                    if(c.broken || c.rail || c.span==null)continue;
-                    ViewBrokenBridge(c,26,10);
-                    yield return null;
-                    monitor.River=true;monitor.ProbeRiver=true;eye.Render();
-                    hits=Mathf.Max(hits,monitor.ReflectedPixels);views++;
-                    SetNoclip(false);
-                    if((monitor.RayFrameVerified && hits>100) || views==5)break;
-                }
-                Check(monitor.HasRayScene && monitor.RayFrameVerified,"DX12 launcher: GPU returned both shadowed and directly lit pixels from real geometry");
-                Check(hits>100,"DX12 launcher: GPU returned "+hits+" visible-colour river reflection hits, tested bridge views "+views);
-            }finally{
-                eye.targetTexture=oldTarget;RenderTexture.active=active;RenderTexture.ReleaseTemporary(frame);
-                if(started)BackToTitle();SaveDisk.SlotTestDirectory=oldDir;
-            }
-        }
+        // The DX12 launcher's --verify path runs the same native HDRP proof as the QA menu.
+        IEnumerator VerifyDX12Launch()=>VerifyNativeNight(true);
 
         static IEnumerator CaptureFrame(string name)
         {

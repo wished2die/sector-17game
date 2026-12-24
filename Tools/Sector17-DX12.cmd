@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Optional DX12 mode. For the usual, safer DX11 startup use Sector17.exe.
+rem Explicit DX12 mode. On older graphics drivers use Sector17-DX11.cmd.
 if not exist "%~dp0Sector17.exe" goto missing
 if /I "%~1"=="--verify" goto verify
 start "" /D "%~dp0." "%~dp0Sector17.exe" -force-d3d12

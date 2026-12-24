@@ -19,8 +19,8 @@ namespace Sector17
             PlayerSettings.bundleVersion = "0.3.0";
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64,false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64,new[] {
-                UnityEngine.Rendering.GraphicsDeviceType.Direct3D11,
-                UnityEngine.Rendering.GraphicsDeviceType.Direct3D12 });
+                UnityEngine.Rendering.GraphicsDeviceType.Direct3D12,
+                UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 });
             PlayerSettings.SplashScreen.show = false;
             SetBadge();
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
@@ -37,12 +37,24 @@ namespace Sector17
                 throw new InvalidOperationException("Windows build: " + report.summary.result);
             File.Copy("CREDITS.md",Path.Combine(output,"CREDITS.md"),true);
             File.Copy("README.md",Path.Combine(output,"README.md"),true);
+            File.Copy("Tools/Sector17-DX11.cmd",Path.Combine(output,"Sector17-DX11.cmd"),true);
             File.Copy("Tools/Sector17-DX12.cmd",Path.Combine(output,"Sector17-DX12.cmd"),true);
             File.Copy("DiscordApplicationId.txt",Path.Combine(output,"DiscordApplicationId.txt"),true);
             BuildDx12Launcher(output);
             PackageWindows(output);
             BuildSetup(output);
             Debug.Log("Sector 17: " + Path.Combine(output,"Sector17.exe"));
+        }
+
+        // Retry only packaging after a successful player build; never overwrite the player.
+        public static void RepackageWindows()
+        {
+            string output=Environment.GetEnvironmentVariable("SECTOR17_BUILD_OUTPUT") ?? "Build/Latest";
+            if(!File.Exists(Path.Combine(output,"Sector17.exe")) || !File.Exists(Path.Combine(output,"Sector17_Data","Managed","Assembly-CSharp.dll")))
+                throw new InvalidOperationException("Repackage requires an already built Windows player.");
+            PackageWindows(output);
+            BuildSetup(output);
+            Debug.Log("SECTOR17_RELEASE_REPACKAGE Succeeded");
         }
 
         // Use the compiler already shipped with supported Windows 10/11 x64 machines.
@@ -98,10 +110,10 @@ namespace Sector17
                 using(var archive=new ZipArchive(file,ZipArchiveMode.Create)){
                     void Add(string path){var entry=archive.CreateEntry(path.Substring(root.Length+1).Replace('\\','/'),System.IO.Compression.CompressionLevel.Optimal);
                         using(var source=File.OpenRead(path))using(var dest=entry.Open())source.CopyTo(dest);}
-                    foreach(var name in new[]{"Sector17.exe","Sector17-DX12.exe","Sector17-DX12.cmd","UnityPlayer.dll","UnityCrashHandler64.exe","README.md","CREDITS.md","DiscordApplicationId.txt"})Add(Path.Combine(root,name));
+                    foreach(var name in new[]{"Sector17.exe","Sector17-DX12.exe","Sector17-DX12.cmd","Sector17-DX11.cmd","UnityPlayer.dll","UnityCrashHandler64.exe","README.md","CREDITS.md","DiscordApplicationId.txt"})Add(Path.Combine(root,name));
                     foreach(var name in new[]{"Sector17_Data","MonoBleedingEdge","D3D12"})foreach(var path in Directory.GetFiles(Path.Combine(root,name),"*",SearchOption.AllDirectories))Add(path);
                 }
-                if(File.Exists(zip))File.Replace(tmp,zip,null);else File.Move(tmp,zip);
+                PublishArtifact(tmp,zip);
                 Debug.Log("Sector 17 Windows package: "+zip);
             }finally{if(File.Exists(tmp))File.Delete(tmp);}
         }
@@ -127,21 +139,21 @@ namespace Sector17
                 using(var p=System.Diagnostics.Process.Start(info)){
                     string log=p.StandardOutput.ReadToEnd();p.WaitForExit();if(p.ExitCode!=0||!File.Exists(tmp))throw new InvalidOperationException("Windows setup compile failed: "+log);
                 }
-                PublishSetup(tmp,final);
+                PublishArtifact(tmp,final);
                 Debug.Log("Sector 17 standalone setup: "+final);
             }finally{if(File.Exists(tmp))File.Delete(tmp);if(File.Exists(hash))File.Delete(hash);if(File.Exists(icon))File.Delete(icon);}
         }
 
         // Windows may briefly withhold delete sharing on the old or freshly compiled EXE.
         // Never delete/truncate a working installer to get around that lock.
-        static void PublishSetup(string staged,string target)
+        static void PublishArtifact(string staged,string target)
         {
             if(!File.Exists(target)){File.Move(staged,target);return;}
             for(int attempt=0;;attempt++){
                 try{File.Replace(staged,target,null);return;}
                 catch(IOException ex){
                     if(attempt>=10 || !File.Exists(staged) || !File.Exists(target))
-                        throw new IOException("Could not atomically replace installer at "+target+". Close any open installer and retry.",ex);
+                        throw new IOException("Could not atomically replace release artifact at "+target+". Close the application holding the file and retry.",ex);
                     System.Threading.Thread.Sleep(Math.Min(1000,125 << Math.Min(attempt,3)));
                 }
             }

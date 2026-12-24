@@ -144,6 +144,8 @@ namespace Sector17
             surface.terrainData=data;
             surface.materialTemplate=fieldMaterial;
             surface.drawInstanced=true;
+            // Only loaded near terrain joins the native RT acceleration structure; grass and distant vista meshes stay raster-only.
+            surface.enableHeightmapRayTracing=HdrpNativeRayTracing.Available;
             surface.heightmapPixelError=1;
             surface.basemapDistance=260;
             surface.detailObjectDistance=48;

@@ -70,9 +70,12 @@ namespace Sector17
             if(roads.Count>0)
             {
                 ViewBrokenBridge(roads[0],26,10);
-                monitor.ProbeRiver=monitor.UseRays;
                 yield return CaptureFrame("sketch-v3-bridge-intact");
-                if(monitor.UseRays) Check(monitor.ReflectedPixels>100,"DXR: reflected bridge geometry in river view");
+                // The original Built-in shader counter no longer exists in HDRP. Validate the
+                // real bridge camera stack here; the DX12 launcher checks offscreen reflected pixels.
+                var reflections=UnityEngine.Rendering.HighDefinition.HDCamera.GetOrCreate(eye).volumeStack
+                    .GetComponent<UnityEngine.Rendering.HighDefinition.ScreenSpaceReflection>();
+                Check(reflections.enabled.value,"bridge: HDRP reflections enabled on the actual river-view camera");
                 SetNoclip(false);
             }
 

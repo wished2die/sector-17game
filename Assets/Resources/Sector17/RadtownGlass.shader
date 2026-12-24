@@ -36,7 +36,7 @@ Shader "Sector17/RadtownGlass"
             #pragma multi_compile_fragment USE_FPTL_LIGHTLIST USE_CLUSTERED_LIGHTLIST
             #define SHADERPASS SHADERPASS_FORWARD
             #define RADTOWN_GLASS
-            #include_with_pragmas "RadtownPass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/RadtownPass.hlsl"
             ENDHLSL
         }
     }

@@ -366,10 +366,10 @@ namespace Sector17
             Label(122, 413, 300, 32, "Трассировка лучей");
             if(monitor.CanTrace)
             {
-                if(Button(426,405,487,44,monitor.UseRays?"DXR  /  Тени и отражения":"Выкл.  /  Обычные тени",monitor.UseRays))
+                if(Button(426,405,487,44,monitor.UseRays?"DXR  /  Тени, отражения и свет":"Выкл.  /  Обычные тени",monitor.UseRays))
                     monitor.UseRays=!monitor.UseRays;
             }
-            else Label(426,413,620,32,"HDRP: SSAO / контактные тени; старый DXR отключён",small);
+            else Label(426,413,620,32,"HDRP без DXR: нужен DirectX 12 и видеокарта с трассировкой",small);
             DrawDisplayModeControls();
             if(Button(822,517,272,37,"Назначение клавиш")){bindingMenu=true;bindingCapture=-1;bindingMessage="";return;}
             if(Button(121,513,270,37,started?"Открыть по сети":"Сетевая игра")){OpenLanPanel(Panel.Settings);return;}

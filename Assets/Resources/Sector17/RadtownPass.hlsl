@@ -25,7 +25,7 @@
 #include_with_pragmas "Packages/com.unity.render-pipelines.high-definition/Runtime/Material/Lit/Lit.hlsl"
 #endif
 #include "Packages/com.unity.render-pipelines.high-definition/Runtime/Material/Lit/ShaderPass/LitSharePass.hlsl"
-#include "RadtownSurfaceData.hlsl"
+#include "Assets/Resources/Sector17/RadtownSurfaceData.hlsl"
 #if SHADERPASS == SHADERPASS_FORWARD
 #include_with_pragmas "Packages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/ShaderPass/ShaderPassForward.hlsl"
 #elif SHADERPASS == SHADERPASS_GBUFFER

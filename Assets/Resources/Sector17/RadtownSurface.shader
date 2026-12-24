@@ -33,7 +33,7 @@ Shader "Sector17/RadtownSurface"
             #pragma multi_compile_fragment _ RENDERING_LAYERS
             #define SHADERPASS SHADERPASS_GBUFFER
             // Opaque native HDRP pass
-            #include_with_pragmas "RadtownPass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/RadtownPass.hlsl"
             ENDHLSL
         }
         Pass
@@ -52,7 +52,7 @@ Shader "Sector17/RadtownSurface"
             #pragma multi_compile_fragment _ WRITE_MSAA_DEPTH
             #define SHADERPASS SHADERPASS_DEPTH_ONLY
             // Opaque native HDRP pass
-            #include_with_pragmas "RadtownPass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/RadtownPass.hlsl"
             ENDHLSL
         }
         Pass
@@ -69,7 +69,7 @@ Shader "Sector17/RadtownSurface"
 
             #define SHADERPASS SHADERPASS_SHADOWS
             // Opaque native HDRP pass
-            #include_with_pragmas "RadtownPass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/RadtownPass.hlsl"
             ENDHLSL
         }
         Pass
@@ -92,7 +92,7 @@ Shader "Sector17/RadtownSurface"
             #pragma multi_compile_fragment USE_FPTL_LIGHTLIST USE_CLUSTERED_LIGHTLIST
             #define SHADERPASS SHADERPASS_FORWARD
             // Opaque native HDRP pass
-            #include_with_pragmas "RadtownPass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/RadtownPass.hlsl"
             ENDHLSL
         }
     }

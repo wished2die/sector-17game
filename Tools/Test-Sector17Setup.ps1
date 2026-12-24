@@ -32,6 +32,7 @@ try{
             $flag=if($mode -eq 'DX11'){'-sector17-mainland-only'}else{'-sector17-dxr-only'}
             $log=Join-Path $parent ($mode+'.log');$executable=Join-Path $target $entry
             $argsForGame=@('-batchmode','-sector17-check',$flag,'-screen-fullscreen','0','-screen-width','640','-screen-height','360','-logFile',('"'+$log+'"'))
+            if($mode -eq 'DX11'){ $argsForGame=@('-force-d3d11')+$argsForGame }else{ $argsForGame=@($argsForGame|Where-Object { $_ -ne '-batchmode' }) }
             $p=Start-Process -FilePath $executable -WorkingDirectory $target -ArgumentList $argsForGame -WindowStyle Hidden -PassThru
             try{
                 if(!$p.WaitForExit(90000)){if(!$p.HasExited -and $p.Path -eq $executable){$p.Kill();$p.WaitForExit()};throw ($mode+' timed out')}

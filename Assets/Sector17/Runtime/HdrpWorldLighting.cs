@@ -9,13 +9,24 @@ namespace Sector17
     {
         const int WorldVolumeLayer = 29;
         const uint HandMask = 1u << 7;
-        VolumeProfile p;
+        VolumeProfile p, nativeNightProfile;
+        Volume nativeNightVolume;
         Volume volume;
         HDAdditionalCameraData view;
         Light key, moon, heldFill, roomBounce;
-        static readonly Color MoonColor=new Color(.73f,.84f,1f), HandColor=new Color(1f,.91f,.79f);
-        const float MoonMaxLux=.85f;
-        HDAdditionalLightData hdSun;
+        // Artist colours are sRGB; the space-emission cubemap stores linear HDR radiance.
+        static readonly Color MoonColor=new Color32(0x8e,0xb2,0xe5,255), HandColor=new Color(1f,.91f,.79f);
+        static readonly Color NightZenith=new Color32(6,11,22,255), NightHorizon=new Color32(18,32,54,255);
+        static readonly Color NightFogAlbedo=new Color32(17,30,50,255);
+        const float MoonMaxLux=1.2f;
+        HDAdditionalLightData hdSun,hdMoon;
+        GlobalIllumination nightGI;
+        ScreenSpaceReflection nightReflection;
+        Bloom nightBloom;
+        float dayBloom=.15f, skyReadyAt, previousTime=-1f;
+        bool hadNightRays;
+        /// <summary>Keeps the player-operated torch usable under outdoor dark adaptation.</summary>
+        internal float OutdoorBeamScale {get; private set;}=1f;
         VisualEnvironment env;
         PhysicallyBasedSky sky;
         Cubemap nightBackdrop;
@@ -42,6 +53,24 @@ namespace Sector17
             return hd;
         }
 
+        /// <summary>One physical point emitter, not a second fake orange fill light.</summary>
+        internal static HDAdditionalLightData InitFireLight(Light l)
+        {
+            var hd=InitPunctual(l);
+            l.type=LightType.Point; l.useColorTemperature=false; l.color=new Color32(255,120,36,255);
+            l.lightUnit=LightUnit.Lumen; l.intensity=1000f; l.range=12f; l.shadows=LightShadows.Soft;
+            hd.shapeRadius=.09f; hd.volumetricDimmer=.8f; hd.includeForRayTracing=true;
+            UpdateTracedShadows(hd,HdrpNativeRayTracing.Enabled);
+            return hd;
+        }
+
+        /// <summary>DX11 and the explicit RT-off option retain normal shadow maps.</summary>
+        internal static void UpdateTracedShadows(HDAdditionalLightData hd,bool traced)
+        {
+            hd.useScreenSpaceShadows=traced; hd.useRayTracedShadows=traced;
+            hd.filterTracedShadow=true; hd.numRayTracingSamples=4;
+        }
+
         internal static void MarkHeld(Renderer renderer) => renderer.renderingLayerMask |= HandMask;
 
         internal void Init(Camera camera, Light sun, Light fill, Transform arms)
@@ -66,15 +95,16 @@ namespace Sector17
             // halo, cloud illumination and moon shadows all share the same world direction.
             var moonObject=new GameObject("Sector 17 moonlight");moonObject.transform.SetParent(transform,false);
             moon=moonObject.AddComponent<Light>();moon.type=LightType.Directional;
-            var hdMoon=moon.GetComponent<HDAdditionalLightData>()??moonObject.AddComponent<HDAdditionalLightData>();
+            hdMoon=moon.GetComponent<HDAdditionalLightData>()??moonObject.AddComponent<HDAdditionalLightData>();
             moon.lightUnit=LightUnit.Lux;moon.useColorTemperature=false;moon.color=MoonColor;
             moon.intensity=0f;moon.shadows=LightShadows.Soft;moon.enabled=false;
             hdMoon.interactsWithSky=true;hdMoon.celestialBodyShadingSource=HDAdditionalLightData.CelestialBodyShadingSource.Emission;
-            hdMoon.angularDiameter=1.5f;hdMoon.lightAngle=1.5f;hdMoon.diameterOverride=.58f;
+            hdMoon.angularDiameter=2f;hdMoon.lightAngle=2f;hdMoon.diameterOverride=.58f;
             hdMoon.distance=384400000f;hdMoon.surfaceTint=new Color(.33f,.39f,.45f);
             hdMoon.flareSize=.65f;hdMoon.flareMultiplier=.00025f;hdMoon.flareFalloff=4f;hdMoon.flareTint=MoonColor;
             hdMoon.shadowUpdateMode=ShadowUpdateMode.EveryFrame;hdMoon.SetShadowDimmer(.93f,.93f);
             hdMoon.SetShadowResolutionOverride(false);hdMoon.SetShadowResolutionLevel(2);hdMoon.volumetricDimmer=.45f;
+            UpdateTracedShadows(hdMoon,false);
             // Low diffuse-only ceiling/wall bounce for procedural, unbaked powered interiors.
             // No cast shadows, specular hot spot, fog illumination or second solar disc.
             var bounceObject = new GameObject("Indirect local fixture bounce");
@@ -112,13 +142,14 @@ namespace Sector17
             const int nightSize=8;
             nightBackdrop=new Cubemap(nightSize,TextureFormat.RGBAHalf,false){name="Sector 17 midnight sky",wrapMode=TextureWrapMode.Clamp};
             var pixels=new Color[nightSize*nightSize];
+            Color horizonRadiance=NightHorizon.linear, zenithRadiance=NightZenith.linear;
             for(int f=0;f<6;f++)
             {
                 for(int y=0;y<nightSize;y++)for(int x=0;x<nightSize;x++)
                 {
                     float u=(2f*x+1)/nightSize-1f,v=(2f*y+1)/nightSize-1f;
                     float elevation=(f==2||f==3?1f:Mathf.Abs(v))/Mathf.Sqrt(1+u*u+v*v);
-                    pixels[y*nightSize+x]=Color.Lerp(new Color(.005f,.0078f,.014f),new Color(.0028f,.0048f,.011f),elevation);
+                    pixels[y*nightSize+x]=Color.Lerp(horizonRadiance,zenithRadiance,elevation);
                 }
                 nightBackdrop.SetPixels(pixels,(CubemapFace)f);
             }
@@ -144,7 +175,12 @@ namespace Sector17
             ssr=p.Add<ScreenSpaceReflection>();ssr.enabled.Override(true);ssr.enabledTransparent.Override(true);ssr.tracing.Override(RayCastingMode.RayMarching);
             ambient=p.Add<IndirectLightingController>();
             exposure=p.Add<Exposure>();exposure.mode.Override(ExposureMode.Fixed);
-            // The profile, not code, owns ACES, grade, bloom, vignette and the clean-image overrides.
+            // ACES, grade, vignette and daytime bloom are authored in RustVolume.
+            // Override only the nighttime bloom; unaffected cameras keep the original profile.
+            if(artProfile!=null && artProfile.TryGet<Bloom>(out var artBloom))dayBloom=artBloom.intensity.value;
+            nightBloom=p.Add<Bloom>(); nightBloom.threshold.Override(1.1f);
+            InitNativeNightVolume();
+
 
             // Camera-local world capture; updated on a coarse grid, not every frame or for every prop.
             var g=new GameObject("Sector 17 local reflections"); g.transform.SetParent(transform,false);
@@ -158,6 +194,43 @@ namespace Sector17
             probe.settingsRaw.cameraSettings.volumes.layerMask=view.volumeLayerMask;
             probe.settingsRaw.cameraSettings.culling.cullingMask=rp.cullingMask;
             probe.settingsRaw.proxySettings.useInfluenceVolumeAsProxyVolume=false;
+        }
+
+        /// <summary>Isolate native Quality overrides from day, interiors, UI and DX11. A
+        /// separate profile also enables HDRP's serialized per-effect denoiser overrides
+        /// without overwriting authored screen-space settings on unsupported hardware.</summary>
+        void InitNativeNightVolume()
+        {
+            var owner=new GameObject("Sector 17 | night DXR Quality"); owner.layer=WorldVolumeLayer;
+            owner.transform.SetParent(transform,false);
+            nativeNightVolume=owner.AddComponent<Volume>(); nativeNightVolume.isGlobal=true;
+            nativeNightVolume.priority=46f; nativeNightVolume.weight=0f;
+            nativeNightProfile=ScriptableObject.CreateInstance<VolumeProfile>();
+            nativeNightProfile.name="Sector 17 outdoor night | native HDRP rays";
+            nativeNightVolume.sharedProfile=nativeNightProfile;
+            // Keep viewmodel, inventory studio, portrait and UI out of the world AS.
+            int worldMask=~((1<<5)|(1<<11)|(1<<28)|(1<<30));
+            nightGI=nativeNightProfile.Add<GlobalIllumination>(true);
+            nightGI.enable.Override(true); nightGI.tracing.Override(RayCastingMode.RayTracing);
+            nightGI.mode.Override(RayTracingMode.Quality); nightGI.quality.Override(ScalableSettingLevelParameter.LevelCount);
+            nightGI.layerMask.Override(worldMask); nightGI.rayLength=50f;
+            nightGI.sampleCount.Override(2); nightGI.bounceCount.Override(1);
+            nightGI.denoise=true; nightGI.secondDenoiserPass=true; nightGI.halfResolutionDenoiser=false;
+            nightGI.clampValue=2f;
+            nightGI.ambientProbeDimmer.Override(0f);
+            nightReflection=nativeNightProfile.Add<ScreenSpaceReflection>(true);
+            nightReflection.enabled.Override(true); nightReflection.enabledTransparent.Override(true);
+            nightReflection.tracing.Override(RayCastingMode.RayTracing); nightReflection.mode.Override(RayTracingMode.Quality);
+            nightReflection.quality.Override(ScalableSettingLevelParameter.LevelCount); nightReflection.layerMask.Override(worldMask);
+            nightReflection.rayLength=150f; nightReflection.minSmoothness=.16f; nightReflection.smoothnessFadeStart=.20f;
+            nightReflection.sampleCount.Override(2); nightReflection.bounceCount.Override(1);
+            nightReflection.denoise=true; nightReflection.denoiserRadius=.75f; nightReflection.denoiserAntiFlickeringStrength=1f;
+            nightReflection.ambientProbeDimmer.Override(0f);
+            var nightAO=nativeNightProfile.Add<ScreenSpaceAmbientOcclusion>(true);
+            nightAO.rayTracing.Override(true); nightAO.layerMask.Override(worldMask);
+            nightAO.quality.Override(ScalableSettingLevelParameter.LevelCount);
+            nightAO.intensity.Override(.62f); nightAO.directLightingStrength.Override(.13f);
+            nightAO.rayLength=1.25f; nightAO.sampleCount=2; nightAO.denoise=true;
         }
 
         internal void Seed(int seed)
@@ -179,7 +252,34 @@ namespace Sector17
             float darkness=field?Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.105f,-.139f,solarHeight)):0f;
             float clearMoon=nightWeather<0f?.72f:Mathf.Clamp01(nightWeather);
             float cloudClear=Mathf.Lerp(clear,clearMoon,darkness);
-            sky.spaceEmissionMultiplier.Override(.38f*darkness*darkness);
+            sky.spaceEmissionMultiplier.Override(.33f*darkness*darkness);
+            // Use circular distance so an ordinary 23:59 -> 00:00 never resets the sky.
+            // A console/LAN seek, on the other hand, invalidates the old daytime lighting.
+            t=Mathf.Repeat(t,1f);
+            bool seek=previousTime>=0f && Mathf.Abs(Mathf.Repeat(t-previousTime+.5f,1f)-.5f)>.04f;
+            previousTime=field?t:-1f;
+            bool nightRays=field && darkness>.15f && HdrpNativeRayTracing.Enabled;
+            if(nightRays!=hadNightRays)
+            {
+                nativeNightVolume.weight=nightRays?1f:0f;
+                UpdateTracedShadows(hdMoon,nightRays); hadNightRays=nightRays;
+                // When a command jumps noon -> midnight, the old sunlit probe may still be
+                // rendering. Trace real surface hits immediately; allow sky misses only after refresh.
+                skyReadyAt=Time.unscaledTime+2.5f;
+            }
+            if(seek && field)skyReadyAt=Time.unscaledTime+2.5f;
+            if(nightRays)
+            {
+                bool settled=Time.unscaledTime>=skyReadyAt && darkness>.94f;
+                // The physically shaded hits (moon, lamp and their bounces) still illuminate
+                // real surfaces. Never multiply a cached solar cubemap into nighttime GI.
+                var giMiss=RayMarchingFallbackHierarchy.None;
+                var reflectionMiss=settled?RayTracingFallbackHierachy.Sky:RayTracingFallbackHierachy.None;
+                nightGI.rayMiss.Override(giMiss); nightGI.lastBounceFallbackHierarchy.Override(giMiss);
+                nightReflection.rayMiss.Override(reflectionMiss); nightReflection.lastBounceFallbackHierarchy.Override(reflectionMiss);
+            }
+            nightBloom.intensity.Override(Mathf.Lerp(dayBloom,.25f,darkness));
+            OutdoorBeamScale=field&&!indoor?Mathf.Lerp(1f,.15f,darkness):1f;
             // HDRP draws atmospheric scattering/halo with the dark-adapted camera exposure.
             // Scale the sky radiance, not the physical moonlight illuminating the terrain.
             sky.exposure.Override(-2f*darkness);
@@ -204,12 +304,17 @@ namespace Sector17
             clouds.shapeFactor.Override(Mathf.Lerp(.84f,.90f,cloudClear));
             // Night clouds reflect restrained moonlight rather than a noon-white billow.
             clouds.sunLightDimmer.Override(Mathf.Lerp(1f,.30f,darkness));
-            fog.colorMode.Override(field?FogColorMode.SkyColor:FogColorMode.ConstantColor);
-            fog.color.Override(new Color(.14f,.155f,.18f));
+            // Do not use the stale daytime sky mip as the night haze background.
+            // Volumetric RGB albedo controls coloured scattering, not sky brightness.
+            bool nightHaze=field && darkness>.94f;
+            fog.colorMode.Override(field&&!nightHaze?FogColorMode.SkyColor:FogColorMode.ConstantColor);
+            fog.color.Override(nightHaze?NightHorizon.linear*.095f:new Color(.14f,.155f,.18f));
+            fog.albedo.Override(Color.Lerp(Color.white,NightFogAlbedo,darkness));
             var fieldFogTint=Color.Lerp(Color.white,RustMorningLight.HazeSkyTint,morning);
             float horizon=Mathf.Lerp(275f,Mathf.Clamp(far*1.1f,620f,950f),cloudClear);
-            fog.meanFreePath.Override(field?Mathf.Lerp(horizon,Mathf.Lerp(105f,RustMorningLight.FogMeanFreePath,clear),morning):(isStore?95f:150f));
-            fog.maximumHeight.Override(Mathf.Lerp(175f,RustMorningLight.FogHeight,morning));
+            float dayPath=Mathf.Lerp(horizon,Mathf.Lerp(105f,RustMorningLight.FogMeanFreePath,clear),morning);
+            fog.meanFreePath.Override(field?Mathf.Lerp(dayPath,Mathf.Lerp(80f,120f,clearMoon),darkness):(isStore?95f:150f));
+            fog.maximumHeight.Override(Mathf.Lerp(Mathf.Lerp(175f,RustMorningLight.FogHeight,morning),92f,darkness));
             fog.depthExtent.Override(field?Mathf.Lerp(250f,RustMorningLight.FogDepth,morning):78f);
             float ev;
             if(field)
@@ -217,11 +322,15 @@ namespace Sector17
                 key.transform.rotation=Quaternion.LookRotation(ray,Vector3.up);
                 float visibility=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(solarHeight/.06975647f));
                 key.shadows=visibility>.0001f?LightShadows.Soft:LightShadows.None;
-                // Full moon follows the opposite celestial arc and fades as it rises over the horizon.
-                // A weak cool diffuse accent preserves silhouettes of objects in shadow.
-                float moonVisibility=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(-solarHeight/.105f));
-                float nocturnalFill=darkness*Mathf.Lerp(.10f,.21f,clearMoon);
-                moon.transform.rotation=Quaternion.LookRotation(-ray,Vector3.up);
+                // Independent orbital rotation passes directly overhead at midnight, rather
+                // than LookRotation with a collinear up vector that can snap the shadow roll.
+                moon.transform.rotation=RustMorningLight.MoonRotation(t);
+                float lunarHeight=-moon.transform.forward.y;
+                float moonVisibility=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(lunarHeight/.105f));
+                // DX11/RT-off has no fresh ray-traced bounce in the shadow of dense trees.
+                // A subdued diffuse-only hemisphere preserves silhouettes there without
+                // reopening daylight exposure or introducing a fictitious second sun.
+                float nocturnalFill=darkness*(nightRays?Mathf.Lerp(.10f,.21f,clearMoon):Mathf.Lerp(.26f,.68f,clearMoon));
                 moon.intensity=moonVisibility*Mathf.Lerp(.26f,MoonMaxLux,clearMoon);
                 moon.enabled=moon.intensity>.0001f;
                 roomBounce.enabled=!indoor&&nocturnalFill>.0001f;
@@ -240,7 +349,7 @@ namespace Sector17
                 // The same photometric light looks too dark with the daytime grade at EV3.
                 // A dark-adapted eye opens the exposure, accounting for the higher moon around
                 // midnight, while indirect daylight history remains isolated below.
-                float nightEV=-3.65f+1.4f*Mathf.Log(Mathf.Max(.27f,-solarHeight)/.27f,2f);
+                float nightEV=-3.50f+1.4f*Mathf.Log(Mathf.Max(.27f,lunarHeight)/.27f,2f);
                 ev=Mathf.Clamp(RustMorningLight.DaylightEV+Mathf.Log(totalLux/RustMorningLight.SunLux,2),
                     Mathf.Lerp(1.85f,nightEV,darkness),RustMorningLight.DaylightEV);
                 // Meter for the shadowed facade as the low sun grazes the forest.
@@ -254,8 +363,12 @@ namespace Sector17
             float protect=field?Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.20f,0f,solarHeight)):0f;
             float exposureRatio=Mathf.Pow(2f,Mathf.Min(0f,ev-RustMorningLight.DaylightEV));
             float indirectSafe=Mathf.Lerp(1f,exposureRatio,protect)*Mathf.Pow(1f-darkness,3f);
-            ambient.indirectDiffuseLightingMultiplier.Override(field?Mathf.Lerp(1.23f,RustMorningLight.Ambient,morning)*indirectSafe:.96f);
-            ambient.reflectionLightingMultiplier.Override(field?indirectSafe:1f);
+            // Native traced hits are freshly shaded with moon/fire. Suppress stale probe
+            // captures separately: zeroing all indirect lighting also kills real RTGI/RTR.
+            float diffuseGain=nightRays?Mathf.Max(indirectSafe,.78f*darkness):indirectSafe;
+            float specularGain=nightRays?Mathf.Max(indirectSafe,.94f*darkness):indirectSafe;
+            ambient.indirectDiffuseLightingMultiplier.Override(field?Mathf.Lerp(1.23f,RustMorningLight.Ambient,morning)*diffuseGain:.96f);
+            ambient.reflectionLightingMultiplier.Override(field?specularGain:1f);
             ambient.reflectionProbeIntensityMultiplier.Override(field?indirectSafe:1f);
             clouds.ambientLightProbeDimmer.Override(field?indirectSafe:1f);
             // Sky-coloured fog also samples a filtered environment. Preserve direct moon scattering,
@@ -268,7 +381,7 @@ namespace Sector17
             heldFill.color=Color.Lerp(HandColor,MoonColor,darkness);
             var pos=view.transform.position;
             int x=Mathf.FloorToInt(pos.x/56), z=Mathf.FloorToInt(pos.z/56), lightPhase=field?(darkness>.9f?0:darkness>.02f?1:2):3;
-            bool lightChanged=inField!=field||phase!=lightPhase;
+            bool lightChanged=inField!=field||phase!=lightPhase||seek;
             if(lightChanged && RenderPipelineManager.currentPipeline is HDRenderPipeline pipeline) pipeline.RequestSkyEnvironmentUpdate();
             if(lightChanged||x!=cellX||z!=cellZ)
             {
@@ -285,9 +398,14 @@ namespace Sector17
         void OnDestroy()
         {
             if(nightBackdrop)Destroy(nightBackdrop);
-            if(p==null)return;
-            foreach(var c in p.components)if(c!=null)Destroy(c);
-            Destroy(p);
+            ReleaseProfile(nativeNightProfile); ReleaseProfile(p);
+        }
+
+        static void ReleaseProfile(VolumeProfile profile)
+        {
+            if(!profile)return;
+            foreach(var c in profile.components)if(c)Destroy(c);
+            Destroy(profile);
         }
     }
 }

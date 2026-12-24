@@ -26,6 +26,28 @@ Shader "Sector17/SketchWater"
     {
         Tags { "RenderPipeline"="HDRenderPipeline" "RenderType"="HDLitShader" "Queue"="Transparent" }
         Cull Off
+        // HDRP 17 traces transparent reflections from this depth/normal surface (stencil bit 3).
+        // Share the forward pass's animated wave normal instead of reflecting a flat quad.
+        Pass
+        {
+            Name "TransparentDepthPrepass" Tags { "LightMode"="TransparentDepthPrepass" }
+            Stencil { Ref 8 WriteMask 8 Comp Always Pass Replace }
+            ZWrite On ZTest LEqual
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma only_renderers d3d11 vulkan
+            // Real keyword is required by HDRP build stripping for transparent passes.
+            #pragma multi_compile _ _SURFACE_TYPE_TRANSPARENT
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma instancing_options renderinglayer
+            #define SHADERPASS SHADERPASS_TRANSPARENT_DEPTH_PREPASS
+            #define WRITE_NORMAL_BUFFER
+            #define S17_WATER
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
+            ENDHLSL
+        }
         Pass
         {
             Name "Forward" Tags { "LightMode"="Forward" }
@@ -33,6 +55,8 @@ Shader "Sector17/SketchWater"
             HLSLPROGRAM
             #pragma target 4.5
             #pragma only_renderers d3d11 vulkan
+            // Real keyword is required by HDRP build stripping for transparent passes.
+            #pragma multi_compile _ _SURFACE_TYPE_TRANSPARENT
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
@@ -45,7 +69,7 @@ Shader "Sector17/SketchWater"
             #pragma multi_compile_fragment USE_FPTL_LIGHTLIST USE_CLUSTERED_LIGHTLIST
             #define SHADERPASS SHADERPASS_FORWARD
             #define S17_WATER
-            #include_with_pragmas "S17LandscapePass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
             ENDHLSL
         }
     }

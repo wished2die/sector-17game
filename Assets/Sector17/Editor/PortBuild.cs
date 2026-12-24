@@ -16,6 +16,19 @@ namespace Sector17
    const string scene="Assets/Scenes/Expedition.unity";if(!File.Exists(scene))throw new BuildFailedException("Missing real Expedition scene.");
    if(PlayerSettings.colorSpace!=ColorSpace.Linear || !(GraphicsSettings.currentRenderPipeline is HDRenderPipelineAsset pipeline))throw new BuildFailedException("Expected HDRP/Linear.");
    if(!pipeline.currentPlatformRenderPipelineSettings.supportCustomPass || !pipeline.currentPlatformRenderPipelineSettings.supportLightLayers || pipeline.currentPlatformRenderPipelineSettings.colorBufferFormat!=RenderPipelineSettings.ColorBufferFormat.R16G16B16A16) throw new BuildFailedException("HDRP camera/lighting/alpha configuration incomplete.");
+   var api=PlayerSettings.GetGraphicsAPIs(BuildTarget.StandaloneWindows64);
+   if(api.Length<2||api[0]!=GraphicsDeviceType.Direct3D12||Array.IndexOf(api,GraphicsDeviceType.Direct3D11)<0)
+    throw new BuildFailedException("Expected Direct3D12 with an explicit Direct3D11 fallback.");
+   foreach(var tier in new[]{"Balanced","High Fidelity","Performant"}){
+    var asset=AssetDatabase.LoadAssetAtPath<HDRenderPipelineAsset>("Assets/Settings/HDRP "+tier+".asset");
+    if(!asset)throw new BuildFailedException("Missing HDRP quality asset: "+tier);
+    var s=asset.currentPlatformRenderPipelineSettings;
+    if(!s.supportRayTracing||!s.supportSSAO||!s.supportSSGI||!s.supportSSR||!s.supportSSRTransparent||
+       !s.supportTransparentDepthPrepass||!s.hdShadowInitParams.supportScreenSpaceShadows||
+       s.hdShadowInitParams.maxScreenSpaceShadowSlots<2||
+       (s.supportedRayTracingMode & RenderPipelineSettings.SupportedRayTracingMode.Quality)==0)
+     throw new BuildFailedException("Native DXR resources would be disabled or stripped for "+tier);
+   }
    const string pkg="Packages/com.unity.render-pipelines.high-definition/";
    string graph=pkg+"Runtime/RenderPipelineResources/ShaderGraph/AutodeskInteractiveTransparent.ShaderGraph";
    var installed=UnityEditor.PackageManager.PackageInfo.FindForAssetPath(graph);

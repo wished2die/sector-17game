@@ -111,9 +111,18 @@ namespace Sector17
             if(verts.Count==0)return null;
             var mesh=new Mesh{name="Речная поверхность"};mesh.SetVertices(verts);mesh.SetTriangles(inds,0);mesh.SetColors(colors);mesh.RecalculateNormals();
             var go=IndustrialArt.Group(parent,"Вода Зоны",Vector3.zero).gameObject;go.AddComponent<MeshFilter>().sharedMesh=mesh;
-            var rend=go.AddComponent<MeshRenderer>();if(sketchWaterMaterial==null){var sh=Resources.Load<Shader>("Sector17/SketchWater");sketchWaterMaterial=sh!=null?new Material(sh):new Material(art.Paint("#35777C",.12f,.1f));}
-            // Include the surface in camera depth so reflected rays start at the waterline.
-            rend.sharedMaterial=sketchWaterMaterial;rend.shadowCastingMode=ShadowCastingMode.On;return mesh;
+            var rend=go.AddComponent<MeshRenderer>();
+            if(sketchWaterMaterial==null)
+            {
+                var sh=Resources.Load<Shader>("Sector17/SketchWater");
+                sketchWaterMaterial=sh!=null?new Material(sh):new Material(art.Paint("#35777C",.12f,.1f));
+                if(sh && sketchWaterMaterial.shader==sh)
+                    sketchWaterMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            }
+            // The depth prepass supplies the ray origin and normal. Do not let the water sheet
+            // occlude the scene or hit itself in the acceleration structure.
+            rend.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
+            rend.sharedMaterial=sketchWaterMaterial;rend.shadowCastingMode=ShadowCastingMode.Off;return mesh;
         }
         Mesh DrawRails(Vector2Int cell,Vector3 origin,Transform parent)
         {

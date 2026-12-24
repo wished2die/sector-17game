@@ -50,12 +50,12 @@ internal static class Dx12Launcher
                 if (key == "-force-d3d12") continue;
                 if (key == "-force-d3d11" || key == "-force-d3d9" || key == "-force-vulkan" || key == "-force-metal" ||
                     key.StartsWith("-force-glcore", StringComparison.Ordinal) || key.StartsWith("-force-gles", StringComparison.Ordinal))
-                    return Error("Для выбора другого графического режима запускайте Sector17.exe.", unattended, 2);
+                    return Error("Для безопасного режима DirectX 11 запускайте Sector17-DX11.cmd.", unattended, 2);
                 command.Append(' ').Append(Quote(a));
             }
             var info = new ProcessStartInfo(player, command.ToString()) { UseShellExecute = false, WorkingDirectory = folder };
             using (var child = Process.Start(info)) { child.WaitForExit(); return child.ExitCode; }
         }
-        catch (Exception ex) { return Error("Не удалось запустить «Сектор 17» в DirectX 12. Попробуйте обычный Sector17.exe.\n\n" + ex.Message, unattended, 1); }
+        catch (Exception ex) { return Error("Не удалось запустить «Сектор 17» в DirectX 12. Попробуйте Sector17-DX11.cmd.\n\n" + ex.Message, unattended, 1); }
     }
 }

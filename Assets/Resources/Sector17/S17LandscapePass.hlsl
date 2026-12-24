@@ -1,5 +1,5 @@
-// HDRP 17.0.4 native raster pass contract. Local streamed geometry is not
-// submitted to ray tracing/custom tessellation passes.
+// HDRP 17.0.4 native raster contract, also shared by the water reflection prepass.
+// This include is not evaluated in DXR shaders.
 #define HAVE_MESH_MODIFICATION
 #define PREFER_HALF 0
 #define _DISABLE_DECALS
@@ -7,7 +7,9 @@
 #ifndef S17_WATER
 #define _DEFERRED_CAPABLE_MATERIAL
 #else
+#ifndef _SURFACE_TYPE_TRANSPARENT
 #define _SURFACE_TYPE_TRANSPARENT
+#endif
 #define _ENABLE_FOG_ON_TRANSPARENT
 #endif
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"

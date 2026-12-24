@@ -2,6 +2,14 @@ Shader "Sector17/GroundHDRP"
 {
     Properties
     {
+        // Approximate distant ray hits on legacy mesh terrain by its authored vertex pigments.
+        // Modern streamed heightmaps use HDRP/TerrainLit's own ray passes and terrain layers.
+        [HideInInspector] _BaseColor("Ray hit base",Color)=(1,1,1,1)
+        [HideInInspector] _BaseColorMap("Ray hit base map",2D)="white" {}
+        [HideInInspector] _Smoothness("Ray hit smoothness",Range(0,1))=.08
+        [HideInInspector] _TintByVertex("Ray hit terrain pigments",Float)=1
+        [HideInInspector] _PortGain("Ray hit diffuse gain",Float)=.7
+        [HideInInspector] _Stock("Ray hit material family",Float)=7
         _NaturalTerrain("Terrain colour profile",Float)=0
         _S17Waterline("Gameplay water level",Float)=-10000
         _Earth("Soil macro",2D)="gray" {}
@@ -43,7 +51,7 @@ Shader "Sector17/GroundHDRP"
             #pragma multi_compile_fragment _ RENDERING_LAYERS
             #define SHADERPASS SHADERPASS_GBUFFER
             #define S17_GROUND
-            #include_with_pragmas "S17LandscapePass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
             ENDHLSL
         }
         Pass
@@ -62,7 +70,7 @@ Shader "Sector17/GroundHDRP"
             #pragma multi_compile_fragment _ WRITE_MSAA_DEPTH
             #define SHADERPASS SHADERPASS_DEPTH_ONLY
             #define S17_GROUND
-            #include_with_pragmas "S17LandscapePass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
             ENDHLSL
         }
         Pass
@@ -79,7 +87,7 @@ Shader "Sector17/GroundHDRP"
 
             #define SHADERPASS SHADERPASS_SHADOWS
             #define S17_GROUND
-            #include_with_pragmas "S17LandscapePass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
             ENDHLSL
         }
         Pass
@@ -102,9 +110,18 @@ Shader "Sector17/GroundHDRP"
             #pragma multi_compile_fragment USE_FPTL_LIGHTLIST USE_CLUSTERED_LIGHTLIST
             #define SHADERPASS SHADERPASS_FORWARD
             #define S17_GROUND
-            #include_with_pragmas "S17LandscapePass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
             ENDHLSL
         }
+    }
+    // Off-screen ray hits use the same HDRP material passes as nearby world structures.
+    SubShader
+    {
+        Tags { "RenderPipeline"="HDRenderPipeline" }
+        UsePass "Sector17/Industrial/INDIRECTDXR"
+        UsePass "Sector17/Industrial/FORWARDDXR"
+        UsePass "Sector17/Industrial/GBUFFERDXR"
+        UsePass "Sector17/Industrial/VISIBILITYDXR"
     }
     Fallback Off
 }

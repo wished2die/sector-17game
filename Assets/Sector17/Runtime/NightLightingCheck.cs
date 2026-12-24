@@ -74,7 +74,7 @@ namespace Sector17
                 if(float.IsNegativeInfinity(high))yield break;
                 var feet=new Vector3(site.x,world.Height(site.x,site.y)+.22f,site.y);
                 // Face the predicted moon direction at 19:55 for every capture; the camera stays fixed.
-                var nightSun=RustMorningLight.SolarRay((19*60+55)/1440f);
+                var nightSun=-(RustMorningLight.MoonRotation((19*60+55)/1440f)*Vector3.forward);
                 float moonYaw=Mathf.Atan2(nightSun.x,nightSun.z)*Mathf.Rad2Deg;
                 world.LoadAround(feet,true);Physics.SyncTransforms();Teleport(feet,moonYaw);
                 pitch=10;eye.transform.localRotation=Quaternion.Euler(10,0,0);
@@ -131,7 +131,7 @@ namespace Sector17
                 bool sunGone=sun.intensity<.01f&&sun.transform.forward.y>0;
                 var directional=s17Lighting.GetComponentsInChildren<Light>(true).Where(l=>l.type==LightType.Directional && l!=sun).ToArray();
                 var moon=Array.Find(directional,l=>l.isActiveAndEnabled&&l.intensity>0&&l.name.IndexOf("moon",StringComparison.OrdinalIgnoreCase)>=0);
-                Check(sunGone&&moon&&moon.lightUnit==LightUnit.Lux&&moon.intensity<2f&&moon.intensity>.001f&&Vector3.Dot(moon.transform.forward,sun.transform.forward)<-.99f,
+                Check(sunGone&&moon&&moon.lightUnit==LightUnit.Lux&&moon.intensity<2f&&moon.intensity>.001f&&Vector3.Dot(moon.transform.forward,RustMorningLight.MoonRotation((19*60+55)/1440f)*Vector3.forward)>.999f && moon.transform.forward.y<0,
                     NightProof+"physical sun is below horizon; real subdued directional moon lux="+(moon?moon.intensity.ToString("F3"):"missing"));
                 Check(flash==null||!flash.enabled,NightProof+"flashlight remains off in all nighttime scenes");
                 Check(firstNight.median<dayGround.median*.7f&&firstNight.clipped<.04f,
@@ -158,7 +158,39 @@ namespace Sector17
                     if(c.r>=120&&c.r-c.g>35&&c.g-c.b>12)sleeveOrange++;
                 }
                 Check(sleeveOrange<sleeveSamples*.02f,NightProof+"no brightly self-luminous orange sleeve patches: "+sleeveOrange+"/"+sleeveSamples);
-                SetClock(0);yield return Draw(36);var midnightGround=NightStats(ReadFrame("night-qa-midnight"),ground);
+                // The exact wrap must preserve exposure, light direction and the first rendered
+                // frame as well as the settled nighttime result. Never look only at midnight.
+                SetClock(1439f/1440f);yield return Draw(16);
+                var beforeMidnight=NightStats(ReadFrame("night-qa-2359"),ground);
+                var beforeDir=moon.transform.forward;
+                // The manually rendered camera does not own the active HDCamera stack
+                // between renders. Inspect the controller's actual assigned runtime profile.
+                var weatherVolume=s17Lighting.GetComponent<Volume>();
+                if(!weatherVolume || weatherVolume.sharedProfile==null ||
+                   !weatherVolume.sharedProfile.TryGet<Exposure>(out var appliedExposure))
+                {Check(false,NightProof+"missing actual weather exposure profile");yield break;}
+                float beforeEV=appliedExposure.fixedExposure.value;
+                SetClock(0);yield return Draw(1);
+                var midnightDir=moon.transform.forward;
+                var firstMidnight=NightStats(ReadFrame("night-qa-0000-first"),ground);
+                float midEV=appliedExposure.fixedExposure.value;
+                yield return Draw(24);var midnightGround=NightStats(ReadFrame("night-qa-midnight"),ground);
+                SetClock(1f/1440f);yield return Draw(1);
+                var afterDir=moon.transform.forward;var afterMidnight=NightStats(ReadFrame("night-qa-0001-first"),ground);
+                float afterEV=appliedExposure.fixedExposure.value;
+                Check(Vector3.Dot(midnightDir,Vector3.down)>.999999f &&
+                      Vector3.Angle(beforeDir,midnightDir)<1f && Vector3.Angle(midnightDir,afterDir)<1f &&
+                      Vector3.Angle(beforeDir,afterDir)>.15f,
+                    NightProof+"moon passes exactly through zenith, moving smoothly either side of midnight");
+                Check(appliedExposure.mode.value==ExposureMode.Fixed && midEV> -3f && midEV<0f &&
+                      Mathf.Abs(beforeEV-midEV)<.05f && Mathf.Abs(afterEV-midEV)<.05f &&
+                      firstMidnight.clipped<.02f && afterMidnight.clipped<.02f &&
+                      Mathf.Abs(firstMidnight.median-beforeMidnight.median)<12 &&
+                      Mathf.Abs(afterMidnight.median-midnightGround.median)<12 &&
+                      sun.intensity<.01f,
+                    NightProof+"real first frames across 23:59 / 00:00 / 00:01 have no white flash. Exposure EV "+beforeEV+" / "+midEV+" / "+afterEV+
+                    ", ground "+beforeMidnight+" / "+firstMidnight+" / "+afterMidnight);
+
                 Check(sun.intensity<.01f && midnightGround.median>=4 && midnightGround.median<dayGround.median*.62f &&
                       midnightGround.redMinusBlue<22f && midnightGround.clipped<.02f,
                     NightProof+"midnight stays softly lit without orange or blown-out terrain: "+midnightGround);
@@ -167,6 +199,10 @@ namespace Sector17
                 // moon disk. The quantitative meadow comparison above keeps its original camera.
                 Teleport(feet+Vector3.up*25f,moonYaw);pitch=4f;eye.transform.localRotation=Quaternion.Euler(4f,0,0);
                 SetClock((19*60+55)/1440f);yield return Draw(32);ReadFrame("night-qa-moon-lookout");
+                // A second frame looks straight up at the zenith, proving the moon disc
+                // exists directly overhead rather than merely in a rotation variable.
+                SetClock(0);pitch=-90f;eye.transform.localRotation=Quaternion.Euler(-90f,0f,0);
+                yield return Draw(24);ReadFrame("night-qa-zenith-0000");
                 Teleport(feet,moonYaw);SetClock(0);
                 // Real enclosed room, not a second fake QA light setup.
                 MoveTo(Location.Maze,"test/night-light");SetClock(0);

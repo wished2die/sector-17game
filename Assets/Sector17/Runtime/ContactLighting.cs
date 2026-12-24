@@ -7,15 +7,11 @@ namespace Sector17
 {
     internal sealed partial class MonitorEffect
     {
-        // Legacy inline ray tracer depended on the Built-in camera's implicit G-buffer.
-        // HDRP lighting owns AO/reflections/contact shadows. These are compatibility
-        // capability fields, not fabricated GPU evidence for the old DXR regression.
+        // The visor is independent of HDRP's native ray tracer.
         internal Light Sun,Torch;
-        internal bool River,ProbeRiver,UseRays;
-        internal int ReflectedPixels=>0;
-        internal bool CanTrace=>false;
-        internal bool HasRayScene=>false;
-        internal bool RayFrameVerified=>false;
+        internal bool River;
+        internal bool CanTrace=>HdrpNativeRayTracing.Available;
+        internal bool UseRays {get=>HdrpNativeRayTracing.IsEnabledFor(this);set=>HdrpNativeRayTracing.Configure(this,value);}
     }
 
     [System.Serializable]
@@ -116,7 +112,8 @@ namespace Sector17
         internal static void SetupStudio(Camera cam,bool aaTest=false){
             var hd=Data(cam);hd.clearColorMode=HDAdditionalCameraData.ClearColorMode.Color;
             hd.backgroundColorHDR=cam.backgroundColor;hd.volumeLayerMask=0;hd.allowDynamicResolution=false;hd.dithering=false;
-            hd.customRenderingSettings=true;Set(hd,FrameSettingsField.AtmosphericScattering,false);
+            hd.customRenderingSettings=true;Set(hd,FrameSettingsField.RayTracing,false);
+            Set(hd,FrameSettingsField.AtmosphericScattering,false);
             Set(hd,FrameSettingsField.Volumetrics,false);Set(hd,FrameSettingsField.ExposureControl,false);
             Set(hd,FrameSettingsField.SkyReflection,false);Set(hd,FrameSettingsField.ReflectionProbe,false);Set(hd,FrameSettingsField.LightLayers,true);Set(hd,FrameSettingsField.Postprocess,aaTest);Set(hd,FrameSettingsField.CustomPass,aaTest);
             if(!aaTest)SetPhotoExposure(cam,hd);

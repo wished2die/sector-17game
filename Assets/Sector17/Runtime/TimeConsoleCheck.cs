@@ -58,6 +58,19 @@ namespace Sector17
                 Check(timesGood,TimeProof+"all five edge/reference times set exact HUD values using the real Enter handler");
                 Check(shiftGood,TimeProof+"time jumps, including backward and 23:59, do not advance shifts or queue a night event");
                 Check(dayLit&&nightLit,TimeProof+"noon and night lighting switch immediately while console stays open");
+                Enter("time 23:59");
+                bool correctlyNight=Night&&relayDown&&lastNight;
+                AdvanceShiftClock(ShiftLength/1440f+.001f);UpdateAmbience();
+                Check(correctlyNight&&Night&&lastNight&&relayDown&&state.shifts==7&&TimeAt("00:00"),
+                    TimeProof+"natural midnight advances one shift without restoring the relay or replaying dusk");
+                Enter("time 03:49");
+                clock=ShiftLength*RustMorningLight.SunriseFraction-.01f;
+                AdvanceShiftClock(.02f);UpdateAmbience();
+                Check(!Night&&!lastNight&&!relayDown&&state.shifts==7,TimeProof+"dawn restores the normal daytime phase and relay without advancing a second shift");
+                state.shifts=6;
+                Enter("time 23:59");Enter("time 00:00");Enter("time 00:01");
+                Check(Night&&lastNight&&relayDown&&TimeAt("00:01")&&state.shifts==6,
+                    TimeProof+"creative seeks across midnight remain in the same night phase and do not replay events");
                 Enter("time 07:14");
                 Check(TimeAt("07:14")&&Mathf.Abs(Mathf.Asin(-sun.transform.forward.y)*Mathf.Rad2Deg-14)<1.1f&&state.shifts==6,
                     TimeProof+"backward change restores the 07:14 solar angle without wrapping the shift");

@@ -44,7 +44,7 @@ Shader "Sector17/Vista"
             #pragma multi_compile_fragment _ RENDERING_LAYERS
             #define SHADERPASS SHADERPASS_GBUFFER
             #define S17_VISTA
-            #include_with_pragmas "S17LandscapePass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
             ENDHLSL
         }
         Pass
@@ -63,7 +63,7 @@ Shader "Sector17/Vista"
             #pragma multi_compile_fragment _ WRITE_MSAA_DEPTH
             #define SHADERPASS SHADERPASS_DEPTH_ONLY
             #define S17_VISTA
-            #include_with_pragmas "S17LandscapePass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
             ENDHLSL
         }
         Pass
@@ -80,7 +80,7 @@ Shader "Sector17/Vista"
 
             #define SHADERPASS SHADERPASS_SHADOWS
             #define S17_VISTA
-            #include_with_pragmas "S17LandscapePass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
             ENDHLSL
         }
         Pass
@@ -103,7 +103,7 @@ Shader "Sector17/Vista"
             #pragma multi_compile_fragment USE_FPTL_LIGHTLIST USE_CLUSTERED_LIGHTLIST
             #define SHADERPASS SHADERPASS_FORWARD
             #define S17_VISTA
-            #include_with_pragmas "S17LandscapePass.hlsl"
+            #include_with_pragmas "Assets/Resources/Sector17/S17LandscapePass.hlsl"
             ENDHLSL
         }
     }

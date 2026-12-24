@@ -43,11 +43,16 @@ namespace Sector17
     internal sealed class FlameLight : MonoBehaviour
     {
         internal Light Glow;
+        internal UnityEngine.Rendering.HighDefinition.HDAdditionalLightData GlowData;
+        bool traced;
         internal Transform[] Tongues=new Transform[7];
         void Update()
         {
             float t=Time.time;
-            Glow.intensity=HdrpWorldLighting.Candela(2.2f+.34f*Mathf.Sin(13*t)+.21f*Mathf.Sin(23*t));
+            // Physical lumens. Limit flicker to preserve the temporal shadow/RTGI history.
+            Glow.intensity=1000f+85f*Mathf.Sin(9*t)+55f*Mathf.Sin(14*t);
+            bool next=HdrpNativeRayTracing.Enabled;
+            if(next!=traced || GlowData.useRayTracedShadows!=next){traced=next;HdrpWorldLighting.UpdateTracedShadows(GlowData,traced);}
             for(int i=0;i<Tongues.Length;i++){
                 float h=.18f+.13f*Mathf.Sin(t*(7+i)+i*2)+.18f*(i%3);
                 var flame=Tongues[i];
@@ -68,7 +73,8 @@ namespace Sector17
             SurvivalArt.FireRing(art,holder,true);
             var flame=IndustrialArt.Group(holder,"Пламя",Vector3.zero);
             var flicker=flame.gameObject.AddComponent<FlameLight>();
-            flicker.Glow=art.Lamp(flame,Vector3.up*.69f,new Color(1,.43f,.135f),6,2.4f,true);
+            flicker.Glow=art.Lamp(flame,Vector3.up*.69f,Color.white,12,1f,true);
+            flicker.GlowData=HdrpWorldLighting.InitFireLight(flicker.Glow);
             for(int i=0;i<flicker.Tongues.Length;i++){
                 var p=Quaternion.Euler(0,i*137,0)*Vector3.forward*(i*.029f);
                 flicker.Tongues[i]=art.Facet(flame,"Язык огня",p,Vector3.one*.1f,

@@ -21,7 +21,14 @@ void S17096_float(float4 Bind,float4 Pigment,float4 Tint,float Mode,out float3 B
   Base=lerp(lerp(pigment*.80,max(.012,marked),flesh),pigment,moist);Gloss=lerp(.24,.69,moist);Glow=moist*pow(saturate(pigment.g),5)*float3(.085,.094,.1);Opacity=1;
 }
 void S17Lab_float(float4 Bind,float4 Pigment,float4 Tint,float Mode,out float3 Base,out float Gloss,out float3 Glow,out float Opacity){
-  float radius=length(Bind.xy-.5);float ph=radius*49-_Time.y*1.8;float rings=(.5+.5*cos(ph))*(1-smoothstep(.56,2.4,fwidth(ph)))*saturate(1-radius*1.85)*Mode;
+  float radius=length(Bind.xy-.5);float ph=radius*49-_Time.y*1.8;
+#if defined(SHADER_STAGE_RAY_TRACING)
+  // Closest-hit SM6.3 has no derivatives. Averaging the high-frequency ring
+  // to a stable half-amplitude reduces stochastic aliasing in reflections.
+  float rings=.5*saturate(1-radius*1.85)*Mode;
+#else
+  float rings=(.5+.5*cos(ph))*(1-smoothstep(.56,2.4,fwidth(ph)))*saturate(1-radius*1.85)*Mode;
+#endif
   Base=Tint.rgb*(.82+.13*rings);Gloss=.955-.075*rings;Glow=Tint.rgb*rings*.025;Opacity=saturate(Tint.a+.04*rings);
 }
 void S17Transit_float(float4 Bind,float4 Pigment,float4 Tint,float Mode,out float3 Base,out float Gloss,out float3 Glow,out float Opacity){
