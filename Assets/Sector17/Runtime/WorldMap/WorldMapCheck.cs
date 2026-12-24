@@ -88,6 +88,8 @@ namespace Sector17.WorldMap
             TestUIProjection();
             TestGridHidden("after zoom and pan");
             TestMarkers();
+            var layerSuite = TestLayerModes();
+            while (layerSuite.MoveNext()) yield return layerSuite.Current;
             var view = ui.Content.GetComponentsInChildren<RawImage>(true);
             bool ground = false, mask = false;
             foreach (var r in view)
@@ -327,6 +329,110 @@ namespace Sector17.WorldMap
             return true;
         }
 
+        // Inspect the geometry submitted to real CanvasRenderers, not just the input path records.
+        static bool UploadedStroke(MapSplineRenderer layer, Vector2 landmark, bool glow)
+        {
+            bool core = false, edge = false, halo = false, anchor = false, triangles = false;
+            foreach (var renderer in layer.GetComponentsInChildren<CanvasRenderer>(false))
+            {
+                Mesh mesh = renderer.GetMesh();
+                if (!mesh || mesh.vertexCount == 0) continue;
+                triangles |= mesh.subMeshCount > 0 && mesh.GetIndexCount(0) >= 3;
+                var verts = mesh.vertices; var colors = mesh.colors32;
+                if (colors.Length != verts.Length) return false;
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    byte a = colors[i].a;
+                    core |= a >= 200; edge |= a == 0; halo |= a > 0 && a < 160;
+                    anchor |= (landmark - (Vector2)verts[i]).sqrMagnitude < .01f;
+                }
+            }
+            return triangles && core && edge && anchor && (!glow || halo);
+        }
+
+        static float OnScreenWidth(RectTransform r)
+        {
+            float y = r.rect.center.y;
+            return Vector2.Distance(RectTransformUtility.WorldToScreenPoint(null,r.TransformPoint(r.rect.xMin,y,0)),
+                RectTransformUtility.WorldToScreenPoint(null,r.TransformPoint(r.rect.xMax,y,0)));
+        }
+
+        MapMarkerGlyph Glyph(Vector3 worldPosition)
+        {
+            var uv = cfg.WorldToUV(worldPosition);
+            foreach (var g in ui.Content.Find("Markers").GetComponentsInChildren<MapMarkerGlyph>(true))
+                if ((g.rectTransform.anchorMin - uv).sqrMagnitude < 1e-10f && g.gameObject.activeSelf) return g;
+            return null;
+        }
+
+        IEnumerator TestLayerModes()
+        {
+            var layers = ui.Layers;
+            Require(layers && layers.Mode == MapViewMode.Surface && layers.SurfaceAlpha > .99f &&
+                    layers.MetroAlpha < .01f, "surface is the default with underground ink completely hidden");
+            if (!layers) yield break;
+
+            var roadStartUV = new Vector2(.27f,.51f); var stationUV = new Vector2(.57f,.69f);
+            Vector2 XZ(Vector2 uv) { var v = cfg.UVToWorld(uv); return new Vector2(v.x,v.z); }
+            ui.SetRoutes(new[] { new MapRoutePath(new[] { XZ(roadStartUV), XZ(new Vector2(.63f,.75f)) }, Color.white, 3f) },
+                new[] { new MapRoutePath(new[] { XZ(new Vector2(.38f,.44f)), XZ(stationUV) }, Color.yellow, 3f,true),
+                        new MapRoutePath(new[] { XZ(stationUV) }, Color.white, 9f,true) });
+            var surface = layers.SurfaceRenderer; var metro = layers.MetroRenderer;
+            var veil = ui.Content.Find("Fog"); var terrain = ui.Content.Find("Terrain");
+            Require(surface && metro && surface != metro && surface.SegmentCount == 1 && surface.NodeCount == 0 &&
+                    metro.SegmentCount == 1 && metro.NodeCount == 1 && surface.BatchCount > 0 && metro.BatchCount > 0,
+                    "independent vector batches contain only their supplied roads, tunnels and stations");
+            Require(terrain && veil && terrain.GetSiblingIndex() < surface.transform.GetSiblingIndex() &&
+                    surface.transform.GetSiblingIndex() < metro.transform.GetSiblingIndex() &&
+                    metro.transform.GetSiblingIndex() < veil.GetSiblingIndex() &&
+                    veil.GetSiblingIndex() < ui.Content.Find("Markers").GetSiblingIndex(),
+                    "both route layers render below unexplored fog; dynamic markers render above it");
+            var point = cfg.UVToWorld(new Vector2(.54f,.53f));
+            var station = cfg.UVToWorld(stationUV);
+            var personal = cfg.UVToWorld(new Vector2(.47f,.52f));
+            pins.AddMarker(MapMarkerType.POI, point, "Surface-only QA landmark", Color.gray, 0, "qa-surface-marker");
+            pins.AddMarker(MapMarkerType.POI, station, "Metro QA entrance", Color.cyan, 0, "metro/qa");
+            pins.TryGetWorldPosition(MapMarkerSystem.DeathMarkerId,out var death);
+            Require(Glyph(point) && Glyph(station) && Glyph(personal) && Glyph(death),
+                    "surface view shows discovered entrances, surface landmarks, player pins and death");
+
+            float previous = Time.timeScale;
+            try
+            {
+                Time.timeScale = 0f;
+                layers.SetMode(MapViewMode.Metro);
+                Require(layers.MetroAlpha < .99f && layers.SurfaceAlpha > .01f, "switch begins a fade, not a one-frame cut");
+                double end = Time.realtimeSinceStartupAsDouble + 4.0;
+                while ((layers.MetroAlpha < .99f || layers.SurfaceAlpha > .01f) && Time.realtimeSinceStartupAsDouble < end)
+                    yield return null;
+                Require(layers.Mode == MapViewMode.Metro && layers.MetroAlpha >= .99f && layers.SurfaceAlpha <= .01f &&
+                        layers.TerrainDim > .5f, "underground mode reaches blueprint dim and hides surface routes while time is paused");
+            }
+            finally { Time.timeScale = previous; }
+            var groundMaterial = terrain.GetComponent<RawImage>().material;
+            Require(groundMaterial && groundMaterial.shader && groundMaterial.shader.isSupported &&
+                    groundMaterial.HasProperty("_MetroAmount") && groundMaterial.GetFloat("_MetroAmount") > .99f,
+                    "live terrain RawImage uses the supported desaturation shader at full metro strength");
+            Require(!Glyph(point) && Glyph(station) && Glyph(personal) && Glyph(death),
+                    "metro filters ordinary POIs but preserves station entrances, personal pins and death");
+            var pin = Glyph(personal);
+            float width = pin ? OnScreenWidth(pin.rectTransform) : 0f; float beforeZoom = ui.MapZoom;
+            ui.ZoomAt(At(personal),2.5f);
+            Require(pin && width > 1f && ui.MapZoom > beforeZoom && Mathf.Abs(OnScreenWidth(pin.rectTransform)-width) < .15f,
+                    "actual marker diameter is constant in physical screen pixels across zoom");
+            layers.SetMode(MapViewMode.Combined,true);
+            Canvas.ForceUpdateCanvases();
+            Require(layers.Mode == MapViewMode.Combined && layers.SurfaceAlpha > .05f && layers.MetroAlpha > .05f &&
+                    Glyph(point) && Glyph(station), "combined view shows both transit networks and restores surface destinations");
+            // Resolve the independent world-to-rect projection using the fixture's original authored UVs.
+            Require(UploadedStroke(surface,Rect.NormalizedToPoint(surface.rectTransform.rect,roadStartUV),false),
+                    "real UI mesh contains the projected road endpoint, indexed solid core and transparent AA fringe");
+            Require(UploadedStroke(metro,Rect.NormalizedToPoint(metro.rectTransform.rect,stationUV),true),
+                    "real UI mesh contains the projected station centre and an intermediate-alpha glowing halo");
+            pins.RemoveMarker("qa-surface-marker"); pins.RemoveMarker("metro/qa");
+            layers.SetMode(MapViewMode.Surface,true);
+        }
+
         void TestMarkers()
         {
             int dirty = 0;
@@ -375,9 +481,9 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
-        // Validate the actual uploaded chart against both independent overview rasters.
-        // Use the same GPU copy/read path for expected and actual: it keeps colour-space
-        // conversion, channel order and texture row orientation identical on DX11/DX12.
+        // Read the uploaded, non-readable production texture back on the actual device.
+        // Use a point-filtered copy to preserve individual texels and avoid colour-space
+        // differences between the GPU and CPU versions of each graphics backend.
         static Color32[] ReadSurveyPixels(Texture2D source)
         {
             var previous = RenderTexture.active;
@@ -406,72 +512,97 @@ namespace Sector17
             }
         }
 
-        bool CheckSurveyRasterWithoutSquares()
+        // Read back the shipped mip-zero base on the real device. Test native detail at all four
+        // possible offsets, so shifting an upscaled nearest-neighbour image cannot evade the check.
+        bool CheckSurveyTerrainDetail()
         {
-            if (!surveyTexture || world.Sketch == null) return false;
-            var actual = ReadSurveyPixels(surveyTexture);
-            // Match BakeSurveyImage's full, non-manual overview, not the legacy atlas's live zoom.
-            atlasZoom = 0; atlasManual = false;
-            SketchChart(false);
-            var clean = mapImage.GetRawTextureData<Color32>().ToArray();
-            var center = atlasImageCenter;
-            float scale = atlasImageScale;
-            int w = mapImage.width, h = mapImage.height;
-            SketchChart(true);
-            var lined = mapImage.GetRawTextureData<Color32>().ToArray();
-            int sw = surveyTexture.width, sh = surveyTexture.height;
-            var size = surveyConfig.WorldSize;
-            if (atlasImageCenter != center || atlasImageScale != scale ||
-                sw != Mathf.Clamp(Mathf.RoundToInt(size.x / scale),1,w) ||
-                sh != Mathf.Clamp(Mathf.RoundToInt(size.y / scale),1,h) ||
-                actual.Length != sw * sh)
+            if (!surveyTexture) return false;
+            int w = surveyTexture.width, h = surveyTexture.height;
+            if (Mathf.Max(w,h) < 1024) return false;
+            var pixels = ReadSurveyPixels(surveyTexture);
+            var varied = new int[4]; var total = new int[4];
+            for (int y = 16; y+3 < h-16; y+=14)
+            for (int x = 16; x+3 < w-16; x+=14)
+            for (int phase=0; phase<4; phase++)
             {
-                Debug.Log("World map raster QA: incompatible overview or texture dimensions.");
+                int i = (y+(phase>>1))*w + x+(phase&1);
+                var a = pixels[i];
+                if (!a.Equals(pixels[i+1]) || !a.Equals(pixels[i+w]) || !a.Equals(pixels[i+w+1])) varied[phase]++;
+                total[phase]++;
+            }
+            float fraction = 1f;
+            for (int p=0; p<4; p++) fraction = Mathf.Min(fraction,(float)varied[p]/Mathf.Max(1,total[p]));
+            Debug.Log("World map terrain QA: "+w+"x"+h+", mips="+surveyTexture.mipmapCount+
+                      ", minimum fraction of nonuniform native 2x2 blocks="+fraction.ToString("F3"));
+            return pixels.Length == w*h && fraction > .12f;
+        }
+
+        void CheckSurveyTransport(string tag)
+        {
+            BuildSurveyRoutes(out var surface,out var metro);
+            bool Node(System.Collections.Generic.List<WorldMap.MapRoutePath> paths, Vector2 p)
+                => paths.Exists(r => r.Points.Length == 1 && (r.Points[0]-p).sqrMagnitude < .0001f);
+            bool Within(Vector2 p) => surveyConfig.Contains(new Vector3(p.x,0f,p.y));
+            bool AllIn(System.Collections.Generic.List<WorldMap.MapRoutePath> paths)
+            {
+                foreach (var r in paths) foreach (var p in r.Points) if (!Within(p)) return false;
+                return true;
+            }
+            bool Edge(System.Collections.Generic.List<WorldMap.MapRoutePath> paths,Vector2 a,Vector2 b)
+            {
+                foreach (var r in paths)
+                    for (int j=1;j<r.Points.Length;j++)
+                        if ((r.Points[j-1]-a).sqrMagnitude < .0001f && (r.Points[j]-b).sqrMagnitude < .0001f ||
+                            (r.Points[j-1]-b).sqrMagnitude < .0001f && (r.Points[j]-a).sqrMagnitude < .0001f) return true;
                 return false;
             }
-            var expectedClean = new Color32[sw*sh];
-            var expectedLined = new Color32[sw*sh];
-            for (int y = 0; y < sh; ++y)
-            for (int x = 0; x < sw; ++x)
+            int stations = 0, entrances = 0, checkedRoad = 0, checkedRiver = 0, trackChecks = 0;
+            bool stationsCorrect = true, entrancesCorrect = true, isolatedRoad = true, isolatedTube = true;
+            var network=world.Metro;
+            if (network != null)
             {
-                int sx = Mathf.Clamp(Mathf.RoundToInt((surveyConfig.WorldMin.x+(x+.5f)*size.x/sw-center.x)/scale+w*.5f),0,w-1);
-                int sy = Mathf.Clamp(Mathf.RoundToInt((surveyConfig.WorldMin.y+(y+.5f)*size.y/sh-center.y)/scale+h*.5f),0,h-1);
-                expectedClean[y*sw+x] = clean[sy*w+sx];
-                expectedLined[y*sw+x] = lined[sy*w+sx];
-            }
-            var reference = new Texture2D(sw,sh,TextureFormat.RGBA32,false);
-            Color32[] cleanGpu, linedGpu;
-            try
-            {
-                reference.SetPixels32(expectedClean);
-                reference.Apply(false,false);
-                cleanGpu = ReadSurveyPixels(reference);
-                reference.SetPixels32(expectedLined);
-                reference.Apply(false,false);
-                linedGpu = ReadSurveyPixels(reference);
-            }
-            finally { UnityEngine.Object.Destroy(reference); }
-
-            int different = 0, mismatches = 0, legacyMatches = 0;
-            for (int i = 0; i < actual.Length; ++i)
-            {
-                bool gridPixel = !cleanGpu[i].Equals(linedGpu[i]);
-                if (gridPixel)
+                foreach (int id in network.Stops)
                 {
-                    ++different;
-                    if (actual[i].Equals(linedGpu[i])) ++legacyMatches;
+                    Vector2 platform=FlatPoint(network.TrackAt(id));
+                    if (Within(platform)) { ++stations; stationsCorrect &= Node(metro,platform); }
+                    if (world.TryMetroEntry(id,out var entry) && Within(FlatPoint(entry)))
+                    { ++entrances; entrancesCorrect &= Node(surface,FlatPoint(entry)); }
                 }
-                if (!actual[i].Equals(cleanGpu[i]))
+                var coords=network.Line;
+                for (int i=1;i<coords.Length && trackChecks<6;i++)
                 {
-                    if (mismatches == 0) Debug.Log("World map raster QA first mismatch x="+(i%sw)+", y="+(i/sw)+
-                        ", actual="+actual[i]+", clean="+cleanGpu[i]+", lined="+linedGpu[i]);
-                    ++mismatches;
+                    var a=coords[i-1];var b=coords[i];
+                    if (Within(a) && Within(b) && (b-a).sqrMagnitude > .01f)
+                    { trackChecks++; isolatedTube &= Edge(metro,a,b) && !Edge(surface,a,b); }
                 }
             }
-            Debug.Log("World map raster QA: "+sw+"x"+sh+", format="+surveyTexture.graphicsFormat+
-                ", center="+center+", scale="+scale+", visible grid pixels="+different+
-                ", actual/legacy grid matches="+legacyMatches+", actual/clean mismatches="+mismatches);
-            return different > 0 && mismatches == 0;
+            void CheckGround(Vector2[][] lines,ref int count)
+            {
+                foreach (var line in lines)
+                {
+                    for (int i=1;i<line.Length;i++) if (Within(line[i-1]) && Within(line[i]) &&
+                        (line[i]-line[i-1]).sqrMagnitude > .01f)
+                    {
+                        count++; isolatedRoad &= Edge(surface,line[i-1],line[i]) && !Edge(metro,line[i-1],line[i]);
+                        break;
+                    }
+                    if (count>=4) break;
+                }
+            }
+            if (world.Sketch != null)
+            {
+                CheckGround(world.Sketch.Roads,ref checkedRoad); CheckGround(world.Sketch.Rivers,ref checkedRiver);
+            }
+            var layers = surveyUI.Layers;
+            Check(layers && surface.Count>0 && metro.Count>0 && AllIn(surface) && AllIn(metro) &&
+                layers.SurfaceRenderer.PathCount==surface.Count && layers.MetroRenderer.PathCount==metro.Count,
+                tag + "generated and bound surface/metro geometry is clipped to the actual V5 survey rectangle");
+            Check(stations>0 && stationsCorrect && entrances>0 && entrancesCorrect &&
+                layers.MetroRenderer.NodeCount==stations, tag + "all real platforms and surface entrances have separate XZ-correct nodes");
+            Check(checkedRoad>0 && checkedRiver>0 && isolatedRoad && trackChecks>0 && isolatedTube,
+                tag + "known authored road, river and live tunnel segments appear only on their own layer");
+            Debug.Log("World map transport QA: roads="+checkedRoad+", rivers="+checkedRiver+", track="+trackChecks+
+                ", platforms="+stations+", entrances="+entrances+", paths="+surface.Count+"/"+metro.Count);
         }
 
         /// <summary>Exercises the real Expedition map and slot journal, with generated disposable saves only.</summary>
@@ -504,8 +635,19 @@ namespace Sector17
                     surveyTexture && surveyConfig.WorldMin == WorldBounds.Min && surveyConfig.WorldMax == WorldBounds.Max,
                     tag + "real Map panel opens with the full bounded V5 seed chart");
                 if (!surveyUI || !surveyFog || !surveyMarkers) yield break;
-                Check(!surveyConfig.ShowGrid && CheckSurveyRasterWithoutSquares(),
-                    tag + "actual V5 survey terrain matches the clean raster at every differing legacy grid pixel");
+                double timeout = Time.realtimeSinceStartupAsDouble + 100.0;
+                while (!surveyTerrainReady && Time.realtimeSinceStartupAsDouble < timeout) yield return null;
+                var displayed = surveyUI.Content.Find("Terrain").GetComponent<RawImage>();
+                var span = surveyConfig.WorldSize;
+                Check(surveyTerrainReady && surveyTexture && displayed.texture == surveyTexture &&
+                    Mathf.Max(surveyTexture.width,surveyTexture.height) == SurveyTerrainLongEdge &&
+                    Mathf.Abs(surveyTexture.width * span.y/span.x - surveyTexture.height) <= 1.1f &&
+                    surveyTexture.wrapMode == TextureWrapMode.Clamp && surveyTexture.mipmapCount > 1 &&
+                    surveyTexture.filterMode == FilterMode.Trilinear,
+                    tag + "preview resolves to the actual high-resolution, correctly projected and filtered terrain");
+                Check(!surveyConfig.ShowGrid && CheckSurveyTerrainDetail(),
+                    tag + "GPU base contains native sub-cell detail, not low-resolution repeated square blocks");
+                CheckSurveyTransport(tag);
                 Check(surveyPlaces.Count > 0 && surveyFog.IsExplored(surveyAnchor.position),
                     tag + "spawned player is explored; generated world has survey destinations");
                 var undiscovered = surveyPlaces.Find(p => !p.added && p.kind == WorldMap.MapMarkerType.POI);

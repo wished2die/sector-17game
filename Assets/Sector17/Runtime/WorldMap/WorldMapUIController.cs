@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +24,7 @@ namespace Sector17.WorldMap
         public float MapZoom { get; private set; } = 1f;
         public RectTransform Viewport { get; private set; }
         public RectTransform Content { get; private set; }
+        public MapLayerController Layers { get; private set; }
 
         static readonly Color Ink = new Color(.057f,.083f,.085f,1f);
         static readonly Color Muted = new Color(.62f,.72f,.68f,1f);
@@ -30,11 +32,14 @@ namespace Sector17.WorldMap
 
         GameObject canvasObject;
         RectTransform markerLayer, playerArrow, colorButton, iconButton, alternateButton, closeButton;
+        readonly RectTransform[] viewButtons = new RectTransform[3];
+        readonly Image[] viewBackgrounds = new Image[3];
+        MapSplineRenderer surfaceRenderer, metroRenderer;
         RawImage underlay, veil;
         MapGridGraphic grid;
         Material fogMaterial;
         Font font;
-        Text cellText, iconText, zoomText, alternateText;
+        Text cellText, iconText, zoomText, alternateText, refinementText;
         Image swatch;
         CursorLockMode previousLock;
         bool previousCursor, configured, dragging;
@@ -71,6 +76,8 @@ namespace Sector17.WorldMap
             zoomText.rectTransform.anchoredPosition=new Vector2(config.ShowGrid ? 299 : 224,-8);
             grid.Configure(config,Viewport,font);
             markers.Configure(config,markerLayer,player);
+            Layers.Configure(config,underlay,surfaceRenderer,metroRenderer);
+            ApplyModeStyle(Layers.Mode);
             MapZoom=config.MinZoom;
             Content.anchoredPosition=Vector2.zero;
             viewportSize=Vector2.zero;
@@ -83,6 +90,17 @@ namespace Sector17.WorldMap
         {
             alternateLabel=label; alternateAction=callback;
             if (alternateButton) { alternateButton.gameObject.SetActive(callback != null); alternateText.text=label; }
+        }
+
+        /// <summary>Assign surface roads and underground routes in world XZ after Configure.</summary>
+        public void SetRoutes(IReadOnlyList<MapRoutePath> surface, IReadOnlyList<MapRoutePath> metro) =>
+            Layers.SetRoutes(surface,metro);
+
+        /// <summary>Show a low-key status only while a progressive terrain preview is being refined.</summary>
+        public void SetTerrainRefining(bool refining)
+        {
+            if (refinementText && refinementText.gameObject.activeSelf != refining)
+                refinementText.gameObject.SetActive(refining);
         }
 
         public void ToggleMap() => SetOpen(!IsOpen);
@@ -110,6 +128,7 @@ namespace Sector17.WorldMap
             else
             {
                 dragging=false;
+                if (Layers) Layers.SetMode(Layers.Mode,true);
                 if (markers) markers.ClearHover();
                 if (canvasObject) canvasObject.SetActive(false);
                 if (manageCursor) { Cursor.lockState=previousLock; Cursor.visible=previousCursor; }
@@ -136,6 +155,8 @@ namespace Sector17.WorldMap
             {
                 if (Hit(closeButton,screen)) { SetOpen(false); return; }
                 if (alternateAction != null && Hit(alternateButton,screen)) { alternateAction(); return; }
+                for (int i=0; i<viewButtons.Length; ++i)
+                    if (Hit(viewButtons[i],screen)) { dragging=false; Layers.SetMode((MapViewMode)i); return; }
                 if (Hit(colorButton,screen))
                 { markers.SetPersonalStyle((markers.SelectedColor+1)%Mathf.Max(1,markers.ColorCount),markers.SelectedIcon); RefreshStyle(); return; }
                 if (Hit(iconButton,screen))
@@ -224,6 +245,7 @@ namespace Sector17.WorldMap
                 Content.localScale=Vector3.one*MapZoom;
                 playerArrow.localScale=Vector3.one/MapZoom;
                 markers.SetViewScale(MapZoom);
+                Layers.SetZoom(MapZoom);
                 zoomText.text="×"+MapZoom.ToString("0.0");
             }
             Content.anchoredPosition=new Vector2(Mathf.Clamp(target.x,-margin.x,margin.x),Mathf.Clamp(target.y,-margin.y,margin.y));
@@ -249,6 +271,22 @@ namespace Sector17.WorldMap
             // Fail closed if a project's custom build rules stripped this Resources shader.
             veil.texture=fogMaterial && mask ? mask : Texture2D.whiteTexture;
             veil.enabled=true;
+        }
+
+        void ApplyModeStyle(MapViewMode mode)
+        {
+            for (int i=0; i<viewBackgrounds.Length; ++i)
+                viewBackgrounds[i].color=(int)mode==i ? new Color(.22f,.39f,.39f,1) : new Color(.12f,.17f,.18f,1);
+            if (markers) markers.SetDisplayMode(mode);
+        }
+
+        void ModeButton(RectTransform parent, MapViewMode mode, string caption, float x, float width)
+        {
+            var r=Button(parent,"Mode"+mode,new Vector2(.5f,1),new Vector2(0,1),new Vector2(x,-46),
+                new Vector2(width,28),out var label);
+            label.text=caption;
+            viewButtons[(int)mode]=r;
+            viewBackgrounds[(int)mode]=r.GetComponent<Image>();
         }
 
         void RefreshStyle()
@@ -283,10 +321,21 @@ namespace Sector17.WorldMap
             closeButton=Button(panel,"Close",new Vector2(1,1),new Vector2(1,1),new Vector2(-16,-8),new Vector2(98,35),out var close);
             close.text="Закрыть";
 
-            Viewport=Fill("Viewport",panel); Viewport.offsetMin=new Vector2(16,54); Viewport.offsetMax=new Vector2(-16,-52);
+            // Dedicated control strip outside the viewport: switching a view cannot also drop/remove a pin.
+            refinementText=Label("TerrainRefining",panel,"Уточнение карты…",13,TextAnchor.MiddleLeft,Muted);
+            Box(refinementText.rectTransform,new Vector2(0,1),new Vector2(0,1),new Vector2(20,-46),new Vector2(150,28));
+            refinementText.gameObject.SetActive(false);
+            ModeButton(panel,MapViewMode.Surface,"Поверхность",-142,120);
+            ModeButton(panel,MapViewMode.Metro,"Метро",-18,76);
+            ModeButton(panel,MapViewMode.Combined,"Вместе",62,80);
+            Viewport=Fill("Viewport",panel); Viewport.offsetMin=new Vector2(16,54); Viewport.offsetMax=new Vector2(-16,-80);
             Paint(Viewport,new Color(.09f,.12f,.12f,1)); Viewport.gameObject.AddComponent<RectMask2D>();
             Content=Node("MapContent",Viewport); Content.anchorMin=Content.anchorMax=Content.pivot=new Vector2(.5f,.5f);
             underlay=Fill("Terrain",Content).gameObject.AddComponent<RawImage>(); underlay.raycastTarget=false;
+            Layers=Content.gameObject.AddComponent<MapLayerController>();
+            Layers.ModeChanged+=ApplyModeStyle;
+            surfaceRenderer=Fill("SurfaceRoutes",Content).gameObject.AddComponent<MapSplineRenderer>();
+            metroRenderer=Fill("MetroRoutes",Content).gameObject.AddComponent<MapSplineRenderer>();
             veil=Fill("Fog",Content).gameObject.AddComponent<RawImage>(); veil.raycastTarget=false; veil.color=new Color(.085f,.115f,.12f,1);
             var shader=Resources.Load<Shader>("Sector17/WorldMapFog");
             if (shader && shader.isSupported) { fogMaterial=new Material(shader) {name="World map fog (runtime)"}; veil.material=fogMaterial; }
@@ -345,6 +394,7 @@ namespace Sector17.WorldMap
         void OnDestroy()
         {
             SetOpen(false);
+            if (Layers) Layers.ModeChanged-=ApplyModeStyle;
             if (fogMaterial) Destroy(fogMaterial);
             if (canvasObject) Destroy(canvasObject);
         }

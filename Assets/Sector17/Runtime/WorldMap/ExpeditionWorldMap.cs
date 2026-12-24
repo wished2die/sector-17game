@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Sector17.WorldMap;
 using UnityEngine;
@@ -13,7 +14,11 @@ namespace Sector17
         MapFogOfWar surveyFog;
         MapMarkerSystem surveyMarkers;
         WorldMapUIController surveyUI;
+        MapBackgroundCapture surveyBackground;
         Texture2D surveyTexture;
+        IEnumerator surveyTerrainRefiner;
+        uint surveyTerrainGeneration;
+        bool surveyTerrainReady;
         SaveDisk.MapJournal surveyJournal;
         bool surveyLegacy, surveyPersonalDirty;
         uint surveySavedRevision, surveyDisplayedRevision;
@@ -105,6 +110,7 @@ namespace Sector17
 
         void RetireSurveyMap()
         {
+            CancelSurveyTerrain();
             if (!surveyRoot) return;
             SaveSurveyJournal();
             surveyMarkers.PersonalChanged -= SurveyPinsChanged;
@@ -114,7 +120,7 @@ namespace Sector17
             if (surveyTexture) Destroy(surveyTexture);
             if (surveyConfig) Destroy(surveyConfig);
             surveyRoot = null; surveyAnchor = null; surveyFog = null; surveyMarkers = null;
-            surveyUI = null; surveyConfig = null; surveyTexture = null; surveyLegacy = false;
+            surveyUI = null; surveyBackground = null; surveyConfig = null; surveyTexture = null; surveyLegacy = false;
             surveyPlaces.Clear();
         }
 
@@ -126,6 +132,7 @@ namespace Sector17
             {
                 // A chat editor above a modal map owns the pointer exclusively.
                 if (surveyUI.IsOpen == lanChatOpen) surveyUI.SetOpen(!lanChatOpen);
+                if (surveyUI.IsOpen) StepSurveyTerrain();
                 if (surveyUI.IsOpen && (surveyDisplayedRevision != surveyFog.Revision || Time.unscaledTime >= surveyOwnershipAt)) RevealSurveyPlaces();
             }
             if (Time.unscaledTime < surveyFlushTime) return;
@@ -156,12 +163,16 @@ namespace Sector17
         {
             if (!surveyUI)
             {
-                BakeSurveyImage();
-                var background = surveyRoot.AddComponent<MapBackgroundCapture>();
-                background.Configure(surveyConfig);
-                background.SetStaticTexture(surveyTexture);
+                IndexSurveyPlaces();
+                surveyTexture = BuildSurveyTerrainPreview();
+                surveyBackground = surveyRoot.AddComponent<MapBackgroundCapture>();
+                surveyBackground.Configure(surveyConfig);
+                surveyBackground.SetStaticTexture(surveyTexture);
                 surveyUI = surveyRoot.AddComponent<WorldMapUIController>();
-                surveyUI.Configure(surveyConfig, surveyAnchor, surveyFog, surveyMarkers, background, true, false);
+                surveyUI.Configure(surveyConfig, surveyAnchor, surveyFog, surveyMarkers, surveyBackground, true, false);
+                BuildSurveyRoutes(out var surfaceRoutes, out var metroRoutes);
+                surveyUI.SetRoutes(surfaceRoutes, metroRoutes);
+                BeginSurveyTerrainRefinement();
                 surveyUI.SetAlternateAction("Атлас / сводка", SwitchSurveyAtlas);
                 surveyUI.OpenChanged += SurveyVisibilityChanged;
             }
@@ -197,14 +208,63 @@ namespace Sector17
             else ShowSurveyMap();
         }
 
-        // Reuse the same seeded full-raster survey that drives roads, rivers and rail on the classic atlas.
-        // Copy once: the legacy atlas remains free to zoom/repaint its own shared texture afterwards.
-        void BakeSurveyImage()
+        // The preview and final atlas are owned by this expedition; the UI provider only borrows them.
+        void BeginSurveyTerrainRefinement()
+        {
+            surveyUI.SetTerrainRefining(true);
+            uint generation = surveyTerrainGeneration;
+            surveyTerrainRefiner = RefineSurveyTerrain(finished =>
+            {
+                if (!finished) return;
+                if (generation != surveyTerrainGeneration || !surveyBackground)
+                {
+                    Destroy(finished);
+                    return;
+                }
+                var previousTexture = surveyTexture;
+                surveyBackground.SetStaticTexture(finished);
+                surveyTexture = finished;
+                surveyTerrainReady = true;
+                if (previousTexture && previousTexture != finished) Destroy(previousTexture);
+            });
+        }
+
+        // RefineSurveyTerrain yields one null per bounded work slice. The game's unscaled UI tick
+        // advances it while the map pauses simulation; closing it pauses work until the next open.
+        void StepSurveyTerrain()
+        {
+            var job = surveyTerrainRefiner;
+            if (job == null) return;
+            try
+            {
+                if (job.MoveNext()) return;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("World map: detailed terrain unavailable; keeping preview. " + e.Message, this);
+            }
+            if (ReferenceEquals(surveyTerrainRefiner, job))
+            {
+                surveyTerrainRefiner = null;
+                if (surveyUI) surveyUI.SetTerrainRefining(false);
+                (job as System.IDisposable)?.Dispose();
+            }
+        }
+
+        void CancelSurveyTerrain()
+        {
+            unchecked { ++surveyTerrainGeneration; }
+            surveyTerrainReady = false;
+            var job = surveyTerrainRefiner;
+            surveyTerrainRefiner = null;
+            (job as System.IDisposable)?.Dispose();
+        }
+
+        // Cache discoverable places once. Routes, raster terrain and overlays have their own sources.
+        void IndexSurveyPlaces()
         {
             if (world.Sketch == null)
             {
-                surveyTexture = NewSurveyTexture(340, 226);
-                world.Survey(surveyTexture, world.Base, SurveyLegacyMpp, false);
                 var origin = world.Coordinate(world.Base);
                 int reach = Mathf.CeilToInt(surveyConfig.WorldSize.x / (2 * WorldLayout.ChunkSize)) + 1;
                 for (int x = origin.x - reach; x <= origin.x + reach; ++x)
@@ -217,28 +277,8 @@ namespace Sector17
             }
             else
             {
-                atlasZoom = 0; atlasManual = false;
-                SketchChart(false);
-                var center = atlasImageCenter;
-                float scale = atlasImageScale;
-                int width = mapImage.width, height = mapImage.height;
-                // V5 rectangle is not the same aspect ratio as the historic 340x226 IMGUI atlas.
-                var size = surveyConfig.WorldSize;
-                int w = Mathf.Clamp(Mathf.RoundToInt(size.x / scale), 1, width);
-                int h = Mathf.Clamp(Mathf.RoundToInt(size.y / scale), 1, height);
-                surveyTexture = NewSurveyTexture(w, h);
-                var src = mapImage.GetRawTextureData<Color32>();
-                var dst = surveyTexture.GetRawTextureData<Color32>();
-                for (int y = 0; y < h; ++y)
-                {
-                    int sy = Mathf.Clamp(Mathf.RoundToInt((surveyConfig.WorldMin.y + (y + .5f) * size.y / h - center.y) / scale + height * .5f), 0, height - 1);
-                    for (int x = 0; x < w; ++x)
-                    {
-                        int sx = Mathf.Clamp(Mathf.RoundToInt((surveyConfig.WorldMin.x + (x + .5f) * size.x / w - center.x) / scale + width * .5f), 0, width - 1);
-                        dst[y * w + x] = src[sy * width + sx];
-                    }
-                }
-                surveyTexture.Apply(false, true);
+                BuildAtlasPlaces(false);
+                BuildMetroAtlasStops();
                 for (int i = 0; i < atlasSpots.Length; ++i)
                 {
                     var s = atlasSpots[i];
@@ -249,9 +289,6 @@ namespace Sector17
             }
             AddSurveyPlace("home", "Сторожевой пост", world.Post, Moss, MapMarkerType.Base);
         }
-
-        static Texture2D NewSurveyTexture(int w, int h) => new Texture2D(w, h, TextureFormat.RGBA32, false)
-            { name = "Sector 17 • обзор региона", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
 
         void AddSurveyPlace(string id, string name, Vector3 p, Color color, MapMarkerType type = MapMarkerType.POI)
         {

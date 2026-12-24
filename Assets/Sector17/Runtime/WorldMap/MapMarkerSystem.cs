@@ -54,6 +54,7 @@ namespace Sector17.WorldMap
         int version, pickedVersion = -1;
         Vector2 lastLocal, lastLayerSize;
         float viewScale = 1f;
+        MapViewMode displayMode;
 
         public event Action PersonalChanged;
         public int MarkerCount => ordered.Count;
@@ -202,6 +203,7 @@ namespace Sector17.WorldMap
             rt.anchoredPosition = Vector2.zero;
             rt.localScale = Vector3.one / viewScale;
             glyph.SetAppearance(record.type, record.icon, record.color);
+            SetProjectionVisibility(record);
         }
 
         /// <summary>Use actual localScale applied to the content; pass 1 when zoom resizes rather than scales it.</summary>
@@ -215,6 +217,24 @@ namespace Sector17.WorldMap
             for (int i = 0; i < ordered.Count; ++i)
                 if (ordered[i].glyph) ordered[i].glyph.rectTransform.localScale = inv;
             ++version;
+        }
+
+        /// <summary>Filter only the visible/pickable projection. Pins, discovery and save data are not changed.</summary>
+        public void SetDisplayMode(MapViewMode mode)
+        {
+            if (mode == displayMode) return;
+            displayMode = mode;
+            ClearHover();
+            for (int i = 0; i < ordered.Count; ++i) SetProjectionVisibility(ordered[i]);
+            ++version;
+        }
+
+        void SetProjectionVisibility(Record record)
+        {
+            if (!record.glyph) return;
+            bool visible = displayMode != MapViewMode.Metro || Persistent(record.type) ||
+                           record.id.StartsWith("metro/", StringComparison.Ordinal);
+            if (record.glyph.gameObject.activeSelf != visible) record.glyph.gameObject.SetActive(visible);
         }
 
         static bool Persistent(MapMarkerType type) => type == MapMarkerType.Personal || type == MapMarkerType.Death;
@@ -240,7 +260,7 @@ namespace Sector17.WorldMap
             for (int i = ordered.Count - 1; i >= 0; --i)
             {
                 var record = ordered[i];
-                if (personalOnly && record.type != MapMarkerType.Personal) continue;
+                if ((personalOnly && record.type != MapMarkerType.Personal) || !record.glyph || !record.glyph.gameObject.activeSelf) continue;
                 var point = Rect.NormalizedToPoint(rect, record.glyph.rectTransform.anchorMin);
                 float d = (local - point).sqrMagnitude;
                 if (d >= best) continue;

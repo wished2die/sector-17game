@@ -127,14 +127,23 @@ namespace Sector17
                 }
             }
             mapImage.SetPixels32(px);mapImage.Apply();
+            BuildAtlasPlaces(true);
+        }
+
+        // Both maps share source locations; only the classic atlas needs IMGUI hit rectangles.
+        // The vector survey can index places without rasterizing the entire legacy chart.
+        void BuildAtlasPlaces(bool projectGui)
+        {
+            var sc=world.Sketch;
             int len=world.Sites.Points.Length;
             bool broken=sc.Crossings.Exists(q=>q.broken);
             int originalCount=len+1+(broken?1:0)+world.ResearchSites.Count;
-            atlasSpots=new AtlasSpot[originalCount+(sc.WorldLayoutVersion>=4?PrototypeMapPlace.All.Length:0)];chartMarks.Clear();
+            atlasSpots=new AtlasSpot[originalCount+(sc.WorldLayoutVersion>=4?PrototypeMapPlace.All.Length:0)];
+            if(projectGui) chartMarks.Clear();
             for(int i=0;i<len;i++){var pt=world.Sites.Points[i];var w=pt.Place==SketchPlace.Base?world.Post:world.SiteCenter(pt.Cell.x,pt.Cell.y);
                 var role=world.HasHiddenShops && pt.Kind==SiteKind.Store ? SiteKind.None : pt.Kind;
                 atlasSpots[i]=new AtlasSpot(pt.Name,pt.Badge,FlatPoint(w), PlaceHue(pt.Place),role);
-                var uv=AtlasGui(FlatPoint(w)); if(MapBox.Contains(uv))chartMarks.Add(new ChartMark{World=w,Point=uv,Kind=role});
+                if(projectGui){var uv=AtlasGui(FlatPoint(w));if(MapBox.Contains(uv))chartMarks.Add(new ChartMark{World=w,Point=uv,Kind=role});}
             }
             foreach(var stop in world.Sites.Stops){
                 var pt=world.Sites.Points[stop.Index];atlasSpots[stop.Index]=new AtlasSpot(pt.Name,pt.Badge,stop.Platform,PlaceHue(pt.Place),pt.Kind);
@@ -146,8 +155,7 @@ namespace Sector17
                 var cell=world.ResearchSites[i];
                 var w=world.SiteCenter(cell.x,cell.y);
                 atlasSpots[len+1+(broken?1:0)+i]=new AtlasSpot("Комплекс "+(i+2).ToString("00"),"Л",FlatPoint(w),Signal,SiteKind.Laboratory);
-                var uv=AtlasGui(FlatPoint(w));
-                if(MapBox.Contains(uv))chartMarks.Add(new ChartMark{World=w,Point=uv,Kind=SiteKind.Laboratory});
+                if(projectGui){var uv=AtlasGui(FlatPoint(w));if(MapBox.Contains(uv))chartMarks.Add(new ChartMark{World=w,Point=uv,Kind=SiteKind.Laboratory});}
             }
             if(sc.WorldLayoutVersion>=4)for(int i=0;i<PrototypeMapPlace.All.Length;i++){
                 var place=PrototypeMapPlace.All[i];var center=sc.PrototypeAnchor(place.Anchor);
