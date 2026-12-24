@@ -10,7 +10,7 @@ namespace Sector17
         const string ConsoleFieldName="mobCommand";
         const int ConsoleFieldLimit=64;
         static readonly string[] ConsoleVerbs={
-            "summon","despawn","players","tp","rt","streamdebug","creative","noclip","flyspeed","help","time","время","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
+            "summon","despawn","players","tp","rt","map","streamdebug","creative","noclip","flyspeed","help","time","время","weather","spawn","mobs","items","give","arsenal","wildlife","ruins","руины",
             "саммон","призвать","убрать","креатив","ноуклип","погода","спавн","мобы","арсенал","помощь","справка"
         };
         static readonly string[] ConsoleToggles={"on","off","status"};
@@ -114,6 +114,7 @@ namespace Sector17
                     if(ConsoleSummonWord(verb)){Bilingual(SummonEnglish,SummonRussian,ru);Bilingual(SummonAnimalEnglish,SummonAnimalRussian,ru);}
                     else if(ConsoleSpawnWord(verb))Bilingual(SummonEnglish,SummonRussian,ru);
                     else if(verb=="despawn"||verb=="убрать")Bilingual(DespawnEnglish,DespawnRussian,ru);
+                    else if(verb=="map")Offer("reveal");
                     else if(ConsoleToggleWord(verb))OfferAll(ConsoleToggles);
                     else if(verb=="tp"||verb=="тп"){
                         foreach(var p in LanRoster)if(p.Id!=LanSelfId)Offer("#"+p.Id);

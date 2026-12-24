@@ -65,6 +65,10 @@ namespace Sector17.WorldMap
             this.config=config; this.player=player; this.fog=fog; this.markers=markers; this.background=background;
             this.externalInput=externalInput; this.manageCursor=manageCursor;
             if (!canvasObject) BuildUI();
+            grid.gameObject.SetActive(config.ShowGrid);
+            cellText.gameObject.SetActive(config.ShowGrid);
+            previousCell=null;
+            zoomText.rectTransform.anchoredPosition=new Vector2(config.ShowGrid ? 299 : 224,-8);
             grid.Configure(config,Viewport,font);
             markers.Configure(config,markerLayer,player);
             MapZoom=config.MinZoom;
@@ -153,8 +157,11 @@ namespace Sector17.WorldMap
                 if (left) markers.TryPlacePersonal(world);
                 if (Input.GetMouseButtonDown(1)) markers.TryRemovePersonalAt(screen,null);
                 markers.UpdateHover(screen,null);
-                string cell=GridCellAt(world);
-                if (previousCell!=cell) { previousCell=cell; cellText.text=cell; }
+                if (config.ShowGrid)
+                {
+                    string cell=GridCellAt(world);
+                    if (previousCell!=cell) { previousCell=cell; cellText.text=cell; }
+                }
             }
             else
             {
@@ -220,7 +227,7 @@ namespace Sector17.WorldMap
                 zoomText.text="×"+MapZoom.ToString("0.0");
             }
             Content.anchoredPosition=new Vector2(Mathf.Clamp(target.x,-margin.x,margin.x),Mathf.Clamp(target.y,-margin.y,margin.y));
-            grid.Refresh(MapZoom,resized);
+            if (config.ShowGrid) grid.Refresh(MapZoom,resized);
         }
 
         void UpdatePlayer()

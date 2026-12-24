@@ -49,7 +49,8 @@ namespace Sector17
             if(k==SketchPlace.Halt||k==SketchPlace.Station)return new Color32(199,180,158,255);
             return new Color32(238,200,112,255);
         }
-        void SketchChart()
+        // The uGUI map renders an optional grid of its own; its baked terrain must stay line-free.
+        void SketchChart(bool drawGrid = true)
         {
             var sc=world.Sketch;var urban=world.UrbanPlan;
             if(atlasLast!=sc){atlasLast=sc;atlasZoom=0;atlasPinLabel=null;atlasManual=false;atlasDrag=false;}
@@ -84,7 +85,7 @@ namespace Sector17
                     color=Color32.Lerp(color,new Color32(220,120,49,255),.58f);
                 if(sc.Water(pos)>0)color=sea;
                 float grid=mpp>12?768:mpp>3?192:48;
-                if(Mathf.Repeat(pos.x,grid)<mpp || Mathf.Repeat(pos.y,grid)<mpp)color=Color32.Lerp(color,AtlasGrid,.21f);
+                if(drawGrid && (Mathf.Repeat(pos.x,grid)<mpp || Mathf.Repeat(pos.y,grid)<mpp))color=Color32.Lerp(color,AtlasGrid,.21f);
                 for(int yy=j;yy<Mathf.Min(j+2,height);yy++)for(int xx=i;xx<Mathf.Min(i+2,width);xx++)px[yy*width+xx]=color;
             }
             void Disk(Vector2 v,float rad,Color32 col){

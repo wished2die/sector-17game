@@ -78,6 +78,21 @@ namespace Sector17
 
         void SurveyPinsChanged() => surveyPersonalDirty = true;
 
+        string SurveyMapCommand(string[] args)
+        {
+            if (args.Length != 2 || args[1] != "reveal")
+                return "map reveal — открыть всю карту текущего мира (creative on, одиночная игра или хозяин).";
+            if (!started || state == null || !surveyFog || !surveyMarkers) return "Сначала откройте мир.";
+            if (lanGuestWorld || (lan != null && !lan.Hosting)) return "Команда доступна только хозяину мира.";
+            if (!creativeMode) return "Чтобы открыть карту целиком, введите creative on.";
+            bool changed = surveyFog.RevealAll();
+            if (changed && surveyUI) RevealSurveyPlaces(); // Unbuilt POIs are discovered when the map first opens.
+            SaveSurveyJournal(); // Never overwrite the expedition checkpoint; retries an earlier failed journal write.
+            if (surveySavedRevision != surveyFog.Revision || surveyPersonalDirty)
+                return "Карта открыта, но пока не записана в журнал мира.";
+            return changed ? "Туман войны снят: карта полностью открыта." : "Карта уже полностью открыта.";
+        }
+
         void SaveSurveyJournal()
         {
             if (!surveyFog || !surveyMarkers || (!surveyPersonalDirty && surveySavedRevision == surveyFog.Revision)) return;
@@ -189,7 +204,7 @@ namespace Sector17
             if (world.Sketch == null)
             {
                 surveyTexture = NewSurveyTexture(340, 226);
-                world.Survey(surveyTexture, world.Base, SurveyLegacyMpp);
+                world.Survey(surveyTexture, world.Base, SurveyLegacyMpp, false);
                 var origin = world.Coordinate(world.Base);
                 int reach = Mathf.CeilToInt(surveyConfig.WorldSize.x / (2 * WorldLayout.ChunkSize)) + 1;
                 for (int x = origin.x - reach; x <= origin.x + reach; ++x)
@@ -203,7 +218,7 @@ namespace Sector17
             else
             {
                 atlasZoom = 0; atlasManual = false;
-                SketchChart();
+                SketchChart(false);
                 var center = atlasImageCenter;
                 float scale = atlasImageScale;
                 int width = mapImage.width, height = mapImage.height;

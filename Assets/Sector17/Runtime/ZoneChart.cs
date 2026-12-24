@@ -12,7 +12,7 @@ namespace Sector17
         };
 
         // This is a sample of the same continuous height field, including leveled sites.
-        internal void Survey(Texture2D target, Vector3 focus, int meters)
+        internal void Survey(Texture2D target, Vector3 focus, int meters, bool drawGrid = true)
         {
             int w=target.width, h=target.height;
             var previousRow = new int[w];
@@ -30,7 +30,7 @@ namespace Sector17
                 float speckle=(WorldLayout.Hash(seed,i,j,811)%16)*.005f;
                 Color surface=Paper[BiomeIndex(x,z)] * (1.03f + elevation*.037f + slope*.63f + speckle);
                 if (ridge) surface=Color.Lerp(surface,new Color(.92f,.51f,.21f),.32f);
-                if (Mathf.Repeat(x,48*meters)<meters || Mathf.Repeat(z,48*meters)<meters)
+                if (drawGrid && (Mathf.Repeat(x,48*meters)<meters || Mathf.Repeat(z,48*meters)<meters))
                     surface=Color.Lerp(surface,new Color(.93f,.58f,.29f),.18f);
                 surface.a=1;
                 pixels[i+w*j]=surface;

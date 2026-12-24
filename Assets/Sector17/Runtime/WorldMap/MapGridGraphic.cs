@@ -10,6 +10,7 @@ namespace Sector17.WorldMap
         const int MaxLabels = 192;
         readonly List<Text> labels = new List<Text>(MaxLabels);
         string[] names;
+        bool drawGrid;
         int columns, rows, used;
         float scale = 1f;
         Font font;
@@ -18,6 +19,7 @@ namespace Sector17.WorldMap
 
         public void Configure(WorldMapConfig config, RectTransform clip, Font labelFont)
         {
+            drawGrid = config.ShowGrid;
             viewport = clip;
             font = labelFont;
             columns = config.GridColumns;
@@ -51,7 +53,7 @@ namespace Sector17.WorldMap
         /// <summary>Only reconsider label assignment when the visible cell range or zoom changes.</summary>
         public void Refresh(float zoom, bool geometryChanged = false)
         {
-            if (!viewport || names == null) return;
+            if (!drawGrid || !viewport || names == null) return;
             bool resized = geometryChanged || !Mathf.Approximately(scale, zoom);
             if (resized) { scale = Mathf.Max(.001f, zoom); SetVerticesDirty(); }
             RectTransform content = (RectTransform)rectTransform.parent;
@@ -101,7 +103,7 @@ namespace Sector17.WorldMap
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
-            if (rows <= 0 || columns <= 0) return;
+            if (!drawGrid || rows <= 0 || columns <= 0) return;
             Rect r = rectTransform.rect;
             float t = .7f / scale;
             for (int x=0;x<=columns;x++) { float p=Mathf.Lerp(r.xMin,r.xMax,(float)x/columns); Quad(mesh,p,r.yMin,p+t,r.yMax); }

@@ -84,7 +84,9 @@ namespace Sector17.WorldMap
             Require(heading && Vector2.Distance(heading.anchorMin,cfg.WorldToUV(center)) < .0001f &&
                     Mathf.Abs(Mathf.DeltaAngle(heading.localEulerAngles.z,-123f)) < .01f,
                     "player arrow projects XZ and rotates clockwise with real player yaw");
+            TestGridHidden("when first opened");
             TestUIProjection();
+            TestGridHidden("after zoom and pan");
             TestMarkers();
             var view = ui.Content.GetComponentsInChildren<RawImage>(true);
             bool ground = false, mask = false;
@@ -265,6 +267,19 @@ namespace Sector17.WorldMap
             otherFog.Configure(other,null);
             Require(!otherFog.LoadFogData(saved) && !otherFog.IsExplored(center), "same resolution with different extents rejects save");
             Destroy(go); Destroy(other);
+            revision = fog.Revision;
+            Require(fog.RevealAll() && fog.Revision == revision + 1 && FullyExplored(fog),
+                    "reveal-all uploads once and every single R8 texel is 255, including soft edges and corners");
+            revision = fog.Revision;
+            Require(!fog.RevealAll() && !fog.Reveal(center) && revision == fog.Revision,
+                    "reveal-all and movement are idempotent on a fully explored mask");
+            var full = fog.SaveFogData();
+            fog.ResetFog();
+            Require(!FullyExplored(fog) && fog.LoadFogData(full) && FullyExplored(fog) &&
+                    Equal(full, fog.SaveFogData()) && !fog.RevealAll(),
+                    "full discovery survives reset and exact save/load round-trip without another reveal");
+            Require(fog.LoadFogData(saved) && !FullyExplored(fog) && !fog.IsExplored(cfg.UVToWorld(Vector2.zero)),
+                    "reloading partial exploration after a full reveal restores the original mask");
         }
 
         Vector2 At(Vector3 p)
@@ -292,6 +307,24 @@ namespace Sector17.WorldMap
             Require(ui.GridCellAt(cfg.UVToWorld(new Vector2(.001f,.999f))) == "A1" &&
                     ui.GridCellAt(cfg.UVToWorld(new Vector2(1.5f/cfg.GridColumns,1f-1.5f/cfg.GridRows))) == "B2",
                     "grid coordinates label northwest A1 and one cell southeast B2");
+        }
+
+        void TestGridHidden(string stage)
+        {
+            var grid = ui.Content.GetComponentInChildren<MapGridGraphic>(true);
+            var coordinate = ui.Viewport.parent.Find("GridReference");
+            Require(!cfg.ShowGrid && (!grid || (!grid.isActiveAndEnabled && grid.transform.childCount == 0)) &&
+                    (!coordinate || !coordinate.gameObject.activeInHierarchy),
+                    "no visible grid, generated cell labels or HUD grid reference " + stage);
+        }
+
+        internal static bool FullyExplored(MapFogOfWar tested)
+        {
+            if (!tested || !tested.FogTexture || tested.FogTexture.format != TextureFormat.R8) return false;
+            var raw = tested.FogTexture.GetRawTextureData<byte>();
+            if (raw.Length == 0 || raw.Length != tested.FogTexture.width * tested.FogTexture.height) return false;
+            for (int i = 0; i < raw.Length; ++i) if (raw[i] != 255) return false;
+            return true;
         }
 
         void TestMarkers()
@@ -342,6 +375,105 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
+        // Validate the actual uploaded chart against both independent overview rasters.
+        // Use the same GPU copy/read path for expected and actual: it keeps colour-space
+        // conversion, channel order and texture row orientation identical on DX11/DX12.
+        static Color32[] ReadSurveyPixels(Texture2D source)
+        {
+            var previous = RenderTexture.active;
+            bool oldSRGB = GL.sRGBWrite;
+            var target = RenderTexture.GetTemporary(source.width, source.height, 0,
+                RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            target.filterMode = FilterMode.Point;
+            var read = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+            var oldFilter = source.filterMode;
+            try
+            {
+                source.filterMode = FilterMode.Point;
+                GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear;
+                Graphics.Blit(source, target);
+                RenderTexture.active = target;
+                read.ReadPixels(new Rect(0,0,target.width,target.height),0,0,false);
+                return read.GetPixels32();
+            }
+            finally
+            {
+                source.filterMode = oldFilter;
+                GL.sRGBWrite = oldSRGB;
+                RenderTexture.active = previous;
+                UnityEngine.Object.Destroy(read);
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
+        bool CheckSurveyRasterWithoutSquares()
+        {
+            if (!surveyTexture || world.Sketch == null) return false;
+            var actual = ReadSurveyPixels(surveyTexture);
+            // Match BakeSurveyImage's full, non-manual overview, not the legacy atlas's live zoom.
+            atlasZoom = 0; atlasManual = false;
+            SketchChart(false);
+            var clean = mapImage.GetRawTextureData<Color32>().ToArray();
+            var center = atlasImageCenter;
+            float scale = atlasImageScale;
+            int w = mapImage.width, h = mapImage.height;
+            SketchChart(true);
+            var lined = mapImage.GetRawTextureData<Color32>().ToArray();
+            int sw = surveyTexture.width, sh = surveyTexture.height;
+            var size = surveyConfig.WorldSize;
+            if (atlasImageCenter != center || atlasImageScale != scale ||
+                sw != Mathf.Clamp(Mathf.RoundToInt(size.x / scale),1,w) ||
+                sh != Mathf.Clamp(Mathf.RoundToInt(size.y / scale),1,h) ||
+                actual.Length != sw * sh)
+            {
+                Debug.Log("World map raster QA: incompatible overview or texture dimensions.");
+                return false;
+            }
+            var expectedClean = new Color32[sw*sh];
+            var expectedLined = new Color32[sw*sh];
+            for (int y = 0; y < sh; ++y)
+            for (int x = 0; x < sw; ++x)
+            {
+                int sx = Mathf.Clamp(Mathf.RoundToInt((surveyConfig.WorldMin.x+(x+.5f)*size.x/sw-center.x)/scale+w*.5f),0,w-1);
+                int sy = Mathf.Clamp(Mathf.RoundToInt((surveyConfig.WorldMin.y+(y+.5f)*size.y/sh-center.y)/scale+h*.5f),0,h-1);
+                expectedClean[y*sw+x] = clean[sy*w+sx];
+                expectedLined[y*sw+x] = lined[sy*w+sx];
+            }
+            var reference = new Texture2D(sw,sh,TextureFormat.RGBA32,false);
+            Color32[] cleanGpu, linedGpu;
+            try
+            {
+                reference.SetPixels32(expectedClean);
+                reference.Apply(false,false);
+                cleanGpu = ReadSurveyPixels(reference);
+                reference.SetPixels32(expectedLined);
+                reference.Apply(false,false);
+                linedGpu = ReadSurveyPixels(reference);
+            }
+            finally { UnityEngine.Object.Destroy(reference); }
+
+            int different = 0, mismatches = 0, legacyMatches = 0;
+            for (int i = 0; i < actual.Length; ++i)
+            {
+                bool gridPixel = !cleanGpu[i].Equals(linedGpu[i]);
+                if (gridPixel)
+                {
+                    ++different;
+                    if (actual[i].Equals(linedGpu[i])) ++legacyMatches;
+                }
+                if (!actual[i].Equals(cleanGpu[i]))
+                {
+                    if (mismatches == 0) Debug.Log("World map raster QA first mismatch x="+(i%sw)+", y="+(i/sw)+
+                        ", actual="+actual[i]+", clean="+cleanGpu[i]+", lined="+linedGpu[i]);
+                    ++mismatches;
+                }
+            }
+            Debug.Log("World map raster QA: "+sw+"x"+sh+", format="+surveyTexture.graphicsFormat+
+                ", center="+center+", scale="+scale+", visible grid pixels="+different+
+                ", actual/legacy grid matches="+legacyMatches+", actual/clean mismatches="+mismatches);
+            return different > 0 && mismatches == 0;
+        }
+
         /// <summary>Exercises the real Expedition map and slot journal, with generated disposable saves only.</summary>
         IEnumerator VerifyRustWorldMapIntegration()
         {
@@ -372,6 +504,8 @@ namespace Sector17
                     surveyTexture && surveyConfig.WorldMin == WorldBounds.Min && surveyConfig.WorldMax == WorldBounds.Max,
                     tag + "real Map panel opens with the full bounded V5 seed chart");
                 if (!surveyUI || !surveyFog || !surveyMarkers) yield break;
+                Check(!surveyConfig.ShowGrid && CheckSurveyRasterWithoutSquares(),
+                    tag + "actual V5 survey terrain matches the clean raster at every differing legacy grid pixel");
                 Check(surveyPlaces.Count > 0 && surveyFog.IsExplored(surveyAnchor.position),
                     tag + "spawned player is explored; generated world has survey destinations");
                 var undiscovered = surveyPlaces.Find(p => !p.added && p.kind == WorldMap.MapMarkerType.POI);
@@ -404,6 +538,47 @@ namespace Sector17
                 Check(pin == "qa-integrated-pin" && beforeCheckpoint == JsonUtility.ToJson(SaveDisk.ReadSlot(1).State),
                     tag + "saving survey data does not write or advance the gameplay checkpoint");
                 Open(null);
+                bool oldCreative = creativeMode, oldGuest = lanGuestWorld;
+                string oldInput = consoleInput, oldResult = consoleResult, oldCommand = lastCommand;
+                try
+                {
+                    string Submit(string text)
+                    {
+                        consoleInput = text;
+                        SubmitConsoleCommand();
+                        return consoleResult;
+                    }
+                    var originalRevision = surveyFog.Revision;
+                    creativeMode = false;
+                    var denied = Submit("map reveal");
+                    Check(denied.Contains("creative on") && surveyFog.Revision == originalRevision &&
+                        !WorldMap.WorldMapCheck.FullyExplored(surveyFog), tag + "real console denies normal-mode reveal without modifying exploration");
+                    creativeMode = true;
+                    lanGuestWorld = true;
+                    try { denied = Submit("map reveal"); }
+                    finally { lanGuestWorld = oldGuest; }
+                    Check(!string.IsNullOrEmpty(denied) && surveyFog.Revision == originalRevision &&
+                        !WorldMap.WorldMapCheck.FullyExplored(surveyFog), tag + "guest authority gate denies reveal even with creative flag");
+                    Submit("map reveal extra");
+                    Check(surveyFog.Revision == originalRevision && !WorldMap.WorldMapCheck.FullyExplored(surveyFog),
+                        tag + "malformed command cannot reveal the map");
+                    var reply = Submit("  MAP  REVEAL  ");
+                    Check(!string.IsNullOrEmpty(reply) && surveyFog.Revision == originalRevision+1 &&
+                        WorldMap.WorldMapCheck.FullyExplored(surveyFog), tag + "closed-map creative console reveals every fog texel");
+                    Check(surveyPlaces.Exists(p => p.kind == WorldMap.MapMarkerType.POI) && surveyPlaces.TrueForAll(p =>
+                        p.added && surveyMarkers.TryGetWorldPosition(p.id,out var pos) && pos == p.position),
+                        tag + "reveal unlocks every generated survey place at its actual position");
+                    var fullRevision = surveyFog.Revision;
+                    var repeated = Submit("map reveal");
+                    Check(!string.IsNullOrEmpty(repeated) && repeated != reply && surveyFog.Revision == fullRevision &&
+                        beforeCheckpoint == JsonUtility.ToJson(SaveDisk.ReadSlot(1).State),
+                        tag + "repeating the command does not upload again or change the gameplay checkpoint");
+                }
+                finally
+                {
+                    creativeMode = oldCreative; lanGuestWorld = oldGuest;
+                    consoleInput = oldInput; consoleResult = oldResult; lastCommand = oldCommand;
+                }
                 Check(!surveyUI.IsOpen && panel == null, tag + "existing menu close releases survey UI");
                 Open(Panel.Map);
                 surveyUI.SetOpen(false);
@@ -415,6 +590,8 @@ namespace Sector17
                 Check(surveyFog.IsExplored(remote) && surveyMarkers.TryGetWorldPosition(pin,out var restored) && restored == remote &&
                     surveyMarkers.TryGetWorldPosition(WorldMap.MapMarkerSystem.DeathMarkerId,out var death) && death == deathSpot,
                     tag + "re-entering the same saved slot restores exact fog, custom pin and last death");
+                Check(WorldMap.WorldMapCheck.FullyExplored(surveyFog) && surveyPlaces.TrueForAll(p => p.added),
+                    tag + "full reveal and its discovered POIs are restored from the personal slot journal");
                 if (!OpenWildFixture(2, seed)) { Check(false,tag + "could not create second same-seed slot"); yield break; }
                 Open(Panel.Map);
                 yield return null;

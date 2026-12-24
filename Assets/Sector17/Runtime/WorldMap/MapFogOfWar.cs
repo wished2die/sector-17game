@@ -14,7 +14,7 @@ namespace Sector17.WorldMap
 
         Texture2D texture;
         Vector2 builtMin, builtMax, lastPosition;
-        bool hasPosition;
+        bool hasPosition, fullyRevealed;
         float nextUpdate;
 
         public Texture2D FogTexture => texture;
@@ -49,7 +49,7 @@ namespace Sector17.WorldMap
 
         void Update()
         {
-            if (!texture || !player) return;
+            if (fullyRevealed || !texture || !player) return;
             Vector3 p = player.position;
             Vector2 xz = new Vector2(p.x, p.z);
             Vector2 delta = xz - lastPosition;
@@ -65,7 +65,7 @@ namespace Sector17.WorldMap
         /// <summary>Burns a circle measured in world metres, even if a texel is not square in world space.</summary>
         public bool Reveal(Vector3 position)
         {
-            if (!texture || !config.Contains(position)) return false;
+            if (fullyRevealed || !texture || !config.Contains(position)) return false;
             int n = texture.width;
             Vector2 size = builtMax - builtMin;
             float sx = size.x / n, sz = size.y / n;
@@ -104,6 +104,20 @@ namespace Sector17.WorldMap
             return dirty;
         }
 
+        /// <summary>Explores every texel at full opacity. Returns true only if the texture changed.</summary>
+        public bool RevealAll()
+        {
+            if (fullyRevealed || !texture) return false;
+            var pixels = texture.GetRawTextureData<byte>();
+            int i = 0;
+            while (i < pixels.Length && pixels[i] == 255) ++i;
+            fullyRevealed = true;
+            if (i == pixels.Length) return false;
+            for (; i < pixels.Length; ++i) pixels[i] = 255;
+            Upload();
+            return true;
+        }
+
         public bool IsExplored(Vector3 p)
         {
             if (!texture || !config.Contains(p)) return false;
@@ -119,6 +133,7 @@ namespace Sector17.WorldMap
             if (!texture) return;
             var pixels = texture.GetRawTextureData<byte>();
             for (int i = 0; i < pixels.Length; ++i) pixels[i] = 0;
+            fullyRevealed = false;
             hasPosition = false;
             Upload();
         }
@@ -150,6 +165,9 @@ namespace Sector17.WorldMap
                 || ReadInt(data, 20) != BitConverter.SingleToInt32Bits(builtMax.y)) return false;
             var pixels = texture.GetRawTextureData<byte>();
             NativeArray<byte>.Copy(data, HeaderSize, pixels, 0, pixels.Length);
+            int i = HeaderSize;
+            while (i < data.Length && data[i] == 255) ++i;
+            fullyRevealed = i == data.Length;
             hasPosition = false;
             Upload();
             return true;

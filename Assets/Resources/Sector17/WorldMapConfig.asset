@@ -23,6 +23,7 @@ MonoBehaviour:
   maxZoom: 8
   zoomSensitivity: 0.22
   panSpeed: 1
+  showGrid: 0
   gridColumns: 12
   gridRows: 12
   backgroundMode: 1

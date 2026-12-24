@@ -25,6 +25,8 @@ namespace Sector17.WorldMap
         [SerializeField, Min(1f)] float maxZoom = 8f;
         [SerializeField, Min(.01f)] float zoomSensitivity = .22f;
         [SerializeField, Min(.01f)] float panSpeed = 1f;
+        [Tooltip("Draw coordinate lines and cell labels on the map. Off keeps the terrain continuous.")]
+        [SerializeField] bool showGrid = false;
         [SerializeField, Range(1, 64)] int gridColumns = 12;
         [SerializeField, Range(1, 64)] int gridRows = 12;
 
@@ -49,6 +51,8 @@ namespace Sector17.WorldMap
         public float MaxZoom => Mathf.Max(MinZoom, maxZoom);
         public float ZoomSensitivity => Mathf.Max(.01f, zoomSensitivity);
         public float PanSpeed => Mathf.Max(.01f, panSpeed);
+        /// <summary>Optional presentation only; cell lookup and saved exploration do not depend on it.</summary>
+        public bool ShowGrid => showGrid;
         public int GridColumns => Mathf.Clamp(gridColumns, 1, 64);
         public int GridRows => Mathf.Clamp(gridRows, 1, 64);
         public MapBackground BackgroundMode => backgroundMode;
