@@ -14,6 +14,8 @@ namespace Sector17
         Bounds? audioRoom;bool timberFloor;
         WildernessRoofModules roof;
         System.Collections.Generic.List<WildernessRoofSpan> roofProof;
+        WildernessMasonryModules masonry;
+        System.Collections.Generic.List<WildernessMasonrySpan> masonryProof;
         readonly Color plaster=new Color(.59f,.565f,.485f),brick=new Color(.51f,.31f,.218f),stone=new Color(.46f,.448f,.399f),
             timber=new Color(.32f,.242f,.176f),charcoal=new Color(.126f,.123f,.113f),iron=new Color(.345f,.253f,.197f),
             zinc=new Color(.318f,.346f,.333f),moss=new Color(.314f,.339f,.198f),ash=new Color(.34f,.331f,.304f);
@@ -44,12 +46,16 @@ namespace Sector17
             for(int i=0;i<n;i++)mesh.Tri(mid,rim[i],rim[(i+1)%n],Fade(c,.12f));
         }
 
-        internal static void Build(WildernessRuinMarker marker,Material material,Func<float,float,float> floor,bool preserveOriginalRoof=false)
+        internal static void Build(WildernessRuinMarker marker,Material material,Func<float,float,float> floor,bool preserveOriginalRoof=false,bool preserveOriginalMasonry=false)
         {
             var a=new WildernessArt(marker.Site,floor);
             if(marker.Site.Kind==WildernessKind.Shelter){
                 if(!preserveOriginalRoof)a.roof=WildernessRoofModules.TryCreate();
                 if(SaveDisk.TestMode)a.roofProof=new System.Collections.Generic.List<WildernessRoofSpan>(9);
+            }
+            if(marker.Site.Kind==WildernessKind.Cottage||marker.Site.Kind==WildernessKind.Farmstead){
+                if(!preserveOriginalMasonry)a.masonry=WildernessMasonryModules.TryCreate(marker.Site.Kind==WildernessKind.Farmstead);
+                if(SaveDisk.TestMode)a.masonryProof=new System.Collections.Generic.List<WildernessMasonrySpan>(192);
             }
             switch(marker.Site.Kind){
                 case WildernessKind.Firepit:a.Camp();break;
@@ -61,11 +67,14 @@ namespace Sector17
             marker.Visual=a.mesh.Finish(Title(marker.Site.Kind)+" · поверхности");
             marker.Collision=a.shell.Finish(Title(marker.Site.Kind)+" · преграды");
             marker.RoofProof=a.roofProof;
+            marker.MasonryProof=a.masonryProof;
             if(a.roof!=null)marker.Visual=a.roof.Join(marker.Visual);
+            else if(a.masonry!=null)marker.Visual=a.masonry.Join(marker.Visual);
             var go=marker.gameObject;go.layer=8;
             go.AddComponent<MeshFilter>().sharedMesh=marker.Visual;
             var renderer=go.AddComponent<MeshRenderer>();
             if(a.roof!=null)renderer.sharedMaterials=new[]{material,a.roof.Material};
+            else if(a.masonry!=null)renderer.sharedMaterials=new[]{material,a.masonry.Main,a.masonry.Brick};
             else renderer.sharedMaterial=material;
             go.AddComponent<MeshCollider>().sharedMesh=marker.Collision;
             if(a.audioRoom.HasValue){BuildingInteriorAudio.Box(marker.transform,a.audioRoom.Value,a.timberFloor,false);go.AddComponent<SurfaceMaterialTag>().Material=a.timberFloor?RustSurface.Wood:RustSurface.Stone;}
@@ -105,6 +114,18 @@ namespace Sector17
             }
         }
 
+        void MasonryBox(Vector3 p,Vector3 size,Color c,bool solid,Quaternion rotation,bool brickPiece)
+        {
+            if(masonryProof!=null)masonryProof.Add(new WildernessMasonrySpan(p,size,rotation,brickPiece,solid,mesh.Count,
+                masonry?.VertexCount(brickPiece)??-1));
+            if(masonry==null){Box(p,size,c,solid,rotation);return;}
+            // Consume exactly the former Box/Fade draw. All physical pieces remain
+            // identical even when the visible wall uses its real authored panel donor.
+            Fade(c);
+            masonry.Add(p,size,rotation,brickPiece);
+            if(solid)shell.Block(p,size,Color.white,rotation);
+        }
+
         // A battered wall is a series of contiguous masonry prisms with an irregular upper edge.
         // On the main elevations reserve real empty spans for doors and windows.
         void Wall(Vector3 start,Vector3 end,float topA,float topB,float bottom,Color facing,float thickness=.36f){
@@ -115,15 +136,15 @@ namespace Sector17
             for(int i=0;i<steps;i++){
                 float t=(i+.5f)/steps,y=Mathf.Max(bottom+.09f,Mathf.Lerp(topA,topB,t)+N(-.14f,.14f));
                 var p=Vector3.Lerp(start,end,t);float span=length/steps+.012f;
-                Box(p+Vector3.up*((bottom+y)*.5f),V(span, y-bottom,thickness),facing,true,rot);
+                MasonryBox(p+Vector3.up*((bottom+y)*.5f),V(span,y-bottom,thickness),facing,true,rot,false);
                 if(y<=bottom+.25f)continue;
                 var crown=p+Vector3.up*(y+.017f);
-                for(int k=0;k<2;k++)Box(crown+axis*((k-.5f)*span*.46f),V(span*.44f,N(.09f,.22f),thickness*1.03f),brick,false,rot);
+                for(int k=0;k<2;k++)MasonryBox(crown+axis*((k-.5f)*span*.46f),V(span*.44f,N(.09f,.22f),thickness*1.03f),brick,false,rot,true);
                 if((i%3)==1 || y<bottom+.7f)continue;
                 // Worn-away plaster exposes small staggered courses, on both visible faces.
                 for(int v=0;v<2;v++)for(int k=0;k<2-v;k++){
                     var bp=p+axis*((k-.48f)*span*.42f+v*.11f)+Vector3.up*(bottom+.27f+.14f*v);
-                    Box(bp,V(span*.37f,.105f,thickness+.021f),brick,false,rot);
+                    MasonryBox(bp,V(span*.37f,.105f,thickness+.021f),brick,false,rot,true);
                 }
             }
         }

@@ -20,6 +20,7 @@ namespace Sector17
         internal Mesh Visual, Collision;
         // Test-only descriptor snapshot; null in normal play.
         internal System.Collections.Generic.List<WildernessRoofSpan> RoofProof;
+        internal System.Collections.Generic.List<WildernessMasonrySpan> MasonryProof;
         void OnDestroy() { if(Visual!=null) Destroy(Visual); if(Collision!=null) Destroy(Collision); }
     }
 
@@ -139,6 +140,19 @@ namespace Sector17
             float Floor(float x,float z){var q=rot*new Vector3(x,0,z);return Ground(pos.x+q.x,pos.z+q.z)-pos.y;}
             var mark=g.gameObject.AddComponent<WildernessRuinMarker>();mark.Site=s;
             WildernessArt.Build(mark,art.Soil,Floor,true);return mark;
+        }
+
+        internal WildernessRuinMarker WildernessMasonryAuditReference(WildernessRuinMarker actual,Transform fixture)
+        {
+            if(!SaveDisk.TestMode||!actual||!fixture||
+                (actual.Site.Kind!=WildernessKind.Cottage&&actual.Site.Kind!=WildernessKind.Farmstead))return null;
+            var s=actual.Site;var pos=new Vector3(s.Center.x,Ground(s.Center.x,s.Center.y),s.Center.y);
+            var rot=actual.transform.localRotation; // exact stored production rotation used by the original floor sampler
+            var g=IndustrialArt.Group(fixture,WildernessArt.Title(s.Kind),Vector3.zero);
+            g.position=pos+Vector3.up*160;g.rotation=rot;
+            float Floor(float x,float z){var q=rot*new Vector3(x,0,z);return Ground(pos.x+q.x,pos.z+q.z)-pos.y;}
+            var mark=g.gameObject.AddComponent<WildernessRuinMarker>();mark.Site=s;
+            WildernessArt.Build(mark,art.Soil,Floor,false,true);return mark;
         }
 
         void BuildWildernessRuin(Transform holder,Vector2Int cell,Vector3 origin)

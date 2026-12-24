@@ -1,0 +1,73 @@
+{
+  "format": "S17MAS01",
+  "source_recipe": "build_architecture_kit.py",
+  "source_recipe_sha256": "085fd22e0b6dac139cc02c73fb0b345239a27384dd2d9466a60b446b2d0e3308",
+  "donor_fbx_sha256": {
+    "rt_raidbase_2floor": "93aec5012315590b4339115846d15cf1a88c993ace49c07379bc2bee90c065cd",
+    "rt_warehouse_tower": "f841fb9263c8b9859d6d0a555e71548b4bb70d0ded83eb26b3bac4dbd629bdc4",
+    "rt_wood_shack": "6e35f153da8c918197c039661dfb5a85fcb3b7fa0d62554b99aed17ecad85d34",
+    "rt_roadside_checkpoint": "7f66f1885fbaa814ab6872c16a5cb9112f894571f5e1250304c8dcb031872e8f"
+  },
+  "modules": [
+    {
+      "name": "SM_RuralWall",
+      "triangles": 44,
+      "unit_bounds": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "reference_dimensions_m_unity": [
+        0.74,
+        1.5,
+        0.36
+      ],
+      "source_manifold": true,
+      "faces": 26,
+      "materials": [
+        "MAT_AR57_CrackedConcrete",
+        "MAT_AR57_DampConcreteMoss"
+      ],
+      "source_bevel_m": 0.009
+    },
+    {
+      "name": "SM_RuralExposedBrick",
+      "triangles": 44,
+      "unit_bounds": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "reference_dimensions_m_unity": [
+        0.28,
+        0.105,
+        0.36
+      ],
+      "source_manifold": true,
+      "faces": 26,
+      "materials": [
+        "MAT_AR57_OldBrick"
+      ],
+      "source_bevel_m": 0.009
+    }
+  ],
+  "bank_sha256": "e5a79a67bac3304e01b42fd0fd663ffffe714b450000def596149b64e463116c",
+  "bank_bytes": 3188,
+  "blend_sha256": "584a5106eb3652023c3c29e955734a6f8cec3e3e128b3e2f4272609dbe51bfbc",
+  "runtime_finish": "Existing CC0 Poly Haven 2K CrackedConcrete (cottage), DampConcreteMoss (farm), OldBrick (exposed courses)",
+  "scope": "Only existing wall segments + their exposed crowns/courses, no foundation, floor, ramp, rafters, chimney or rubble."
+}
