@@ -1,0 +1,152 @@
+[
+  {
+    "slot": "SCP524__Eye_Dark",
+    "originalSlot": "Eye_Dark",
+    "BaseColor": "Textures/01_eyeDark.jpg",
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.05000000074505806,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP524__Fur_Charcoal",
+    "originalSlot": "Fur_Charcoal",
+    "BaseColor": "Textures/02_Fur_Charcoal_actual_fur_albedo.png",
+    "Normal": "Textures/03_fur_normal.jpg",
+    "RoughnessValue": 0.7799999713897705,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP524__Fur_InnerEar",
+    "originalSlot": "Fur_InnerEar",
+    "BaseColor": "Textures/04_Fur_InnerEar_actual_fur_albedo.png",
+    "Normal": "Textures/03_fur_normal.jpg",
+    "RoughnessValue": 0.7799999713897705,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP524__Fur_Ivory",
+    "originalSlot": "Fur_Ivory",
+    "BaseColor": "Textures/05_Fur_Ivory_actual_fur_albedo.png",
+    "Normal": "Textures/03_fur_normal.jpg",
+    "RoughnessValue": 0.7799999713897705,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP524__Incisor",
+    "originalSlot": "Incisor",
+    "BaseColorValue": [
+      0.8148465752601624,
+      0.5840784311294556,
+      0.2541520893573761,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.30000001192092896,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP524__Nose_Rose",
+    "originalSlot": "Nose_Rose",
+    "BaseColor": "Textures/06_nose.jpg",
+    "Normal": "Textures/07_nose_normal.jpg",
+    "RoughnessValue": 0.4000000059604645,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP524__Pad_Pink",
+    "originalSlot": "Pad_Pink",
+    "BaseColor": "Textures/06_nose.jpg",
+    "Normal": "Textures/07_nose_normal.jpg",
+    "RoughnessValue": 0.6000000238418579,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP524__Whisker",
+    "originalSlot": "Whisker",
+    "BaseColorValue": [
+      0.9046611785888672,
+      0.8796223998069763,
+      0.8227857351303101,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.5,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  }
+]

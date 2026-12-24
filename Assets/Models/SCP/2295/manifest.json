@@ -1,0 +1,123 @@
+{
+  "code": "2295",
+  "triangles": 16794,
+  "dimensions_blender_m": [
+    0.34016454219818115,
+    0.24998633563518524,
+    0.46060213446617126
+  ],
+  "ground_z": 0.0,
+  "root_scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "rig_bones": 7,
+  "mesh_count": 3,
+  "materials_count": 9,
+  "actions": [
+    "Hug",
+    "Idle",
+    "Run",
+    "Walk"
+  ],
+  "fbx": "2295\\SCP2295.fbx",
+  "fbx_sha256": "04a56fc5ab459d8f084b2fadaabb15fdd08b0f5fa86abf319b562f7c2636ab53",
+  "preserveAuthoredSize": true,
+  "source_title": "Brown Teddy Bear",
+  "author": "Mint",
+  "source_license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://mint.gg/free-3d-models/brown-teddy-bear",
+  "source_sha256": "4117b09c9a355c161c3141b6611ac4d58ad3e269fbe01917a44c4b1de1800fdf",
+  "derivative_basis_sha256": "b31b2670002cd395a0058cc6b407a06506fe2356c297c8a77ab0af9e2a1e1270",
+  "source_static": true,
+  "source_animations": "Existing 1048 project adaptation, genuine local 7-bone skinned Idle/Walk/Run/Hug actions, no downloaded animation claim",
+  "style_adaptation": "Distinct 46cm patchwork adaptation of CC0 toy with five cloth shades based on original PBR albedo, actual surface-bound seam stitches, retained original red bow, and locally authored anatomical-style small heart brooch on left thorax. Original 1048 remains untouched.",
+  "lore_source": "https://scp-wiki.wikidot.com/scp-2295",
+  "lore_author": "K Mota",
+  "lore_license": "CC BY-SA 3.0",
+  "patch_face_counts": {
+    "3": 3500,
+    "4": 4530,
+    "2": 2700,
+    "0": 1711,
+    "1": 2559
+  },
+  "actual_surface_seam_edges": 622,
+  "heart_pin_surface": [
+    0.04399999976158142,
+    -0.03942975401878357,
+    0.1120000034570694
+  ],
+  "texture_formats_verified": true,
+  "texture_filenames_normalized_without_reencoding": {
+    "Textures/01_Cloth_Denim_source_fabric.png": "Textures/01_Cloth_Denim_source_fabric.png",
+    "Textures/02_normal.png": "Textures/02_normal.jpg",
+    "Textures/Cloth_MaskHDRP.png": "Textures/Cloth_MaskHDRP.png",
+    "Textures/03_orm.png": "Textures/03_orm.jpg",
+    "Textures/04_Cloth_FadedGold_source_fabric.png": "Textures/04_Cloth_FadedGold_source_fabric.png",
+    "Textures/05_Cloth_FadedTeal_source_fabric.png": "Textures/05_Cloth_FadedTeal_source_fabric.png",
+    "Textures/06_Cloth_Rose_source_fabric.png": "Textures/06_Cloth_Rose_source_fabric.png",
+    "Textures/07_diffuse.png": "Textures/07_diffuse.png"
+  },
+  "native_map_validation": {
+    "Textures/01_Cloth_Denim_source_fabric.png": {
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "7c0b1049e1797f0a892ce561b44c0d2531eec45156597253ecd6625cae227dba",
+      "format": "PNG"
+    },
+    "Textures/02_normal.jpg": {
+      "size": [
+        2048,
+        2048
+      ],
+      "sha256": "954d7740efe31d23e98b522feb7acd68859345983af8f26fb862dc13680e2cf6",
+      "format": "JPEG"
+    },
+    "Textures/Cloth_MaskHDRP.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "sha256": "6a4abebf235a8d4f25770079c7166175ab1a24c114fb2d5636d30b3e01a0ea4d",
+      "format": "PNG"
+    },
+    "Textures/04_Cloth_FadedGold_source_fabric.png": {
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "87f565484c8aa982b788ac903a7b1f64fc5e295dfe1168e8f279211dabdb9738",
+      "format": "PNG"
+    },
+    "Textures/05_Cloth_FadedTeal_source_fabric.png": {
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "2bffbad9cbf033c05d622eb78e02d349988a2263cbec06f097c42fe76c085297",
+      "format": "PNG"
+    },
+    "Textures/06_Cloth_Rose_source_fabric.png": {
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "f8cd61129cc43ede25dd4f6a4fca7730c197a55428f4e56066c35f99667b9829",
+      "format": "PNG"
+    },
+    "Textures/07_diffuse.png": {
+      "size": [
+        2048,
+        2048
+      ],
+      "sha256": "e7e0ad7392341da4663a22f41f5676129acfa48e505e8c82dcdc8b8f226c93b7",
+      "format": "PNG"
+    }
+  },
+  "depiction_license": "CC BY-SA 4.0 with SCP Wiki concept attribution; original input asset retains stated source license"
+}

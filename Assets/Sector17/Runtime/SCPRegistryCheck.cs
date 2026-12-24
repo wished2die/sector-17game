@@ -63,7 +63,7 @@ namespace Sector17
                     Check(encounter.Creatures.Count==baseline+1&&SCPRegistryManager.SpawnTestGroup(encounter,anchor.position,anchor.forward,child,0)==0&&
                         SCPRegistryManager.SpawnTestGroup(encounter,anchor.position,anchor.forward,child,21)==0,
                         ScpRegistryProof+"invalid number and invalid count do not allocate actors");
-                    string[] playable={"096","173","049","049-2","106","939","682","1048","1048-A","017","280","966","529"};
+                    string[] playable={"096","173","049","049-2","106","939","682","1048","1048-A","017","280","966","529","2295","524"};
                     foreach(string code in playable)
                     {
                         RunCommand("spawn SCP-"+code);

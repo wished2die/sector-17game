@@ -1,0 +1,58 @@
+{
+    "models": [
+        {
+            "code": "524",
+            "triangles": 35005,
+            "skinMeshes": 1,
+            "rigBones": 32,
+            "weightedBoneReferences": 32,
+            "materialSlots": 8,
+            "width": 0.22208958864212037,
+            "height": 0.3403840661048889,
+            "depth": 0.4176219701766968,
+            "floor": 0.0,
+            "states": [
+                "Idle",
+                "Walk",
+                "Run",
+                "Hug",
+                "Sit",
+                "Trot"
+            ],
+            "realClips": true,
+            "visualOnly": true,
+            "nativeMaps": true,
+            "noncombat": true,
+            "rigidHeartFollowProof": false,
+            "rigidHeartMotionM": 0.0,
+            "rigidHeartMaxDriftM": 0.0
+        },
+        {
+            "code": "2295",
+            "triangles": 16794,
+            "skinMeshes": 3,
+            "rigBones": 7,
+            "weightedBoneReferences": 7,
+            "materialSlots": 9,
+            "width": 0.34016454219818118,
+            "height": 0.45933109521865847,
+            "depth": 0.24643917381763459,
+            "floor": 0.0,
+            "states": [
+                "Idle",
+                "Walk",
+                "Run",
+                "Hug"
+            ],
+            "realClips": true,
+            "visualOnly": true,
+            "nativeMaps": true,
+            "noncombat": true,
+            "rigidHeartFollowProof": true,
+            "rigidHeartMotionM": 0.004482978954911232,
+            "rigidHeartMaxDriftM": 1.3017211131227669e-7
+        }
+    ],
+    "priorEntries": 12,
+    "pass": true
+}

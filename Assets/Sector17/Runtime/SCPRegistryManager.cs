@@ -88,6 +88,10 @@ namespace Sector17
                 {
                     height=Mathf.Max(nextHeight,2f*nextRadius+.02f);radius=nextRadius;
                 }
+                if(Creature.RosterSafeBody(code,out float safeHeight,out float safeRadius))
+                {
+                    height=safeHeight;radius=safeRadius;
+                }
                 if(Creature.Stage5Body(code,file,out float bodyHeight,out float bodyRadius))
                 {
                     height=Mathf.Max(bodyHeight,2f*bodyRadius+.02f);radius=bodyRadius;

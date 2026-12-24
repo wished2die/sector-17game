@@ -197,11 +197,6 @@ namespace Sector17
                 if (shell.gameObject.activeSelf == phaseHidden) shell.gameObject.SetActive(!phaseHidden);
             }
             if (distance > 8 || Time.time < specialAt || !Interior.Clear(Position, game.PlayerPosition)) return;
-            if (Code == "2295" && game.Hurt && distance < 2.4f)
-            {
-                game.TreatWound();
-                specialAt = Time.time + 4;
-            }
             if ((Code == "939" || Code == "049-2" || Code == "106") && distance < 7)
             {
                 if(!RosterVisual||!RosterVisual.HasVoice)

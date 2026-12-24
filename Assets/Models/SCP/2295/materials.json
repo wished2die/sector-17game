@@ -1,0 +1,192 @@
+[
+  {
+    "slot": "SCP2295__Cloth_Denim",
+    "originalSlot": "Cloth_Denim",
+    "BaseColor": "Textures/01_Cloth_Denim_source_fabric.png",
+    "Normal": "Textures/02_normal.jpg",
+    "Roughness": "Textures/03_orm.jpg",
+    "Metallic": "Textures/03_orm.jpg",
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "MaskHDRP": "Textures/Cloth_MaskHDRP.png",
+    "MaskHDRPChannels": "R metallic; G AO; B detail 1; A smoothness",
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP2295__Cloth_FadedGold",
+    "originalSlot": "Cloth_FadedGold",
+    "BaseColor": "Textures/04_Cloth_FadedGold_source_fabric.png",
+    "Normal": "Textures/02_normal.jpg",
+    "Roughness": "Textures/03_orm.jpg",
+    "Metallic": "Textures/03_orm.jpg",
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "MaskHDRP": "Textures/Cloth_MaskHDRP.png",
+    "MaskHDRPChannels": "R metallic; G AO; B detail 1; A smoothness",
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP2295__Cloth_FadedTeal",
+    "originalSlot": "Cloth_FadedTeal",
+    "BaseColor": "Textures/05_Cloth_FadedTeal_source_fabric.png",
+    "Normal": "Textures/02_normal.jpg",
+    "Roughness": "Textures/03_orm.jpg",
+    "Metallic": "Textures/03_orm.jpg",
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "MaskHDRP": "Textures/Cloth_MaskHDRP.png",
+    "MaskHDRPChannels": "R metallic; G AO; B detail 1; A smoothness",
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP2295__Cloth_Rose",
+    "originalSlot": "Cloth_Rose",
+    "BaseColor": "Textures/06_Cloth_Rose_source_fabric.png",
+    "Normal": "Textures/02_normal.jpg",
+    "Roughness": "Textures/03_orm.jpg",
+    "Metallic": "Textures/03_orm.jpg",
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "MaskHDRP": "Textures/Cloth_MaskHDRP.png",
+    "MaskHDRPChannels": "R metallic; G AO; B detail 1; A smoothness",
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP2295__Cloth_WarmBeige",
+    "originalSlot": "Cloth_WarmBeige",
+    "BaseColor": "Textures/07_diffuse.png",
+    "Normal": "Textures/02_normal.jpg",
+    "Roughness": "Textures/03_orm.jpg",
+    "Metallic": "Textures/03_orm.jpg",
+    "EmissionValue": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "MaskHDRP": "Textures/Cloth_MaskHDRP.png",
+    "MaskHDRPChannels": "R metallic; G AO; B detail 1; A smoothness",
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP2295__Hand_Stitches",
+    "originalSlot": "Hand_Stitches",
+    "BaseColorValue": [
+      0.47699978947639465,
+      0.4064483046531677,
+      0.2529500722885132,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.8999999761581421,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP2295__Heart_Enamel",
+    "originalSlot": "Heart_Enamel",
+    "BaseColorValue": [
+      0.38005632162094116,
+      0.0134117491543293,
+      0.01960664801299572,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.41999998688697815,
+    "MetallicValue": 0.11999999731779099,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP2295__Heart_Pin_Edge",
+    "originalSlot": "Heart_Pin_Edge",
+    "BaseColorValue": [
+      0.2049017697572708,
+      0.06838485598564148,
+      0.02451501414179802,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.4000000059604645,
+    "MetallicValue": 0.6299999952316284,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  },
+  {
+    "slot": "SCP2295__Seam_Dark",
+    "originalSlot": "Seam_Dark",
+    "BaseColorValue": [
+      0.03310476616024971,
+      0.01960664801299572,
+      0.015325203537940979,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.9200000166893005,
+    "MetallicValue": 0.0,
+    "EmissionValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "AlphaValue": 1.0,
+    "EmissionStrength": 0.0
+  }
+]

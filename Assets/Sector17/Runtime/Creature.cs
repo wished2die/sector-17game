@@ -66,6 +66,7 @@ namespace Sector17
             entity.body.minMoveDistance = 0;
             entity.Stage5SetUp();
             entity.RosterNextSetUpBody();
+            entity.RosterSafeSetUpBody();
             entity.shell = IndustrialArt.Group(node, "Каркас", Vector3.zero);
             if(code=="096")entity.BuildShy096();
             else if ((entity.RosterVisual=SCPVisualRegistry.Attach(SCPVisualRegistry.VisualCode(code,profile?.key),entity.shell,entity.height))!=null)
@@ -278,6 +279,8 @@ namespace Sector17
             if(Code=="280"){Shadow280Tick(game,interior,dt);return;}
             if(Code=="966"){TickSleep966(game,interior,dt);return;}
             if(Code=="529"){TickJosie(game,interior,dt);return;}
+            if(Code=="2295"){TickKairos(game,interior,dt);return;}
+            if(Code=="524"){TickWalter(game,interior,dt);return;}
             Stun = Mathf.Max(0, Stun - dt);
             attackTimer -= dt;
             var player = game.PlayerPosition;

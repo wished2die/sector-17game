@@ -1,0 +1,116 @@
+{
+  "code": "524",
+  "triangles": 35005,
+  "dimensions_blender_m": [
+    0.22213363647460938,
+    0.4176936149597168,
+    0.3400000035762787
+  ],
+  "ground_z": 0.0,
+  "root_scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "rig_bones": 32,
+  "mesh_count": 1,
+  "materials_count": 8,
+  "actions": [
+    "Idle",
+    "Run",
+    "Sit",
+    "Sniff",
+    "Trot",
+    "Walk"
+  ],
+  "fbx": "524\\SCP524.fbx",
+  "fbx_sha256": "5b2864f046e57bbd64b7cb8cb6003e020387d15d988126ed8efeba93a97cb091",
+  "preserveAuthoredSize": true,
+  "source_title": "Wild Rabbit",
+  "author": "vinish.dev",
+  "source_license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://vinish.dev/free-3d-models/rabbits-mice-and-squirrels",
+  "source_download": "https://vinish-models.pages.dev/rabbits-mice-and-squirrels/wild-rabbit.glb",
+  "source_sha256": "40121a695443e54179dbf6806dd85b8fe4e3c37e739fd874a16da42195eec548",
+  "original_animations": true,
+  "style_adaptation": "Real white coat and paired black ear/cheek/flank patches. Original material texture/normal detail, skin weights and six source clips retained; no fabricated chewing or combat animation. Sniff can serve as non-aggressive feed visual.",
+  "lore_source": "https://scp-wiki.wikidot.com/scp-524",
+  "lore_author": "Dr Gerald",
+  "lore_license": "CC BY-SA 3.0",
+  "patch_face_counts": {
+    "white": 17602,
+    "black_symmetric": 8232,
+    "inner_ear": 323
+  },
+  "original_triangles": 35005,
+  "texture_formats_verified": true,
+  "texture_filenames_normalized_without_reencoding": {
+    "Textures/01_eyeDark.png": "Textures/01_eyeDark.jpg",
+    "Textures/02_Fur_Charcoal_actual_fur_albedo.png": "Textures/02_Fur_Charcoal_actual_fur_albedo.png",
+    "Textures/03_fur_normal.png": "Textures/03_fur_normal.jpg",
+    "Textures/04_Fur_InnerEar_actual_fur_albedo.png": "Textures/04_Fur_InnerEar_actual_fur_albedo.png",
+    "Textures/05_Fur_Ivory_actual_fur_albedo.png": "Textures/05_Fur_Ivory_actual_fur_albedo.png",
+    "Textures/06_nose.png": "Textures/06_nose.jpg",
+    "Textures/07_nose_normal.png": "Textures/07_nose_normal.jpg"
+  },
+  "native_map_validation": {
+    "Textures/01_eyeDark.jpg": {
+      "size": [
+        256,
+        256
+      ],
+      "sha256": "bf15ab21226d4f559de7895a63395d7455cedc3f3e753c20c4fe23cf66082d84",
+      "format": "JPEG"
+    },
+    "Textures/02_Fur_Charcoal_actual_fur_albedo.png": {
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "55c965a5f692f76bf7cf67e2afc68bac1a023524bae8f565e78cb1c941dd3e8b",
+      "format": "PNG"
+    },
+    "Textures/03_fur_normal.jpg": {
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "e2f804c0be4bb9fe932b09603551283edd82647dcf5b350e657bee86e99d443e",
+      "format": "JPEG"
+    },
+    "Textures/04_Fur_InnerEar_actual_fur_albedo.png": {
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "59de0f73f37de02e254fb60c3c829b065b5995aafe10b3c5b54cafc168321650",
+      "format": "PNG"
+    },
+    "Textures/05_Fur_Ivory_actual_fur_albedo.png": {
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "aafcfb8345d5cfe13edc268ebc709f2abef9d914383c161c23b00e047c06e3d6",
+      "format": "PNG"
+    },
+    "Textures/06_nose.jpg": {
+      "size": [
+        256,
+        256
+      ],
+      "sha256": "547cae68f7cf73806d7d30d8fbdef806b9a3f3f497fb04386f0216b6e1e758d1",
+      "format": "JPEG"
+    },
+    "Textures/07_nose_normal.jpg": {
+      "size": [
+        256,
+        256
+      ],
+      "sha256": "f8240d4438f025e12102fee6605e4b12855c990413c50f9edbef08aeb6e41876",
+      "format": "JPEG"
+    }
+  },
+  "depiction_license": "CC BY-SA 4.0 with SCP Wiki concept attribution; original input asset retains stated source license"
+}

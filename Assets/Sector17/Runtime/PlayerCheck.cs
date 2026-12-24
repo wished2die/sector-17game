@@ -46,6 +46,12 @@ namespace Sector17
                 Debug.Log("SCP registry checks complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
+            if(Array.IndexOf(args,"-sector17-safe-roster-only")>=0){
+                yield return VerifySafeRoster();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Safe SCP roster checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-scp-roster-next-only")>=0){
                 yield return VerifyScpRosterNext();
                 Application.logMessageReceived-=CountCheckErrors;
