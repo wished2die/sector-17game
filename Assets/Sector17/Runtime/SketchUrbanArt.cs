@@ -60,6 +60,12 @@ namespace Sector17
                 if(kind==UrbanBuildingKind.RowHouse || industrial || kind==UrbanBuildingKind.School || seed%5==1)
                     materials[Wall]=art.Paint(materials[Wall].name,.77f,0,Stock.Plaster);
                 if(district)materials[Black]=art.Paint("#26363D",.35f,0,Stock.Window);
+                materials[Wall]=art.ArchitecturePaint(industrial?"CorrugatedRust":kind==UrbanBuildingKind.RowHouse?"OldBrick":"CrackedConcrete",materials[Wall]);
+                materials[Frame]=art.ArchitecturePaint("CrackedConcrete",materials[Frame]);
+                materials[Brick]=art.ArchitecturePaint("OldBrick",materials[Brick]);
+                materials[Steel]=art.ArchitecturePaint("RustSteel",materials[Steel]);
+                materials[Accent]=art.ArchitecturePaint(industrial?"CorrugatedRust":"CrackedConcrete",materials[Accent]);
+                materials[Moss]=art.ArchitecturePaint("DampConcreteMoss",materials[Moss]);
                 solids=IndustrialArt.Group(root,"Остов · коллизии",Vector3.zero);solids.gameObject.layer=8;
             }
 

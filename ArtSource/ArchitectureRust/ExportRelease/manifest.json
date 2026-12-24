@@ -1,0 +1,1196 @@
+{
+  "author": "Sector 17 custom architecture geometry",
+  "materials": {
+    "MAT_AR57_DampConcreteMoss": {
+      "source": "DampConcreteMoss",
+      "tile_m": 3.0,
+      "base": "DampConcreteMoss_BaseColor.png",
+      "mask": "DampConcreteMoss_Mask.png",
+      "normal": "DampConcreteMoss_NormalDX.png"
+    },
+    "MAT_AR57_CrackedConcrete": {
+      "source": "CrackedConcrete",
+      "tile_m": 2.0,
+      "base": "CrackedConcrete_BaseColor.png",
+      "mask": "CrackedConcrete_Mask.png",
+      "normal": "CrackedConcrete_NormalDX.png"
+    },
+    "MAT_AR57_CorrugatedRust": {
+      "source": "CorrugatedRust",
+      "tile_m": 2.0,
+      "base": "CorrugatedRust_BaseColor.png",
+      "mask": "CorrugatedRust_Mask.png",
+      "normal": "CorrugatedRust_NormalDX.png"
+    },
+    "MAT_AR57_RustSteel": {
+      "source": "RustSteel",
+      "tile_m": 2.0,
+      "base": "RustSteel_BaseColor.png",
+      "mask": "RustSteel_Mask.png",
+      "normal": "RustSteel_NormalDX.png"
+    },
+    "MAT_AR57_OldBrick": {
+      "source": "OldBrick",
+      "tile_m": 2.0,
+      "base": "OldBrick_BaseColor.png",
+      "mask": "OldBrick_Mask.png",
+      "normal": "OldBrick_NormalDX.png"
+    },
+    "MAT_AR57_WeatheredPlanks": {
+      "source": "WeatheredPlanks",
+      "tile_m": 2.0,
+      "base": "WeatheredPlanks_BaseColor.png",
+      "mask": "WeatheredPlanks_Mask.png",
+      "normal": "WeatheredPlanks_NormalDX.png"
+    }
+  },
+  "shells": [
+    {
+      "name": "rt_raidbase_2floor",
+      "door_center_probes": [
+        {
+          "center": [
+            0.0,
+            -4.889999866485596,
+            1.225000023841858
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -3.5899999141693115,
+            -4.889999866485596,
+            1.5499999523162842
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            3.5099997520446777,
+            -4.889999866485596,
+            1.5499999523162842
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            0.0,
+            4.889999866485596,
+            1.0850000381469727
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            3.7899999618530273,
+            4.889999866485596,
+            1.600000023841858
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -5.889999866485596,
+            4.76837158203125e-07,
+            1.524999976158142
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            5.889999866485596,
+            -4.76837158203125e-07,
+            1.5499999523162842
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -3.5250000953674316,
+            -4.925000190734863,
+            4.625
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            3.47499942779541,
+            -4.925000190734863,
+            4.625
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            3.5250000953674316,
+            4.925000190734863,
+            4.625
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -3.47499942779541,
+            4.925000190734863,
+            4.625
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -5.925000190734863,
+            1.7250001430511475,
+            4.625
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            5.925000190734863,
+            1.4749999046325684,
+            4.625
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            0.0,
+            -2.619999885559082,
+            1.0700000524520874
+          ],
+          "clear_center_ray": true
+        }
+      ],
+      "footprint_m": [
+        12,
+        10
+      ],
+      "geometry_bounds_min": [
+        -6.065000057220459,
+        -5.065000057220459,
+        -0.23999999463558197
+      ],
+      "geometry_bounds_max": [
+        6.201968193054199,
+        5.065000057220459,
+        6.934999942779541
+      ],
+      "triangles": 53216,
+      "parts": [
+        {
+          "mesh": "rt_raidbase_2floor_Shell",
+          "triangles": 27304,
+          "vertices": 14268,
+          "material_slots": [
+            "MAT_AR57_DampConcreteMoss",
+            "MAT_AR57_CrackedConcrete",
+            "MAT_AR57_CorrugatedRust",
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_raidbase_2floor_Roof",
+          "triangles": 2916,
+          "vertices": 1556,
+          "material_slots": [
+            "MAT_AR57_CorrugatedRust",
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_raidbase_2floor_Steelwork",
+          "triangles": 18904,
+          "vertices": 10872,
+          "material_slots": [
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_raidbase_2floor_Details",
+          "triangles": 4092,
+          "vertices": 2232,
+          "material_slots": [
+            "MAT_AR57_DampConcreteMoss"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        }
+      ],
+      "openings": [
+        {
+          "width": 2.2,
+          "bottom": 0,
+          "top": 2.45,
+          "wall_center": [
+            0.0,
+            -4.889999866485596
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.22
+        },
+        {
+          "width": 1.35,
+          "bottom": 1.05,
+          "top": 2.05,
+          "wall_center": [
+            -3.5899999141693115,
+            -4.889999866485596
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.22
+        },
+        {
+          "width": 1.35,
+          "bottom": 1.05,
+          "top": 2.05,
+          "wall_center": [
+            3.5099997520446777,
+            -4.889999866485596
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.22
+        },
+        {
+          "width": 1.18,
+          "bottom": 0,
+          "top": 2.17,
+          "wall_center": [
+            0.0,
+            4.889999866485596
+          ],
+          "direction": [
+            -0.0,
+            -1.0
+          ],
+          "thickness": 0.22
+        },
+        {
+          "width": 1.25,
+          "bottom": 1.1,
+          "top": 2.1,
+          "wall_center": [
+            3.7899999618530273,
+            4.889999866485596
+          ],
+          "direction": [
+            -0.0,
+            -1.0
+          ],
+          "thickness": 0.22
+        },
+        {
+          "width": 1.4,
+          "bottom": 1.05,
+          "top": 2.0,
+          "wall_center": [
+            -5.889999866485596,
+            4.76837158203125e-07
+          ],
+          "direction": [
+            0.9999999403953552,
+            0.0
+          ],
+          "thickness": 0.22
+        },
+        {
+          "width": 1.3,
+          "bottom": 1.05,
+          "top": 2.05,
+          "wall_center": [
+            5.889999866485596,
+            -4.76837158203125e-07
+          ],
+          "direction": [
+            -0.9999999403953552,
+            0.0
+          ],
+          "thickness": 0.22
+        },
+        {
+          "width": 1.5,
+          "bottom": 4.0,
+          "top": 5.25,
+          "wall_center": [
+            -3.5250000953674316,
+            -4.925000190734863
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.15
+        },
+        {
+          "width": 1.5,
+          "bottom": 4.0,
+          "top": 5.25,
+          "wall_center": [
+            3.47499942779541,
+            -4.925000190734863
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.15
+        },
+        {
+          "width": 1.5,
+          "bottom": 4.0,
+          "top": 5.25,
+          "wall_center": [
+            3.5250000953674316,
+            4.925000190734863
+          ],
+          "direction": [
+            -0.0,
+            -1.0
+          ],
+          "thickness": 0.15
+        },
+        {
+          "width": 1.4,
+          "bottom": 4.0,
+          "top": 5.25,
+          "wall_center": [
+            -3.47499942779541,
+            4.925000190734863
+          ],
+          "direction": [
+            -0.0,
+            -1.0
+          ],
+          "thickness": 0.15
+        },
+        {
+          "width": 1.4,
+          "bottom": 4.0,
+          "top": 5.25,
+          "wall_center": [
+            -5.925000190734863,
+            1.7250001430511475
+          ],
+          "direction": [
+            1.0,
+            0.0
+          ],
+          "thickness": 0.15
+        },
+        {
+          "width": 1.4,
+          "bottom": 4.0,
+          "top": 5.25,
+          "wall_center": [
+            5.925000190734863,
+            1.4749999046325684
+          ],
+          "direction": [
+            -1.0,
+            0.0
+          ],
+          "thickness": 0.15
+        },
+        {
+          "width": 1.4,
+          "bottom": 0,
+          "top": 2.14,
+          "wall_center": [
+            0.0,
+            -2.619999885559082
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.2
+        }
+      ],
+      "modules": [
+        "concrete wall segments",
+        "corrugated wall modules",
+        "open airlock",
+        "stair flight with separate deck aperture",
+        "standing-seam roof",
+        "vents/drains/cables"
+      ],
+      "pivot": "(0,0,0) footprint base",
+      "front": "Blender -Y",
+      "gameplay_collision": "NONE. Preserve original Unity colliders, doors, quests, nav. Match exact footprint/holes before any swap.",
+      "fbx": {
+        "file": "rt_raidbase_2floor.fbx",
+        "bytes": 1045308,
+        "sha256": "93aec5012315590b4339115846d15cf1a88c993ace49c07379bc2bee90c065cd"
+      },
+      "blend": {
+        "file": "rt_raidbase_2floor.blend",
+        "bytes": 876915,
+        "sha256": "da0935efa94752a17f89f1615232c25c06f9e6b66f5df645f1da1bf0b61a60ae"
+      }
+    },
+    {
+      "name": "rt_warehouse_tower",
+      "door_center_probes": [
+        {
+          "center": [
+            0.004999637603759766,
+            -5.885000228881836,
+            0.6899999976158142
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -5.885000228881836,
+            -5.885000228881836,
+            0.6899999976158142
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -1.4149999618530273,
+            5.885000228881836,
+            0.6899999976158142
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -0.04000043869018555,
+            -5.929999828338623,
+            2.7300000190734863
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -5.929999828338623,
+            -5.929999828338623,
+            1.7999999523162842
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            4.369999408721924,
+            -5.929999828338623,
+            3.6500000953674316
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -1.3699994087219238,
+            5.929999828338623,
+            1.7999999523162842
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            4.630000114440918,
+            5.929999828338623,
+            3.700000047683716
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -7.929999828338623,
+            1.6299996376037598,
+            3.6500000953674316
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            7.929999828338623,
+            2.7699999809265137,
+            3.6500000953674316
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            4.244999885559082,
+            1.725000023841858,
+            6.21999979019165
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            4.325000286102295,
+            5.875,
+            6.835000038146973
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            2.075000047683716,
+            3.7750000953674316,
+            6.760000228881836
+          ],
+          "clear_center_ray": true
+        }
+      ],
+      "footprint_m": [
+        16,
+        12
+      ],
+      "geometry_bounds_min": [
+        -8.0649995803833,
+        -6.064999580383301,
+        -0.23999999463558197
+      ],
+      "geometry_bounds_max": [
+        8.0649995803833,
+        6.064999580383301,
+        8.34000015258789
+      ],
+      "triangles": 76496,
+      "parts": [
+        {
+          "mesh": "rt_warehouse_tower_Shell",
+          "triangles": 37308,
+          "vertices": 19396,
+          "material_slots": [
+            "MAT_AR57_CrackedConcrete",
+            "MAT_AR57_OldBrick",
+            "MAT_AR57_CorrugatedRust",
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_warehouse_tower_Roof",
+          "triangles": 7412,
+          "vertices": 4000,
+          "material_slots": [
+            "MAT_AR57_CorrugatedRust",
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_warehouse_tower_Steelwork",
+          "triangles": 29884,
+          "vertices": 17200,
+          "material_slots": [
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_warehouse_tower_Details",
+          "triangles": 1892,
+          "vertices": 1032,
+          "material_slots": [
+            "MAT_AR57_DampConcreteMoss",
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        }
+      ],
+      "openings": [
+        {
+          "width": 4.1,
+          "bottom": 0,
+          "top": 1.38,
+          "wall_center": [
+            0.004999637603759766,
+            -5.885000228881836
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.23
+        },
+        {
+          "width": 1.16,
+          "bottom": 0,
+          "top": 1.38,
+          "wall_center": [
+            -5.885000228881836,
+            -5.885000228881836
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.23
+        },
+        {
+          "width": 1.15,
+          "bottom": 0,
+          "top": 1.38,
+          "wall_center": [
+            -1.4149999618530273,
+            5.885000228881836
+          ],
+          "direction": [
+            -0.0,
+            -1.0
+          ],
+          "thickness": 0.23
+        },
+        {
+          "width": 4.1,
+          "bottom": 1.38,
+          "top": 4.08,
+          "wall_center": [
+            -0.04000043869018555,
+            -5.929999828338623
+          ],
+          "direction": [
+            -0.0,
+            0.9999999403953552
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.16,
+          "bottom": 1.38,
+          "top": 2.22,
+          "wall_center": [
+            -5.929999828338623,
+            -5.929999828338623
+          ],
+          "direction": [
+            -0.0,
+            0.9999999403953552
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.8,
+          "bottom": 3.1,
+          "top": 4.2,
+          "wall_center": [
+            4.369999408721924,
+            -5.929999828338623
+          ],
+          "direction": [
+            -0.0,
+            0.9999999403953552
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.15,
+          "bottom": 1.38,
+          "top": 2.22,
+          "wall_center": [
+            -1.3699994087219238,
+            5.929999828338623
+          ],
+          "direction": [
+            -0.0,
+            -0.9999999403953552
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.8,
+          "bottom": 3.2,
+          "top": 4.2,
+          "wall_center": [
+            4.630000114440918,
+            5.929999828338623
+          ],
+          "direction": [
+            -0.0,
+            -0.9999999403953552
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.8,
+          "bottom": 3.1,
+          "top": 4.2,
+          "wall_center": [
+            -7.929999828338623,
+            1.6299996376037598
+          ],
+          "direction": [
+            1.0,
+            0.0
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.8,
+          "bottom": 3.1,
+          "top": 4.2,
+          "wall_center": [
+            7.929999828338623,
+            2.7699999809265137
+          ],
+          "direction": [
+            -1.0,
+            0.0
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.1,
+          "bottom": 5.15,
+          "top": 7.29,
+          "wall_center": [
+            4.244999885559082,
+            1.725000023841858
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.15
+        },
+        {
+          "width": 1.18,
+          "bottom": 6.25,
+          "top": 7.42,
+          "wall_center": [
+            4.325000286102295,
+            5.875
+          ],
+          "direction": [
+            -0.0,
+            -1.0
+          ],
+          "thickness": 0.15
+        },
+        {
+          "width": 1.2,
+          "bottom": 6.2,
+          "top": 7.32,
+          "wall_center": [
+            2.075000047683716,
+            3.7750000953674316
+          ],
+          "direction": [
+            1.0,
+            0.0
+          ],
+          "thickness": 0.15
+        }
+      ],
+      "modules": [
+        "brick/concrete lower wall",
+        "open loading portal",
+        "I-beam roof/tower grid",
+        "Corrugated roof deck with tower aperture",
+        "two-flight service stairs",
+        "conduits and cables"
+      ],
+      "pivot": "(0,0,0) footprint base",
+      "front": "Blender -Y",
+      "gameplay_collision": "NONE. Preserve original Unity colliders, doors, quests, nav. Match exact footprint/holes before any swap.",
+      "fbx": {
+        "file": "rt_warehouse_tower.fbx",
+        "bytes": 1425708,
+        "sha256": "f841fb9263c8b9859d6d0a555e71548b4bb70d0ded83eb26b3bac4dbd629bdc4"
+      },
+      "blend": {
+        "file": "rt_warehouse_tower.blend",
+        "bytes": 1239019,
+        "sha256": "f5cbe3763f1f1d0ff34f6abded7008640daa4821310fc1bb1607bb8e5e372185"
+      }
+    },
+    {
+      "name": "rt_wood_shack",
+      "door_center_probes": [
+        {
+          "center": [
+            0.0,
+            -2.430000066757202,
+            1.0850000381469727
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            1.5699999332427979,
+            -2.430000066757202,
+            1.475000023841858
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            0.009999990463256836,
+            2.430000066757202,
+            1.5149999856948853
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -2.930000066757202,
+            0.009999990463256836,
+            1.4500000476837158
+          ],
+          "clear_center_ray": true
+        }
+      ],
+      "footprint_m": [
+        6,
+        5
+      ],
+      "geometry_bounds_min": [
+        -3.065000057220459,
+        -2.565000057220459,
+        -0.11999999731779099
+      ],
+      "geometry_bounds_max": [
+        3.009999990463257,
+        2.565000057220459,
+        3.7300000190734863
+      ],
+      "triangles": 29260,
+      "parts": [
+        {
+          "mesh": "rt_wood_shack_Shell",
+          "triangles": 11968,
+          "vertices": 6528,
+          "material_slots": [
+            "MAT_AR57_DampConcreteMoss",
+            "MAT_AR57_WeatheredPlanks"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_wood_shack_Roof",
+          "triangles": 1468,
+          "vertices": 784,
+          "material_slots": [
+            "MAT_AR57_CorrugatedRust",
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_wood_shack_Steelwork",
+          "triangles": 13184,
+          "vertices": 7820,
+          "material_slots": [
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_wood_shack_Details",
+          "triangles": 2640,
+          "vertices": 1440,
+          "material_slots": [
+            "MAT_AR57_WeatheredPlanks",
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        }
+      ],
+      "openings": [
+        {
+          "width": 1.12,
+          "bottom": 0.04,
+          "top": 2.13,
+          "wall_center": [
+            0.0,
+            -2.430000066757202
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.18,
+          "bottom": 1.02,
+          "top": 1.93,
+          "wall_center": [
+            1.5699999332427979,
+            -2.430000066757202
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.32,
+          "bottom": 1.05,
+          "top": 1.98,
+          "wall_center": [
+            0.009999990463256836,
+            2.430000066757202
+          ],
+          "direction": [
+            -0.0,
+            -1.0
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.1,
+          "bottom": 1.02,
+          "top": 1.88,
+          "wall_center": [
+            -2.930000066757202,
+            0.009999990463256836
+          ],
+          "direction": [
+            1.0,
+            0.0
+          ],
+          "thickness": 0.14
+        }
+      ],
+      "modules": [
+        "individual timber planks",
+        "real door/window holes",
+        "timber rafters and gable",
+        "corrugated roof/drain"
+      ],
+      "pivot": "(0,0,0) footprint base",
+      "front": "Blender -Y",
+      "gameplay_collision": "NONE. Preserve original Unity colliders, doors, quests, nav. Match exact footprint/holes before any swap.",
+      "fbx": {
+        "file": "rt_wood_shack.fbx",
+        "bytes": 561516,
+        "sha256": "6e35f153da8c918197c039661dfb5a85fcb3b7fa0d62554b99aed17ecad85d34"
+      },
+      "blend": {
+        "file": "rt_wood_shack.blend",
+        "bytes": 531542,
+        "sha256": "8c0421d25d10a2f144e1722d9ef3c19b4f3dc0fd8092573ec049a3f1a9367703"
+      }
+    },
+    {
+      "name": "rt_roadside_checkpoint",
+      "door_center_probes": [
+        {
+          "center": [
+            -2.304999828338623,
+            -2.190000057220459,
+            0.4350000023841858
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -2.3249998092651367,
+            -2.2100000381469727,
+            1.5049999952316284
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -2.244999885559082,
+            2.2100000381469727,
+            1.5399999618530273
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            -0.6949999928474426,
+            -0.019999980926513672,
+            1.5399999618530273
+          ],
+          "clear_center_ray": true
+        },
+        {
+          "center": [
+            1.7200000286102295,
+            -2.2799999713897705,
+            1.5099999904632568
+          ],
+          "clear_center_ray": true
+        }
+      ],
+      "footprint_m": [
+        8,
+        5
+      ],
+      "geometry_bounds_min": [
+        -4.013000011444092,
+        -2.549999952316284,
+        -0.1899999976158142
+      ],
+      "geometry_bounds_max": [
+        4.201968193054199,
+        2.5,
+        3.783874988555908
+      ],
+      "triangles": 13844,
+      "parts": [
+        {
+          "mesh": "rt_roadside_checkpoint_Shell",
+          "triangles": 5972,
+          "vertices": 3112,
+          "material_slots": [
+            "MAT_AR57_DampConcreteMoss",
+            "MAT_AR57_OldBrick",
+            "MAT_AR57_CorrugatedRust",
+            "MAT_AR57_CrackedConcrete"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_roadside_checkpoint_Roof",
+          "triangles": 1900,
+          "vertices": 1016,
+          "material_slots": [
+            "MAT_AR57_CorrugatedRust",
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_roadside_checkpoint_Steelwork",
+          "triangles": 5312,
+          "vertices": 3032,
+          "material_slots": [
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        },
+        {
+          "mesh": "rt_roadside_checkpoint_Details",
+          "triangles": 660,
+          "vertices": 360,
+          "material_slots": [
+            "MAT_AR57_DampConcreteMoss",
+            "MAT_AR57_RustSteel"
+          ],
+          "uv": "SurfaceUV",
+          "degenerate_faces": 0
+        }
+      ],
+      "openings": [
+        {
+          "width": 0.98,
+          "bottom": 0,
+          "top": 0.87,
+          "wall_center": [
+            -2.304999828338623,
+            -2.190000057220459
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.18
+        },
+        {
+          "width": 0.98,
+          "bottom": 0.87,
+          "top": 2.14,
+          "wall_center": [
+            -2.3249998092651367,
+            -2.2100000381469727
+          ],
+          "direction": [
+            -0.0,
+            1.0
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.05,
+          "bottom": 1.07,
+          "top": 2.01,
+          "wall_center": [
+            -2.244999885559082,
+            2.2100000381469727
+          ],
+          "direction": [
+            -0.0,
+            -1.0
+          ],
+          "thickness": 0.14
+        },
+        {
+          "width": 1.15,
+          "bottom": 1.07,
+          "top": 2.01,
+          "wall_center": [
+            -0.6949999928474426,
+            -0.019999980926513672
+          ],
+          "direction": [
+            -1.0,
+            0.0
+          ],
+          "thickness": 0.14
+        },
+        {
+          "name": "clear covered lane",
+          "width": 3.99,
+          "bottom": 0,
+          "top": 3.02,
+          "wall_center": [
+            1.72,
+            -2.28
+          ],
+          "direction": [
+            0,
+            1
+          ],
+          "thickness": 0.25
+        }
+      ],
+      "modules": [
+        "open checkpoint lane",
+        "guard hut door/windows",
+        "elevated canopy",
+        "I-beam supports",
+        "roof/drain/sign"
+      ],
+      "pivot": "(0,0,0) footprint base",
+      "front": "Blender -Y",
+      "gameplay_collision": "NONE. Preserve original Unity colliders, doors, quests, nav. Match exact footprint/holes before any swap.",
+      "fbx": {
+        "file": "rt_roadside_checkpoint.fbx",
+        "bytes": 310764,
+        "sha256": "7f66f1885fbaa814ab6872c16a5cb9112f894571f5e1250304c8dcb031872e8f"
+      },
+      "blend": {
+        "file": "rt_roadside_checkpoint.blend",
+        "bytes": 327022,
+        "sha256": "42a146b695facdb0d7f006d3555f4ecb940f681c667f27e2d44116620183e5dd"
+      }
+    }
+  ]
+}

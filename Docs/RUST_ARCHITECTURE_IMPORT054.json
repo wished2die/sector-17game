@@ -1,0 +1,104 @@
+{
+    "shells": [
+        {
+            "name": "rt_raidbase_2floor",
+            "prefab": "Assets/Prefabs/Buildings_Rust/rt_raidbase_2floor.prefab",
+            "importRootEuler": "(270.0198, 0.0000, 0.0000)",
+            "importRootScale": "(1.0000, 1.0000, 1.0000)",
+            "triangles": 53216,
+            "renderMeshes": 4,
+            "materialSlots": 8,
+            "meshColliders": 4,
+            "clearOpenings": 14,
+            "expectedOpenings": 14,
+            "boundsMin": [
+                -6.201968193054199,
+                -0.24000048637390138,
+                -5.065000057220459
+            ],
+            "boundsMax": [
+                6.065000534057617,
+                6.934998512268066,
+                5.065000057220459
+            ],
+            "doorBodySamples": 27,
+            "clearBodySamples": 27
+        },
+        {
+            "name": "rt_warehouse_tower",
+            "prefab": "Assets/Prefabs/Buildings_Rust/rt_warehouse_tower.prefab",
+            "importRootEuler": "(270.0198, 0.0000, 0.0000)",
+            "importRootScale": "(1.0000, 1.0000, 1.0000)",
+            "triangles": 76496,
+            "renderMeshes": 4,
+            "materialSlots": 9,
+            "meshColliders": 4,
+            "clearOpenings": 13,
+            "expectedOpenings": 13,
+            "boundsMin": [
+                -8.0649995803833,
+                -0.24000072479248048,
+                -6.064999580383301
+            ],
+            "boundsMax": [
+                8.0649995803833,
+                8.339999198913575,
+                6.064999580383301
+            ],
+            "doorBodySamples": 0,
+            "clearBodySamples": 0
+        },
+        {
+            "name": "rt_wood_shack",
+            "prefab": "Assets/Prefabs/Buildings_Rust/rt_wood_shack.prefab",
+            "importRootEuler": "(270.0198, 0.0000, 0.0000)",
+            "importRootScale": "(1.0000, 1.0000, 1.0000)",
+            "triangles": 29260,
+            "renderMeshes": 4,
+            "materialSlots": 7,
+            "meshColliders": 4,
+            "clearOpenings": 4,
+            "expectedOpenings": 4,
+            "boundsMin": [
+                -3.009999990463257,
+                -0.12000024318695069,
+                -2.565000057220459
+            ],
+            "boundsMax": [
+                3.065000295639038,
+                3.729999542236328,
+                2.565000057220459
+            ],
+            "doorBodySamples": 9,
+            "clearBodySamples": 9
+        },
+        {
+            "name": "rt_roadside_checkpoint",
+            "prefab": "Assets/Prefabs/Buildings_Rust/rt_roadside_checkpoint.prefab",
+            "importRootEuler": "(270.0198, 0.0000, 0.0000)",
+            "importRootScale": "(1.0000, 1.0000, 1.0000)",
+            "triangles": 13844,
+            "renderMeshes": 4,
+            "materialSlots": 9,
+            "meshColliders": 4,
+            "clearOpenings": 5,
+            "expectedOpenings": 5,
+            "boundsMin": [
+                -4.201968193054199,
+                -0.19000029563903809,
+                -2.499999761581421
+            ],
+            "boundsMax": [
+                4.01300048828125,
+                3.783874988555908,
+                2.549999475479126
+            ],
+            "doorBodySamples": 9,
+            "clearBodySamples": 9
+        }
+    ],
+    "triangles": 172816,
+    "openings": 36,
+    "orientation": "Blender source X -> Unity -1X; source Y -> -1Z; source Z -> +Y; imported TRS untouched",
+    "scope": "Four static standalone prefabs only. Exact mesh aperture rays, not character/navmesh QA. Existing scene geometry and physics unchanged."
+}

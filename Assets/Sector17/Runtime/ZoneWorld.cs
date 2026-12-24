@@ -407,34 +407,37 @@ namespace Sector17
             bool warehouse = kind == SiteKind.Store;
             bool industrial = kind == SiteKind.Factory;
             Material panel = warehouse ? art.Paint("#294568") : art.Metal;
+            Material wallPanel = art.ArchitecturePaint("CorrugatedRust", panel);
+            Material roofPanel = art.ArchitecturePaint("CorrugatedRust", art.Beam);
+            Material framing = art.ArchitecturePaint("RustSteel", art.Beam);
             float width = home ? 13 : 17;
             float depth = industrial ? 13 : 9;
             float y = industrial ? 5 : 3.9f;
             art.Box(site, "Площадка", new Vector3(0, .04f, 0), new Vector3(width + 4, .13f, depth + 5), art.Concrete, true);
-            art.Box(site, "Стена", new Vector3(0, y * .5f, depth * .5f), new Vector3(width, y, .38f), panel, true);
+            art.Box(site, "Стена", new Vector3(0, y * .5f, depth * .5f), new Vector3(width, y, .38f), wallPanel, true);
             for (int n = -1; n <= 1; n += 2)
             {
-                art.Box(site, "Боковой фасад", new Vector3(n * width * .5f, y * .5f, 0), new Vector3(.38f, y, depth), panel, true);
+                art.Box(site, "Боковой фасад", new Vector3(n * width * .5f, y * .5f, 0), new Vector3(.38f, y, depth), wallPanel, true);
                 float span = width * .5f - 1.12f;
                 art.Box(site, "Ребристый фасад", new Vector3(n * (1.12f + span * .5f), y * .5f, -depth * .5f),
-                    new Vector3(span, y, .36f), panel, true);
+                    new Vector3(span, y, .36f), wallPanel, true);
                 for (int i = 1; i < 6; i++)
                     art.Box(site, "Стойка", new Vector3(n * i * (width / 12), y * .5f, -depth * .5f - .2f),
-                        new Vector3(.12f, y, .18f), art.Beam,true);
+                        new Vector3(.12f, y, .18f), framing,true);
                 art.Facet(site, "Бак", new Vector3(n * (width * .5f + 1.5f), 1.5f, 2),
                     new Vector3(1.8f, 3, 1.8f), art.Beam, true);
             }
             for (int side = -1; side <= 1; side += 2)
             {
                 var roof = art.Box(site, "Скат крыши", new Vector3(side * (width * .25f - .08f), y + .6f, 0),
-                    new Vector3(width * .53f, .27f, depth + .64f), art.Beam, true);
+                    new Vector3(width * .53f, .27f, depth + .64f), roofPanel, true);
                 roof.transform.localRotation = Quaternion.Euler(0, 0, side * -13);
             }
             art.Box(site, "Перемычка шлюза", new Vector3(0, (y + 2.37f) / 2, -depth * .5f),
-                new Vector3(2.26f, y - 2.37f, .36f), panel, true);
+                new Vector3(2.26f, y - 2.37f, .36f), wallPanel, true);
             art.Box(site, "Фронтон", new Vector3(0, y - .11f, -depth * .5f), new Vector3(width, .68f, .45f), art.Beam);
             art.Facet(site, "Чердак", new Vector3(0, y - .15f, 0),
-                new Vector3(width * .985f, .68f + width * .058f, depth), art.Beam, false, art.Gable);
+                new Vector3(width * .985f, .68f + width * .058f, depth), roofPanel, false, art.Gable);
             art.Portal(site, new Vector3(0, .12f, -depth * .5f - .11f), warehouse ? art.White : art.Amber);
             art.Lamp(site, new Vector3(0, 2.9f, -depth * .5f - .65f), new Color(1, .63f, .29f), 9, 2.3f);
             string name = home ? "СЕКТОР 17 / ПОСТ" : warehouse ? "ОПТОВЫЙ СКЛАД" : industrial ? "ХИМИЧЕСКИЙ ЦЕХ" :

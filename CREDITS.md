@@ -174,3 +174,5 @@ Campfire flame reuses Thisik (Wikimedia Commons CC0), https://commons.wikimedia.
 
 ## Rust Full Audio 0.53
 40 logical clip references: 38 licensed recorded preparations (18 reused from the player footstep bank, 20 new files) and two existing 0.46 recordings. Individual creators, CC0 licenses, source links, exact SHA-256 and preparation details: `Assets/Audio/Rust_Full/CREDITS.md`, `RecordingManifest.json` and `SourceManifest.json`. Only existing field/foley recordings, no synthetic audio or music.
+## Architecture 0.54
+Four independently modeled Blender architecture shells (original editable source in `ArtSource/ArchitectureRust`) use six CC0 photo-scanned Poly Haven materials. Exact source creators and 2K map names, tile sizes and license links in `ArtSource/ArchitectureRust/Textures/CREDITS.md`. No ripped Rust models. New standalone prefabs are collider-verified; existing world geometry remains intact.
