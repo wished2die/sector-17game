@@ -1,0 +1,220 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+[RequireComponent(typeof(Rigidbody))]
+[DisallowMultipleComponent]
+public sealed class RustCarController : MonoBehaviour
+{
+    [Header("FL, FR, RL, RR")]
+    [SerializeField] WheelCollider[] wheels;
+    [SerializeField] Transform[] wheelMeshes;
+    [SerializeField] Transform steeringWheel;
+    [Header("Lighting")]
+    [SerializeField] Light[] headlights;
+    [SerializeField] Light[] brakeLights;
+    [SerializeField] Renderer[] lenses;
+    [SerializeField] Renderer chassis;
+    [SerializeField] Material lensOn, lensOff, stopOn, stopOff;
+    [Header("Drivetrain")]
+    [SerializeField, Range(75, 85)] float topSpeed = 82;
+    [SerializeField] float antiRoll = 7200;
+    [SerializeField] AnimationCurve torque = new AnimationCurve(
+        new Keyframe(900, 135), new Keyframe(2600, 198),
+        new Keyframe(3900, 211), new Keyframe(5500, 155), new Keyframe(6300, 0));
+
+    // Overall ratios including the final drive. First two gears favour traction.
+    static readonly float[] Ratios = { 39, 26, 18, 13, 10 };
+    static readonly Vector3 Column = new Vector3(0, .39f, -.921f).normalized;
+    Rigidbody body;
+    Quaternion wheelRest, flipFrom, flipTo;
+    Vector3 flipOrigin;
+    float steerInput, pedal, steering, shiftDelay, stoppedTime, flipTime;
+    bool handbrake, reverse, lights, braking, pushing;
+    int gear;
+    public int Gear => reverse ? -1 : gear + 1;
+    public float Rpm { get; private set; }
+    public float SpeedKmh => body.linearVelocity.magnitude * 3.6f;
+
+    void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+        body.centerOfMass = new Vector3(0, -.45f, .1f);
+        wheelRest = steeringWheel.localRotation;
+        wheels[0].ConfigureVehicleSubsteps(5, 6, 3);
+        lights = headlights[0].enabled;
+        SetLights(lights, false);
+    }
+
+    void Update()
+    {
+        if (Time.timeScale == 0) return;
+        bool toggle = false, push = false;
+        pedal = steerInput = 0;
+        handbrake = false;
+#if ENABLE_INPUT_SYSTEM
+        var k = Keyboard.current;
+        if (k != null)
+        {
+            pedal = (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0);
+            steerInput = (k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0);
+            handbrake = k.spaceKey.isPressed;
+            toggle = k.fKey.wasPressedThisFrame;
+            push = k.rKey.wasPressedThisFrame;
+        }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        pedal = (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0);
+        steerInput = (Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0);
+        handbrake = Input.GetKey(KeyCode.Space);
+        toggle = Input.GetKeyDown(KeyCode.F);
+        push = Input.GetKeyDown(KeyCode.R);
+#endif
+        if (toggle) SetLights(!lights, braking);
+        if (push) BeginPush();
+    }
+
+    void FixedUpdate()
+    {
+        float dt = Time.fixedDeltaTime;
+        if (pushing)
+        {
+            MoveUpright(dt);
+            return;
+        }
+
+        float forward = Vector3.Dot(body.linearVelocity, transform.forward);
+        float speed = Mathf.Abs(forward) * 3.6f;
+        float limit = Mathf.Lerp(34, 14, speed / topSpeed);
+        steering = Mathf.MoveTowards(steering, steerInput * limit, 106 * dt);
+        wheels[0].steerAngle = wheels[1].steerAngle = steering;
+
+        // Brake to rest before engaging the opposite direction, including on slopes.
+        bool changing = pedal != 0 && ((pedal < 0) != reverse || pedal * forward < -.12f);
+        stoppedTime = changing && body.linearVelocity.sqrMagnitude < .0144f ? stoppedTime + dt : 0;
+        if (stoppedTime >= .16f && !handbrake)
+        {
+            reverse = pedal < 0;
+            gear = 0;
+            stoppedTime = 0;
+            changing = false;
+        }
+        bool stop = handbrake || changing;
+        if (braking != stop) SetLights(lights, stop);
+
+        float wheelRpm = 0;
+        foreach (var w in wheels) wheelRpm += Mathf.Abs(w.rpm) * .25f;
+        float ratio = reverse ? 34 : Ratios[gear];
+        Rpm = Mathf.Clamp(wheelRpm * ratio, 900, 6300);
+        shiftDelay -= dt;
+        if (!reverse && shiftDelay <= 0)
+        {
+            int old = gear;
+            if (Rpm > 5100 && gear < Ratios.Length - 1) gear++;
+            else if (Rpm < 2450 && gear > 0) gear--;
+            if (old != gear) shiftDelay = .38f;
+            ratio = Ratios[gear];
+        }
+
+        float taper = Mathf.Clamp01(((reverse ? 21 : topSpeed) - speed) / 4);
+        float drive = stop ? 0 : pedal * torque.Evaluate(Rpm) * ratio * .86f * .25f * taper;
+        if (shiftDelay > .26f) drive *= .35f;
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            var w = wheels[i];
+            w.motorTorque = drive;
+            w.brakeTorque = handbrake && i >= 2 ? 5200 : changing ? 2500 : 0;
+            if (i < 2) continue;
+            var grip = w.sidewaysFriction;
+            float target = handbrake ? .62f : 1.35f;
+            if (grip.stiffness != target)
+            {
+                grip.stiffness = Mathf.MoveTowards(grip.stiffness, target, 4.5f * dt);
+                w.sidewaysFriction = grip;
+            }
+        }
+        Stabilize(wheels[0], wheels[1]);
+        Stabilize(wheels[2], wheels[3]);
+    }
+
+    static float Compression(WheelCollider w)
+    {
+        if (!w.GetGroundHit(out var hit)) return 0;
+        float extension = -w.transform.InverseTransformPoint(hit.point).y - w.radius;
+        return 1 - Mathf.Clamp01(extension / w.suspensionDistance);
+    }
+
+    void Stabilize(WheelCollider left, WheelCollider right)
+    {
+        Vector3 force = transform.up * ((Compression(left) - Compression(right)) * antiRoll);
+        if (left.isGrounded) body.AddForceAtPosition(force, left.transform.position);
+        if (right.isGrounded) body.AddForceAtPosition(-force, right.transform.position);
+    }
+
+    void LateUpdate()
+    {
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            wheels[i].GetWorldPose(out var position, out var rotation);
+            wheelMeshes[i].SetPositionAndRotation(position, rotation);
+        }
+        var target = wheelRest * Quaternion.AngleAxis(steering * 7.5f, Column);
+        steeringWheel.localRotation = Quaternion.Slerp(steeringWheel.localRotation, target,
+            1 - Mathf.Exp(-14 * Time.deltaTime));
+    }
+
+    void SetLights(bool front, bool back)
+    {
+        lights = front;
+        braking = back;
+        foreach (var l in headlights) l.enabled = front;
+        foreach (var l in brakeLights) l.enabled = back;
+        foreach (var lens in lenses) Swap(lens, lensOn, lensOff, front);
+        Swap(chassis, stopOn, stopOff, back);
+    }
+
+    static void Swap(Renderer mesh, Material on, Material off, bool lit)
+    {
+        var slots = mesh.sharedMaterials;
+        int index = System.Array.IndexOf(slots, lit ? off : on);
+        if (index < 0) return;
+        slots[index] = lit ? on : off;
+        mesh.sharedMaterials = slots;
+    }
+
+    void BeginPush()
+    {
+        if (pushing || (SpeedKmh > 5 && transform.up.y > .35f)) return;
+        Vector3 heading = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        if (heading.sqrMagnitude < .01f) heading = Vector3.Cross(transform.right, Vector3.up);
+        flipFrom = body.rotation;
+        flipTo = Quaternion.LookRotation(heading, Vector3.up);
+        flipOrigin = body.position;
+        body.linearVelocity = body.angularVelocity = Vector3.zero;
+        body.isKinematic = true;
+        pushing = true;
+        flipTime = 0;
+        foreach (var w in wheels) w.motorTorque = w.brakeTorque = 0;
+    }
+
+    void MoveUpright(float dt)
+    {
+        flipTime += dt;
+        float t = Mathf.SmoothStep(0, 1, flipTime / .88f);
+        body.MoveRotation(Quaternion.Slerp(flipFrom, flipTo, t));
+        body.MovePosition(flipOrigin + Vector3.up * (.34f * t + .87f * Mathf.Sin(Mathf.PI * t)));
+        if (flipTime < .88f) return;
+        body.isKinematic = pushing = reverse = false;
+        body.rotation = flipTo;
+        body.position = flipOrigin + Vector3.up * .34f;
+        body.AddForce(flipTo * Vector3.forward * 1.65f, ForceMode.VelocityChange);
+        gear = 0;
+    }
+
+    void OnDisable()
+    {
+        if (!body) return;
+        if (pushing) body.isKinematic = pushing = false;
+        foreach (var w in wheels) w.motorTorque = w.brakeTorque = 0;
+    }
+}
