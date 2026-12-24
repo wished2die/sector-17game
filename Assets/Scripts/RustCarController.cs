@@ -5,10 +5,10 @@ using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
 [DisallowMultipleComponent]
-public sealed class RustCarController : MonoBehaviour
+public class RustCarController : MonoBehaviour
 {
-    [Header("FL, FR, RL, RR")]
-    [SerializeField] WheelCollider[] wheels;
+    [Header("Axle pairs, front to rear (left, right)")]
+    [SerializeField] protected WheelCollider[] wheels;
     [SerializeField] Transform[] wheelMeshes;
     [SerializeField] Transform steeringWheel;
     [Header("Lighting")]
@@ -27,7 +27,9 @@ public sealed class RustCarController : MonoBehaviour
     // Overall ratios including the final drive. First two gears favour traction.
     static readonly float[] Ratios = { 48.75f, 32.5f, 22.5f, 16.25f, 12.5f };
     static readonly Vector3 Column = new Vector3(0, .39f, -.921f).normalized;
-    Rigidbody body;
+    protected Rigidbody body;
+    RustVehiclePhysics profile;
+    float[] Gears => profile ? profile.gearRatios : Ratios;
     Quaternion wheelRest, flipFrom, flipTo;
     Vector3 flipOrigin;
     float steerInput, pedal, steering, shiftDelay, stoppedTime, flipTime;
@@ -110,8 +112,9 @@ public sealed class RustCarController : MonoBehaviour
         if (push) BeginPush();
     }
 
-    void Awake()
+    protected virtual void Awake()
     {
+        profile = this as RustVehiclePhysics;
         body = GetComponent<Rigidbody>();
         body.centerOfMass = new Vector3(0, -.56f, .125f);
         // Keep wheels outside the nonuniformly scaled body shell so steering and spin
@@ -153,7 +156,7 @@ public sealed class RustCarController : MonoBehaviour
         if (push) BeginPush();
     }
 
-    void FixedUpdate()
+    protected virtual void FixedUpdate()
     {
         // A chat or menu can suspend the driver while the world keeps simulating.
         if (externalInput && Time.frameCount - inputFrame > 1)
@@ -170,7 +173,8 @@ public sealed class RustCarController : MonoBehaviour
 
         float forward = Vector3.Dot(body.linearVelocity, transform.forward);
         float speed = Mathf.Abs(forward) * 3.6f;
-        float limit = Mathf.Lerp(34, 14, speed / topSpeed);
+        float maxSpeed=profile ? profile.maxSpeedKmh : topSpeed;
+        float limit = Mathf.Lerp(profile ? profile.lockAngle : 34, profile ? 9 : 14, speed / maxSpeed);
         steering = Mathf.MoveTowards(steering, steerInput * limit, 106 * dt);
         wheels[0].steerAngle = wheels[1].steerAngle = steering;
 
@@ -185,41 +189,49 @@ public sealed class RustCarController : MonoBehaviour
             changing = false;
         }
         bool stop = handbrake || changing;
-        if (braking != stop) SetLights(lights, stop);
+        bool stopLamp=stop || (profile && pedal<0);
+        if (braking != stopLamp) SetLights(lights, stopLamp);
 
         float wheelRpm = 0;
-        foreach (var w in wheels) wheelRpm += Mathf.Abs(w.rpm) * .25f;
-        float ratio = reverse ? 42.5f : Ratios[gear];
+        int powered=profile ? profile.PoweredCount(wheels.Length) : wheels.Length;
+        for (int i=0;i<wheels.Length;i++)
+            if (!profile || profile.Powered(i)) wheelRpm += Mathf.Abs(wheels[i].rpm) / powered;
+        float ratio = reverse ? 42.5f : Gears[gear];
         Rpm = Mathf.Clamp(wheelRpm * ratio, 900, 6300);
         shiftDelay -= dt;
         if (!reverse && shiftDelay <= 0)
         {
             int old = gear;
-            if (Rpm > 5100 && gear < Ratios.Length - 1) gear++;
+            if (Rpm > 5100 && gear < Gears.Length - 1) gear++;
             else if (Rpm < 2450 && gear > 0) gear--;
             if (old != gear) shiftDelay = .38f;
-            ratio = Ratios[gear];
+            ratio = Gears[gear];
         }
 
-        float taper = Mathf.Clamp01(((reverse ? 21 : topSpeed) - speed) / 4);
-        float drive = stop ? 0 : pedal * torque.Evaluate(Rpm) * ratio * .86f * .32f * taper;
+        float taper = Mathf.Clamp01(((reverse ? 21 : maxSpeed) - speed) / 4);
+        float drive = stop ? 0 : pedal * torque.Evaluate(Rpm) * ratio * .86f * (profile ? profile.maxMotorTorque / (211f * powered) : .32f) * taper;
+        if (profile)
+        {
+            // Limit wheelspin at launch without tying engine power to the number of axles.
+            float traction=profile.mass*profile.launchAcceleration*wheels[0].radius/powered;
+            drive=Mathf.Clamp(drive,-traction,traction);
+        }
         if (shiftDelay > .26f) drive *= .35f;
         for (int i = 0; i < wheels.Length; i++)
         {
             var w = wheels[i];
-            w.motorTorque = drive;
+            w.motorTorque = !profile || profile.Powered(i) ? drive : 0;
             w.brakeTorque = handbrake && i >= 2 ? 8200 : changing ? 3900 : 0;
             if (i < 2) continue;
             var grip = w.sidewaysFriction;
-            float target = handbrake ? .62f : 1.35f;
+            float target = handbrake ? .62f : profile ? profile.rearGrip : 1.35f;
             if (grip.stiffness != target)
             {
                 grip.stiffness = Mathf.MoveTowards(grip.stiffness, target, 4.5f * dt);
                 w.sidewaysFriction = grip;
             }
         }
-        Stabilize(wheels[0], wheels[1]);
-        Stabilize(wheels[2], wheels[3]);
+        for (int i=0;i+1<wheels.Length;i+=2) Stabilize(wheels[i],wheels[i+1]);
     }
 
     static float Compression(WheelCollider w)
@@ -231,7 +243,7 @@ public sealed class RustCarController : MonoBehaviour
 
     void Stabilize(WheelCollider left, WheelCollider right)
     {
-        Vector3 force = transform.up * ((Compression(left) - Compression(right)) * antiRoll);
+        Vector3 force = transform.up * ((Compression(left) - Compression(right)) * (profile ? profile.rollStiffness : antiRoll));
         if (left.isGrounded) body.AddForceAtPosition(force, left.transform.position);
         if (right.isGrounded) body.AddForceAtPosition(-force, right.transform.position);
     }
@@ -243,7 +255,7 @@ public sealed class RustCarController : MonoBehaviour
             wheels[i].GetWorldPose(out var position, out var rotation);
             wheelMeshes[i].SetPositionAndRotation(position, rotation);
         }
-        var target = wheelRest * Quaternion.AngleAxis(steering * 7.5f, Column);
+        var target = wheelRest * Quaternion.AngleAxis(steering * 7.5f, profile ? new Vector3(0,.352f,-.936f) : Column);
         steeringWheel.localRotation = Quaternion.Slerp(steeringWheel.localRotation, target,
             1 - Mathf.Exp(-14 * Time.deltaTime));
     }
@@ -253,6 +265,7 @@ public sealed class RustCarController : MonoBehaviour
         lights = front;
         braking = back;
         foreach (var l in headlights) l.enabled = front;
+        if (profile && profile.auxiliary!=null) foreach(var l in profile.auxiliary) l.enabled=front;
         foreach (var l in brakeLights) l.enabled = back;
         foreach (var lens in lenses) Swap(lens, lensOn, lensOff, front);
         Swap(chassis, stopOn, stopOff, back);

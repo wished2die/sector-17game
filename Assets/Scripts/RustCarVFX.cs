@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-/// <summary>Actual four-wheel contact VFX. Nothing emits from airborne wheels; dust and tread
+/// <summary>Actual multi-axle contact VFX. Nothing emits from airborne wheels; dust and tread
 /// share the sampled ground type, exhaust follows throttle and spark bursts follow real collisions.</summary>
 [RequireComponent(typeof(RustCarController),typeof(Rigidbody))]
 [DisallowMultipleComponent]
@@ -22,10 +22,10 @@ public sealed class RustCarVFX : MonoBehaviour
     Mesh marks;
     GameObject markObject;
     MeshRenderer markRenderer;
-    readonly float[] dustAccum=new float[4];
-    readonly Vector3[] lastMark=new Vector3[4];
-    readonly bool[] hasMark=new bool[4];
-    readonly GroundSample[] samples=new GroundSample[4];
+    float[] dustAccum;
+    Vector3[] lastMark;
+    bool[] hasMark;
+    GroundSample[] samples;
     Vector3[] vertices;
     Color32[] colors;
     Vector2[] uv;
@@ -65,10 +65,12 @@ public sealed class RustCarVFX : MonoBehaviour
     void Awake()
     {
         body=GetComponent<Rigidbody>();controller=GetComponent<RustCarController>();
-        if(wheels==null||wheels.Length!=4||dust==null||dust.Length!=4||!exhaust||!impact||!treadMaterial)
-        { Debug.LogError("RustCarVFX: missing authored 4-wheel effects; refusing placeholder emitters.",this);enabled=false;return; }
+        if(wheels==null||wheels.Length<4||dust==null||dust.Length!=wheels.Length||!exhaust||!impact||!treadMaterial)
+        { Debug.LogError("RustCarVFX: missing authored wheel effects; refusing placeholder emitters.",this);enabled=false;return; }
+        dustAccum=new float[wheels.Length];lastMark=new Vector3[wheels.Length];
+        hasMark=new bool[wheels.Length];samples=new GroundSample[wheels.Length];
         rng^=unchecked((uint)GetInstanceID());
-        for(int i=0;i<4;i++){if(!wheels[i]||!dust[i]){enabled=false;return;}StartManual(dust[i]);}
+        for(int i=0;i<wheels.Length;i++){if(!wheels[i]||!dust[i]){enabled=false;return;}StartManual(dust[i]);}
         StartManual(exhaust);StartManual(impact);CreateTreadMesh();
     }
 
@@ -182,10 +184,10 @@ public sealed class RustCarVFX : MonoBehaviour
     void FixedUpdate()
     {
         if(!controller||!body||body.isKinematic||!controller.isActiveAndEnabled)
-        {GroundedWheels=0;for(int i=0;i<4;i++){dustAccum[i]=0;hasMark[i]=false;}exhaustAccum=0;return;}
+        {GroundedWheels=0;for(int i=0;i<wheels.Length;i++){dustAccum[i]=0;hasMark[i]=false;}exhaustAccum=0;return;}
         float dt=Time.fixedDeltaTime,speed=body.linearVelocity.magnitude;
         GroundedWheels=0;
-        for(int i=0;i<4;i++)
+        for(int i=0;i<wheels.Length;i++)
         {
             if(!wheels[i]||!wheels[i].enabled||!wheels[i].GetGroundHit(out var hit)||!hit.collider)
             {dustAccum[i]=0;hasMark[i]=false;continue;}

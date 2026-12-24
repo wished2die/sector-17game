@@ -19,7 +19,7 @@ namespace Sector17
         void OnEnable(){if(!Active.Contains(this))Active.Add(this);}
         void OnDisable(){Active.Remove(this);}
         public Vector3 Marker=>transform.position+Vector3.up*(Type==Kind.Vehicle?1.65f:1f);
-        public string Prompt=>Acoustic?Acoustic.Prompt:Type==Kind.Vehicle?"[E] Сесть в пикап":Type==Kind.Fire?
+        public string Prompt=>Acoustic?Acoustic.Prompt:Type==Kind.Vehicle?(Car is RustVehiclePhysics ? "[E] Сесть · "+Title : "[E] Сесть в пикап"):Type==Kind.Fire?
             ((FireRig?FireRig.IsLit:Fire&&Fire.enabled)?"[E] Потушить костёр":"[E] Разжечь костёр"):"[E] Осмотреть "+Title;
         public void Interact(RustPlayerController player)
         {

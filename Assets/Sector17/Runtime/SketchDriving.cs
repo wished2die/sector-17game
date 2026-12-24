@@ -90,6 +90,7 @@ namespace Sector17
                 }
             }
             PlanRoadWrecks(state,garage);
+            PlaceFleet(garage,state);
             RefreshVehicles(Base);
         }
         SketchDriveCar BuildSketchCar(Transform garage,Vector3 position,Quaternion rotation,float yaw,int style,string id,VehicleRecord record,bool test)
@@ -256,6 +257,12 @@ namespace Sector17
             }
             float sideStep=car.Pickup?2.12f:1.85f, endStep=car.Pickup?3.48f:2.95f;
             float doorZ=car.Pickup?.50f:.4f;
+            if(car.Pickup is RustVehiclePhysics rig)
+            {
+                doorZ=rig.driverEye.z;
+                endStep=rig.bodySize.z*.5f+.85f;
+                sideStep=rig.bodySize.x*.5f+.92f;
+            }
             bool safe=Try(new Vector3(-sideStep,0,doorZ),out var landing) ||
                 Try(new Vector3(sideStep,0,doorZ),out landing) || Try(new Vector3(0,0,-endStep),out landing) ||
                 Try(new Vector3(0,0,endStep),out landing);
@@ -270,7 +277,8 @@ namespace Sector17
 
         void DriveMovement(float dt)
         {
-            if(GameKeys.Down(KeyCode.F) || GameKeys.Down(KeyCode.G)){if(ExitVehicle())return;}
+            bool fleet=drivenCar.Pickup is RustVehiclePhysics;
+            if((!fleet && GameKeys.Down(KeyCode.F)) || GameKeys.Down(KeyCode.G)){if(ExitVehicle())return;}
             if(!verifying){
                 driverLook=Mathf.Clamp(driverLook+Input.GetAxisRaw("Mouse X")*sensitivity,-92,92);
                 pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sensitivity,-41,32);
@@ -288,7 +296,7 @@ namespace Sector17
             }
             var input=new Vector2((GameKeys.Held(KeyCode.D)?1:0)-(GameKeys.Held(KeyCode.A)?1:0),
                 (GameKeys.Held(KeyCode.W)?1:0)-(GameKeys.Held(KeyCode.S)?1:0));
-            if(drivenCar.Pickup) DrivePickup(input,brake,GameKeys.Down(KeyCode.E),GameKeys.Down(KeyCode.R));
+            if(drivenCar.Pickup) DrivePickup(input,brake,GameKeys.Down(KeyCode.E)||(fleet && GameKeys.Down(KeyCode.F)),GameKeys.Down(KeyCode.R));
             else StepCar(input,dt,brake);
         }
 
@@ -466,6 +474,7 @@ namespace Sector17
                     if(station!=null)radio=station+" · "+Mathf.RoundToInt(Mathf.Sqrt(nearest))+" м";
                 }
             }
+            if(car.Pickup is RustVehiclePhysics motor)return $"{motor.SpeedKmh:0} КМ/Ч   ·   {(motor.Gear<0?"R":motor.Gear.ToString())}   ·   [{GameKeys.Label(KeyCode.F)}] ФАРЫ   [{GameKeys.Label(KeyCode.R)}] ПЕРЕВЕРНУТЬ   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.G)}] ВЫХОД";
             if(car.Pickup)return $"{Mathf.RoundToInt(car.Pickup.SpeedKmh)} КМ/Ч   ·   {(car.Pickup.Gear<0?"R":car.Pickup.Gear.ToString())}   ·   [{GameKeys.Label(KeyCode.E)}] ФАРЫ   [{GameKeys.Label(KeyCode.R)}] ТОЛКНУТЬ   [{GameKeys.Label(KeyCode.U)}] РАДИО   [{GameKeys.Label(KeyCode.LeftShift)}+{GameKeys.Label(KeyCode.U)}] МУЗЫКА   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.F)}] ВЫХОД";
             if(car.Wrecked)return $"МАШИНА РАЗБИТА   ·   [{GameKeys.Label(KeyCode.F)}] ВЫЙТИ";
             return Mathf.RoundToInt(Mathf.Abs(car.Speed)*3.6f)+" КМ/Ч   ·   КУЗОВ "+Mathf.RoundToInt((1-car.Damage)*100)+$"%   ·   [{GameKeys.Label(KeyCode.U)}] РАДИО "+radio+$"   ·   [{GameKeys.Label(KeyCode.LeftShift)}+{GameKeys.Label(KeyCode.U)}] "+

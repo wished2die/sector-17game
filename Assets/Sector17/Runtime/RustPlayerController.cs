@@ -60,7 +60,7 @@ namespace Sector17
         public Light Flashlight=>flash;
         public bool NearFire=>campfire&&campfire.enabled&&Vector3.Distance(campfire.transform.position,transform.position)<6f;
         public float GroundSpeed {get;private set;}
-        public string Prompt=>vehicle&&vehicle.Driving?"[E] Выйти   [L] Фары   [C] Камера":
+        public string Prompt=>vehicle&&vehicle.Driving?"[E] Выйти   [F/L] Фары   [C] Камера":
             hover?hover.Prompt:statusUntil>Time.unscaledTime?status:"";
         public RustHUDController HUD=>hud;
 
@@ -99,6 +99,7 @@ namespace Sector17
             if(!importedAudio)throw new System.InvalidOperationException("Real RustPlayerAudioBank is missing; do not silently substitute audio.");
             footsteps.Initialize(importedAudio);
             vehicle.Initialize(this,pickup);
+            if(!manual) VehicleSpawnerManager.Create(terrain.transform.parent).player=transform;
             hud=gameObject.AddComponent<RustHUDController>();hud.Initialize(this);
             yaw=transform.eulerAngles.y;pitch=0;RotateCamera();
             initialized=true;
@@ -171,7 +172,7 @@ namespace Sector17
                 i.Crouch=k.leftCtrlKey.isPressed||k.rightCtrlKey.isPressed;
                 i.Jump=vehicle.Driving?k.spaceKey.isPressed:k.spaceKey.wasPressedThisFrame;
                 i.Interact=k.eKey.wasPressedThisFrame;i.Camera=k.cKey.wasPressedThisFrame;
-                i.Light=k.lKey.wasPressedThisFrame;i.Dash=k.qKey.wasPressedThisFrame;i.Scanner=k.vKey.wasPressedThisFrame;
+                i.Light=k.lKey.wasPressedThisFrame || (vehicle.Driving && k.fKey.wasPressedThisFrame);i.Dash=k.qKey.wasPressedThisFrame;i.Scanner=k.vKey.wasPressedThisFrame;
                 i.Heal=k.xKey.wasPressedThisFrame;i.ResetVehicle=k.rKey.wasPressedThisFrame;
             }
             if(m!=null)i.Look=m.delta.ReadValue()*.085f;
@@ -181,7 +182,7 @@ namespace Sector17
             i.Sprint=Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift);
             i.Crouch=Input.GetKey(KeyCode.LeftControl)||Input.GetKey(KeyCode.RightControl);
             i.Jump=vehicle.Driving?Input.GetKey(KeyCode.Space):Input.GetKeyDown(KeyCode.Space);
-            i.Interact=Input.GetKeyDown(KeyCode.E);i.Camera=Input.GetKeyDown(KeyCode.C);i.Light=Input.GetKeyDown(KeyCode.L);
+            i.Interact=Input.GetKeyDown(KeyCode.E);i.Camera=Input.GetKeyDown(KeyCode.C);i.Light=Input.GetKeyDown(KeyCode.L)||(vehicle.Driving && Input.GetKeyDown(KeyCode.F));
             i.Dash=Input.GetKeyDown(KeyCode.Q);i.Scanner=Input.GetKeyDown(KeyCode.V);i.Heal=Input.GetKeyDown(KeyCode.X);
             i.ResetVehicle=Input.GetKeyDown(KeyCode.R);
 #endif
@@ -285,7 +286,7 @@ namespace Sector17
                 var car=vehicle.Occupied.transform;
                 float heading=car.eulerAngles.y+seatYaw;
                 var rotation=Quaternion.Euler(pitch,heading,0);
-                Vector3 seat=car.TransformPoint(new Vector3(-.3888f,.70f,-.25f));
+                Vector3 seat=car.TransformPoint(vehicle.Occupied is RustVehiclePhysics fleet ? fleet.driverEye : new Vector3(-.3888f,.70f,-.25f));
                 transform.SetPositionAndRotation(seat-Vector3.up*1.05f,Quaternion.Euler(0,car.eulerAngles.y,0));
                 view.transform.SetPositionAndRotation(thirdPerson?SafeCamera(seat,seat-rotation*Vector3.forward*5.2f+Vector3.up*1.4f,car):seat,rotation);
                 if(thirdPerson)view.transform.LookAt(car.position+Vector3.up*.3f);

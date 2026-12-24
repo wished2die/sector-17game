@@ -161,6 +161,7 @@ public sealed class RustCarAudio : MonoBehaviour
         float pitch = Mathf.Lerp(MinPitch, MaxPitch, rpmFraction);
         // Equal-power blend, avoiding the abrupt level jumps caused by switching whole recordings.
         float gain = .34f + .12f * rpmFraction + .08f * throttle;
+        if (controller is RustVehiclePhysics fleet) pitch *= fleet.pitchScale;
         EngineIdle.pitch = EngineHigh.pitch = pitch;
         EngineIdle.volume = gain * Mathf.Cos(blend * Mathf.PI * .5f);
         EngineHigh.volume = gain * Mathf.Sin(blend * Mathf.PI * .5f);

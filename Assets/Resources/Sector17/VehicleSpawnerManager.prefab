@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8994892293367438219
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8752280110246289550}
+  - component: {fileID: 6867924578141000101}
+  m_Layer: 0
+  m_Name: VehicleSpawnerManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8752280110246289550
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8994892293367438219}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6867924578141000101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8994892293367438219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 435758fc26fee2442a80cc8d91671e95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  vehicles:
+  - {fileID: 1190718309664455313, guid: 39e3119ca721afb428313c102e0b80dc, type: 3}
+  - {fileID: 2989745629934603287, guid: 563221d8137b84a46b3858e9f4640cba, type: 3}
+  - {fileID: 3626028746398812979, guid: 24a61a478530e2d40ac44f9a30803ae3, type: 3}
+  - {fileID: 2460005600406341257, guid: f9bd63aada458ed4d8457f2c9680fc25, type: 3}
+  - {fileID: 7130757199068693106, guid: b702cf215653c604291aaf198aab2a1c, type: 3}
+  - {fileID: 6613296896894887070, guid: 5c64d16b6fa16f74f9da4825ce984d66, type: 3}
+  - {fileID: 7123031140114971627, guid: e8d58506ec8a4c449ac0adf3876713c3, type: 3}
+  selected: 0
+  cycleKey: 287
+  spawnKey: 288
+  player: {fileID: 0}

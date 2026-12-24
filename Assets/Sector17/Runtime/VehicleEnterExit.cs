@@ -39,7 +39,7 @@ namespace Sector17
         }
         public bool TryEnter(RustCarController car)
         {
-            if(Driving||!car||car!=rangeCar||Vector3.Distance(player.transform.position,car.transform.position)>4.8f)
+            if(Driving||!car||(car!=rangeCar && !(car is RustVehiclePhysics))||Vector3.Distance(player.transform.position,car.transform.position)>4.8f)
                 return false;
             Occupied=car;player.Controller.enabled=false;
             bool lamps=car.HeadlightsOn;car.SetDriver(true);
@@ -77,10 +77,12 @@ namespace Sector17
             if(Occupied.SpeedKmh>5.9f||Occupied.IsPushing){player.Status("Остановите машину, чтобы выйти");return false;}
             var car=Occupied;var flat=Quaternion.Euler(0,car.transform.eulerAngles.y,0);
             Vector3 p=car.transform.position,landing;
-            if(!ClearExit(p+flat*new Vector3(-2.20f,0,.4f),out landing)&&
-                !ClearExit(p+flat*new Vector3(2.20f,0,.4f),out landing)&&
-                !ClearExit(p+flat*new Vector3(0,0,-3.35f),out landing)&&
-                !ClearExit(p+flat*new Vector3(0,0,3.35f),out landing))
+            var fleet=car as RustVehiclePhysics;
+            float end=fleet ? fleet.bodySize.z*.5f+.9f : 3.35f, door=fleet ? fleet.driverEye.z : .4f;
+            if(!ClearExit(p+flat*new Vector3(-2.20f,0,door),out landing)&&
+                !ClearExit(p+flat*new Vector3(2.20f,0,door),out landing)&&
+                !ClearExit(p+flat*new Vector3(0,0,-end),out landing)&&
+                !ClearExit(p+flat*new Vector3(0,0,end),out landing))
             {player.Status("Вокруг нет безопасного места для выхода");return false;}
             bool lamps=car.HeadlightsOn;car.SetDriver(false);
             if(occupiedMotor)occupiedMotor.SetMotor(false,0);
