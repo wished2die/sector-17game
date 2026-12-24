@@ -1,0 +1,319 @@
+{
+  "release": "0.71",
+  "releaseCommit": "4627c07da21f22a1847b1bf2252853a3dd66186c",
+  "worldChecksPassed": 346,
+  "broadChecksPassed": 587,
+  "broadChecksFailed": 7,
+  "baselineFactionFailures": 3,
+  "batchHudInconclusive": 4,
+  "worldApiEach": 173,
+  "vistaChangedPixels": [
+    1385,
+    1393
+  ],
+  "vistaRoadInk": "414/414",
+  "vistaClearInk": "305/305",
+  "dxrWetSurfaceChangedPixels": "6739/16830",
+  "dxrTracedMean": 41.11,
+  "dxrFallbackMean": 0.08,
+  "performance": "pending clean GPU benchmark; user game still running and no instruction to close",
+  "results": [
+    {
+      "group": "world-final",
+      "test": "d3d11-bounds",
+      "passed": 58,
+      "failed": 0,
+      "failures": [],
+      "completion": "Bounded world V5: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d11-fresh-grass",
+      "passed": 11,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 fresh grass check complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d11-mainland",
+      "passed": 33,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 mainland and island check complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d11-prototype",
+      "passed": 27,
+      "failed": 0,
+      "failures": [],
+      "completion": "Reference map: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d11-solar",
+      "passed": 8,
+      "failed": 0,
+      "failures": [],
+      "completion": "Solar shadows: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d11-stream",
+      "passed": 21,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 directional streaming check complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d11-vista",
+      "passed": 15,
+      "failed": 0,
+      "failures": [],
+      "completion": "Elevated vista: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d12-bounds",
+      "passed": 58,
+      "failed": 0,
+      "failures": [],
+      "completion": "Bounded world V5: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d12-fresh-grass",
+      "passed": 11,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 fresh grass check complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d12-mainland",
+      "passed": 33,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 mainland and island check complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d12-prototype",
+      "passed": 27,
+      "failed": 0,
+      "failures": [],
+      "completion": "Reference map: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d12-solar",
+      "passed": 8,
+      "failed": 0,
+      "failures": [],
+      "completion": "Solar shadows: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d12-stream",
+      "passed": 21,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 directional streaming check complete. Errors: 0"
+    },
+    {
+      "group": "world-final",
+      "test": "d3d12-vista",
+      "passed": 15,
+      "failed": 0,
+      "failures": [],
+      "completion": "Elevated vista: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-comms",
+      "passed": 18,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 communications check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-compact-hud",
+      "passed": 8,
+      "failed": 4,
+      "failures": [
+        "Sector 17 FAILED: Compact Expedition HUD: classic branch remains actual legacy HUD",
+        "Sector 17 FAILED: Compact Expedition HUD: visible screenshot required: Classic",
+        "Sector 17 FAILED: Compact Expedition HUD: actual compact OnGUI render uses same live stats",
+        "Sector 17 FAILED: Compact Expedition HUD: visible screenshot required: Compact"
+      ],
+      "completion": "Compact Expedition HUD checks complete. Errors: 4"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-console",
+      "passed": 13,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 console check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-dxr",
+      "passed": 15,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 DX12 check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-event-aggro",
+      "passed": 26,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 event contact check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-face",
+      "passed": 14,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 True Adam check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-factions",
+      "passed": 44,
+      "failed": 3,
+      "failures": [
+        "Sector 17 FAILED: factions: the Hand is not generically hostile but reacts when attacked",
+        "Sector 17 FAILED: factions: squads traverse the actual world's dry terrain and ordinary bridges, carry objectives and launch raids",
+        "Sector 17 FAILED: factions: the four actual generated camp sites meet terrain exclusions and have flat accessible pads"
+      ],
+      "completion": "Sector 17 factions check complete. Errors: 3"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-fauna",
+      "passed": 56,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 fauna check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-field",
+      "passed": 32,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 field and camp check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-lan",
+      "passed": 23,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 LAN check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-night-lighting",
+      "passed": 15,
+      "failed": 0,
+      "failures": [],
+      "completion": "Night lighting: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-pickup",
+      "passed": 40,
+      "failed": 0,
+      "failures": [],
+      "completion": "Expedition pickup checks complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-presence",
+      "passed": 6,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 Discord presence check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-quality",
+      "passed": 14,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 voice quality check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-radtown",
+      "passed": 82,
+      "failed": 0,
+      "failures": [],
+      "completion": "Radtown: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-recorded-audio",
+      "passed": 27,
+      "failed": 0,
+      "failures": [],
+      "completion": "Recorded audio checks complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-recorded-transit",
+      "passed": 19,
+      "failed": 0,
+      "failures": [],
+      "completion": "Recorded transit audio checks complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-rt",
+      "passed": 30,
+      "failed": 0,
+      "failures": [],
+      "completion": "Sector 17 RT teleport check complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-rust-full-audio",
+      "passed": 61,
+      "failed": 0,
+      "failures": [],
+      "completion": "Rust full audio checks complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-time",
+      "passed": 24,
+      "failed": 0,
+      "failures": [],
+      "completion": "Console time: targeted checks complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-vfx",
+      "passed": 17,
+      "failed": 0,
+      "failures": [],
+      "completion": "Rust VFX checks complete. Errors: 0"
+    },
+    {
+      "group": "broad-dx12",
+      "test": "d3d12-woodland-wind",
+      "passed": 3,
+      "failed": 0,
+      "failures": [],
+      "completion": "Woodland wind checks complete. Errors: 0"
+    }
+  ]
+}
