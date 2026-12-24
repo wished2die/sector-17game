@@ -21,7 +21,10 @@ namespace Sector17
         {
             if(SummonedCarCount>=MaxSummonedCars)return null;
             if(temporaryGarage==null)temporaryGarage=IndustrialArt.Group(root,"Тестовые машины",Vector3.zero);
-            LastSummonedCar=BuildSketchCar(temporaryGarage,position,rotation,yaw,style,"test-car/"+(++temporaryCarSerial),null,true);
+            string id="test-car/"+(++temporaryCarSerial);
+            LastSummonedCar=style==PickupStyle
+                ? CreatePickup(temporaryGarage,position+rotation*Vector3.up*(PickupRideHeight-.035f),rotation,id,null,true)
+                : BuildSketchCar(temporaryGarage,position,rotation,yaw,style,id,null,true);
             return LastSummonedCar;
         }
 
@@ -49,13 +52,14 @@ namespace Sector17
 
         string SummonCarCommand(string[] args)
         {
-            const string use="Используйте summon car [jeep|pickup] · например summon car pickup.";
+            const string use="Используйте summon car [jeep|pickup|rustcar] · например summon car rustcar.";
             if(args.Length<2 || args.Length>3 || !CarCommandTarget(args[1]))return use;
             int style=0;
             if(args.Length==3){
                 switch(args[2]){
                     case "jeep": case "джип": case "внедорожник": break;
                     case "pickup": case "пикап": style=1;break;
+                    case "rustcar": case "пикап17": style=ZoneWorld.PickupStyle;break;
                     default:return use;
                 }
             }
@@ -91,7 +95,7 @@ namespace Sector17
                 if(!SummonVisible(from,p))continue;
                 foreach(float turn in SummonHeadings){
                     float heading=Mathf.Repeat(bearing+turn,360);
-                    if(!TrySummonPose(p,heading,out var position,out var rotation))continue;
+                    if(!ExteriorAllows(p,CarBoundaryMargin) || !TrySummonPose(p,heading,out var position,out var rotation))continue;
                     car=world.SpawnSummonedCar(position,rotation,heading,style);
                     if(car==null)return false;
                     Physics.SyncTransforms();return true;
@@ -121,7 +125,7 @@ namespace Sector17
             return true;
         }
 
-        bool TrySummonPose(Vector3 p,float yaw,out Vector3 position,out Quaternion rotation)
+        internal bool TrySummonPose(Vector3 p,float yaw,out Vector3 position,out Quaternion rotation)
         {
             position=default;rotation=default;
             Quaternion level=Quaternion.Euler(0,yaw,0);

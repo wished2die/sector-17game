@@ -36,6 +36,52 @@ public sealed class RustCarController : MonoBehaviour
     public int Gear => reverse ? -1 : gear + 1;
     public float Rpm { get; private set; }
     public float SpeedKmh => body.linearVelocity.magnitude * 3.6f;
+    public float ForwardSpeed => Vector3.Dot(body.linearVelocity, transform.forward);
+    public bool IsPushing => pushing;
+    public bool HeadlightsOn => lights;
+    public Transform SteeringWheel => steeringWheel;
+    public Transform[] WheelMeshes => wheelMeshes;
+    bool externalInput;
+    int inputFrame;
+
+    // The test range reads the keyboard directly. In Expedition the seat owns input.
+    public void SetDriver(bool occupied)
+    {
+        externalInput = true;
+        pedal = steerInput = steering = stoppedTime = shiftDelay = 0;
+        reverse = handbrake = pushing = false;
+        gear = 0;
+        if (!body.isKinematic)
+            body.linearVelocity = body.angularVelocity = Vector3.zero;
+        if (!occupied)
+        {
+            // Finish interpolation before detaching the driver and recording the parking pose.
+            body.interpolation = RigidbodyInterpolation.None;
+            transform.SetPositionAndRotation(body.position, body.rotation);
+        }
+        else body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.isKinematic = !occupied;
+        foreach (var wheel in wheels)
+        {
+            wheel.motorTorque = wheel.brakeTorque = wheel.steerAngle = 0;
+            wheel.enabled = occupied;
+        }
+        steeringWheel.localRotation = wheelRest;
+        SetLights(false, false);
+        enabled = occupied;
+        if (occupied) body.WakeUp();
+    }
+
+    public void Drive(Vector2 input, bool brake, bool toggleLights, bool push)
+    {
+        if (!enabled || !externalInput) return;
+        inputFrame = Time.frameCount;
+        pedal = Mathf.Clamp(input.y, -1, 1);
+        steerInput = Mathf.Clamp(input.x, -1, 1);
+        handbrake = brake;
+        if (toggleLights) SetLights(!lights, braking);
+        if (push) BeginPush();
+    }
 
     void Awake()
     {
@@ -49,7 +95,7 @@ public sealed class RustCarController : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale == 0) return;
+        if (externalInput || Time.timeScale == 0) return;
         bool toggle = false, push = false;
         pedal = steerInput = 0;
         handbrake = false;
@@ -76,6 +122,12 @@ public sealed class RustCarController : MonoBehaviour
 
     void FixedUpdate()
     {
+        // A chat or menu can suspend the driver while the world keeps simulating.
+        if (externalInput && Time.frameCount - inputFrame > 1)
+        {
+            pedal = steerInput = 0;
+            handbrake = true;
+        }
         float dt = Time.fixedDeltaTime;
         if (pushing)
         {

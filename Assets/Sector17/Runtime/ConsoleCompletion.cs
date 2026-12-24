@@ -16,7 +16,7 @@ namespace Sector17
         static readonly string[] ConsoleToggles={"on","off","status"};
         static readonly string[] SummonEnglish={"car"},SummonRussian={"машину","машина","машины","машин","авто"};
         static readonly string[] DespawnEnglish={"cars","animals"},DespawnRussian={"животных","машины","машин","авто","машину","машина"};
-        static readonly string[] VehicleEnglish={"jeep","pickup"},VehicleRussian={"джип","пикап","внедорожник"};
+        static readonly string[] VehicleEnglish={"jeep","pickup","rustcar"},VehicleRussian={"джип","пикап","внедорожник","пикап17"};
         static readonly string[] ConsoleTimes={"00:00","07:14","12:00","18:00","morning","noon","night"};
         static readonly string[] WeatherEnglish={"sun","cloudy","auto"},WeatherRussian={"ясно","пасмурно","авто"};
 

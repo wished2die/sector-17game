@@ -10,6 +10,7 @@ namespace Sector17
         public string id;
         public Vector3 position;
         public float yaw;
+        public Vector2 pickupTilt;
         public bool repaired; // Only procedurally restored roadside cars set this flag.
         public float damage;
         public List<BodyContact> marks;
@@ -18,6 +19,7 @@ namespace Sector17
 
     internal sealed class SketchDriveCar : MonoBehaviour
     {
+        internal RustCarController Pickup;
         internal string Id;
         internal int Style;
         internal bool TestSpawned;
@@ -69,6 +71,7 @@ namespace Sector17
                 BuildSketchCar(garage,position,Quaternion.Euler(0,yaw,0),yaw,index%2,id,record,false);
             }
             Park(0,new Vector2(13.1f,13.1f),180);
+            ParkPickup(garage,state);
             for(int i=0;i<carLandmarks.Length;i++)
             {
                 var cell=Sites.Points[carLandmarks[i]].Cell;
@@ -173,6 +176,7 @@ namespace Sector17
             CarSpeaker(car).SetMotor(true,car.Speed);
             ResetFootMotion();
             controller.enabled=false;
+            if(car.Pickup)car.Pickup.SetDriver(true);
             Running=false;crouched=false;vertical=rollClock=dashClock=phaseDelay=0;
             recoil=Vector3.zero;pendingPocket=false;
             target=holding=null;interactionTime=0;
@@ -189,6 +193,10 @@ namespace Sector17
             if(car.Saved==null){car.Saved=new VehicleRecord{id=car.Id};state.vehicles.Add(car.Saved);}
             car.Saved.position=car.transform.position;
             car.Saved.yaw=Mathf.Repeat(car.Yaw,360);
+            if(car.Pickup){
+                var angles=car.transform.eulerAngles;
+                car.Saved.pickupTilt=new Vector2(angles.x,angles.z);
+            }
             car.Saved.damage=car.Damage;
             car.Saved.marks=car.Marks;
             car.Saved.radio=car.Radio;
@@ -216,6 +224,7 @@ namespace Sector17
             if(!driving)return;
             var car=drivenCar;
             drivenCar=null;
+            if(car.Pickup)car.Pickup.SetDriver(false);
             car.Speed=car.AudioThrottle=0;
             if(leaveRunning && !car.Wrecked)CarSpeaker(car).SetMotor(true,0);
             RememberVehicle(car);
@@ -230,7 +239,7 @@ namespace Sector17
         {
             if(!driving)return false;
             var car=drivenCar;
-            if(!forced && Mathf.Abs(car.Speed)>1.65f){Notice("Остановите машину, чтобы выйти · Пробел — тормоз");return false;}
+            if(!forced && (car.Pickup ? car.Pickup.IsPushing || car.Pickup.SpeedKmh>5.94f : Mathf.Abs(car.Speed)>1.65f)){Notice("Остановите машину, чтобы выйти · Пробел — тормоз");return false;}
             Physics.SyncTransforms();
             Vector3 p=car.transform.position;
             var y=Quaternion.Euler(0,car.Yaw,0);
@@ -246,6 +255,7 @@ namespace Sector17
             if(!safe && !forced){Notice("Рядом нет места для выхода");return false;}
             if(!safe)landing=world.Base;
             pawn.position=landing;ReleaseSeat(true);pitch=0;driveLeaveFrame=Time.frameCount;
+            if(car.Pickup && safe)controller.Move(Vector3.down*.18f);
             eye.transform.localRotation=Quaternion.identity;
             damageGrace=Time.time+.38f;
             CarOneShot(car,1,.33f);return true;
@@ -271,7 +281,8 @@ namespace Sector17
             }
             var input=new Vector2((GameKeys.Held(KeyCode.D)?1:0)-(GameKeys.Held(KeyCode.A)?1:0),
                 (GameKeys.Held(KeyCode.W)?1:0)-(GameKeys.Held(KeyCode.S)?1:0));
-            StepCar(input,dt,brake);
+            if(drivenCar.Pickup) DrivePickup(input,brake,GameKeys.Down(KeyCode.E),GameKeys.Down(KeyCode.R));
+            else StepCar(input,dt,brake);
         }
 
         void StepCar(Vector2 input,float dt,bool brake)
@@ -448,6 +459,7 @@ namespace Sector17
                     if(station!=null)radio=station+" · "+Mathf.RoundToInt(Mathf.Sqrt(nearest))+" м";
                 }
             }
+            if(car.Pickup)return $"{Mathf.RoundToInt(car.Pickup.SpeedKmh)} КМ/Ч   ·   {(car.Pickup.Gear<0?"R":car.Pickup.Gear.ToString())}   ·   [{GameKeys.Label(KeyCode.E)}] ФАРЫ   [{GameKeys.Label(KeyCode.R)}] ТОЛКНУТЬ   [{GameKeys.Label(KeyCode.U)}] РАДИО   [{GameKeys.Label(KeyCode.LeftShift)}+{GameKeys.Label(KeyCode.U)}] МУЗЫКА   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.F)}] ВЫХОД";
             if(car.Wrecked)return $"МАШИНА РАЗБИТА   ·   [{GameKeys.Label(KeyCode.F)}] ВЫЙТИ";
             return Mathf.RoundToInt(Mathf.Abs(car.Speed)*3.6f)+" КМ/Ч   ·   КУЗОВ "+Mathf.RoundToInt((1-car.Damage)*100)+$"%   ·   [{GameKeys.Label(KeyCode.U)}] РАДИО "+radio+$"   ·   [{GameKeys.Label(KeyCode.LeftShift)}+{GameKeys.Label(KeyCode.U)}] "+
                 (cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Playing?(cabinRadio.IsBundled?"ДИНАСТИЯ":"ЛИЧНАЯ ЗАПИСЬ"):cabinRadio && cabinRadio.Status==CarLocalRadio.Mode.Loading?"ЗАГРУЗКА":"МУЗЫКА")+$"   ·   [{GameKeys.Label(KeyCode.Space)}] ТОРМОЗ   [{GameKeys.Label(KeyCode.F)}] ВЫХОД";

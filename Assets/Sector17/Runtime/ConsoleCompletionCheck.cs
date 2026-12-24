@@ -122,12 +122,13 @@ namespace Sector17
                 }
                 bool mirrored=ConsoleCompletionTab(caret,caret,frame,out caret,KeyCode.None) && consoleInput.TrimEnd()=="summon car jeep";
                 bool pickup=ConsoleCompletionTab(caret,caret,++frame,out caret) && consoleInput.TrimEnd()=="summon car pickup";
+                bool rustCar=ConsoleCompletionTab(caret,caret,++frame,out caret) && consoleInput.TrimEnd()=="summon car rustcar";
                 bool wrap=ConsoleCompletionTab(caret,caret,++frame,out caret) && consoleInput.TrimEnd()=="summon car jeep";
                 bool reverse=ConsoleCompletionTab(caret,caret,++frame,out caret,KeyCode.Tab,EventModifiers.Shift) &&
-                    consoleInput.TrimEnd()=="summon car pickup";
-                Check(jeep && jeepHint && pickupHint && mirrored && pickup && wrap && reverse && panel==Panel.Console &&
+                    consoleInput.TrimEnd()=="summon car rustcar";
+                Check(jeep && jeepHint && pickupHint && mirrored && pickup && rustCar && wrap && reverse && panel==Panel.Console &&
                     world.SummonedCarCount==oldCars && lastCommand==oldHistory,
-                    tag+"both vehicle options are offered, repeated Tab cycles and wraps, and a duplicate event does not advance twice");
+                    tag+"all vehicle options are offered, repeated Tab cycles and wraps, and a duplicate event does not advance twice");
 
                 bool ruVerb=ConsoleCompleted("при","призвать",ref frame);
                 bool ruCar=ConsoleCompleted("саммон ма","саммон машину",ref frame);

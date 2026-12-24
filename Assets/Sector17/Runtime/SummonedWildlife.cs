@@ -70,7 +70,7 @@ namespace Sector17
             "roe","deer","boar","wolf","fox","hare","sheep","ram","pig","cow","goat","chicken","hen","rooster","raven","magpie","sandpiper","butterfly"};
         internal static readonly string[] SummonAnimalRussian={
             "косуля","олень","кабан","волк","лиса","заяц","овца","баран","свинья","корова","коза","курица","наседка","петух","ворон","сорока","кулик","бабочка"};
-        const string AnimalUse="summon car [jeep|pickup] · summon <животное>: roe, deer, boar, wolf, fox, hare, sheep, ram, pig, cow, goat, chicken, hen, rooster, raven, magpie, sandpiper, butterfly. Tab перебирает варианты, Enter вызывает.";
+        const string AnimalUse="summon car [jeep|pickup|rustcar] · summon <животное>: roe, deer, boar, wolf, fox, hare, sheep, ram, pig, cow, goat, chicken, hen, rooster, raven, magpie, sandpiper, butterfly. Tab перебирает варианты, Enter вызывает.";
         string SummonWorldCommand(string[] args)
         {
             if(args.Length<2)return AnimalUse;
