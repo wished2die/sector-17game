@@ -174,7 +174,7 @@ namespace Sector17
             // The centre stays at (640,360). Pin the instruments to the real edges on wide and tall displays.
             float left = -uiPadX/uiScale, top = -uiPadY/uiScale;
             if(RangedHudActive(out var optic) && optic.Family==RangedFamily.Sniper && RangedAimBlend>.73f)DrawScope();
-            VitalInstruments(left+12,top+7);
+            DrawSelectedVitals(left,top,1280-left,720-top);
             Navigation(top+20);
             FieldReadouts(left,1280-left,720-top);
             DrawGameplayHotbar(720-top);

@@ -47,6 +47,7 @@ namespace Sector17
             Quality("Трава","s17.world.grass",ZoneWorld.GrassRange,0,2,1,true);
             Quality("Деревья","s17.world.trees",ZoneWorld.TreeRange,3,9,1,true);
             Quality("Постройки","s17.world.structures",ZoneWorld.StructureRange,400,ZoneWorld.FullStructureRange,50);
+            DrawCompactHudSetting();
             if(Button(122,567,206,48,"Назад",true)){worldDetailSettings=false;PlayerPrefs.Save();}
         }
     }
