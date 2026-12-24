@@ -1,0 +1,69 @@
+[
+  {
+    "slot": "SCP966__Claw",
+    "originalSlot": "Claw",
+    "BaseColorValue": [
+      0.01032982300966978,
+      0.00802319310605526,
+      0.006512090563774109,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.30000001192092896,
+    "MetallicValue": 0.0
+  },
+  {
+    "slot": "SCP966__Tooth",
+    "originalSlot": "Tooth",
+    "BaseColorValue": [
+      0.7912979125976562,
+      0.68668532371521,
+      0.43415364623069763,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.30000001192092896,
+    "MetallicValue": 0.0
+  },
+  {
+    "slot": "SCP966__Skin_Wet",
+    "originalSlot": "Skin_Wet",
+    "BaseColor": "Textures/02_BaseColor_Skin_Wet.png",
+    "BaseColorDimensions": [
+      512,
+      512
+    ],
+    "Normal": "Textures/02_Normal_Skin_Wet.png",
+    "NormalDimensions": [
+      512,
+      512
+    ],
+    "RoughnessValue": 0.7200000286102295,
+    "MetallicValue": 0.0
+  },
+  {
+    "slot": "SCP966__Tongue_Dark",
+    "originalSlot": "Tongue_Dark",
+    "BaseColorValue": [
+      0.1119324266910553,
+      0.017641954123973846,
+      0.02955683507025242,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 0.3499999940395355,
+    "MetallicValue": 0.0
+  }
+]

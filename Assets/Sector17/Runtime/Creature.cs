@@ -65,12 +65,14 @@ namespace Sector17
             entity.body.stepOffset = Mathf.Min(entity.height * .39f, .27f);
             entity.body.minMoveDistance = 0;
             entity.Stage5SetUp();
+            entity.RosterNextSetUpBody();
             entity.shell = IndustrialArt.Group(node, "Каркас", Vector3.zero);
             if(code=="096")entity.BuildShy096();
             else if ((entity.RosterVisual=SCPVisualRegistry.Attach(SCPVisualRegistry.VisualCode(code,profile?.key),entity.shell,entity.height))!=null)
                 entity.limbs=System.Array.Empty<Transform>();
             else if (profile == null || profile.form == "walker" || profile.form == "armour") entity.Draw(art);
             else entity.DrawSpecimen(art);
+            entity.RosterNextSetUpVisual();
             return entity;
         }
 
@@ -274,6 +276,8 @@ namespace Sector17
             if(Stage5==Stage5Kind.Builder||Stage5==Stage5Kind.Replica){TickStage5Bear(game,interior,dt);return;}
             if(Code=="017"){Shadow017Tick(game,interior,dt);return;}
             if(Code=="280"){Shadow280Tick(game,interior,dt);return;}
+            if(Code=="966"){TickSleep966(game,interior,dt);return;}
+            if(Code=="529"){TickJosie(game,interior,dt);return;}
             Stun = Mathf.Max(0, Stun - dt);
             attackTimer -= dt;
             var player = game.PlayerPosition;

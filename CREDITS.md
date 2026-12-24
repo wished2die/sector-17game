@@ -188,5 +188,8 @@ Licensed source-derived meshes, modified models, rigs and clips, authors, exact 
 ## SCP Shadows 0.58
 Source-derived 017 and 280 models, authored transformations, rig/animation data, source URLs and license credit in individual Assets/Models/SCP manifests, Assets/Models/SCP/manifest-shadows.json and ArtSource/AssetPipeline/SCP/CREDITS-SHADOWS.md. SCP lore CC BY-SA 3.0: https://scp-wiki.wikidot.com/scp-017 and https://scp-wiki.wikidot.com/scp-280. No new audio or music.
 
-## Recorded transit 0.63
+## Recorded transit 0.66
 Four genuine CC0 recordings: elevator door open/close and drive recordings by Yoyodaman234, subway train by MBPL, Freesound. Exact public source URLs, licenses, checksums, and editing steps in Assets/Audio/Rust_Full/Mechanisms/CREDITS.md and accompanying manifests. Replaces the old synthetic metro loop; no new music or synthesized recordings.
+
+## SCP-966 and SCP-529 (0.69)
+SCP-966: Blind Stalker by vinish.dev, CC BY 4.0, adapted at 1.55 m; native 512 maps retained. SCP-529: Grab3D Maine Coon Cat Rigged, CC0, adapted front-half topology and grey fur; native 2K maps retained (source discloses AI-assisted base mesh, reworked in Blender). Source URLs, attribution and changes in `Assets/Models/SCP/966/SOURCE_LICENSE.md` and `Assets/Models/SCP/529/SOURCE_LICENSE.md`; editable `.blend` sources in `ArtSource/AssetPipeline/SCP`. SCP lore CC BY-SA 3.0: https://scp-wiki.wikidot.com/scp-966 (Enma Ai), https://scp-wiki.wikidot.com/scp-529 (Unknown Author). Adaptations CC BY-SA 4.0. No new audio or music.

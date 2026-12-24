@@ -192,7 +192,7 @@ namespace Sector17
             string status = RoleStatus();
             Label(1009-left,top+5,270,24,status,visorText,Color.black);
             Label(1008-left,top+4,270,24,status,visorText,Signal);
-            if (invisible > 0 || protection > 0 || nightVision > 0 || adrenaline>0)
+            if (invisible > 0 || protection > 0 || nightVision > 0 || adrenaline>0 || Sleep966Fatigue>.02f)
                 Label(1008-left,top+28,255,140,ActiveEffects(),small,Moss);
             if (target != null)
             {

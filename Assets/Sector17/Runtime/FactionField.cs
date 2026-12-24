@@ -179,7 +179,8 @@ namespace Sector17
             }
             SetFactionNode(root,true);
             factionSeenStatus[o.id]=o.status;
-            if(mob){var c=mob.GetComponent<CharacterController>();if(c&&c.enabled!=independent)c.enabled=independent;}
+            if(mob){var c=mob.GetComponent<CharacterController>();if(c&&c.enabled!=independent)c.enabled=independent;
+                if(mob.Code=="966")mob.Refresh966Visual(this);}
             var tag=factionTags[o.id];tag.Label=FactionObjectName(o)+" · "+FactionObjectCondition(o);
             if(independent)tag.transform.position=mob.Position+Vector3.up*.85f;
         }

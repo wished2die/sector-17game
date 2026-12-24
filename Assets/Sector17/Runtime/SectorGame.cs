@@ -391,6 +391,7 @@ namespace Sector17
             cardiacAt = state.doses.Count >= 3 && DateTime.UtcNow.Ticks - state.doses[state.doses.Count - 1] < TimeSpan.FromHours(2).Ticks
                 ? Time.time : -1;
             ResetInteractiveBTransient();
+            ResetSleep966();
             health = MaxHealth;
             stamina = MaxStamina;
             energy = MaxEnergy;

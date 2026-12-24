@@ -1,0 +1,45 @@
+{
+    "models": [
+        {
+            "code": "966",
+            "triangles": 46000,
+            "bones": 43,
+            "materials": 4,
+            "height": 1.5499987602233887,
+            "width": 0.8096395134925842,
+            "depth": 0.8457226753234863,
+            "clips": [
+                "Idle",
+                "Walk",
+                "Run",
+                "Attack"
+            ],
+            "validRig": true,
+            "validStates": true,
+            "visualOnly": true,
+            "preserveAuthoredSize": true,
+            "blackCrossSection": false
+        },
+        {
+            "code": "529",
+            "triangles": 22000,
+            "bones": 55,
+            "materials": 2,
+            "height": 0.34559911489486697,
+            "width": 0.13150416314601899,
+            "depth": 0.20372790098190309,
+            "clips": [
+                "Idle",
+                "Walk",
+                "Run"
+            ],
+            "validRig": true,
+            "validStates": true,
+            "visualOnly": true,
+            "preserveAuthoredSize": true,
+            "blackCrossSection": true
+        }
+    ],
+    "existingBankEntries": 10,
+    "pass": true
+}

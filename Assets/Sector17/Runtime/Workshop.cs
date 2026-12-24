@@ -45,6 +45,7 @@ namespace Sector17
             if (protection>0) result+="Защита   "+Mathf.CeilToInt(protection)+" с\n";
             if (invisible>0) result+="Маскировка   "+Mathf.CeilToInt(invisible)+" с\n";
             if (nightVision>0) result+="Ночное зрение   "+Mathf.CeilToInt(nightVision)+" с\n";
+            if (Sleep966Fatigue>.02f) result+="Бессонница SCP-966   "+Mathf.CeilToInt(Sleep966Fatigue*100)+"%\n";
             return result;
         }
 

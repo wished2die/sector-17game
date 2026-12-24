@@ -595,6 +595,7 @@ namespace Sector17
                 if (!clearedRooms.Contains(cell))
                 {
                     Creature occupant = Creature.Create(art, block, new Vector3(1.98f,0,1.8f), file.code, file);
+                    occupant.Refresh966Visual(game);
                     Creatures.Add(occupant);
                 }
                 var crate = new Vector3(-3.16f,0,-2.09f);
@@ -634,12 +635,14 @@ namespace Sector17
         internal void Spawn(Transform host, Vector3 position, string id)
         {
             var creature = Creature.Create(art, host, position, id);
+            creature.Refresh966Visual(game);
             Creatures.Add(creature);
         }
 
         internal Creature SpawnAt(Vector3 point, string id, SpecimenProfile profile = null)
         {
             var creature = Creature.Create(art,root,point-root.position,id,profile);
+            creature.Refresh966Visual(game);
             Creatures.Add(creature);
             return creature;
         }

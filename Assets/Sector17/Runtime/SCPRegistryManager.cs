@@ -84,6 +84,10 @@ namespace Sector17
                 float height=file==null?2.1f:Mathf.Clamp(file.height,.4f,2.71f);
                 float radius=Mathf.Min(.49f,height*.44f);
                 if(code=="017")radius=.2025f;
+                if(Creature.RosterNextBody(code,out float nextHeight,out float nextRadius))
+                {
+                    height=Mathf.Max(nextHeight,2f*nextRadius+.02f);radius=nextRadius;
+                }
                 if(Creature.Stage5Body(code,file,out float bodyHeight,out float bodyRadius))
                 {
                     height=Mathf.Max(bodyHeight,2f*bodyRadius+.02f);radius=bodyRadius;

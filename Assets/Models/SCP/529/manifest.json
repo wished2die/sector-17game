@@ -1,0 +1,233 @@
+{
+  "code": "529",
+  "source_file": "Cat-rigged.glb",
+  "source_sha256": "477bb68dc32066e0c85c8f0cf63afdb4dfd7cb0d197ff1c89a75264dc8d06ad6",
+  "source_title": "Maine Coon Cat",
+  "author": "Grab3D",
+  "source_license": "CC0 1.0",
+  "source_url": "https://grab3d.com/models/animals/maine-coon-cat/",
+  "download_url": "https://grab3d.com/dl/maine-coon-cat-rigged/maine-coon-cat-rigged.glb",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "lore_source": "https://scp-wiki.wikidot.com/scp-529",
+  "lore_license": "CC BY-SA 3.0; SCP-derived adaptation credited",
+  "pretriangles": 300000,
+  "triangles_before_decimation": 119546,
+  "triangles": 22000,
+  "vertices": 10752,
+  "weighted_vertices": 10752,
+  "dimensions_blender_m": [
+    0.13239173591136932,
+    0.18823838233947754,
+    0.3400000035762787
+  ],
+  "ground_z": 0.0,
+  "root_scale": [
+    1,
+    1,
+    1
+  ],
+  "rig_bones": 55,
+  "actions": [
+    "act-cute",
+    "idle",
+    "run",
+    "sleep",
+    "walk"
+  ],
+  "animation_bounds_before": {
+    "idle": [
+      [
+        [
+          -0.08709,
+          -0.07514,
+          0.01036
+        ],
+        [
+          0.0439,
+          0.09862,
+          0.36341
+        ]
+      ],
+      [
+        [
+          -0.08699,
+          -0.07589,
+          0.00957
+        ],
+        [
+          0.04268,
+          0.09674,
+          0.36319
+        ]
+      ],
+      [
+        [
+          -0.08533,
+          -0.07502,
+          0.00906
+        ],
+        [
+          0.04437,
+          0.09873,
+          0.36218
+        ]
+      ],
+      [
+        [
+          -0.08428,
+          -0.07441,
+          0.00872
+        ],
+        [
+          0.04778,
+          0.1015,
+          0.36613
+        ]
+      ],
+      [
+        [
+          -0.08691,
+          -0.07503,
+          0.01039
+        ],
+        [
+          0.04413,
+          0.09873,
+          0.36363
+        ]
+      ]
+    ],
+    "run": [
+      [
+        [
+          -0.06934,
+          -0.16091,
+          0.00578
+        ],
+        [
+          0.06322,
+          0.09146,
+          0.30526
+        ]
+      ],
+      [
+        [
+          -0.0672,
+          -0.12157,
+          0.03658
+        ],
+        [
+          0.06183,
+          0.07497,
+          0.3616
+        ]
+      ],
+      [
+        [
+          -0.06416,
+          -0.12076,
+          0.02376
+        ],
+        [
+          0.06783,
+          0.07465,
+          0.36331
+        ]
+      ],
+      [
+        [
+          -0.06799,
+          -0.20481,
+          0.0139
+        ],
+        [
+          0.07008,
+          0.06963,
+          0.31903
+        ]
+      ],
+      [
+        [
+          -0.06665,
+          -0.16424,
+          0.00615
+        ],
+        [
+          0.06348,
+          0.0843,
+          0.30928
+        ]
+      ]
+    ],
+    "walk": [
+      [
+        [
+          -0.06445,
+          -0.11907,
+          0.00882
+        ],
+        [
+          0.07617,
+          0.0725,
+          0.34831
+        ]
+      ],
+      [
+        [
+          -0.07153,
+          -0.11124,
+          0.00981
+        ],
+        [
+          0.0618,
+          0.07572,
+          0.34294
+        ]
+      ],
+      [
+        [
+          -0.07412,
+          -0.11814,
+          0.00711
+        ],
+        [
+          0.05888,
+          0.07183,
+          0.3463
+        ]
+      ],
+      [
+        [
+          -0.06619,
+          -0.11068,
+          0.00831
+        ],
+        [
+          0.06998,
+          0.06636,
+          0.34481
+        ]
+      ],
+      [
+        [
+          -0.06445,
+          -0.11907,
+          0.00882
+        ],
+        [
+          0.07617,
+          0.0725,
+          0.34831
+        ]
+      ]
+    ]
+  },
+  "fbx_sha256": "b80e63129e2b3cd0c0823133cf70a87b1825f38891d9e1a66277fdacb8793fd1",
+  "style_adaptation": "Real source weighted cat front half, dark cross-section and original fur converted to grey tabby; no mesh hiding of rear anatomy, no gore. Original clips retained.",
+  "cut_plane_source_y": -0.12,
+  "cap_faces_before_decimation": 598,
+  "cap_area_source_m2": 0.04817249210127307,
+  "cut_boundary_edges_remaining": 0,
+  "depiction_license": "CC BY-SA 4.0, credited SCP Wiki concepts; original input asset retains stated source license",
+  "source_creation_disclosure": "Grab3D High Detail collection: AI-generated base mesh (Meshy), cleaned/reworked in Blender, as disclosed on official source page; actual source verified, not a physical scan."
+}

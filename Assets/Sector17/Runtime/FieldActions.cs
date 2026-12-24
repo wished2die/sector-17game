@@ -54,7 +54,7 @@ namespace Sector17
             bool grounded = controller.isGrounded;
             bool wantsSprint = !crouched && grounded && direction.sqrMagnitude > .2f && GameKeys.Held(KeyCode.LeftShift)
                 && !(armed && Input.GetMouseButton(1));
-            float regen=Mathf.Max(1,(7+Stat(1))*(1-trauma[1]*.59f));
+            float regen=Mathf.Max(1,(7+Stat(1))*(1-trauma[1]*.59f))*Sleep966Recovery;
             bool sprinting=StepSprintStamina(wantsSprint,dt,MaxStamina,regen,ref stamina,ref sprintRecovering);
             Running=sprinting;
             float speed=FootMoveSpeed(sprinting)*InteractiveMoveMultiplier();
@@ -216,7 +216,8 @@ namespace Sector17
             RestAtFire(dt);
             TickInteractiveScp(dt);
             TickInteractiveB(dt);
-            energy = Mathf.Min(MaxEnergy, energy + dt * (2.25f + Stat(2) * .36f) * (1 - trauma[0] * .68f));
+            TickSleep966Exposure(dt);
+            energy = Mathf.Min(MaxEnergy, energy + dt * (2.25f + Stat(2) * .36f) * (1 - trauma[0] * .68f)*Sleep966Recovery);
             if (infection > 0)
             {
                 infection -= dt;
@@ -416,6 +417,7 @@ namespace Sector17
         void Lose()
         {
             ResetInteractiveBTransient();
+            ResetSleep966();
             ResetInteractiveScpOnLoss();
             if(passengerRiding) ResetPassenger(true);
             if(driving) ExitVehicle(true);

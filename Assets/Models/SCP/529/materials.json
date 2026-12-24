@@ -1,0 +1,40 @@
+[
+  {
+    "slot": "SCP529__Material_0",
+    "originalSlot": "Material_0",
+    "BaseColor": "Textures/00_BaseColor_Material_0.png",
+    "BaseColorDimensions": [
+      2048,
+      2048
+    ],
+    "Normal": "Textures/00_Normal_Material_0.png",
+    "NormalDimensions": [
+      2048,
+      2048
+    ],
+    "RoughnessValue": 0.5,
+    "MetallicValue": 0.0,
+    "MaskHDRP": "Textures/00_MaskHDRP_Material_0.png",
+    "MaskHDRPDimensions": [
+      2048,
+      2048
+    ]
+  },
+  {
+    "slot": "SCP529__AnomalousBlackSection",
+    "originalSlot": "AnomalousBlackSection",
+    "BaseColorValue": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "NormalValue": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "RoughnessValue": 1.0,
+    "MetallicValue": 0.0
+  }
+]

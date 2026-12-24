@@ -63,8 +63,8 @@ namespace Sector17
                 Physics.Linecast(p+Vector3.up*.56f,PlayerPosition+Vector3.up*.8f,1<<8,QueryTriggerInteraction.Ignore))return;
             if(health>0 && cardiacAt<0 && infection<=0 && Time.time>=recoveryAt)
                 health=Mathf.Min(MaxHealth,health+1.5f*dt);
-            stamina=Mathf.Min(MaxStamina,stamina+6*dt);
-            energy=Mathf.Min(MaxEnergy,energy+3*dt);
+            stamina=Mathf.Min(MaxStamina,stamina+6*dt*Sleep966Recovery);
+            energy=Mathf.Min(MaxEnergy,energy+3*dt*Sleep966Recovery);
         }
         FieldStove UnlitFire()
         {

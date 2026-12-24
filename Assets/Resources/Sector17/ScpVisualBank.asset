@@ -115,3 +115,19 @@ MonoBehaviour:
     attackSounds:
     - {fileID: 8300000, guid: 15dfef11c95a0e647828e22d2bd96657, type: 3}
     - {fileID: 8300000, guid: fae8f0a5332551345ae08a630ff7bc4d, type: 3}
+  - code: 966
+    prefab: {fileID: 5997149347888683895, guid: 45bcf4beb4deb9042befee0f0c624a72, type: 3}
+    modelHeight: 1.55
+    animated: 1
+    preserveAuthoredSize: 1
+    stepSounds: []
+    voiceSounds: []
+    attackSounds: []
+  - code: 529
+    prefab: {fileID: 589082223114710647, guid: 645ee370ce94ac448bf11224c6774bc5, type: 3}
+    modelHeight: 0.34
+    animated: 1
+    preserveAuthoredSize: 1
+    stepSounds: []
+    voiceSounds: []
+    attackSounds: []

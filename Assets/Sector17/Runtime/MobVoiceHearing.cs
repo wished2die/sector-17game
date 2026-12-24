@@ -85,7 +85,7 @@ namespace Sector17
         // The statue still requires its own gaze rules; voice is not an alternate
         // way to trigger 096. Immobile/dead/friendly summoned minions keep their logic.
         internal bool AcceptsVoiceClues=>gameObject.activeInHierarchy&&HitPoints>0&&fallen<=0&&Stun<=0&&
-            !Minion&&!Forgotten&&Time.time>=RetreatUntil&&Code!="096"&&Code!="173"&&Code!="017"&&(Profile==null||Profile.speed>0);
+            !Minion&&!Forgotten&&Time.time>=RetreatUntil&&Code!="096"&&Code!="173"&&Code!="017"&&Code!="529"&&(Profile==null||Profile.speed>0);
         internal void ListenForVoice(Vector3 clue,float strength)
         {
             if(!InvestigatingVoice||(clue-LastHeardVoice).sqrMagnitude>1.8f*1.8f)routeAt=0;

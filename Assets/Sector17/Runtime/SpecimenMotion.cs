@@ -190,9 +190,10 @@ namespace Sector17
         void SpecimenEffects(SectorGame game, float distance, float dt)
         {
             // SCP-682 regeneration is owned by the dedicated boss state machine.
-            if (Code == "966" || Code == "178")
+            // 966 visibility is now maintained by its dedicated sleep-hunter path.
+            if (Code == "178")
             {
-                phaseHidden = Code=="178"?!game.Wearing178:!game.Scanning && !game.LitByFlashlight(Eyes);
+                phaseHidden = !game.Wearing178;
                 if (shell.gameObject.activeSelf == phaseHidden) shell.gameObject.SetActive(!phaseHidden);
             }
             if (distance > 8 || Time.time < specialAt || !Interior.Clear(Position, game.PlayerPosition)) return;
