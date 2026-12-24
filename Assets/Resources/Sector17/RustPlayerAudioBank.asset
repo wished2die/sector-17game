@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60b0dcbcb355a3544bd6c7014d549627, type: 3}
+  m_Name: RustPlayerAudioBank
+  m_EditorClassIdentifier: 
+  dirt:
+  - {fileID: 8300000, guid: e20b23d60ac8cf84392a4f9ee70037f0, type: 3}
+  - {fileID: 8300000, guid: 0cc85959c50e2ce4e8883c5058f31f99, type: 3}
+  - {fileID: 8300000, guid: f3c1c763493d44347a55dc9fca20f6b1, type: 3}
+  grass:
+  - {fileID: 8300000, guid: 8f8e20a6f98d1894485516c77b0b2013, type: 3}
+  - {fileID: 8300000, guid: fa74646ce7c5a4444a9e35e117d9e9d8, type: 3}
+  - {fileID: 8300000, guid: e0a42b7e2e6a27b45adadacfff404f30, type: 3}
+  stone:
+  - {fileID: 8300000, guid: ee48b96d9c7c62a48844e993388015b7, type: 3}
+  - {fileID: 8300000, guid: bf460e859f3984f41b4c7390e1c84344, type: 3}
+  - {fileID: 8300000, guid: 76c141c60ff202d489ca5c328000e315, type: 3}
+  wood:
+  - {fileID: 8300000, guid: fef6d18dfe81ad244aaf790cfde8d75f, type: 3}
+  - {fileID: 8300000, guid: 9301649ce4fa6fc4eadaa0501bee82c0, type: 3}
+  - {fileID: 8300000, guid: 5709349569939d84eb0078391667c96b, type: 3}
+  metal:
+  - {fileID: 8300000, guid: 6f6bb78b77b3da44b92fb08a3763af2c, type: 3}
+  - {fileID: 8300000, guid: 2e8b1d2b8f41a0344acc3c566a161205, type: 3}
+  - {fileID: 8300000, guid: dc776e6e43cdc2949867357b7266fa93, type: 3}
+  water:
+  - {fileID: 8300000, guid: ec6d87f0b577d4b4d837c9c36a123d8f, type: 3}
+  - {fileID: 8300000, guid: e2fa41857d17edb4f8a4fd81250dda3e, type: 3}
+  - {fileID: 8300000, guid: 7d48faf74c11f7f4bae2e9e59a23dced, type: 3}
+  breathing: {fileID: 8300000, guid: 21462477ff9efc649a285dde251f025b, type: 3}
+  breathingHeavy: {fileID: 8300000, guid: 84fb1f15fb4c29649987c2bf71080ea3, type: 3}
+  jump: {fileID: 8300000, guid: 4d03b512fe65ffe43b6166b7b27e6591, type: 3}
+  landDirt: {fileID: 8300000, guid: fc4ae35a90685e64691f51672bdf5755, type: 3}
+  landGrass: {fileID: 8300000, guid: 3d0c8017ff2a91a40899a7edc4841afd, type: 3}
+  sit: {fileID: 8300000, guid: 0fd24e8dabce25b4f9191b6fc8cdc581, type: 3}
+  stand: {fileID: 8300000, guid: a6b7a56f457a54c418308652964fbb80, type: 3}
+  scanner: {fileID: 8300000, guid: 9f194b66e61378146b315d2f548202a2, type: 3}
+  heal: {fileID: 8300000, guid: ad1571a2031b7724bb0ca3a9bf66feb7, type: 3}

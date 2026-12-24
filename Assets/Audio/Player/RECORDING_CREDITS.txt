@@ -1,0 +1,64 @@
+Recorded sounds (licensed CC0 1.0; https://creativecommons.org/publicdomain/zero/1.0/). Public original effect recordings were trimmed/downmixed only. No synthesis.
+
+breathing
+AbuNijmeh — Male breathing after a workout, A2020 microphone.
+https://freesound.org/people/AbuNijmeh/sounds/319103/
+Source: https://cdn.freesound.org/previews/319/319103_4039477-hq.mp3
+Original SHA256 2e6adf7af681c8fb89df3951cb06a5bcd1eaf0179fee9e190897ae1e2a16a188
+mono downmix; selected recorded excerpt 1.180-7.880s; peak level 0.60; crossfade 0.180s at loop seam
+
+breathing_heavy
+ThabzMalik — Male close-mic heavy breathing, Zoom H6 and Rode NTG2.
+https://freesound.org/people/ThabzMalik/sounds/767046/
+Source: https://cdn.freesound.org/previews/767/767046_15764451-hq.mp3
+Original SHA256 9e20685b3dcef8ae7db7c1c190223c39335879c1a86ddd3654fbf08558204a4d
+mono downmix; selected recorded excerpt 9.500-16.000s; peak level 0.80; crossfade 0.220s at loop seam
+
+jump_grunt
+acebrian — Recording of a man jumping.
+https://freesound.org/people/acebrian/sounds/380471/
+Source: https://cdn.freesound.org/previews/380/380471_4905173-hq.mp3
+Original SHA256 1886c8facddc6e55e3bb65caecf7704e75b7f477d639a744bc3d77454220700f
+mono downmix; selected recorded excerpt 0.000-0.310s; peak level 0.72; short anti-click fades
+
+jump_land_dirt
+Joseph SARDIN — Actual human jumping on a dirt road, MixPre-3 / Neumann KM184.
+https://bigsoundbank.com/jumping-on-dirt-road-1-s1837.html
+Source: https://bigsoundbank.com/UPLOAD/bwf-en/1837.wav
+Original SHA256 3dabe48cab1b7b63f66ecf9f61859c4abba41a9fcab8c4fb7ff8dcf6230db0bf
+mono downmix; selected recorded excerpt 0.325-1.040s; peak level 0.78; short anti-click fades
+
+jump_land_grass
+Joseph SARDIN — Actual jump with feet together on grassy ground, MixPre-3 / Neumann KM184.
+https://bigsoundbank.com/jumping-on-grass-1-s1839.html
+Source: https://bigsoundbank.com/UPLOAD/bwf-en/1839.wav
+Original SHA256 d34efc5a59e719879e228239ab19f76bb2879a6ee9efab727ec89ffa40c7ebea
+mono downmix; selected recorded excerpt 0.660-1.250s; peak level 0.80; short anti-click fades
+
+sit_seat
+LewisEmmott5 — Sitting in a leather padded chair.
+https://freesound.org/people/LewisEmmott5/sounds/732163/
+Source: https://cdn.freesound.org/previews/732/732163_15889796-hq.mp3
+Original SHA256 32d0268bb7ca37874941b8d7413220f3a0c17dafee9fc99d00f964c419763227
+mono downmix; selected recorded excerpt 0.870-2.770s; peak level 0.72; short anti-click fades
+
+stand_seat
+LewisEmmott5 — Sitting in a leather padded chair.
+https://freesound.org/people/LewisEmmott5/sounds/732163/
+Source: https://cdn.freesound.org/previews/732/732163_15889796-hq.mp3
+Original SHA256 32d0268bb7ca37874941b8d7413220f3a0c17dafee9fc99d00f964c419763227
+mono downmix; selected recorded excerpt 12.460-14.200s; peak level 0.72; short anti-click fades
+
+scanner
+Eirikr — Real barcode reader at University Campus Barcelona.
+https://freesound.org/people/Eirikr/sounds/185888/
+Source: https://cdn.freesound.org/previews/185/185888_3450437-hq.mp3
+Original SHA256 94d15af1fb766921ae48abf3e58c20aa72ad9cdf190b496fcfacf848dead7087
+mono downmix; selected recorded excerpt 0.480-0.930s; peak level 0.68; short anti-click fades
+
+heal
+SecureSubset — Recorded tape/bandages being torn, noise reduction by creator.
+https://freesound.org/people/SecureSubset/sounds/800275/
+Source: https://cdn.freesound.org/previews/800/800275_16752880-hq.mp3
+Original SHA256 b45782f946533b4b379788ae7f3fc2e66f2425bceb087759b5621e1c18acbf68
+mono downmix; selected recorded excerpt 0.015-0.800s; peak level 0.68; short anti-click fades

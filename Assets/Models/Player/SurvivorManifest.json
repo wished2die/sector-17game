@@ -1,0 +1,205 @@
+{
+  "modelPath": "Assets/Models/Player/Survivor.fbx",
+  "source": "https://grab3d.com/models/characters/hiker/",
+  "sourceFile": "https://grab3d.com/dl/hiker-rigged/hiker-rigged.glb",
+  "sourceLicense": "https://grab3d.com/dl/hiker/LICENSE.txt",
+  "license": "CC0 1.0; source author declares AI-assisted",
+  "modelHeight": 1.8,
+  "modelBones": 24,
+  "sourceTriangles": 300000,
+  "triangles": 58499,
+  "modelHumanMap": {
+    "Hips": "Hips",
+    "Spine": "Spine02",
+    "Chest": "Spine01",
+    "UpperChest": "Spine",
+    "Neck": "neck",
+    "Head": "Head",
+    "LeftUpperLeg": "LeftUpLeg",
+    "LeftLowerLeg": "LeftLeg",
+    "LeftFoot": "LeftFoot",
+    "LeftToes": "LeftToeBase",
+    "RightUpperLeg": "RightUpLeg",
+    "RightLowerLeg": "RightLeg",
+    "RightFoot": "RightFoot",
+    "RightToes": "RightToeBase",
+    "LeftShoulder": "LeftShoulder",
+    "LeftUpperArm": "LeftArm",
+    "LeftLowerArm": "LeftForeArm",
+    "LeftHand": "LeftHand",
+    "RightShoulder": "RightShoulder",
+    "RightUpperArm": "RightArm",
+    "RightLowerArm": "RightForeArm",
+    "RightHand": "RightHand"
+  },
+  "clipSource": "https://github.com/Kinemiq/free-game-animations",
+  "clipLicense": "CC0 1.0; Quaternius universal animation library, KinemIQ retarget",
+  "animationsHumanMap": {
+    "Hips": "pelvis",
+    "Spine": "spine_01",
+    "Chest": "spine_02",
+    "UpperChest": "spine_03",
+    "Neck": "neck_01",
+    "Head": "Head",
+    "LeftUpperLeg": "thigh_l",
+    "LeftLowerLeg": "calf_l",
+    "LeftFoot": "foot_l",
+    "LeftToes": "ball_l",
+    "LeftShoulder": "clavicle_l",
+    "LeftUpperArm": "upperarm_l",
+    "LeftLowerArm": "lowerarm_l",
+    "LeftHand": "hand_l",
+    "LeftThumbProximal": "thumb_01_l",
+    "LeftThumbIntermediate": "thumb_02_l",
+    "LeftThumbDistal": "thumb_03_l",
+    "LeftIndexProximal": "index_01_l",
+    "LeftIndexIntermediate": "index_02_l",
+    "LeftIndexDistal": "index_03_l",
+    "LeftMiddleProximal": "middle_01_l",
+    "LeftMiddleIntermediate": "middle_02_l",
+    "LeftMiddleDistal": "middle_03_l",
+    "LeftRingProximal": "ring_01_l",
+    "LeftRingIntermediate": "ring_02_l",
+    "LeftRingDistal": "ring_03_l",
+    "LeftLittleProximal": "pinky_01_l",
+    "LeftLittleIntermediate": "pinky_02_l",
+    "LeftLittleDistal": "pinky_03_l",
+    "RightUpperLeg": "thigh_r",
+    "RightLowerLeg": "calf_r",
+    "RightFoot": "foot_r",
+    "RightToes": "ball_r",
+    "RightShoulder": "clavicle_r",
+    "RightUpperArm": "upperarm_r",
+    "RightLowerArm": "lowerarm_r",
+    "RightHand": "hand_r",
+    "RightThumbProximal": "thumb_01_r",
+    "RightThumbIntermediate": "thumb_02_r",
+    "RightThumbDistal": "thumb_03_r",
+    "RightIndexProximal": "index_01_r",
+    "RightIndexIntermediate": "index_02_r",
+    "RightIndexDistal": "index_03_r",
+    "RightMiddleProximal": "middle_01_r",
+    "RightMiddleIntermediate": "middle_02_r",
+    "RightMiddleDistal": "middle_03_r",
+    "RightRingProximal": "ring_01_r",
+    "RightRingIntermediate": "ring_02_r",
+    "RightRingDistal": "ring_03_r",
+    "RightLittleProximal": "pinky_01_r",
+    "RightLittleIntermediate": "pinky_02_r",
+    "RightLittleDistal": "pinky_03_r"
+  },
+  "animationsAvatarPath": "Assets/Models/Player/Animations/KinemIQ_Mannequin.fbx",
+  "clips": [
+    {
+      "id": "Idle_relaxed",
+      "path": "Assets/Models/Player/Animations/Idle_relaxed.fbx"
+    },
+    {
+      "id": "Walk_forwards",
+      "path": "Assets/Models/Player/Animations/Walk_forwards.fbx"
+    },
+    {
+      "id": "Run_jog_forwards",
+      "path": "Assets/Models/Player/Animations/Run_jog_forwards.fbx"
+    },
+    {
+      "id": "Run_sprint",
+      "path": "Assets/Models/Player/Animations/Run_sprint.fbx"
+    },
+    {
+      "id": "Idle_crouching",
+      "path": "Assets/Models/Player/Animations/Idle_crouching.fbx"
+    },
+    {
+      "id": "Walk_crouched_forwards",
+      "path": "Assets/Models/Player/Animations/Walk_crouched_forwards.fbx"
+    },
+    {
+      "id": "Jump_take_off",
+      "path": "Assets/Models/Player/Animations/Jump_take_off.fbx"
+    },
+    {
+      "id": "Jump_in_the_air",
+      "path": "Assets/Models/Player/Animations/Jump_in_the_air.fbx"
+    },
+    {
+      "id": "Jump_landing",
+      "path": "Assets/Models/Player/Animations/Jump_landing.fbx"
+    },
+    {
+      "id": "Action_sit_down",
+      "path": "Assets/Models/Player/Animations/Action_sit_down.fbx"
+    },
+    {
+      "id": "Idle_sitting",
+      "path": "Assets/Models/Player/Animations/Idle_sitting.fbx"
+    },
+    {
+      "id": "Action_stand_up_from_sitting",
+      "path": "Assets/Models/Player/Animations/Action_stand_up_from_sitting.fbx"
+    },
+    {
+      "id": "Dodge_roll",
+      "path": "Assets/Models/Player/Animations/Dodge_roll.fbx"
+    },
+    {
+      "id": "Action_interact",
+      "path": "Assets/Models/Player/Animations/Action_interact.fbx"
+    },
+    {
+      "id": "Action_pick_up_from_a_table",
+      "path": "Assets/Models/Player/Animations/Action_pick_up_from_a_table.fbx"
+    },
+    {
+      "id": "Move_climb_up_1_m",
+      "path": "Assets/Models/Player/Animations/Move_climb_up_1_m.fbx"
+    },
+    {
+      "id": "Punch_jab_left_2",
+      "path": "Assets/Models/Player/Animations/Punch_jab_left_2.fbx"
+    },
+    {
+      "id": "Punch_cross_right_2",
+      "path": "Assets/Models/Player/Animations/Punch_cross_right_2.fbx"
+    }
+  ],
+  "originalClips": [
+    "run",
+    "walk"
+  ],
+  "renderers": [
+    {
+      "name": "Survivor_Head",
+      "material": "Survivor_Head_PBR",
+      "triangles": 13641
+    },
+    {
+      "name": "Survivor_Body",
+      "material": "Survivor_PBR",
+      "triangles": 44858
+    }
+  ],
+  "bodyRenderer": "Survivor_Body",
+  "headRenderer": "Survivor_Head",
+  "albedo": "Assets/Models/Player/rig_basecolor.jpg",
+  "normal": "Assets/Models/Player/rig_normal.jpg",
+  "normalDX": false,
+  "unityHint": "Import as Humanoid; preserve transform hierarchy with Optimize Game Objects off. Runtime Animator.applyRootMotion=false. Hide ONLY Survivor_Head for local camera; keep body/legs/hands and remote avatar head. Do not import KinemIQ mannequin as gameplay geometry.",
+  "hdrpMask": "Assets/Models/Player/rig_mask_hdrp.png",
+  "materialSlots": [
+    {
+      "slot": "Survivor_PBR",
+      "albedo": "Assets/Models/Player/rig_basecolor.jpg",
+      "normal": "Assets/Models/Player/rig_normal.jpg",
+      "mask": "Assets/Models/Player/rig_mask_hdrp.png",
+      "normalDX": false
+    },
+    {
+      "slot": "Survivor_Head_PBR",
+      "albedo": "Assets/Models/Player/rig_basecolor.jpg",
+      "normal": "Assets/Models/Player/rig_normal.jpg",
+      "mask": "Assets/Models/Player/rig_mask_hdrp.png",
+      "normalDX": false
+    }
+  ]
+}

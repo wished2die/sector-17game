@@ -20,12 +20,13 @@ namespace Sector17
         internal static bool HasFlag(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0;
         internal static bool TryEnter()
         {
-            if (entered || (!HasFlag("-sector17-rust-environment") && !HasFlag("-sector17-rust-environment-check"))) return false;
+            if (entered || (!HasFlag("-sector17-rust-environment") && !HasFlag("-sector17-rust-environment-check") &&
+                !HasFlag("-sector17-rust-player") && !HasFlag("-sector17-rust-player-check"))) return false;
             entered = true;
             if (!Application.CanStreamedLevelBeLoaded(SceneName))
             {
                 Debug.LogError("Rust Environment QA is not included in this player.");
-                if (HasFlag("-sector17-rust-environment-check")) Application.Quit(1);
+                if (HasFlag("-sector17-rust-environment-check")||HasFlag("-sector17-rust-player-check")) Application.Quit(1);
                 return false;
             }
             SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
@@ -35,7 +36,7 @@ namespace Sector17
 
     /// <summary>Playable self-contained 300-metre verification range. No save, network, player preferences,
     /// or Expedition-world mutations occur here. Reuses the real production native nighttime HDRP path.</summary>
-    public sealed class RustEnvironmentRange : MonoBehaviour
+    public sealed partial class RustEnvironmentRange : MonoBehaviour
     {
         [SerializeField] Terrain terrain;
         [SerializeField] RustCarController pickup;
@@ -145,7 +146,16 @@ namespace Sector17
             ConfigureTracing(true);
             state = MarkerState.Live;
             Debug.Log("RUST_ENVIRONMENT: isolated terrain range initialized with the existing pickup and production lighting.");
-            if (RustEnvironmentLaunch.HasFlag("-sector17-rust-environment-check")) StartCoroutine(VerifyRange());
+            if(WantRustPlayer)
+            {
+                try{InitializeRangePlayer();}
+                catch(Exception e)
+                {
+                    state=MarkerState.Faulted;Debug.LogError("RUST_PLAYER FAILED: "+e);
+                    if(RustEnvironmentLaunch.HasFlag("-sector17-rust-player-check"))Application.Quit(1);
+                }
+            }
+            else if (RustEnvironmentLaunch.HasFlag("-sector17-rust-environment-check")) StartCoroutine(VerifyRange());
         }
 
         void ConfigureTracing(bool force)
@@ -173,7 +183,7 @@ namespace Sector17
 #elif ENABLE_LEGACY_INPUT_MANAGER
             swap = Input.GetKeyDown(KeyCode.C); goBack = Input.GetKeyDown(KeyCode.Escape);
 #endif
-            if (swap) { freeView = !freeView; velocity = Vector3.zero; }
+            if (swap&&!rangePlayer) { freeView = !freeView; velocity = Vector3.zero; }
             // This isolated tool never loads or writes an actual expedition save on exit.
             if(goBack)
             {
@@ -193,7 +203,7 @@ namespace Sector17
                 if(toCamera.sqrMagnitude>.0001f)flameSprite.rotation=Quaternion.LookRotation(toCamera.normalized,Vector3.up);
                 float t=Time.unscaledTime;flameSprite.localScale=new Vector3(flameScale.x*(1f+.055f*Mathf.Sin(7.5f*t)),flameScale.y*(1f+.085f*Mathf.Sin(9.3f*t+.5f)),flameScale.z);
             }
-            if(freeView)return;
+            if(freeView||rangePlayer)return;
             Quaternion heading = FlatHeading();
             Vector3 p = pickup.transform.position;
             Vector3 desired = p + heading * cameraOffset;
