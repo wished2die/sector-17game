@@ -148,12 +148,15 @@ namespace Sector17
         {
             if(drivenCar)CarSpeaker(drivenCar).ToggleMusic(personal,Notice);
         }
-        void CarOneShot(SketchDriveCar car,byte kind,float strength)
+        void CarOneShot(SketchDriveCar car,byte kind,float strength,float relativeSpeed=0f)
         {
             if(!car)return;
             car.AudioEventSeq=unchecked((byte)(car.AudioEventSeq+1));car.AudioEventKind=kind;
             car.AudioEventLevel=Mathf.Clamp01(strength);
-            Spatial(kind==3?"car-crush":kind==4?"car-scrape":"relay",CarSpeaker(car).transform.position,car.AudioEventLevel,kind>=3?32:13);
+            // Actual WheelCollider pickups play their own OnCollisionEnter. Legacy kinematic
+            // swept impacts use the same real recording and cooldown, without a synthetic duplicate.
+            if(kind>=3){if(!car.Pickup)CarSpeaker(car).PlayImpact(relativeSpeed);return;}
+            Spatial("relay",CarSpeaker(car).transform.position,car.AudioEventLevel,13);
         }
         bool driving=>drivenCar!=null;
         int driveLeaveFrame=-1;
@@ -382,7 +385,7 @@ namespace Sector17
             car.Damage=Mathf.Clamp01(car.Damage+cost);
             if(car.CrackedGlass)car.CrackedGlass.SetActive(car.Damage>=.30f);
             Bodywork.Add(art,car,new BodyContact{point=local,side=side,dent=dent,force=Mathf.Clamp01(speed/17)});
-            CarOneShot(car,(byte)(dent?3:4),Mathf.Clamp(.36f+speed*.04f,.4f,.95f));
+            CarOneShot(car,(byte)(dent?3:4),Mathf.Clamp(.36f+speed*.04f,.4f,.95f),speed);
             if(car.Wrecked){
                 car.AudioThrottle=0;CarSpeaker(car).PowerOff();
                 car.Speed=0;

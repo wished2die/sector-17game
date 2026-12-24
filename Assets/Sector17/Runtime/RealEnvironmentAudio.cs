@@ -1,0 +1,80 @@
+using UnityEngine;
+
+namespace Sector17
+{
+    /// <summary>Recorded outdoor ambience, deliberately separate from interior hum and voice/radio.</summary>
+    public static class RealEnvironmentAudio
+    {
+        public const float FireNearDistance = 2f, FireFarDistance = 15f;
+
+        public static AudioSource AttachFire(Transform flame)
+        {
+            if (!flame) return null;
+            // Each flame is a persistent on/off object. Reuse its one source on relight/resume.
+            var source = flame.GetComponent<AudioSource>() ?? flame.gameObject.AddComponent<AudioSource>();
+            var bank = RustRecordedAudioBank.Current;
+            source.clip = bank ? bank.CampfireCrackle : null;
+            source.loop = true;
+            source.playOnAwake = true;
+            source.spatialBlend = 1f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = FireNearDistance;
+            source.maxDistance = FireFarDistance;
+            source.dopplerLevel = 0f;
+            source.volume = .35f;
+            source.priority = 132;
+            if (flame.gameObject.activeInHierarchy && source.clip && !source.isPlaying) source.Play();
+            return source;
+        }
+
+        internal static AudioSource CreateNightWind(Transform parent)
+        {
+            var anchor = new GameObject("Recorded night wind");
+            anchor.transform.SetParent(parent, false);
+            var source = anchor.AddComponent<AudioSource>();
+            var bank = RustRecordedAudioBank.Current;
+            source.clip = bank ? bank.NightWindAmbience : null;
+            source.loop = true;
+            source.playOnAwake = false;
+            source.spatialBlend = 0f; // Diffuse environment bed, not a wind source chasing the listener.
+            source.dopplerLevel = 0f;
+            source.priority = 182;
+            source.volume = 0f;
+            return source;
+        }
+    }
+
+    internal sealed partial class SectorGame
+    {
+        AudioSource nightWind;
+        internal AudioSource NightWind => nightWind;
+        bool windPlaying;
+
+        internal void UpdateNightWind(bool target)
+        {
+            if (!nightWind)
+            {
+                if (!target) return;
+                nightWind = RealEnvironmentAudio.CreateNightWind(transform);
+            }
+            if (!nightWind.clip) return;
+            if (target && !windPlaying)
+            {
+                nightWind.Play();
+                windPlaying = true;
+            }
+            nightWind.volume = Mathf.MoveTowards(nightWind.volume, target ? .22f : 0f, .48f * Time.unscaledDeltaTime);
+            if (!target && windPlaying && nightWind.volume <= .001f)
+            {
+                nightWind.Stop();
+                windPlaying = false;
+            }
+        }
+
+        void StopNightWind()
+        {
+            if (nightWind) { nightWind.Stop(); nightWind.volume = 0f; }
+            windPlaying = false;
+        }
+    }
+}

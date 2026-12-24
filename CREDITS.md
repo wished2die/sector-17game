@@ -105,3 +105,14 @@
 - [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) — Rico Cilliers. Адаптированы сканированная геометрия и атлас травы.
 
 Все четыре источника: [Poly Haven, CC0](https://polyhaven.com/license). Игровые уровни детализации и осока подготовлены для этой сцены; файлы Rust не использовались.
+
+## Recorded vehicle and environment sounds (0.46)
+
+CC0 1.0 Universal public-domain dedication for all seven non-musical recordings (https://creativecommons.org/publicdomain/zero/1.0/). Edited only from the actual recordings; credits retained voluntarily. See `Assets/Audio/CREDITS.txt` for exact sources, hashes, and edits.
+
+- Joseph SARDIN — Iveco diesel engine idle and rev: https://bigsoundbank.com/truck-engine-s1145.html and https://bigsoundbank.com/truck-engine-big-accelerations-s1147.html
+- Dorian CLAIR — four car tires squealing: https://bigsoundbank.com/screeching-tires-1-s2368.html
+- PauliusI — recorded vehicle collision: https://freesound.org/people/PauliusI/sounds/346299/
+- khenshom — real car headlight switch: https://freesound.org/people/khenshom/sounds/504954/
+- PKCubed — night crickets and wind: https://freesound.org/people/PKCubed/sounds/826093/
+- Dma62 — recorded campfire: https://commons.wikimedia.org/wiki/File:Fire_Crackle.wav

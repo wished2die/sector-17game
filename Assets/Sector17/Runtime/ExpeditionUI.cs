@@ -329,6 +329,7 @@ namespace Sector17
             controller.enabled = false;
             pawn.rotation = Quaternion.identity;
             roomTone.Stop();
+            StopNightWind();
             monitor.Blink = monitor.Stress = 0;
             state = null;
             activeWorldSlot=pendingWorldSlot=0;

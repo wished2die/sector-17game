@@ -80,8 +80,8 @@ namespace Sector17
                 flicker.Tongues[i]=art.Facet(flame,"Язык огня",p,Vector3.one*.1f,
                     art.Paint(i%2==0?"#FF721F":"#FFC664",.16f,1.34f)).transform;
             }
-            game.Crackle(flame);
             flame.gameObject.SetActive(false);
+            game.Crackle(flame);
             var use=game.Attach(holder,Vector3.up*.26f,"Костёр",ActionKind.Stove,key);
             use.GetComponent<SphereCollider>().radius=.59f;
             var stove=use.gameObject.AddComponent<FieldStove>();
@@ -92,13 +92,7 @@ namespace Sector17
     internal sealed partial class SectorGame
     {
         FieldStove pendingFire;
-        internal void Crackle(Transform flame)
-        {
-            if(!clips.TryGetValue("embers",out var clip))return;
-            var loop=flame.gameObject.AddComponent<AudioSource>();
-            loop.clip=clip;loop.loop=true;loop.spatialBlend=1;loop.volume=.34f;
-            loop.rolloffMode=AudioRolloffMode.Linear;loop.maxDistance=9;loop.Play();
-        }
+        internal void Crackle(Transform flame) => RealEnvironmentAudio.AttachFire(flame);
         internal bool NearFlame(Vector3 p,float radius,out Vector3 fire)
         {
             fire=default;

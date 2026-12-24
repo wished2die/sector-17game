@@ -1,0 +1,45 @@
+SECTOR 17 - RECORDED SOUND EFFECTS (patch 0.46)
+All seven non-musical field recordings are CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+No registration was used; Freesound files came from the publicly available HQ listening previews. Only recording edits (trim, level, crossfade, mono/stereo format) were made; no generated sound.
+
+Assets/Audio/Car/engine_idle.wav | Joseph SARDIN | Truck engine (#1145) | CC0 1.0
+Source: https://bigsoundbank.com/truck-engine-s1145.html
+Public media: https://bigsoundbank.com/UPLOAD/bwf-en/1145.wav
+Bytes 497324; 5.18 sec; 1ch; 48000 Hz; SHA256 c7bfa33a28e70f365b69f3a2c551a3e6415dd1b79f696bbef3de3f718060543d
+Edit: Recorded interval 8.000–13.300 s; mono downmix; remove DC; gain normalize; 0.120s overlap crossfade loop. No synthetic audio.
+
+Assets/Audio/Car/engine_high.wav | Joseph SARDIN | Truck engine, big accelerations (#1147) | CC0 1.0
+Source: https://bigsoundbank.com/truck-engine-big-accelerations-s1147.html
+Public media: https://bigsoundbank.com/UPLOAD/bwf-en/1147.wav
+Bytes 192044; 2 sec; 1ch; 48000 Hz; SHA256 406922d9870656dcc2624a879f661ef97b8c3611a0ce91ea6241fdc618935240
+Edit: Recorded interval 8.900–11.000 s; mono downmix; remove DC; gain normalize; 0.100s overlap crossfade loop. No synthetic audio.
+
+Assets/Audio/Car/tire_skid.wav | Dorian CLAIR | Screeching Tires #1 (#2368) | CC0 1.0
+Source: https://bigsoundbank.com/screeching-tires-1-s2368.html
+Public media: https://bigsoundbank.com/UPLOAD/bwf-en/2368.wav
+Bytes 126284; 1.315 sec; 1ch; 48000 Hz; SHA256 38d26323013f74588d9619935e22dbb962aafb0cc4c12cf275452efa15e54c52
+Edit: Recorded interval 0.190–1.580 s; mono downmix; remove DC; gain normalize; 0.075s overlap crossfade loop. No synthetic audio.
+
+Assets/Audio/Car/crash_impact.wav | PauliusI | Car Crash_EXT.wav (#346299) | CC0 1.0
+Source: https://freesound.org/people/PauliusI/sounds/346299/
+Public media: https://cdn.freesound.org/previews/346/346299_3038712-hq.mp3
+Bytes 295724; 3.08 sec; 1ch; 48000 Hz; SHA256 71e5fe12536f9367a75a3bfed7df1d3e1641b2241454a442cb26bdde0b94c144
+Edit: Recorded interval 3.570–6.650 s; mono downmix; remove DC; gain normalize; edge fades 0.005s/0.12s. No synthetic audio.
+
+Assets/Audio/Car/headlight_switch.wav | khenshom | Headlights knob in vehicle - Click and turn (#504954) | CC0 1.0
+Source: https://freesound.org/people/khenshom/sounds/504954/
+Public media: https://cdn.freesound.org/previews/504/504954_6652872-hq.mp3
+Bytes 30764; 0.32 sec; 1ch; 48000 Hz; SHA256 ba37256d3a300a3aa47262576d4adff82092e3c9b7884d5dbbc9c7b4f306a994
+Edit: Recorded interval 4.085–4.405 s; mono downmix; remove DC; gain normalize; edge fades 0.004s/0.03s. No synthetic audio.
+
+Assets/Audio/Environment/night_wind_ambience.wav | PKCubed | Crickets and Wind Through Trees at Night | CC0 1.0
+Source: https://freesound.org/people/PKCubed/sounds/826093/
+Public media: https://cdn.freesound.org/previews/826/826093_16191260-hq.mp3
+Bytes 5033132; 28.532245 sec; 2ch; 44100 Hz; SHA256 ee5e0ff130a34aa75fba487d1dbbaf0693bd9208926c0942e24ac314d888203c
+Edit: source-only trim and 0.8s overlap crossfade, level correction, PCM WAV.
+
+Assets/Audio/Environment/campfire_crackle.wav | Dma62 | Fire Crackle.wav | CC0 1.0
+Source: https://commons.wikimedia.org/wiki/File:Fire_Crackle.wav
+Public media: https://upload.wikimedia.org/wikipedia/commons/3/32/Fire_Crackle.wav
+Bytes 2656538; 30.11898 sec; 1ch; 44100 Hz; SHA256 050cbe31ce1b62394ecf35458e6d2a3ff13bc5f898a86c1168272e73db930f2d
+Edit: source-only trim and 0.4s overlap crossfade, level correction, PCM WAV.

@@ -10,9 +10,12 @@ namespace Sector17
         {
             string tag="Camp: ";
             bool soundsReady=true;
-            foreach(var sound in new[]{"car-crush","car-scrape","slice","swish","flint","thud","beast","growl","cow","hen","sheep","pig","boar","deer","embers","wood-set","sizzle"})
+            foreach(var sound in new[]{"slice","swish","flint","thud","beast","growl","cow","hen","sheep","pig","boar","deer","wood-set","sizzle"})
                 soundsReady&=clips.TryGetValue(sound,out var clip) && clip.length>.04f;
-            Check(soundsReady,tag+"impact, animal and fire sound clips load");
+            var bank=RustRecordedAudioBank.Current;
+            soundsReady &= bank && bank.CrashImpact && bank.CrashImpact.length>.04f &&
+                bank.CampfireCrackle && bank.CampfireCrackle.length>.04f;
+            Check(soundsReady,tag+"recorded impact and campfire plus existing animal sound clips load");
             var site=IndustrialArt.Group(generated,"Fixture",PlayerPosition+Vector3.up*35);
             art.SiteEquipment(site,SiteKind.Outpost,13,9,3.9f,true);
             Physics.SyncTransforms();

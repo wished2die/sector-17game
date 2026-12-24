@@ -82,10 +82,10 @@ namespace Sector17
                 feet.y=world.DriveGround(feet.x,feet.z)+.2f;Teleport(feet,0);EnterVehicle(door);
                 var emit=car.GetComponentInChildren<VehicleSoundEmitter>(true);
                 bool Spatial(AudioSource a,float radius)=>a&&a.transform.IsChildOf(car.transform)&&a.spatialBlend>.99f&&
-                    Mathf.Abs(a.minDistance-VehicleSoundEmitter.NearRadius)<.01f&&Mathf.Abs(a.maxDistance-radius)<.01f&&
+                    Mathf.Abs(a.minDistance-(radius==VehicleSoundEmitter.RadioRadius?VehicleSoundEmitter.RadioNearRadius:VehicleSoundEmitter.NearRadius))<.01f&&Mathf.Abs(a.maxDistance-radius)<.01f&&
                     a.rolloffMode==AudioRolloffMode.Linear&&a.loop;
                 Check(driving&&emit&&emit.EngineRunning&&Spatial(emit.Engine,VehicleSoundEmitter.EngineRadius)&&
-                    car.GetComponentsInChildren<VehicleSoundEmitter>(true).Length==1,QualityTag+"actual starter car owns one looping 3D engine source with near/far attenuation");
+                    car.GetComponentsInChildren<VehicleSoundEmitter>(true).Length==1,QualityTag+"actual starter car owns one recorded spatial engine rig with near/far attenuation");
                 if(!driving||!emit)yield break;
                 // The caller muted the listener. Only the shipped recording is addressed; no personal music directory is opened.
                 ToggleCabinRadio();var music=emit.Music;

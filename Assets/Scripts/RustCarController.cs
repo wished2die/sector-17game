@@ -39,6 +39,31 @@ public sealed class RustCarController : MonoBehaviour
     public float ForwardSpeed => Vector3.Dot(body.linearVelocity, transform.forward);
     public bool IsPushing => pushing;
     public bool HeadlightsOn => lights;
+    public float AudioThrottle => handbrake ? 0f : Mathf.Abs(pedal);
+    public event System.Action HeadlightsToggled;
+
+    /// <summary>Grounded WheelHit data only; airborne or disabled wheels never create skid sound.</summary>
+    public bool TryGetTireSlip(out float maxSlip)
+    {
+        maxSlip = 0f;
+        bool grounded = false;
+        if (wheels == null || !isActiveAndEnabled) return false;
+        foreach (var wheel in wheels)
+        {
+            if (!wheel || !wheel.enabled || !wheel.GetGroundHit(out var hit)) continue;
+            grounded = true;
+            maxSlip = Mathf.Max(maxSlip, Mathf.Max(Mathf.Abs(hit.sidewaysSlip), .72f * Mathf.Abs(hit.forwardSlip)));
+        }
+        return grounded;
+    }
+
+    /// <summary>The only headlight toggle event; brake lights and seat resets do not click.</summary>
+    public void ToggleHeadlights()
+    {
+        if (!isActiveAndEnabled) return;
+        SetLights(!lights, braking);
+        HeadlightsToggled?.Invoke();
+    }
     public Transform SteeringWheel => steeringWheel;
     public Transform[] WheelMeshes => wheelMeshes;
     bool externalInput;
@@ -47,6 +72,8 @@ public sealed class RustCarController : MonoBehaviour
     // The test range reads the keyboard directly. In Expedition the seat owns input.
     public void SetDriver(bool occupied)
     {
+        var audio = GetComponent<RustCarAudio>();
+        if (audio) audio.SetManaged(true);
         externalInput = true;
         pedal = steerInput = steering = stoppedTime = shiftDelay = 0;
         reverse = handbrake = pushing = false;
@@ -79,7 +106,7 @@ public sealed class RustCarController : MonoBehaviour
         pedal = Mathf.Clamp(input.y, -1, 1);
         steerInput = Mathf.Clamp(input.x, -1, 1);
         handbrake = brake;
-        if (toggleLights) SetLights(!lights, braking);
+        if (toggleLights) ToggleHeadlights();
         if (push) BeginPush();
     }
 
@@ -94,6 +121,7 @@ public sealed class RustCarController : MonoBehaviour
         wheels[0].ConfigureVehicleSubsteps(5, 6, 3);
         lights = headlights[0].enabled;
         SetLights(lights, false);
+        if (!GetComponent<RustCarAudio>()) gameObject.AddComponent<RustCarAudio>();
     }
 
     void Update()
@@ -119,7 +147,7 @@ public sealed class RustCarController : MonoBehaviour
         toggle = Input.GetKeyDown(KeyCode.F);
         push = Input.GetKeyDown(KeyCode.R);
 #endif
-        if (toggle) SetLights(!lights, braking);
+        if (toggle) ToggleHeadlights();
         if (push) BeginPush();
     }
 

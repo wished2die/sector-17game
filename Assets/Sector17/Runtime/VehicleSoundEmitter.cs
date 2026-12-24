@@ -6,14 +6,13 @@ namespace Sector17
     // One world-space speaker per active car (or bounded remote proxy). Never attach to the player/camera.
     internal sealed class VehicleSoundEmitter : MonoBehaviour
     {
-        internal const float NearRadius=2f, EngineRadius=65f, RadioRadius=36f;
-        internal AudioSource Engine {get;private set;}
+        internal const float NearRadius=RustCarAudio.NearDistance, EngineRadius=RustCarAudio.FarDistance, RadioRadius=36f, RadioNearRadius=2f;
+        internal RustCarAudio Motor {get;private set;}
+        internal AudioSource Engine => Motor ? Motor.EngineIdle : null;
         internal CarLocalRadio Music {get;private set;}
         internal bool EngineRunning {get;private set;}
-        bool motorPlaying,ownedMotor,bundledWanted,restartOnEnable;
-        float songClock;
-        static AudioClip loop;
-        static int motorUsers;
+        bool bundledWanted,restartOnEnable;
+        float songClock,lastSpeed,lastThrottle;
 
         internal bool WantsMusic=>bundledWanted && (!Music || Music.Status==CarLocalRadio.Mode.Off || Music.IsBundled);
         internal float MusicSeconds=>Music && Music.IsBundled && Music.Status==CarLocalRadio.Mode.Playing?
@@ -21,38 +20,30 @@ namespace Sector17
 
         internal static void Configure(AudioSource source,float radius,float gain){
             source.playOnAwake=false;source.spatialBlend=1;source.dopplerLevel=0;
-            source.rolloffMode=AudioRolloffMode.Linear;source.minDistance=NearRadius;
+            source.rolloffMode=AudioRolloffMode.Linear;source.minDistance=radius==RadioRadius?RadioNearRadius:NearRadius;
             source.maxDistance=Mathf.Max(NearRadius+.01f,radius);source.volume=Mathf.Clamp01(gain);
         }
-        // A periodic four-cylinder idle, harmonics and exhaust/intake throbs. Shared by every car on this client.
-        static AudioClip MotorClip(){
-            if(loop)return loop;
-            const int rate=22050,n=rate*2;
-            var samples=new float[n];
-            for(int i=0;i<n;i++){
-                float t=2f*Mathf.PI*i/rate;
-                float variation=.16f*Mathf.Sin(3*t)+.07f*Mathf.Sin(6.5f*t);
-                float ignition=31*t+variation, pulse=.65f+.35f*Mathf.Sin(15.5f*t);
-                samples[i]=.38f*Mathf.Sin(ignition)+.19f*Mathf.Sin(ignition*2f+.18f)+
-                    pulse*(.13f*Mathf.Sin(ignition*3f)+.09f*Mathf.Sin(ignition*5f)+.045f*Mathf.Sin(ignition*8f))+
-                    .028f*Mathf.Sin(295*t+.8f*Mathf.Sin(ignition));
-            }
-            loop=AudioClip.Create("Полевой двигатель",n,1,rate,false);loop.SetData(samples,0);return loop;
+        // Pickups already own their physical rig on the Rigidbody. Older cars and network
+        // proxies use the same recorded rig on this existing spatial speaker (never a second engine).
+        void EnsureMotor()
+        {
+            if(Motor)return;
+            var pickup=GetComponentInParent<RustCarController>();
+            var anchor=pickup?pickup.gameObject:gameObject;
+            Motor=anchor.GetComponent<RustCarAudio>()??anchor.AddComponent<RustCarAudio>();
+            Motor.SetManaged(true);
         }
-        void EnsureMotor(){
-            if(Engine)return;
-            Engine=gameObject.AddComponent<AudioSource>();Configure(Engine,EngineRadius,.39f);Engine.loop=true;
-            Engine.priority=120;Engine.clip=MotorClip();motorUsers++;ownedMotor=true;
-        }
-        internal void SetMotor(bool running,float speed,float throttle=0f){
-            EngineRunning=running;
-            if(!running){
-                if(Engine && motorPlaying)Engine.Stop();motorPlaying=false;return;
-            }
+        internal void SetMotor(bool running,float speed,float throttle=0f)
+        {
+            EngineRunning=running;lastSpeed=speed;lastThrottle=throttle;
+            if(!running){if(Motor)Motor.SetMotor(false,0);return;}
             EnsureMotor();
-            float rev=Mathf.Clamp01(Mathf.Abs(speed)/22f),load=Mathf.Clamp01(Mathf.Abs(throttle));
-            Engine.pitch=1f+rev*.98f+load*.16f;Engine.volume=.37f+.16f*rev+.06f*load;
-            if(!motorPlaying && isActiveAndEnabled){Engine.Play();motorPlaying=true;}
+            if(isActiveAndEnabled)Motor.SetMotor(true,speed,throttle);
+        }
+        internal bool PlayImpact(float speed)
+        {
+            EnsureMotor();
+            return Motor.PlayImpact(speed);
         }
         void EnsureDeck(){if(!Music)Music=gameObject.AddComponent<CarLocalRadio>();}
         internal void ToggleMusic(bool personal,Action<string> say){
@@ -82,15 +73,12 @@ namespace Sector17
             SetMotor(false,0);bundledWanted=restartOnEnable=false;if(Music)Music.StopTrack();
         }
         void OnEnable(){
-            if(EngineRunning && Engine && !motorPlaying){Engine.Play();motorPlaying=true;}
+            if(EngineRunning){EnsureMotor();Motor.SetMotor(true,lastSpeed,lastThrottle);}
             if(bundledWanted && restartOnEnable)SetBundledMusic(true,Mathf.Max(0,Time.unscaledTime-songClock));
         }
         void OnDisable(){
-            if(Engine)Engine.Stop();motorPlaying=false;restartOnEnable=bundledWanted;
-        }
-        void OnDestroy(){
-            if(!ownedMotor)return;
-            if(--motorUsers==0 && loop){Destroy(loop);loop=null;}
+            if(Motor)Motor.SetMotor(false,0);
+            restartOnEnable=bundledWanted;
         }
     }
 }
