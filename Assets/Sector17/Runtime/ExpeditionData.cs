@@ -235,10 +235,11 @@ namespace Sector17
         internal static int FieldMask=>Leather+12;
         internal static int Respirator=>Leather+13;
         internal static int GlassFlask=>Leather+14;
+        internal static int Scp714=>Leather+15;
         internal static bool Knife(int id)=>id==BoneKnife || id==StoneKnife;
         internal static bool Placeable(int id)=>id==Workbench || id==Stove || id==Campfire;
         internal static bool Unique(int id)=>RangedCatalog.IsWeapon(id)||id==Flashlight||id==Hatchet||
-            Placeable(id)||Knife(id)||id==Backpack||id==10||id==11||NoiseProps.Kind(id)!=0;
+            Placeable(id)||Knife(id)||id==Backpack||id==Scp714||id==10||id==11||NoiseProps.Kind(id)!=0;
         internal static readonly string[] Id = RangedCatalog.AppendNames(new string[]
         {
             "kit", "cell", "bandage", "serum", "adrenaline", "food", "scrap", "sample",

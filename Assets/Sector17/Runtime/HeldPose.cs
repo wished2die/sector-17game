@@ -79,6 +79,7 @@ namespace Sector17
                 pose.contact+=Hv(.002f,0,.007f);
                 pose.knifeGrip=true;
             }
+            else if(item==Supplies.Scp714)pose=Pair(Hv(.025f,-.155f,.435f),Hv(8,15,-14),.24f,Vector3.zero,.044f,.018f,0);
             else if(item==Supplies.Berries)pose=Pair(Hv(.008f,-.142f,.399f),Hv(12,6,-3),1.04f,Hv(0,.01f,0),.079f,.032f,0);
             else if(item==Supplies.Campfire)pose=Pair(Hv(.005f,-.156f,.451f),Hv(9,-6,-2),.405f,Hv(0,.074f,0),.208f,.04f,0);
             else if(item==Supplies.CookedMeat || item==Supplies.Roast || item==Supplies.RawMeat)

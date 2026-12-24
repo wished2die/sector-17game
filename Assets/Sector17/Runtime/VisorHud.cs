@@ -178,8 +178,9 @@ namespace Sector17
             Navigation(top+20);
             FieldReadouts(left,1280-left,720-top);
             DrawGameplayHotbar(720-top);
+            Draw714Hud(left,top);Draw1499Hud(left,top);
             if (creativeMode) ReadoutStrip(640,top+63,"КРЕАТИВ",Moss);
-            if(driving) ReadoutStrip(640,top+(creativeMode?91:63),DrivingReadout(),Signal);
+            if(driving){ReadoutStrip(640,top+(creativeMode?91:63),DrivingReadout(),Signal);DrawFieldRadio();}
             if(passengerRiding) ReadoutStrip(640,top+(creativeMode?91:63),PassengerReadout(),Signal);
             if(metroRiding) ReadoutStrip(640,top+63,"МЕТРО · "+MetroTitle(metroDestination)+" · "+Mathf.Max(0,Mathf.CeilToInt(metroDuration-metroElapsed))+" с",Signal);
             if(noclipActive) ReadoutStrip(640,top+(creativeMode?91:63),$"NOCLIP · [{GameKeys.Label(KeyCode.Space)}] ВВЕРХ  [{GameKeys.Label(KeyCode.LeftControl)}] ВНИЗ  [{GameKeys.Label(KeyCode.LeftShift)}] УСКОРЕНИЕ",Signal);

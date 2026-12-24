@@ -110,9 +110,9 @@ namespace Sector17
                 Step(sourceCode=="173"?.60f:.43f);
                 nextStep=now+(sourceCode=="173"?.72f:running?.33f:.61f);
             }
-            if (HasVoice && distance < 13f && now >= nextVoice)
+            if (sourceCode!="939" && HasVoice && distance < 13f && now >= nextVoice)
             {
-                Voice(sourceCode=="682"?.56f:sourceCode=="939"?.43f:.37f);
+                Voice(sourceCode=="682"?.56f:.37f);
                 nextVoice = now + (sourceCode=="682"?9.0f:sourceCode=="106"?5.8f:6.4f);
             }
         }

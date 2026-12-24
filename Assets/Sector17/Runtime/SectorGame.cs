@@ -225,6 +225,7 @@ namespace Sector17
             TickSurveyMap();
             if (!lanBlocks && LanActive && panel==Panel.Map && GameKeys.Down(KeyCode.N)) { Open(null); lanBlocks=true; }
             TickLanVoice();
+            Tick714Safety();
             if(panel==Panel.Lan&&!started)return;
             lanBlocks|=LanActive && Frozen;
             FpsFrame(!lanBlocks&&!bindingMenu&&GameKeys.Down(KeyCode.F3),Time.unscaledDeltaTime);
@@ -247,6 +248,7 @@ namespace Sector17
 
             if(!lanBlocks)Windows();
             lanBlocks |= LanActive && Frozen; // An opening modal consumes input on this very frame.
+            Tick714Safety();
             if (panel == Panel.Security) RefreshSecurity();
             RefreshDroppedItems();
             bool freezeSimulation=Frozen&&(!LanActive||panel==Panel.Lost);
@@ -258,12 +260,13 @@ namespace Sector17
             StepDeepMetroLifts(dt);
             StepFactionWorld(dt);
             if(panel==Panel.Lost)return;
-            if(metroRiding){StepMetroRide(dt,!lanBlocks);UpdateAmbience();return;}
+            if(metroRiding){StepMetroRide(dt,!lanBlocks);Tick939DuringMetro(dt);UpdateAmbience();return;}
             if(!lanBlocks&&metroAt>=0)MetroPlatformTick();
             AdvanceShiftClock(dt);
 
             if(!lanBlocks){if(!passengerRiding)TickRole(dt);Movement(dt);}
             else Running=false;
+            Tick939RailAcoustics();
             CrossResearchDoor(dt);
             Status(dt);
             if (panel == Panel.Lost) return;
@@ -271,6 +274,7 @@ namespace Sector17
             else
             {
                 world.TickLandFauna(PlayerPosition,dt); AmbientWildlifeTick(dt);
+                Tick939Habitat();
                 outdoors.TickCreatures(Night);
                 if (Time.time >= buildAt)
                 {
@@ -284,6 +288,7 @@ namespace Sector17
                     landmarkAt = Time.time + 1;
                 }
             }
+            Tick1499Session(dt);
             if(!lanBlocks && !noclipActive && !driving && !passengerRiding && Time.frameCount!=driveLeaveFrame && Time.frameCount!=passengerLeaveFrame) InteractionInput(dt);
             UpdateAmbience();
             RefreshHeldItem();
@@ -331,6 +336,7 @@ namespace Sector17
             else if(!verifying || role==-1)loaded=SaveDisk.Read(seed);
             RetireSurveyMap();
             airBulletSpent=false;
+            Reset939Habitat();
             AmbientWildlifeReset();
             ResetMetroSession();
             ResetPassenger();
@@ -471,6 +477,7 @@ namespace Sector17
 
         void MoveTo(Location destination, string key, int variant=0)
         {
+            if(location==Location.Anomaly1499){Remove1499();return;}
             if(passengerRiding) ResetPassenger(true);
             // The lifts and service hatch lead beneath this parcel. Unrelated
             // anomalous spaces continue to use their separate simulation.
@@ -534,6 +541,7 @@ namespace Sector17
         {
             // Refuse the requested warp, never clamp a teleport through an obstacle.
             if(!PlayerBoundaryAllows(position)){BoundaryNotice();return;}
+            Stop714();
             ClearEffects();
             ResetSprintCamera(); ResetFootMotion(); ResetDriving(); ResetPassenger();
             ResetNoclip();
@@ -656,6 +664,8 @@ namespace Sector17
         void OnDestroy()
         {
             RetireSurveyMap();
+            Disable939Voice();
+            Reset1499Session();Reset714Session();
             ClearOnlineRoom();
             if(lan!=null)EndLan("Мир закрыт");
             discordPresence?.Dispose();
@@ -750,7 +760,7 @@ namespace Sector17
 
         internal bool LitByFlashlight(Vector3 point)
         {
-            return flash!=null && flash.isActiveAndEnabled && Vector3.Distance(point, eye.transform.position) < 13 && CanSee(point, .895f);
+            return flash!=null && flash.isActiveAndEnabled && Vector3.Distance(point, eye.transform.position) < ClockworkTorchReach && CanSee(point, .895f);
         }
 
         internal bool Repel(Vector3 point) => wardUntil > Time.time && (point - ward).sqrMagnitude < 27;

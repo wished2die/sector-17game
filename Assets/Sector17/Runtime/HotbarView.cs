@@ -20,21 +20,21 @@ namespace Sector17
         void UpdateFlashlightPower()
         {
             if(HeldSupply!=Supplies.Flashlight || battery<=0) flashOn=false;
-            if(flash!=null) flash.enabled=flashOn;
+            if(flash!=null){flash.enabled=flashOn;flash.range=ClockworkTorchRange;}
         }
 
         void TickFlashlight(float dt)
         {
             UpdateFlashlightPower();
             if(!flashOn) return;
-            battery=Mathf.Max(0,battery-dt*(Indoor ? .31f : .20f));
+            battery=Mathf.Max(0,battery-dt*(Indoor ? .31f : .20f)*ClockworkTorchDrain);
             if(battery<=0) UpdateFlashlightPower();
         }
 
         void AttachFlashlightBeam(Transform body)
         {
             flash=IndustrialArt.Group(body,"Лампа фонаря",new Vector3(0,0,.255f)).gameObject.AddComponent<Light>();
-            flash.type=LightType.Spot; flash.range=23; flash.spotAngle=63; flash.innerSpotAngle=27;
+            flash.type=LightType.Spot; flash.range=ClockworkTorchRange; flash.spotAngle=63; flash.innerSpotAngle=27;
             HdrpWorldLighting.InitPunctual(flash); flash.color=new Color(1f,.823f,.625f); flash.intensity=HdrpWorldLighting.Candela(5.7f);
             flash.shadowBias=.018f; flash.shadowNormalBias=.18f;
             monitor.Torch=flash;

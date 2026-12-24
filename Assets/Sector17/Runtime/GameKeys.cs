@@ -14,7 +14,7 @@ namespace Sector17
         }
         internal static readonly Row[] Rows={
             new Row(KeyCode.F,"Взаимодействовать / подобрать"),new Row(KeyCode.G,"Взаимодействие (запасная)"),
-            new Row(KeyCode.E,"Фонарь в руке"),new Row(KeyCode.Tab,"Открыть / закрыть рюкзак"),
+            new Row(KeyCode.E,"Фонарь / SCP-714 в руке"),new Row(KeyCode.Tab,"Открыть / закрыть рюкзак"),
             new Row(KeyCode.W,"Вперёд / газ"),new Row(KeyCode.S,"Назад / задний ход"),
             new Row(KeyCode.A,"Налево"),new Row(KeyCode.D,"Направо"),new Row(KeyCode.Space,"Прыжок / тормоз"),
             new Row(KeyCode.LeftShift,"Бег / модификатор"),new Row(KeyCode.LeftControl,"Присесть"),new Row(KeyCode.C,"Присесть (запасная)"),

@@ -151,6 +151,7 @@ namespace Sector17
             if(PackAcceptable(Supplies.Wood)<4){Notice("Освободите место для древесины.");return true;}
             bool precise=IsMarkedHit(tree,hit);
             tree.HitBark(precise); WoodSound();
+            EmitNoise(new NoiseEvent(NoiseSource.Player,hit.point,34,.94f));
             if(!tree.Felled)
             {
                 if(precise) PlaceTreeMark(tree,true);

@@ -51,7 +51,7 @@ namespace Sector17
             UnpackLook(DefaultLook,out int face,out int skin,out int hair);
             var s=new LanSession{Face=started&&state!=null?state.dFace:face,Skin=started&&state!=null?state.dSkin:skin,Hair=started&&state!=null?state.dHair:hair};
             s.Chat=(id,label,msg)=>OnLanChat(id,label,msg);s.Voice=(id,buf)=>{if(verifying)lanCheckVoiceCount++;OnLanVoice(id,buf);};
-            s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;s.AuthoredSiteLift=AcceptCampusLift;BindTeleport(s);BindLanFactions(s);return s;
+            s.MimicFrame=Receive939Voice;s.MimicRevoked=Revoke939Voice;s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;s.AuthoredSiteLift=AcceptCampusLift;BindTeleport(s);BindLanFactions(s);return s;
         }
         internal bool LanHost(int port=27817)=>StartWorldHost(port,null);
         bool StartWorldHost(int port,OnlineTransport via){
@@ -74,7 +74,7 @@ namespace Sector17
             lastEndpoint=endpoint;lan=s;SetLanBackground();lanStatus=s.Status;lanApplied.Clear();return true;
         }
         internal bool LanSendText(string text)=>lan!=null&&lan.SendText(text);
-        internal bool LanSendVoice(byte[] frame)=>lan!=null&&lan.SendVoice(frame);
+        internal bool LanSendVoice(byte[] frame)=>lan!=null&&lan.SendVoice(frame,VoiceMimicConsent);
         internal void LanStop(){bool leave=lanGuestWorld;EndLan("Соединение закрыто");if(leave&&started)BackToTitle();}
         void SetLanBackground(){if(!lanBackgroundSet){lanWasBackground=Application.runInBackground;lanBackgroundSet=true;}Application.runInBackground=true;}
         void EndLan(string why){

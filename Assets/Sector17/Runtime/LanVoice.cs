@@ -122,7 +122,8 @@ namespace Sector17
         double lanMicLastMoved,lanMicLastTick;
         internal bool LanVoiceTransmitting=>lanVoiceLive;
         internal bool LanVoiceMuted=>lanVoiceMuted;
-        internal string LanVoiceStatus=>lanVoiceMuted?"Голос выключен":lanVoiceLive?(LanActive?"Передача · ":"Слышно в мире · ")+Mathf.RoundToInt(MicNoiseLevel*100)+"%":
+        internal string LanVoiceStatus=>(VoiceMimicConsent?"SCP-939: имитация разрешена · ":"")+LanVoiceStatusBase;
+        string LanVoiceStatusBase=>lanVoiceMuted?"Голос выключен":lanVoiceLive?(LanActive?"Передача · ":"Слышно в мире · ")+Mathf.RoundToInt(MicNoiseLevel*100)+"%":
             Time.unscaledTime<lanFaultUntil?lanVoiceFault:lanMic?(voiceAuto?"Микрофон слушает · ожидание речи":"Микрофон открыт · тихо"):
             voiceAuto?"Автоактивация · на паузе":GameKeys.Label(KeyCode.V)+" · говорить";
         internal bool LanVoiceHears(int peerId)=>lanSpeakers.TryGetValue(peerId,out var p) && AudioSettings.dspTime-p.LastPacket<.25;
@@ -151,7 +152,7 @@ namespace Sector17
             speaker.Offer(frame,AudioSettings.dspTime);
         }
         partial void TickLanVoice(){
-            NoiseTestTick();if(NoiseOnly)return;
+            NoiseTestTick();Tick939Voice();if(NoiseOnly)return;
             TickNoiseEffects();
             if(!started){if(lanMic || lanMicDevice!=null || lanSpeakers.Count!=0 || lanVoiceArmed)StopLanVoice();return;}
             LoadVoicePrefs();
@@ -176,7 +177,7 @@ namespace Sector17
             foreach(int id in lanVoiceExpired)lanSpeakers.Remove(id);
         }
         partial void StopLanVoice(){
-            EndLanMic();lanVoiceArmed=false;lanFaultUntil=0;
+            Disable939Voice();EndLanMic();lanVoiceArmed=false;lanFaultUntil=0;
             foreach(var x in lanSpeakers.Values)x.Close();
             lanSpeakers.Clear();lanVoiceExpired.Clear();
         }
@@ -212,7 +213,9 @@ namespace Sector17
             lanVoiceLive=emit;
             if(emit){
                 var packet=LanSpeech.PackMono(lanVoiceSeq++,speechMono);
-                NoiseLocalPacket(packet);if(LanActive)LanSendVoice(packet);
+                NoiseLocalPacket(packet);
+                if(LanActive){bool sent=LanSendVoice(packet);if(sent&&lanMic&&VoiceMimicConsent)Capture939Voice(LanSelfId,PlayerPosition,packet);}
+                else if(lanMic&&VoiceMimicConsent)Capture939Voice(0,PlayerPosition,packet);
             }else noiseLevel=0;
         }
         void PumpLanMic(){

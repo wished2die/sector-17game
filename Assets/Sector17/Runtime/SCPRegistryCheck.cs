@@ -63,6 +63,25 @@ namespace Sector17
                     Check(encounter.Creatures.Count==baseline+1&&SCPRegistryManager.SpawnTestGroup(encounter,anchor.position,anchor.forward,child,0)==0&&
                         SCPRegistryManager.SpawnTestGroup(encounter,anchor.position,anchor.forward,child,21)==0,
                         ScpRegistryProof+"invalid number and invalid count do not allocate actors");
+                    for(int clip=-1;clip<3;clip++)
+                        Check(LureClip(clip) && LureClip(clip).length>0,ScpRegistryProof+"939 radio and D archive "+clip);
+                    var quiet=NoiseEvent.Step(Vector3.zero,true,false);
+                    var walk=NoiseEvent.Step(Vector3.zero,false,false);
+                    var run=NoiseEvent.Step(Vector3.zero,false,true);
+                    var shot=new NoiseEvent(NoiseSource.Shot,Vector3.zero,60,1);
+                    Check(quiet.Gain(1)<walk.Gain(1) && walk.Gain(1)<run.Gain(1) && run.Gain(1)<shot.Gain(1) &&
+                        quiet.Gain(3)==0 && walk.Gain(10)>0 && walk.Gain(14)==0 && shot.AlertPack,
+                        ScpRegistryProof+"939 acoustic priorities and limits");
+                    Check(RunCommand("mobs").Contains("939") && RunCommand("мобы").Contains("939"),ScpRegistryProof+"939 listed");
+                    foreach(var pair in new[]{("spawn 939",1),("spawn SCP-939",1),("spawn 939 3",3),("спавн 939 2",2),("spawn 939 21",0)})
+                    {
+                        RunCommand(pair.Item1);
+                        Check(encounter.Creatures.Count(c=>c && c.Code=="939" && c.TestSpawn)==pair.Item2,ScpRegistryProof+pair.Item1);
+                        RunCommand(pair.Item2==2?"убрать":"despawn");
+                        Check(encounter.Creatures.Count==baseline+1 && sceneResident && !sceneResident.TestSpawn,
+                            ScpRegistryProof+"939 cleanup protects residents");
+                        Physics.SyncTransforms();
+                    }
                     string[] playable={"096","173","049","049-2","106","939","682","1048","1048-A","017","280","966","529","2295","524"};
                     foreach(string code in playable)
                     {

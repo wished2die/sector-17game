@@ -11,12 +11,10 @@ namespace Sector17
         internal AudioSource Engine => Motor ? Motor.EngineIdle : null;
         internal CarLocalRadio Music {get;private set;}
         internal bool EngineRunning {get;private set;}
-        bool bundledWanted,restartOnEnable;
-        float songClock,lastSpeed,lastThrottle;
+        float lastSpeed,lastThrottle;
 
-        internal bool WantsMusic=>bundledWanted && (!Music || Music.Status==CarLocalRadio.Mode.Off || Music.IsBundled);
-        internal float MusicSeconds=>Music && Music.IsBundled && Music.Status==CarLocalRadio.Mode.Playing?
-            Music.PlaybackSeconds:Mathf.Max(0,Time.unscaledTime-songClock);
+        internal bool WantsMusic=>false;
+        internal float MusicSeconds=>0f;
 
         internal static void Configure(AudioSource source,float radius,float gain){
             source.playOnAwake=false;source.spatialBlend=1;source.dopplerLevel=0;
@@ -45,40 +43,14 @@ namespace Sector17
             EnsureMotor();
             return Motor.PlayImpact(speed);
         }
-        void EnsureDeck(){if(!Music)Music=gameObject.AddComponent<CarLocalRadio>();}
-        internal void ToggleMusic(bool personal,Action<string> say){
-            EnsureDeck();
-            bool playing=Music.Status==CarLocalRadio.Mode.Playing || Music.Status==CarLocalRadio.Mode.Loading;
-            if(playing){
-                bool same=personal?!Music.IsBundled:Music.IsBundled;
-                Music.StopTrack();bundledWanted=false;
-                if(same){say?.Invoke("Музыка выключена");return;}
-            }
-            songClock=Time.unscaledTime;
-            if(personal){bundledWanted=false;Music.TogglePersonal(say);}
-            else{bundledWanted=true;Music.Toggle(say);}
-        }
-        internal void SetBundledMusic(bool enabled,float seconds){
-            if(!enabled){
-                if(bundledWanted && Music)Music.StopTrack();
-                bundledWanted=false;restartOnEnable=false;return;
-            }
-            // Pose updates are frequent: avoid rewinding or re-decoding a song that is already playing.
-            if(bundledWanted && !restartOnEnable)return;
-            restartOnEnable=false;bundledWanted=true;
-            float offset=float.IsNaN(seconds)||float.IsInfinity(seconds)?0:Mathf.Max(0,seconds);
-            songClock=Time.unscaledTime-offset;EnsureDeck();Music.PlayBundled(offset);
-        }
-        internal void PowerOff(){
-            SetMotor(false,0);bundledWanted=restartOnEnable=false;if(Music)Music.StopTrack();
-        }
-        void OnEnable(){
-            if(EngineRunning){EnsureMotor();Motor.SetMotor(true,lastSpeed,lastThrottle);}
-            if(bundledWanted && restartOnEnable)SetBundledMusic(true,Mathf.Max(0,Time.unscaledTime-songClock));
-        }
-        void OnDisable(){
-            if(Motor)Motor.SetMotor(false,0);
-            restartOnEnable=bundledWanted;
-        }
+        internal CarLocalRadio EnsureDeck(){if(!Music)Music=gameObject.AddComponent<CarLocalRadio>();return Music;}
+        internal void ToggleMusic(bool personal,Action<string> say)=>EnsureDeck().TogglePersonal(say);
+        // Preserve the wire API but never reinterpret a peer's legacy bundled bit as
+        // authorization to replay a locally replaced DINASTIYA file.
+        internal void SetBundledMusic(bool enabled,float seconds){ }
+        internal void PowerOff(){SetMotor(false,0);if(Music)Music.StopTrack();}
+        void OnEnable(){if(EngineRunning){EnsureMotor();Motor.SetMotor(true,lastSpeed,lastThrottle);}}
+        void OnDisable(){if(Motor)Motor.SetMotor(false,0);}
+
     }
 }

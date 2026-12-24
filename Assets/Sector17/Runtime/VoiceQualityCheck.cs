@@ -87,22 +87,13 @@ namespace Sector17
                 Check(driving&&emit&&emit.EngineRunning&&Spatial(emit.Engine,VehicleSoundEmitter.EngineRadius)&&
                     car.GetComponentsInChildren<VehicleSoundEmitter>(true).Length==1,QualityTag+"actual starter car owns one recorded spatial engine rig with near/far attenuation");
                 if(!driving||!emit)yield break;
-                // The caller muted the listener. Only the shipped recording is addressed; no personal music directory is opened.
-                ToggleCabinRadio();var music=emit.Music;
-                if(!music){Check(false,QualityTag+"car owns an actual radio");yield break;}
-                float until=Time.realtimeSinceStartup+21;
-                while(music.Status==CarLocalRadio.Mode.Loading&&Time.realtimeSinceStartup<until)yield return null;
-                var speaker=music.Speaker;
-                Check(music.IsBundled&&music.Status==CarLocalRadio.Mode.Playing&&Spatial(speaker,VehicleSoundEmitter.RadioRadius)&&
-                    speaker.clip&&speaker.clip.length>30,QualityTag+"the actual packaged recording decodes to a car-mounted, spatial looping source");
+                Check(!emit.WantsMusic&&!emit.Music,QualityTag+"local-only deck remains idle during vehicle fixture");
                 Vector3 parked=car.transform.position;
                 bool exit=ExitVehicle(true);
                 if(exit){controller.enabled=false;pawn.position=parked+Vector3.forward*(VehicleSoundEmitter.EngineRadius+12);controller.enabled=true;Physics.SyncTransforms();}
-                Check(exit&&!driving&&emit.EngineRunning&&emit.Engine.transform.IsChildOf(car.transform)&&speaker&&
-                    speaker.transform.IsChildOf(car.transform)&&music.Status==CarLocalRadio.Mode.Playing&&
-                    Vector3.Distance(speaker.transform.position,PlayerPosition)>speaker.maxDistance&&
+                Check(exit&&!driving&&emit.EngineRunning&&emit.Engine.transform.IsChildOf(car.transform)&&
                     Vector3.Distance(emit.Engine.transform.position,PlayerPosition)>emit.Engine.maxDistance,
-                    QualityTag+"after driver exits, music and idle engine stay at the parked car, outside the far listener's audible radius");
+                    QualityTag+"after driver exits, idle engine stays at the parked car, outside the far listener audible radius");
             }finally{if(started)BackToTitle();SaveDisk.SlotTestDirectory=oldDir;}
         }
 
@@ -125,9 +116,9 @@ namespace Sector17
                 yield return Wait(()=>Has(host,true)&&Has(listener,true));
                 Check(Has(host,true)&&Has(listener,true),QualityTag+"driver's bounded engine and bundled-song timestamp/offset cross real pose and roster to a third player");
                 lan=listener;UpdateRemoteCarSounds();
-                Check(remoteCarSpeakers.TryGetValue(driver.Self,out var rig)&&rig&&rig.EngineRunning&&rig.WantsMusic&&
+                Check(remoteCarSpeakers.TryGetValue(driver.Self,out var rig)&&rig&&rig.EngineRunning&&!rig.WantsMusic&&!rig.Music&&
                     rig.Engine.spatialBlend>.99f&&(rig.transform.position-(spawn+offset)).sqrMagnitude<.1f,
-                    QualityTag+"the listening client creates the motor and radio at the remote vehicle, not at its own camera");
+                    QualityTag+"the listening client creates only the remote motor, rejecting legacy shared music");
                 lan=null;driver.LocalCarAudio=default;yield return Wait(()=>Has(host,false)&&Has(listener,false));
                 Check(Has(host,false)&&Has(listener,false),QualityTag+"stopping the engine and radio clears both flags on host and listening peer");
                 lan=listener;UpdateRemoteCarSounds();

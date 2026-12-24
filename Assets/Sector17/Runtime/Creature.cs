@@ -55,10 +55,15 @@ namespace Sector17
             }
             if(profile==null&&entity.Stage5==Stage5Kind.Reptile)entity.HitPoints=500;
             else if(profile==null&&(entity.Stage5==Stage5Kind.Builder||entity.Stage5==Stage5Kind.Replica))entity.HitPoints=40;
+            if(code=="939")
+            {
+                entity.height=Scp939Config.BodyHeight;
+                entity.HitPoints=Scp939Config.Health;
+            }
             entity.maxHealth = entity.HitPoints;
             entity.body = node.gameObject.AddComponent<CharacterController>();
             entity.body.height = entity.height;
-            entity.body.radius = code=="096" ? Shy096Rig.BodyRadius : Mathf.Min(entity.height * .44f, profile == null ? .31f : Mathf.Clamp(profile.width * .45f, .14f, .48f));
+            entity.body.radius = code=="939" ? Scp939Config.BodyRadius : code=="096" ? Shy096Rig.BodyRadius : Mathf.Min(entity.height * .44f, profile == null ? .31f : Mathf.Clamp(profile.width * .45f, .14f, .48f));
             entity.body.center = Vector3.up * (entity.height * .5f);
             entity.body.skinWidth=Mathf.Min(.035f,entity.body.radius*.12f);
             entity.body.slopeLimit = 51;
@@ -67,10 +72,12 @@ namespace Sector17
             entity.Stage5SetUp();
             entity.RosterNextSetUpBody();
             entity.RosterSafeSetUpBody();
+            if(code=="939")entity.scp939=new Scp939Agent(entity);
             entity.shell = IndustrialArt.Group(node, "Каркас", Vector3.zero);
             if(code=="096")entity.BuildShy096();
             else if ((entity.RosterVisual=SCPVisualRegistry.Attach(SCPVisualRegistry.VisualCode(code,profile?.key),entity.shell,entity.height))!=null)
                 entity.limbs=System.Array.Empty<Transform>();
+            else if(code=="939"){entity.Build939(art);entity.shell.localScale=Vector3.one*(entity.height/1.4f);}
             else if (profile == null || profile.form == "walker" || profile.form == "armour") entity.Draw(art);
             else entity.DrawSpecimen(art);
             entity.RosterNextSetUpVisual();
@@ -169,7 +176,7 @@ namespace Sector17
 
         internal bool Watching(SectorGame game)
         {
-            if (HitPoints <= 0 || !gameObject.activeInHierarchy || game.Hidden) return false;
+            if (Code=="939" || HitPoints <= 0 || !gameObject.activeInHierarchy || game.Hidden) return false;
             Vector3 offset = game.EyePosition - Eyes;
             return offset.sqrMagnitude <= 35 * 35 && Vector3.Dot(transform.forward, offset.normalized) > .5f &&
                 !Physics.Linecast(Eyes, game.EyePosition, 1 << 8, QueryTriggerInteraction.Ignore);
@@ -177,6 +184,7 @@ namespace Sector17
 
         internal void Stabilize()
         {
+            scp939?.Reset();
             fallen = 0;
             if(restTarget){restTarget.gameObject.SetActive(false);Destroy(restTarget.gameObject);restTarget=null;}
             shell.localPosition=Vector3.zero;
@@ -238,6 +246,7 @@ namespace Sector17
             }
             if (HitPoints <= 0)
             {
+                scp939?.Reset();
                 if(Code=="280")ShadowResetFade();
                 if(Stage5==Stage5Kind.Replica&&!string.IsNullOrEmpty(Stage5ReplicaId))
                 {
@@ -252,7 +261,8 @@ namespace Sector17
                     interior.ClearRoom(Home);
                     game.CreatureDown(this);
                 }
-                bool keepForRole=game.CanRevive;
+                // Keep test remains under their root so despawn can remove them immediately.
+                bool keepForRole=game.CanRevive || (TestSpawn && scp939!=null);
                 if(RosterVisual)RosterVisual.Fall();
                 FallenArrowSurface(keepForRole);
                 if (keepForRole) { fallen=15; return; }
@@ -275,6 +285,7 @@ namespace Sector17
                 if(!shell.gameObject.activeSelf)shell.gameObject.SetActive(true);
             }
             if(Stage5==Stage5Kind.Builder||Stage5==Stage5Kind.Replica){TickStage5Bear(game,interior,dt);return;}
+            if(scp939!=null){scp939.Tick(game,interior,dt);return;}
             if(Code=="017"){Shadow017Tick(game,interior,dt);return;}
             if(Code=="280"){Shadow280Tick(game,interior,dt);return;}
             if(Code=="966"){TickSleep966(game,interior,dt);return;}
@@ -285,8 +296,6 @@ namespace Sector17
             attackTimer -= dt;
             var player = game.PlayerPosition;
             float distance = Vector3.Distance(player, Position);
-            if(Code=="939"&&AcceptsVoiceClues&&game.Sample939Sound(this,out var heardPoint,out float heardStrength))
-                ListenForVoice(heardPoint,heardStrength);
             if (distance > 35) { gaze = 0; if (!game.Erasing && !InvestigatingVoice) { unseen = 0; return; } }
 
             bool statue = Code == "173", echo = Code == "096", employee = Code == "3008-2", shade = Code == "280";
@@ -307,13 +316,6 @@ namespace Sector17
             bool chasing = !game.Hidden && (echo ? windup == 0 : (employee ? night && distance < 20 :
                 distance < acquire && !peaceful && (distance < 3.2f || Interior.Clear(Position,player) || game.Running)));
             if (Code == "049" && !game.Infected && HitPoints >= maxHealth) chasing = false;
-            if(Code=="939")
-            {
-                // A contact can follow only a recent nearby heard clue; never grant
-                // exact distant player position just because the generic sight test passed.
-                chasing=InvestigatingVoice&&distance<1.53f&&
-                    (LastHeardVoice-Position).sqrMagnitude<2.8f*2.8f&&!game.Hidden;
-            }
             if(Code=="106"&&!peaceful&&!game.Hidden&&distance<14&&Mathf.Abs(player.y-Position.y)<1.4f)
                 chasing=true;
             if (game.Repel(Position)) chasing = false;
@@ -329,7 +331,7 @@ namespace Sector17
                 if (Forgotten) chasing = false;
             }
             else unseen = 0;
-            if (Code!="939"&&game.CanEnrage && !Friendly && Watching(game) &&
+            if (game.CanEnrage && !Friendly && Watching(game) &&
                 Vector3.Dot(transform.forward,(game.EyePosition-Eyes).normalized) > .92f)
             {
                 gaze += dt;
@@ -358,9 +360,9 @@ namespace Sector17
             if (investigate){
                 var toClue=LastHeardVoice-Position;toClue.y=0;
                 if(toClue.sqrMagnitude<1.1f*1.1f)moving=false;
-                speed=Code=="939"?3.7f:Profile!=null?Mathf.Clamp(Profile.speed*7f,.45f,1.9f):1.65f;
+                speed=Profile!=null?Mathf.Clamp(Profile.speed*7f,.45f,1.9f):1.65f;
             }
-            if (!patient&&Code!="939"&&(!statue||!frozen)&&game.Marked != null && game.Marked != this && Vector3.Distance(game.Marked.Position, Position) < 10)
+            if (!patient&&(!statue||!frozen)&&game.Marked != null && game.Marked != this && Vector3.Distance(game.Marked.Position, Position) < 10)
             {
                 destination = game.Marked.Position;
                 heading = interior.Navigate(Position, destination) - Position;

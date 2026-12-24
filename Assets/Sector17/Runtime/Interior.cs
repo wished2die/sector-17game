@@ -316,7 +316,9 @@ namespace Sector17
             var roomType = RoomType[random.Next(RoomType.Length)];
             if(kind==Location.Laboratory)
                 roomType=DressResearchRoom(room,side,far,row,department,trim);
-            var tag = (station ? "ТЕРМИНАЛ" : recording ? "КАМЕРА" : gated ? "ШЛЮЗ" : roomType.ToUpperInvariant()) +
+            bool clockworkRoom=first=="914"||second=="914";
+            if(clockworkRoom&&kind==Location.Laboratory)RoomFunctions[row*2+(side>0?1:0)]="SCP-914 / Механизм";
+            var tag = (clockworkRoom?"SCP-914":station ? "ТЕРМИНАЛ" : recording ? "КАМЕРА" : gated ? "ШЛЮЗ" : roomType.ToUpperInvariant()) +
                 "  " + (row * 2 + (side == 1 ? 2 : 1)).ToString("00");
             IndustrialArt.Sign(room, tag, new Vector3(side * 2.055f, 2.5f, 0), .052f, new Color(.9f, .89f, .77f), side * 90);
             TubeLight(room, new Vector3(center, 2.9f, 0), kind==Location.Laboratory && Damaged(row,side)
@@ -383,12 +385,13 @@ namespace Sector17
                 art.Box(parent, "Контур содержания", pos + new Vector3(0, .009f, -.97f), new Vector3(1.44f, .018f, .10f), accent);
                 return;
             }
+            if(id=="914"){Build914Exhibit(parent,pos,objectKey,accent);return;}
             art.Box(parent, "Тумба экспоната", pos + Vector3.up * .39f, new Vector3(.89f,.78f,.81f), art.Beam, true);
             art.Box(parent, "Основание экспоната", pos + Vector3.up * .80f, new Vector3(.98f, .10f, .91f), art.Metal);
             var display = IndustrialArt.Group(parent, "SCP-" + id, pos);
             display.localRotation = Quaternion.Euler(0, pos.x > 0 ? 90 : -90, 0);
             art.Exhibit(display, id, accent);
-            bool importedMachineVisual=MountImportedLegacyMachine(display,id);
+            MountImportedLegacyMachine(display,id);
             art.Box(display, "Бирка", new Vector3(0, .54f, -.413f), new Vector3(.83f,.24f,.029f), accent);
             IndustrialArt.Sign(display, "SCP-" + id, new Vector3(0, .54f, -.44f), .044f, new Color(.92f, .95f, .84f));
             // One non-critical device per laboratory has lost its power bus. Keep its dossier readable.
@@ -401,8 +404,8 @@ namespace Sector17
                 art.Box(display,"Отказ",new Vector3(0,.71f,-.47f),new Vector3(.63f,.056f,.032f),art.Red);
             }
             string prompt=broken?"Неисправен · осмотреть SCP-":id=="216"?"Открыть сейф SCP-":"Изучить SCP-";
-            var exhibitUse=game.Attach(parent,pos+Vector3.up*1.1f,prompt+id,ActionKind.Exhibit,objectKey,id,variant:broken?1:0);
-            if(id=="914")AttachScp914(display,exhibitUse,importedMachineVisual);
+            game.Attach(parent,pos+Vector3.up*1.1f,prompt+id,ActionKind.Exhibit,objectKey,id,variant:broken?1:0);
+
             if (id == "094") game.Hazard(parent, pos, .76f, 38, false);
             if (id == "183")
             {

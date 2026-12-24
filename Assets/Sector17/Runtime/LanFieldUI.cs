@@ -153,6 +153,7 @@ namespace Sector17
         void AppendFieldLine(int senderId,string label,string text,bool local)
         {
             string bodyText=LanPlain(text,LanChatLimit);if(bodyText.Length==0)return;
+            if(!local)Remember939Signal(senderId,bodyText);
             string who=LanPlain(label,32);if(who.Length==0)who="Участник";
             if(lanLines.Count==LanChatHistory)lanLines.RemoveAt(0);
             lanLines.Add(new FieldLine{Sender=senderId,Label=who,Body=bodyText,Local=local,At=DateTime.Now.ToString("HH:mm"),Received=Time.unscaledTime});

@@ -67,20 +67,19 @@ namespace Sector17
             radio.StopTrack();
             Require(radio.Status==CarLocalRadio.Mode.Off && (!radio.Speaker||radio.Speaker.clip==null),"leaving the car releases playback");
 
-            File.Delete(Path.Combine(dir,"DINASTIYA.wav"));
-            // No private audio remains. This calls exactly the same shipped-file path as Shift+U.
-            radio.PlayBundled(12f);
-            radio.PlayBundled(0f); // Repeated snapshots must not restart the session.
+            radio.RefreshDirectory(dir,false);
+            Require(radio.TrackCount==1 && radio.OptionCount==2 && radio.OptionTitle(0)=="DINASTIYA" &&
+                radio.OptionTitle(1)==CarLocalRadio.JamTitle,"local filename and JAM option are exposed");
+            radio.Select(1,null);
             end=Time.realtimeSinceStartup+20;
             while(radio.Status==CarLocalRadio.Mode.Loading && Time.realtimeSinceStartup<end)yield return null;
-            Require(radio.IsBundled && radio.Status==CarLocalRadio.Mode.Playing && radio.Speaker && radio.Speaker.clip &&
-                radio.Speaker.clip.length>60 && radio.Speaker.clip.frequency>=32000 && radio.Speaker.clip.channels>=1,
-                "shipped DINASTIYA MP3 decodes from StreamingAssets without private music");
-            Require(radio.Speaker && radio.Speaker.loop && radio.Speaker.spatialBlend==1 && radio.Speaker.time>=11f,
-                "shipped music uses spatial loop and resumes at network playback position");
-            Require(Directory.GetFiles(dir).Length==0,"shipped radio does not copy music to the player's folder");
-            radio.Toggle(null);
-            Require(!radio.IsBundled && radio.Status==CarLocalRadio.Mode.Off,"switching off releases shared song");
+            Require(radio.Jam && radio.Status==CarLocalRadio.Mode.Playing && radio.Speaker && !radio.Speaker.loop &&
+                !radio.IsBundled,"JAM uses sequential playback, never bundled state");
+            radio.StopTrack();
+            var rig=gameObject.AddComponent<VehicleSoundEmitter>();
+            rig.SetBundledMusic(true,12f);
+            Require(!rig.WantsMusic && rig.MusicSeconds==0f && !rig.Music,"legacy LAN flag cannot load private files");
+            Require(Directory.GetFiles(dir).Length==1,"radio does not copy or alter the fixture file");
         }
     }
 }

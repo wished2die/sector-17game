@@ -318,11 +318,11 @@
       "name": "SCP-939 (Со множеством голосов)",
       "form": "reptile",
       "passive": false,
-      "height": 1.4,
-      "width": 1.5,
-      "health": 40,
+      "height": 1.96,
+      "width": 1.75,
+      "health": 480,
       "speed": 0.4,
-      "damage": 14,
+      "damage": 37,
       "range": 16
     },
     {
