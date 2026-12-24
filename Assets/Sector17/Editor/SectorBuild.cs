@@ -30,7 +30,7 @@ namespace Sector17
             PlayerSettings.runInBackground = false;
             PortBuild.ValidateProductionSettings();
             AssetDatabase.SaveAssets();
-            var report = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Expedition.unity" },
+            var report = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Expedition.unity", "Assets/Scenes/RustEnvironmentQA.unity" },
                 Path.Combine(output,"Sector17.exe"), BuildTarget.StandaloneWindows64, BuildOptions.None);
             Debug.Log("SECTOR17_RELEASE_BUILD "+report.summary.result+" errors="+report.summary.totalErrors+" bytes="+report.summary.totalSize);
             if (report.summary.result != BuildResult.Succeeded || report.summary.totalErrors != 0)
@@ -39,6 +39,7 @@ namespace Sector17
             File.Copy("README.md",Path.Combine(output,"README.md"),true);
             File.Copy("Tools/Sector17-DX11.cmd",Path.Combine(output,"Sector17-DX11.cmd"),true);
             File.Copy("Tools/Sector17-DX12.cmd",Path.Combine(output,"Sector17-DX12.cmd"),true);
+            File.Copy("Tools/Sector17-RustEnvironment-DX12.cmd",Path.Combine(output,"Sector17-RustEnvironment-DX12.cmd"),true);
             File.Copy("DiscordApplicationId.txt",Path.Combine(output,"DiscordApplicationId.txt"),true);
             BuildDx12Launcher(output);
             PackageWindows(output);
@@ -110,7 +111,7 @@ namespace Sector17
                 using(var archive=new ZipArchive(file,ZipArchiveMode.Create)){
                     void Add(string path){var entry=archive.CreateEntry(path.Substring(root.Length+1).Replace('\\','/'),System.IO.Compression.CompressionLevel.Optimal);
                         using(var source=File.OpenRead(path))using(var dest=entry.Open())source.CopyTo(dest);}
-                    foreach(var name in new[]{"Sector17.exe","Sector17-DX12.exe","Sector17-DX12.cmd","Sector17-DX11.cmd","UnityPlayer.dll","UnityCrashHandler64.exe","README.md","CREDITS.md","DiscordApplicationId.txt"})Add(Path.Combine(root,name));
+                    foreach(var name in new[]{"Sector17.exe","Sector17-DX12.exe","Sector17-DX12.cmd","Sector17-DX11.cmd","Sector17-RustEnvironment-DX12.cmd","UnityPlayer.dll","UnityCrashHandler64.exe","README.md","CREDITS.md","DiscordApplicationId.txt"})Add(Path.Combine(root,name));
                     foreach(var name in new[]{"Sector17_Data","MonoBleedingEdge","D3D12"})foreach(var path in Directory.GetFiles(Path.Combine(root,name),"*",SearchOption.AllDirectories))Add(path);
                 }
                 PublishArtifact(tmp,zip);

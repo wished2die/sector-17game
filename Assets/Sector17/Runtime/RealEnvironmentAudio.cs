@@ -11,7 +11,7 @@ namespace Sector17
         {
             if (!flame) return null;
             // Each flame is a persistent on/off object. Reuse its one source on relight/resume.
-            var source = flame.GetComponent<AudioSource>() ?? flame.gameObject.AddComponent<AudioSource>();
+            var source=flame.GetComponent<AudioSource>();if(!source)source=flame.gameObject.AddComponent<AudioSource>();
             var bank = RustRecordedAudioBank.Current;
             source.clip = bank ? bank.CampfireCrackle : null;
             source.loop = true;

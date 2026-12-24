@@ -1,0 +1,536 @@
+{
+  "models": [
+    {
+      "id": "dead_tree_trunk",
+      "path": "Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk.fbx",
+      "materials": [
+        {
+          "slot": "dead_tree_trunk",
+          "albedo": "Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk_diff_2k.jpg",
+          "normal": "Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk_nor_gl_2k.jpg",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk_mask_hdrp.png",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1,
+          "metallic": 1,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": true
+        }
+      ],
+      "dimensions": [
+        3.051,
+        0.2904,
+        0.2775
+      ],
+      "triangles": 9999,
+      "lodPaths": [],
+      "variantPaths": []
+    },
+    {
+      "id": "rock_moss_set_01",
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01.fbx",
+      "materials": [
+        {
+          "slot": "rock_moss_set_01",
+          "albedo": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+          "normal": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_mask_hdrp.png",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1,
+          "metallic": 1,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": true
+        }
+      ],
+      "dimensions": [
+        2.2376,
+        1.4727,
+        3.3688
+      ],
+      "triangles": 7500,
+      "lodPaths": [],
+      "variantPaths": [
+        "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant02.fbx",
+        "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant03.fbx",
+        "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant04.fbx",
+        "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant05.fbx",
+        "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant06.fbx"
+      ]
+    },
+    {
+      "id": "barrel_03",
+      "path": "Assets/Models/Environment/barrel_03/barrel_03.fbx",
+      "materials": [
+        {
+          "slot": "barrel_03",
+          "albedo": "Assets/Models/Environment/barrel_03/barrel_03_diff_2k.jpg",
+          "normal": "Assets/Models/Environment/barrel_03/barrel_03_nor_gl_2k.jpg",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "Assets/Models/Environment/barrel_03/barrel_03_mask_hdrp.png",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1,
+          "metallic": 1,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": true
+        }
+      ],
+      "dimensions": [
+        0.6339,
+        0.9305,
+        0.6386
+      ],
+      "triangles": 1473,
+      "lodPaths": [],
+      "variantPaths": []
+    },
+    {
+      "id": "old_military_crate",
+      "path": "Assets/Models/Environment/old_military_crate/old_military_crate.fbx",
+      "materials": [
+        {
+          "slot": "military_crate_m_01",
+          "albedo": "Assets/Models/Environment/old_military_crate/old_military_crate_diff_2k.jpg",
+          "normal": "Assets/Models/Environment/old_military_crate/old_military_crate_nor_gl_2k.jpg",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "Assets/Models/Environment/old_military_crate/old_military_crate_mask_hdrp.png",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1,
+          "metallic": 1,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": true
+        }
+      ],
+      "dimensions": [
+        0.8154,
+        0.3009,
+        0.5376
+      ],
+      "triangles": 10476,
+      "lodPaths": [],
+      "variantPaths": []
+    },
+    {
+      "id": "concrete_road_barrier",
+      "path": "Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier.fbx",
+      "materials": [
+        {
+          "slot": "concrete_road_barrier",
+          "albedo": "Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier_diff_2k.jpg",
+          "normal": "Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier_nor_gl_2k.jpg",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier_mask_hdrp.png",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1,
+          "metallic": 1,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": true
+        }
+      ],
+      "dimensions": [
+        1.5454,
+        0.831,
+        0.6387
+      ],
+      "triangles": 15000,
+      "lodPaths": [],
+      "variantPaths": []
+    },
+    {
+      "id": "stone_fire_pit",
+      "path": "Assets/Models/Environment/stone_fire_pit/stone_fire_pit.fbx",
+      "materials": [
+        {
+          "slot": "stone_fire_pit",
+          "albedo": "Assets/Models/Environment/stone_fire_pit/stone_fire_pit_diff_2k.jpg",
+          "normal": "Assets/Models/Environment/stone_fire_pit/stone_fire_pit_nor_gl_2k.jpg",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "Assets/Models/Environment/stone_fire_pit/stone_fire_pit_mask_hdrp.png",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1,
+          "metallic": 1,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": true
+        }
+      ],
+      "dimensions": [
+        1.4485,
+        0.3883,
+        1.4332
+      ],
+      "triangles": 3887,
+      "lodPaths": [],
+      "variantPaths": []
+    },
+    {
+      "id": "metal_jerrycan",
+      "path": "Assets/Models/Environment/metal_jerrycan/metal_jerrycan.fbx",
+      "materials": [
+        {
+          "slot": "metal_jerrycan",
+          "albedo": "Assets/Models/Environment/metal_jerrycan/metal_jerrycan_diff_2k.jpg",
+          "normal": "Assets/Models/Environment/metal_jerrycan/metal_jerrycan_nor_gl_2k.jpg",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "Assets/Models/Environment/metal_jerrycan/metal_jerrycan_mask_hdrp.png",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1,
+          "metallic": 1,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": true
+        }
+      ],
+      "dimensions": [
+        0.3503,
+        0.4552,
+        0.1717
+      ],
+      "triangles": 15000,
+      "lodPaths": [],
+      "variantPaths": []
+    },
+    {
+      "id": "scots_pine",
+      "path": "Assets/Models/Environment/scots_pine/scots_pine.fbx",
+      "materials": [
+        {
+          "slot": "pine_branch",
+          "albedo": "Assets/Models/Environment/scots_pine/pine_bark_color.png",
+          "normal": "Assets/Models/Environment/scots_pine/pine_bark_normal.png",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "",
+          "color": [
+            0.6200000047683716,
+            0.550000011920929,
+            0.5199999809265137,
+            1
+          ],
+          "smoothness": 0.10000002384185791,
+          "metallic": 0,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": false
+        },
+        {
+          "slot": "pine_deadwood",
+          "albedo": "Assets/Models/Environment/scots_pine/pine_bark_color.png",
+          "normal": "Assets/Models/Environment/scots_pine/pine_bark_normal.png",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "",
+          "color": [
+            0.20000000298023224,
+            0.41999998688697815,
+            0.8500000238418579,
+            1
+          ],
+          "smoothness": 0.10000002384185791,
+          "metallic": 0,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": false
+        },
+        {
+          "slot": "pine_needles",
+          "albedo": "Assets/Models/Environment/scots_pine/pine_needles_color.png",
+          "normal": "Assets/Models/Environment/scots_pine/pine_needles_normal.png",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 0.19999998807907104,
+          "metallic": 0,
+          "alphaCutout": true,
+          "cutoff": 0.5,
+          "doubleSided": true
+        },
+        {
+          "slot": "pine_bark",
+          "albedo": "Assets/Models/Environment/scots_pine/pine_bark_color.png",
+          "normal": "Assets/Models/Environment/scots_pine/pine_bark_normal.png",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 0.10000002384185791,
+          "metallic": 0,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": false
+        }
+      ],
+      "dimensions": [
+        10.8562,
+        20.9013,
+        10.966
+      ],
+      "triangles": 46910,
+      "lodPaths": [
+        "Assets/Models/Environment/scots_pine/scots_pine.fbx",
+        "Assets/Models/Environment/scots_pine/scots_pine_lod1.fbx",
+        "Assets/Models/Environment/scots_pine/scots_pine_lod2.fbx"
+      ],
+      "variantPaths": []
+    },
+    {
+      "id": "norway_spruce",
+      "path": "Assets/Models/Environment/norway_spruce/norway_spruce.fbx",
+      "materials": [
+        {
+          "slot": "spruce_branch",
+          "albedo": "Assets/Models/Environment/norway_spruce/spruce_bark_color.png",
+          "normal": "Assets/Models/Environment/norway_spruce/spruce_bark_normal.png",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "",
+          "color": [
+            0.25,
+            0.23000000417232513,
+            0.2199999988079071,
+            1
+          ],
+          "smoothness": 0.10000002384185791,
+          "metallic": 0,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": false
+        },
+        {
+          "slot": "spruce_deadwood",
+          "albedo": "Assets/Models/Environment/norway_spruce/spruce_bark_color.png",
+          "normal": "Assets/Models/Environment/norway_spruce/spruce_bark_normal.png",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "",
+          "color": [
+            0.44999998807907104,
+            0.4399999976158142,
+            0.4300000071525574,
+            1
+          ],
+          "smoothness": 0.10000002384185791,
+          "metallic": 0,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": false
+        },
+        {
+          "slot": "spruce_needles",
+          "albedo": "Assets/Models/Environment/norway_spruce/spruce_needles_color.png",
+          "normal": "Assets/Models/Environment/norway_spruce/spruce_needles_normal.png",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 0.19999998807907104,
+          "metallic": 0,
+          "alphaCutout": true,
+          "cutoff": 0.5,
+          "doubleSided": true
+        },
+        {
+          "slot": "spruce_bark",
+          "albedo": "Assets/Models/Environment/norway_spruce/spruce_bark_color.png",
+          "normal": "Assets/Models/Environment/norway_spruce/spruce_bark_normal.png",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 0.10000002384185791,
+          "metallic": 0,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": false
+        }
+      ],
+      "dimensions": [
+        9.9908,
+        20.5949,
+        9.0768
+      ],
+      "triangles": 41432,
+      "lodPaths": [
+        "Assets/Models/Environment/norway_spruce/norway_spruce.fbx",
+        "Assets/Models/Environment/norway_spruce/norway_spruce_lod1.fbx",
+        "Assets/Models/Environment/norway_spruce/norway_spruce_lod2.fbx"
+      ],
+      "variantPaths": []
+    },
+    {
+      "id": "corrugated_sheet_barricade_fence",
+      "path": "Assets/Models/Environment/corrugated_sheet_barricade_fence/corrugated_sheet_barricade_fence.fbx",
+      "materials": [
+        {
+          "slot": "barricade-set_body0",
+          "albedo": "Assets/Models/Environment/corrugated_sheet_barricade_fence/body_color.png",
+          "normal": "Assets/Models/Environment/corrugated_sheet_barricade_fence/nrm0.png",
+          "normalDX": false,
+          "opacity": "",
+          "roughness": "",
+          "ao": "",
+          "mask": "Assets/Models/Environment/corrugated_sheet_barricade_fence/corrugated_sheet_barricade_fence_mask_hdrp.png",
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "smoothness": 1,
+          "metallic": 1,
+          "alphaCutout": false,
+          "cutoff": 0.5,
+          "doubleSided": true
+        }
+      ],
+      "dimensions": [
+        4.1483,
+        2.3606,
+        1.2499
+      ],
+      "triangles": 3464,
+      "lodPaths": [],
+      "variantPaths": []
+    }
+  ],
+  "terrain": [
+    {
+      "id": "forrest_ground_03",
+      "albedo": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_albedo_2k.jpg",
+      "normal_dx": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_normal_dx_2k.jpg",
+      "roughness": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_roughness_2k.jpg",
+      "ao": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_ao_2k.jpg",
+      "height": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_height_2k.jpg",
+      "mask": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_mask_hdrp_2k.png",
+      "normalDX": true
+    },
+    {
+      "id": "muddy_tracks",
+      "albedo": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_albedo_2k.jpg",
+      "normal_dx": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_normal_dx_2k.jpg",
+      "roughness": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_roughness_2k.jpg",
+      "ao": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_ao_2k.jpg",
+      "height": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_height_2k.jpg",
+      "mask": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_mask_hdrp_2k.png",
+      "normalDX": true
+    },
+    {
+      "id": "mossy_rock",
+      "albedo": "Assets/Textures/Environment/mossy_rock/mossy_rock_albedo_2k.jpg",
+      "normal_dx": "Assets/Textures/Environment/mossy_rock/mossy_rock_normal_dx_2k.jpg",
+      "roughness": "Assets/Textures/Environment/mossy_rock/mossy_rock_roughness_2k.jpg",
+      "ao": "Assets/Textures/Environment/mossy_rock/mossy_rock_ao_2k.jpg",
+      "height": "Assets/Textures/Environment/mossy_rock/mossy_rock_height_2k.jpg",
+      "mask": "Assets/Textures/Environment/mossy_rock/mossy_rock_mask_hdrp_2k.png",
+      "normalDX": true
+    }
+  ],
+  "effects": [
+    {
+      "id": "campfire_flame",
+      "albedo": "Assets/Textures/Environment/campfire_flame/campfire_flame_rgba.png",
+      "width": 1130,
+      "height": 1660,
+      "source": "https://commons.wikimedia.org/wiki/File:Fire_in_night.jpg",
+      "alpha": "straight"
+    }
+  ]
+}

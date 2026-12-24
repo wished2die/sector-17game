@@ -48,7 +48,7 @@ namespace Sector17
 
         internal static HDAdditionalLightData InitPunctual(Light l)
         {
-            var hd=l.GetComponent<HDAdditionalLightData>() ?? l.gameObject.AddComponent<HDAdditionalLightData>();
+            var hd=l.GetComponent<HDAdditionalLightData>();if(!hd)hd=l.gameObject.AddComponent<HDAdditionalLightData>();
             l.lightUnit=LightUnit.Candela;
             return hd;
         }
@@ -77,13 +77,13 @@ namespace Sector17
         {
             gameObject.layer=WorldVolumeLayer;
             camera.allowHDR=true;
-            view=camera.GetComponent<HDAdditionalCameraData>() ?? camera.gameObject.AddComponent<HDAdditionalCameraData>();
+            view=camera.GetComponent<HDAdditionalCameraData>();if(!view)view=camera.gameObject.AddComponent<HDAdditionalCameraData>();
             view.volumeLayerMask = view.volumeLayerMask | (1 << WorldVolumeLayer);
             view.volumeAnchorOverride=camera.transform;
             // MonitorEffect is the sole owner of the saved AA toggle, including its initial state.
             view.dithering=false;
             key=sun;
-            hdSun=key.GetComponent<HDAdditionalLightData>() ?? key.gameObject.AddComponent<HDAdditionalLightData>();
+            hdSun=key.GetComponent<HDAdditionalLightData>();if(!hdSun)hdSun=key.gameObject.AddComponent<HDAdditionalLightData>();
             key.lightUnit=LightUnit.Lux; key.color=Color.white; key.useColorTemperature=true;
             key.shadows=LightShadows.Soft; hdSun.angularDiameter=.8f; hdSun.lightAngle=.8f;
             hdSun.interactsWithSky=true; hdSun.SetShadowDimmer(.89f,.88f);
@@ -95,7 +95,7 @@ namespace Sector17
             // halo, cloud illumination and moon shadows all share the same world direction.
             var moonObject=new GameObject("Sector 17 moonlight");moonObject.transform.SetParent(transform,false);
             moon=moonObject.AddComponent<Light>();moon.type=LightType.Directional;
-            hdMoon=moon.GetComponent<HDAdditionalLightData>()??moonObject.AddComponent<HDAdditionalLightData>();
+            hdMoon=moon.GetComponent<HDAdditionalLightData>();if(!hdMoon)hdMoon=moonObject.AddComponent<HDAdditionalLightData>();
             moon.lightUnit=LightUnit.Lux;moon.useColorTemperature=false;moon.color=MoonColor;
             moon.intensity=0f;moon.shadows=LightShadows.Soft;moon.enabled=false;
             hdMoon.interactsWithSky=true;hdMoon.celestialBodyShadingSource=HDAdditionalLightData.CelestialBodyShadingSource.Emission;
@@ -110,7 +110,7 @@ namespace Sector17
             var bounceObject = new GameObject("Indirect local fixture bounce");
             bounceObject.transform.SetParent(transform,false);
             roomBounce=bounceObject.AddComponent<Light>(); roomBounce.type=LightType.Directional;
-            var bounceData=bounceObject.GetComponent<HDAdditionalLightData>()??bounceObject.AddComponent<HDAdditionalLightData>();
+            var bounceData=bounceObject.GetComponent<HDAdditionalLightData>();if(!bounceData)bounceData=bounceObject.AddComponent<HDAdditionalLightData>();
             roomBounce.lightUnit=LightUnit.Lux;roomBounce.color=Color.white;roomBounce.useColorTemperature=true;roomBounce.colorTemperature=6500;
             roomBounce.intensity=33f;roomBounce.shadows=LightShadows.None;roomBounce.transform.rotation=Quaternion.Euler(43f,28f,0f);
             bounceData.interactsWithSky=false;bounceData.affectSpecular=false;bounceData.volumetricDimmer=0;roomBounce.enabled=false;
@@ -187,7 +187,7 @@ namespace Sector17
             var rp=g.AddComponent<ReflectionProbe>();rp.mode=ReflectionProbeMode.Realtime;
             rp.size=new Vector3(200,100,200);rp.nearClipPlane=.4f;rp.farClipPlane=260f;rp.hdr=true;
             rp.cullingMask=~((1<<11)|(1<<28)|(1<<30)); // exclude hands, studios and portraits
-            probe=g.GetComponent<HDAdditionalReflectionData>()??g.AddComponent<HDAdditionalReflectionData>();
+            probe=g.GetComponent<HDAdditionalReflectionData>();if(!probe)probe=g.AddComponent<HDAdditionalReflectionData>();
             probe.mode=ProbeSettings.Mode.Realtime;probe.realtimeMode=ProbeSettings.RealtimeMode.OnDemand;
             probe.timeSlicing=true;probe.influenceVolume.boxSize=rp.size;
             probe.influenceVolume.boxBlendDistancePositive=probe.influenceVolume.boxBlendDistanceNegative=Vector3.one*12f;

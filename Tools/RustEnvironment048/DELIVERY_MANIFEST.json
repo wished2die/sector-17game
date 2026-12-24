@@ -1,0 +1,369 @@
+{
+  "fileCount": 72,
+  "bytes": 183448944,
+  "maxSize": 10416952,
+  "sourceFiles": 59,
+  "sourceBytes": 120571137,
+  "files": [
+    {
+      "path": "Assets/Models/Environment/ASSETS_CREDITS.txt",
+      "size": 19206,
+      "sha256": "d35df717719865e21563d236eaabaf930d5e30f63ec862c30e760b0cc488dc29"
+    },
+    {
+      "path": "Assets/Models/Environment/barrel_03/barrel_03.fbx",
+      "size": 114812,
+      "sha256": "284d65c8acc017fe40fe31ab13eb3668aeab89799cc7e135e942dff334683cfc"
+    },
+    {
+      "path": "Assets/Models/Environment/barrel_03/barrel_03_diff_2k.jpg",
+      "size": 581642,
+      "sha256": "7fdd72264cfbf3e21d8caa0aca4ae4942c2004192cea89b84e88dfd49567f6c5"
+    },
+    {
+      "path": "Assets/Models/Environment/barrel_03/barrel_03_mask_hdrp.png",
+      "size": 7144492,
+      "sha256": "e3ea7b94d388c6a8aee21487be4c6cf6a33da5ead53678a179e8a1d0b11c38ab"
+    },
+    {
+      "path": "Assets/Models/Environment/barrel_03/barrel_03_nor_gl_2k.jpg",
+      "size": 496907,
+      "sha256": "6d639b6203b68a123d0dddd136fdbb6dc06fbc6c36898bd4f35c15a742a78ecc"
+    },
+    {
+      "path": "Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier.fbx",
+      "size": 1068508,
+      "sha256": "5ecf961769e1ab7fe3f8f329e21f90ed95c78b25055515b004b9bb6b1d00b867"
+    },
+    {
+      "path": "Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier_diff_2k.jpg",
+      "size": 3189621,
+      "sha256": "51832691e0769a04246b61222e5df1ce7dc22e9c7162f786a314409ac76d643c"
+    },
+    {
+      "path": "Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier_mask_hdrp.png",
+      "size": 4936921,
+      "sha256": "f4276dad39dd7605873348d9e43dc7af6867e9dd26c3d19c51267864b7685b3f"
+    },
+    {
+      "path": "Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier_nor_gl_2k.jpg",
+      "size": 3888469,
+      "sha256": "8e48a287ae58a53030635c585d57a2da72660531a907a8e6cd04836bc60bf3a3"
+    },
+    {
+      "path": "Assets/Models/Environment/corrugated_sheet_barricade_fence/body_color.png",
+      "size": 1131821,
+      "sha256": "d6137081fbf9ea79597ccc42ef342180d90e15b844ca77b5af84dc217df0841e"
+    },
+    {
+      "path": "Assets/Models/Environment/corrugated_sheet_barricade_fence/corrugated_sheet_barricade_fence.fbx",
+      "size": 261452,
+      "sha256": "cb3e4e9023bcfba01815fef7e678268362746936fea81c9507d82a66e262fc36"
+    },
+    {
+      "path": "Assets/Models/Environment/corrugated_sheet_barricade_fence/corrugated_sheet_barricade_fence_mask_hdrp.png",
+      "size": 309102,
+      "sha256": "1b8e244fc9f7c14a198d2a67f5439cb4a2ec12c4e4027e5db7241bd3baaee859"
+    },
+    {
+      "path": "Assets/Models/Environment/corrugated_sheet_barricade_fence/nrm0.png",
+      "size": 355954,
+      "sha256": "9ef236777f3fe483fe2e079e58691072979c966500287d00be4c5b1e58b53269"
+    },
+    {
+      "path": "Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk.fbx",
+      "size": 1191628,
+      "sha256": "09dc01e07b15f8a46841b6111fcaf7fc8d8db2c29ac22d15f21a658afc6f9d2d"
+    },
+    {
+      "path": "Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk_diff_2k.jpg",
+      "size": 2580084,
+      "sha256": "57b3f04a2b9b1017abfefbbca1b5d4f5421960fefd964a0b9dd4036be4d58d0c"
+    },
+    {
+      "path": "Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk_mask_hdrp.png",
+      "size": 4921191,
+      "sha256": "c43702fa00224e951a178f4df20ca68f65f1bbfda358afb399bb711b55278069"
+    },
+    {
+      "path": "Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk_nor_gl_2k.jpg",
+      "size": 3804907,
+      "sha256": "9447959386aa3ee0e3552bd095c3dbbcb13c58cc6a87cb4b51cc4517b695040c"
+    },
+    {
+      "path": "Assets/Models/Environment/metal_jerrycan/metal_jerrycan.fbx",
+      "size": 1015292,
+      "sha256": "fbbf4baa5bd39e7cdfbd25cc4f5d5d29287bf9eefdfa9483d1f03a3fd7f01bf8"
+    },
+    {
+      "path": "Assets/Models/Environment/metal_jerrycan/metal_jerrycan_diff_2k.jpg",
+      "size": 2607406,
+      "sha256": "ac8d951523d5bc4879718b518be81603745f515350db07f653990429ec36ab11"
+    },
+    {
+      "path": "Assets/Models/Environment/metal_jerrycan/metal_jerrycan_mask_hdrp.png",
+      "size": 7662217,
+      "sha256": "60ee8639bbfd6d8641e25cca29ad7540bdc71cf365f61b7e80a1b9fb083abde0"
+    },
+    {
+      "path": "Assets/Models/Environment/metal_jerrycan/metal_jerrycan_nor_gl_2k.jpg",
+      "size": 3784121,
+      "sha256": "8f9b6c6e2fb535a049d86b60031d5d9199c3d82e348f0c939c996e76820f5d22"
+    },
+    {
+      "path": "Assets/Models/Environment/norway_spruce/norway_spruce.fbx",
+      "size": 3973980,
+      "sha256": "a63f3690639c4b6add5df26f2228a63867244dce7ac63258fe0bbdcba7695c3a"
+    },
+    {
+      "path": "Assets/Models/Environment/norway_spruce/norway_spruce_lod1.fbx",
+      "size": 1389420,
+      "sha256": "ffd9cbc7fbeccef9e655561c0b204b253f796131bf005cab7b36d114f707cef0"
+    },
+    {
+      "path": "Assets/Models/Environment/norway_spruce/norway_spruce_lod2.fbx",
+      "size": 304268,
+      "sha256": "450db0ce1ba56a4ae6e57b762a2276296838a4e4c6d7b7f5c573b1eca7c8d8ba"
+    },
+    {
+      "path": "Assets/Models/Environment/norway_spruce/spruce_bark_color.png",
+      "size": 1378133,
+      "sha256": "8106f838eefd3ced8f9dc6784ca69a8ca2ebc742339b780465b4afe063f563fc"
+    },
+    {
+      "path": "Assets/Models/Environment/norway_spruce/spruce_bark_normal.png",
+      "size": 593778,
+      "sha256": "fae21332495bdd7e59d7c19ac0886d456754d61a994895b2395a8e5e64d15dcd"
+    },
+    {
+      "path": "Assets/Models/Environment/norway_spruce/spruce_needles_color.png",
+      "size": 2980238,
+      "sha256": "3891a2e24b51bb86b94c84cdc71dc444f402f844b8b55181fa29d5f2dfe1d2c2"
+    },
+    {
+      "path": "Assets/Models/Environment/norway_spruce/spruce_needles_normal.png",
+      "size": 1324958,
+      "sha256": "e6493c00539d36ca81b286c6ba00ec0ddcbd0bc58011bd451f124fb14d4710dc"
+    },
+    {
+      "path": "Assets/Models/Environment/old_military_crate/old_military_crate.fbx",
+      "size": 763436,
+      "sha256": "3728482d62c412a99c5a1dac7facf18b6b02d2e176eabab9626453fa6ab18d0a"
+    },
+    {
+      "path": "Assets/Models/Environment/old_military_crate/old_military_crate_diff_2k.jpg",
+      "size": 2968985,
+      "sha256": "ebc666e42a5d276195f2589243e2c202f3cd166216c96e7d6a776feada85002d"
+    },
+    {
+      "path": "Assets/Models/Environment/old_military_crate/old_military_crate_mask_hdrp.png",
+      "size": 6578615,
+      "sha256": "c8eb0742cc2694176f20a53217e7351df058ceb560f980e9fcf6f21b2fd31c84"
+    },
+    {
+      "path": "Assets/Models/Environment/old_military_crate/old_military_crate_nor_gl_2k.jpg",
+      "size": 3184154,
+      "sha256": "121a513b6d70be49f6ff17ddb0a04e8ff217f7a580ed93cacebae907e4907c98"
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01.fbx",
+      "size": 553164,
+      "sha256": "09ce09e4cc519c0b7a5cff63b0585262e7c889e5133527a93e748d9fcaeb73b1"
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg",
+      "size": 649415,
+      "sha256": "bdee6da8baba67bd7e85e414e669cd46aab9afaf755114fb5163f0e68775c3d6"
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_mask_hdrp.png",
+      "size": 2471043,
+      "sha256": "f29688150c1729e4a71343adaad05890d93ba314b6c67b968ecd4df473fe1ce0"
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg",
+      "size": 840957,
+      "sha256": "f11c238a203eebd5e82da3a50468040a78d25fd2e46783c4ad79b1022b144c0d"
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant02.fbx",
+      "size": 567132,
+      "sha256": "a88190ee64f69e967c4e2c970acdbe78de884368febeb9b94648d0e309125c6a"
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant03.fbx",
+      "size": 353948,
+      "sha256": "8e2bec6529ffd878df7e211f06ea424383536a417aaf7955d0e6c34998e0cdc9"
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant04.fbx",
+      "size": 605276,
+      "sha256": "d51fcfe9f800cfcbc0bbf613751a061497fd39ace7f6ef89314f0683622edeed"
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant05.fbx",
+      "size": 603164,
+      "sha256": "36a9e96afb9e7939a6d15b99e4b6c2e325e276f103048239d5336d4ea6ce62ec"
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant06.fbx",
+      "size": 469100,
+      "sha256": "faccdaf9852922c65592479a3025af018c343021b69fb935b7c7bbac91c88a78"
+    },
+    {
+      "path": "Assets/Models/Environment/RustEnvironmentManifest.json",
+      "size": 16993,
+      "sha256": "7cd7bde82053e0851606b194637dc11362b5589e435672e0b2ff080ecbd2ef61"
+    },
+    {
+      "path": "Assets/Models/Environment/scots_pine/pine_bark_color.png",
+      "size": 2872525,
+      "sha256": "8433545bd8d391e5f967e4961137e500a2c72fbf72798a45fd056fe9e7a868dc"
+    },
+    {
+      "path": "Assets/Models/Environment/scots_pine/pine_bark_normal.png",
+      "size": 1072004,
+      "sha256": "c8c0115e0e7e023868110fbaffd4af393d4a7a49178480b34fa31f28ffab76b6"
+    },
+    {
+      "path": "Assets/Models/Environment/scots_pine/pine_needles_color.png",
+      "size": 1031130,
+      "sha256": "0b87dd2a3fa382889232bd001a125d550b6dabf9dc8c9a2b6e5cc3d252fa0628"
+    },
+    {
+      "path": "Assets/Models/Environment/scots_pine/pine_needles_normal.png",
+      "size": 533126,
+      "sha256": "4d5c05b646bd41bf1569dc20dbd763fef73e053cb03327543b79457ab0ec4cfa"
+    },
+    {
+      "path": "Assets/Models/Environment/scots_pine/scots_pine.fbx",
+      "size": 4373020,
+      "sha256": "6a6157e591b315c7b2fba2c0c0275e1e9f4f13664ddb47b3b3b813d4b02d2fed"
+    },
+    {
+      "path": "Assets/Models/Environment/scots_pine/scots_pine_lod1.fbx",
+      "size": 1062236,
+      "sha256": "e5f0f6fd357c0f1ed304254305c34c766093a00d348976a71cdb69b4fbdb3e95"
+    },
+    {
+      "path": "Assets/Models/Environment/scots_pine/scots_pine_lod2.fbx",
+      "size": 192572,
+      "sha256": "1e6b1effcafe0131ae707df6743700ba1c192ba1ecd4ee5959e58e8cafe06542"
+    },
+    {
+      "path": "Assets/Models/Environment/stone_fire_pit/stone_fire_pit.fbx",
+      "size": 341996,
+      "sha256": "b4027e3b0b8a6f5f30743b366d05aa130d5460feaed37aadfa092f95a8d2e988"
+    },
+    {
+      "path": "Assets/Models/Environment/stone_fire_pit/stone_fire_pit_diff_2k.jpg",
+      "size": 3161409,
+      "sha256": "79a4a9a09d1654077fd07b354b95ed6996a0670171bfad8aa320f348d3c73c7e"
+    },
+    {
+      "path": "Assets/Models/Environment/stone_fire_pit/stone_fire_pit_mask_hdrp.png",
+      "size": 4818049,
+      "sha256": "12fc94d28441cd54645928684d993f396f33eb5048ed0ceedd4246f20d1268e9"
+    },
+    {
+      "path": "Assets/Models/Environment/stone_fire_pit/stone_fire_pit_nor_gl_2k.jpg",
+      "size": 3844732,
+      "sha256": "abb35b4c48a221f5ca5a4ca4f3ae63cfa12a3cf5002021a90e9b96bb780f8134"
+    },
+    {
+      "path": "Assets/Textures/Environment/campfire_flame/campfire_flame_rgba.png",
+      "size": 2222369,
+      "sha256": "a61e0b1e8f4c67fa2fc3da3b49ca82cfb2253da86d30af6eeb855e0b7384df0a"
+    },
+    {
+      "path": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_albedo_2k.jpg",
+      "size": 3522953,
+      "sha256": "187a8e33773473939c0e85b5e10ae94eb9e8d91463ab8b74e122d833d2d84dc6"
+    },
+    {
+      "path": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_ao_2k.jpg",
+      "size": 2768278,
+      "sha256": "6902aceca68f5e7207d55b1661c9f015473300f52563e1cd48a462c3cbd3ed9c"
+    },
+    {
+      "path": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_height_2k.jpg",
+      "size": 1220484,
+      "sha256": "306710e18fb0bd35ef74ee5931d3781373ea5c870409b2084b5da0801cd23da5"
+    },
+    {
+      "path": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_mask_hdrp_2k.png",
+      "size": 10416952,
+      "sha256": "268c185acc7d8c179acd56404140f855f16ba00f328de00d56f64f51b67297c6"
+    },
+    {
+      "path": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_normal_dx_2k.jpg",
+      "size": 6879651,
+      "sha256": "402760ca02f29d9863081fb834a2eb114b175f60607abf7a3ea84890071b4004"
+    },
+    {
+      "path": "Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_roughness_2k.jpg",
+      "size": 1877319,
+      "sha256": "b3b04dddd8ed6f441dc0271c3e6e4ac4d6ba882ab9c1028d13b08ddd39f091fa"
+    },
+    {
+      "path": "Assets/Textures/Environment/mossy_rock/mossy_rock_albedo_2k.jpg",
+      "size": 4535360,
+      "sha256": "98ecbd1d19953433f5909b79958992b1da2b45addbee772d1d4c27287f368499"
+    },
+    {
+      "path": "Assets/Textures/Environment/mossy_rock/mossy_rock_ao_2k.jpg",
+      "size": 2253517,
+      "sha256": "7ced8b235f6e1c8dc537aa55fdb1990189fe0a30ea70edfa954f61043347053e"
+    },
+    {
+      "path": "Assets/Textures/Environment/mossy_rock/mossy_rock_height_2k.jpg",
+      "size": 644550,
+      "sha256": "cc9a0ef96a0912c93fc8447f9a702a00fe3c442c36ed5999dbac5f7013ac5dde"
+    },
+    {
+      "path": "Assets/Textures/Environment/mossy_rock/mossy_rock_mask_hdrp_2k.png",
+      "size": 7664677,
+      "sha256": "d5c714918a30044ce6a00c094ca231ec4419cf316d5a3678d08b2db40597408d"
+    },
+    {
+      "path": "Assets/Textures/Environment/mossy_rock/mossy_rock_normal_dx_2k.jpg",
+      "size": 4030316,
+      "sha256": "a4fd275f2d4b55eb9945781e514799a394af48f9f35cb1da7e56f3c91ad84115"
+    },
+    {
+      "path": "Assets/Textures/Environment/mossy_rock/mossy_rock_roughness_2k.jpg",
+      "size": 3205806,
+      "sha256": "341c4f85e9b350738d30e82e616177316cc5fcbc3e8b5ee9777db47dfc5e6b7a"
+    },
+    {
+      "path": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_albedo_2k.jpg",
+      "size": 2969433,
+      "sha256": "09d45e99ae5338b4cdb0aa1897519bc096bc38a4249c5042512e5ee74b21125c"
+    },
+    {
+      "path": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_ao_2k.jpg",
+      "size": 3585977,
+      "sha256": "d2c8bdfc9d20c011817ec41da8036bce14a6fe8e4514973cbb734311f5f06c50"
+    },
+    {
+      "path": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_height_2k.jpg",
+      "size": 1408615,
+      "sha256": "5f2474a8d742ba6d548508243781a7143fb21aa162c6ccbdb854d72b98b6a1e8"
+    },
+    {
+      "path": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_mask_hdrp_2k.png",
+      "size": 9167693,
+      "sha256": "e9d983ab4f3f6eb690c40fa31172b04dd30cb1a8bc157de23a1f5952300e0986"
+    },
+    {
+      "path": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_normal_dx_2k.jpg",
+      "size": 5101065,
+      "sha256": "8dbc556c3a369dcf97bbe542444a851a4b9eb9675e0ddd5b79c622306b38b11d"
+    },
+    {
+      "path": "Assets/Textures/Environment/muddy_tracks/muddy_tracks_roughness_2k.jpg",
+      "size": 3035220,
+      "sha256": "3b14301b357373eec83330655b98261918eb9483627e8d936807d80df566ba5e"
+    }
+  ]
+}

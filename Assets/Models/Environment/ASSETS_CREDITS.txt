@@ -1,0 +1,148 @@
+Sector 17 | Forest roadside | CC0 asset credits
+CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+
+Assets from Poly Haven (https://polyhaven.com/), tevy, and a CC0 photograph from Wikimedia Commons. Source downloads and SHA-256:
+
+dead_tree_trunk - Poly Haven
+https://polyhaven.com/a/dead_tree_trunk
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Rob Tuytel
+  Sources/dead_tree_trunk/dead_tree_trunk.gltf | 2812 bytes | 63133e2cd4c8c9d08114ef158284403ba4fad802b7f1162f73a8323b509a1b53 | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/dead_tree_trunk/dead_tree_trunk_2k.gltf
+  Sources/dead_tree_trunk/textures/dead_tree_trunk_diff_2k.jpg | 2580084 bytes | 57b3f04a2b9b1017abfefbbca1b5d4f5421960fefd964a0b9dd4036be4d58d0c | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/dead_tree_trunk/dead_tree_trunk_diff_2k.jpg
+  Sources/dead_tree_trunk/textures/dead_tree_trunk_arm_2k.jpg | 2608763 bytes | f244cfbfab760d877980065593710f74947bb70eac9d47d9a189537d23ba1f6b | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/dead_tree_trunk/dead_tree_trunk_arm_2k.jpg
+  Sources/dead_tree_trunk/textures/dead_tree_trunk_nor_gl_2k.jpg | 3804907 bytes | 9447959386aa3ee0e3552bd095c3dbbcb13c58cc6a87cb4b51cc4517b695040c | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/dead_tree_trunk/dead_tree_trunk_nor_gl_2k.jpg
+  Sources/dead_tree_trunk/dead_tree_trunk.bin | 2293788 bytes | c1ac6b3195246e8647a28eee2fbfdd4712a045c7cf2dcb4f5abcc2d40a446ca6 | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dead_tree_trunk/dead_tree_trunk.bin
+
+rock_moss_set_01 - Poly Haven
+https://polyhaven.com/a/rock_moss_set_01
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Kless Gyzen
+  Sources/rock_moss_set_01/rock_moss_set_01.gltf | 9987 bytes | 794beaf2f4dc0ab155114f286049dc912a8f3287520965ca8bf6bb0d821ae3e2 | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_moss_set_01/rock_moss_set_01_2k.gltf
+  Sources/rock_moss_set_01/textures/rock_moss_set_01_arm_2k.jpg | 380871 bytes | 6950db6ff777260ac42158103c9f00a0cfe30b86b78d8747804549601d309860 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_01/rock_moss_set_01_arm_2k.jpg
+  Sources/rock_moss_set_01/rock_moss_set_01.bin | 1466380 bytes | de8360e6175879aaf02c171911069cf5f1852547f9ca7f10e440085dbcc3315e | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_moss_set_01/rock_moss_set_01.bin
+  Sources/rock_moss_set_01/textures/rock_moss_set_01_diff_2k.jpg | 649415 bytes | bdee6da8baba67bd7e85e414e669cd46aab9afaf755114fb5163f0e68775c3d6 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_01/rock_moss_set_01_diff_2k.jpg
+  Sources/rock_moss_set_01/textures/rock_moss_set_01_nor_gl_2k.jpg | 840957 bytes | f11c238a203eebd5e82da3a50468040a78d25fd2e46783c4ad79b1022b144c0d | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_01/rock_moss_set_01_nor_gl_2k.jpg
+  Sources/rock_moss_set_01/textures/rock_moss_set_01_rough_2k.jpg | 293827 bytes | a05a8bd9f2563cf55b738484b894671df7b2391aa02d66451366c5ad38077cd2 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_moss_set_01/rock_moss_set_01_rough_2k.jpg
+
+barrel_03 - Poly Haven
+https://polyhaven.com/a/barrel_03
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Serhii Khromov
+  Sources/barrel_03/barrel_03.gltf | 2638 bytes | 1e6540464ff0180bcefcac5b1e3df5a7e3e742f8b1ce0ce3662a3d670dba1e40 | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/barrel_03/barrel_03_2k.gltf
+  Sources/barrel_03/textures/barrel_03_diff_2k.jpg | 581642 bytes | 7fdd72264cfbf3e21d8caa0aca4ae4942c2004192cea89b84e88dfd49567f6c5 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/barrel_03/barrel_03_diff_2k.jpg
+  Sources/barrel_03/textures/barrel_03_arm_2k.jpg | 955198 bytes | 15faef31ea4afdf74864848244a9f48da0cc0843c7b42d4ee3d1bfb1f6c39d6c | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/barrel_03/barrel_03_arm_2k.jpg
+  Sources/barrel_03/barrel_03.bin | 44872 bytes | 10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427 | https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/barrel_03/barrel_03.bin
+  Sources/barrel_03/textures/barrel_03_nor_gl_2k.jpg | 496907 bytes | 6d639b6203b68a123d0dddd136fdbb6dc06fbc6c36898bd4f35c15a742a78ecc | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/barrel_03/barrel_03_nor_gl_2k.jpg
+
+old_military_crate - Poly Haven
+https://polyhaven.com/a/old_military_crate
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Jack Mavar
+  Sources/old_military_crate/old_military_crate.gltf | 10126 bytes | ef7f99f44965ba06f96f9e3269dddd0f7f5e945f4b375d5693d5bb038074d1c5 | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/old_military_crate/old_military_crate_2k.gltf
+  Sources/old_military_crate/textures/old_military_crate_nor_gl_2k.jpg | 3184154 bytes | 121a513b6d70be49f6ff17ddb0a04e8ff217f7a580ed93cacebae907e4907c98 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_military_crate/old_military_crate_nor_gl_2k.jpg
+  Sources/old_military_crate/textures/old_military_crate_diff_2k.jpg | 2968985 bytes | ebc666e42a5d276195f2589243e2c202f3cd166216c96e7d6a776feada85002d | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_military_crate/old_military_crate_diff_2k.jpg
+  Sources/old_military_crate/textures/old_military_crate_arm_2k.jpg | 2808924 bytes | 9ebf54402762793d4b95165702be28c3579a9f2ed7a75865a8be3cd1931099dc | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_military_crate/old_military_crate_arm_2k.jpg
+  Sources/old_military_crate/old_military_crate.bin | 329004 bytes | 80eb5ad690aaa6f4f401df0f8e323666bf8f3f9943c7cb703eb37002f5084ce1 | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_military_crate/old_military_crate.bin
+
+concrete_road_barrier - Poly Haven
+https://polyhaven.com/a/concrete_road_barrier
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Amal Kumar
+  Sources/concrete_road_barrier/concrete_road_barrier.gltf | 2868 bytes | 9189168735eaf2e91a7d8b9d250f4644f984bf5353a2cc844f8ccef270d743dd | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/concrete_road_barrier/concrete_road_barrier_2k.gltf
+  Sources/concrete_road_barrier/textures/concrete_road_barrier_arm_2k.jpg | 2515448 bytes | 8c17f77897138a5ee0f80d0b5d194fd00554371e33b9f62f6d7b6a4e640094d6 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/concrete_road_barrier/concrete_road_barrier_arm_2k.jpg
+  Sources/concrete_road_barrier/textures/concrete_road_barrier_diff_2k.jpg | 3189621 bytes | 51832691e0769a04246b61222e5df1ce7dc22e9c7162f786a314409ac76d643c | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/concrete_road_barrier/concrete_road_barrier_diff_2k.jpg
+  Sources/concrete_road_barrier/textures/concrete_road_barrier_nor_gl_2k.jpg | 3888469 bytes | 8e48a287ae58a53030635c585d57a2da72660531a907a8e6cd04836bc60bf3a3 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/concrete_road_barrier/concrete_road_barrier_nor_gl_2k.jpg
+  Sources/concrete_road_barrier/concrete_road_barrier.bin | 1374016 bytes | 64a4f9bc6e4af64d714a252c3c13428c430a60569deba3d52ca6b7dd3aa70d8c | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/concrete_road_barrier/concrete_road_barrier.bin
+
+stone_fire_pit - Poly Haven
+https://polyhaven.com/a/stone_fire_pit
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Sebastian Platen
+  Sources/stone_fire_pit/stone_fire_pit.gltf | 2792 bytes | ec9fbcbde245600ee8ea7c53de99599c1877e1fe10760cf90faac6988048c56c | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/stone_fire_pit/stone_fire_pit_2k.gltf
+  Sources/stone_fire_pit/textures/stone_fire_pit_arm_2k.jpg | 2511948 bytes | e710477110468a6f154ca8a106ce3a8dc33007be418c45565cdcae092de58400 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/stone_fire_pit/stone_fire_pit_arm_2k.jpg
+  Sources/stone_fire_pit/textures/stone_fire_pit_nor_gl_2k.jpg | 3844732 bytes | abb35b4c48a221f5ca5a4ca4f3ae63cfa12a3cf5002021a90e9b96bb780f8134 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/stone_fire_pit/stone_fire_pit_nor_gl_2k.jpg
+  Sources/stone_fire_pit/stone_fire_pit.bin | 96220 bytes | 83528a314ac1ff67a583a59640612e7f8dca803dbb581188b8226d9b661ef0d6 | https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/stone_fire_pit/stone_fire_pit.bin
+  Sources/stone_fire_pit/textures/stone_fire_pit_diff_2k.jpg | 3161409 bytes | 79a4a9a09d1654077fd07b354b95ed6996a0670171bfad8aa320f348d3c73c7e | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/stone_fire_pit/stone_fire_pit_diff_2k.jpg
+
+metal_jerrycan - Poly Haven
+https://polyhaven.com/a/metal_jerrycan
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Sean Buckley
+  Sources/metal_jerrycan/metal_jerrycan.gltf | 2793 bytes | edb73c08afb4662b34234eaab7fe8e4000622fb095a0639539247e82118420c8 | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/metal_jerrycan/metal_jerrycan_2k.gltf
+  Sources/metal_jerrycan/textures/metal_jerrycan_nor_gl_2k.jpg | 3784121 bytes | 8f9b6c6e2fb535a049d86b60031d5d9199c3d82e348f0c939c996e76820f5d22 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_jerrycan/metal_jerrycan_nor_gl_2k.jpg
+  Sources/metal_jerrycan/textures/metal_jerrycan_diff_2k.jpg | 2607406 bytes | ac8d951523d5bc4879718b518be81603745f515350db07f653990429ec36ab11 | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_jerrycan/metal_jerrycan_diff_2k.jpg
+  Sources/metal_jerrycan/textures/metal_jerrycan_arm_2k.jpg | 3708196 bytes | b83095cc78f9f63628184c6392f063ea58b3d1cc86c3e345edf6ed8fd202025e | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_jerrycan/metal_jerrycan_arm_2k.jpg
+  Sources/metal_jerrycan/metal_jerrycan.bin | 484676 bytes | d84ce2528b28a477c5309fc289a50a3deb61287265a787bd728e639c5230408c | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan/metal_jerrycan.bin
+
+forrest_ground_03 - Poly Haven
+https://polyhaven.com/a/forrest_ground_03
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Rob Tuytel
+  Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_albedo_2k.jpg | 3522953 bytes | 187a8e33773473939c0e85b5e10ae94eb9e8d91463ab8b74e122d833d2d84dc6 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forrest_ground_03/forrest_ground_03_diff_2k.jpg
+  Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_normal_dx_2k.jpg | 6879651 bytes | 402760ca02f29d9863081fb834a2eb114b175f60607abf7a3ea84890071b4004 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forrest_ground_03/forrest_ground_03_nor_dx_2k.jpg
+  Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_roughness_2k.jpg | 1877319 bytes | b3b04dddd8ed6f441dc0271c3e6e4ac4d6ba882ab9c1028d13b08ddd39f091fa | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forrest_ground_03/forrest_ground_03_rough_2k.jpg
+  Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_ao_2k.jpg | 2768278 bytes | 6902aceca68f5e7207d55b1661c9f015473300f52563e1cd48a462c3cbd3ed9c | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forrest_ground_03/forrest_ground_03_ao_2k.jpg
+  Assets/Textures/Environment/forrest_ground_03/forrest_ground_03_height_2k.jpg | 1220484 bytes | 306710e18fb0bd35ef74ee5931d3781373ea5c870409b2084b5da0801cd23da5 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forrest_ground_03/forrest_ground_03_disp_2k.jpg
+
+muddy_tracks - Poly Haven
+https://polyhaven.com/a/muddy_tracks
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Amal Kumar
+  Assets/Textures/Environment/muddy_tracks/muddy_tracks_albedo_2k.jpg | 2969433 bytes | 09d45e99ae5338b4cdb0aa1897519bc096bc38a4249c5042512e5ee74b21125c | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/muddy_tracks/muddy_tracks_diff_2k.jpg
+  Assets/Textures/Environment/muddy_tracks/muddy_tracks_normal_dx_2k.jpg | 5101065 bytes | 8dbc556c3a369dcf97bbe542444a851a4b9eb9675e0ddd5b79c622306b38b11d | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/muddy_tracks/muddy_tracks_nor_dx_2k.jpg
+  Assets/Textures/Environment/muddy_tracks/muddy_tracks_roughness_2k.jpg | 3035220 bytes | 3b14301b357373eec83330655b98261918eb9483627e8d936807d80df566ba5e | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/muddy_tracks/muddy_tracks_rough_2k.jpg
+  Assets/Textures/Environment/muddy_tracks/muddy_tracks_ao_2k.jpg | 3585977 bytes | d2c8bdfc9d20c011817ec41da8036bce14a6fe8e4514973cbb734311f5f06c50 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/muddy_tracks/muddy_tracks_ao_2k.jpg
+  Assets/Textures/Environment/muddy_tracks/muddy_tracks_height_2k.jpg | 1408615 bytes | 5f2474a8d742ba6d548508243781a7143fb21aa162c6ccbdb854d72b98b6a1e8 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/muddy_tracks/muddy_tracks_disp_2k.jpg
+
+mossy_rock - Poly Haven
+https://polyhaven.com/a/mossy_rock
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://polyhaven.com/license
+Authors: Rob Tuytel
+  Assets/Textures/Environment/mossy_rock/mossy_rock_albedo_2k.jpg | 4535360 bytes | 98ecbd1d19953433f5909b79958992b1da2b45addbee772d1d4c27287f368499 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_diff_2k.jpg
+  Assets/Textures/Environment/mossy_rock/mossy_rock_normal_dx_2k.jpg | 4030316 bytes | a4fd275f2d4b55eb9945781e514799a394af48f9f35cb1da7e56f3c91ad84115 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_nor_dx_2k.jpg
+  Assets/Textures/Environment/mossy_rock/mossy_rock_roughness_2k.jpg | 3205806 bytes | 341c4f85e9b350738d30e82e616177316cc5fcbc3e8b5ee9777db47dfc5e6b7a | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_rough_2k.jpg
+  Assets/Textures/Environment/mossy_rock/mossy_rock_ao_2k.jpg | 2253517 bytes | 7ced8b235f6e1c8dc537aa55fdb1990189fe0a30ea70edfa954f61043347053e | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_ao_2k.jpg
+  Assets/Textures/Environment/mossy_rock/mossy_rock_height_2k.jpg | 644550 bytes | cc9a0ef96a0912c93fc8447f9a702a00fe3c442c36ed5999dbac5f7013ac5dde | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_rock/mossy_rock_disp_2k.jpg
+
+scots_pine - tevy
+https://tevy.dev/models/scots-pine
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://tevy.dev/models/scots-pine
+Authors: tevy
+  Sources/scots_pine/LOD0.glb | 4342348 bytes | 937d65ec30f47b72800e684d9cb1c1b4524bcfbb1bcd65bd4532c1e28dd47f7b | https://tevy.dev/models/scots-pine/v1/lod0.glb
+  Sources/scots_pine/LOD1.glb | 1901988 bytes | 9b6b04bd8c42f94abb5f6553106642eec808439ae2309846583b915c9b1c8d90 | https://tevy.dev/models/scots-pine/v1/lod1.glb
+  Sources/scots_pine/LOD2.glb | 317720 bytes | 56a64a57948d13d22ed859bcee0ce5e284159a069942d2ea0e3f0d2169a41a8b | https://tevy.dev/models/scots-pine/v1/lod2.glb
+
+norway_spruce - tevy
+https://tevy.dev/models/norway-spruce
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://tevy.dev/models/norway-spruce
+Authors: tevy
+  Sources/norway_spruce/LOD0.glb | 4735960 bytes | 63d364cdec9bbcef366c25ed0397d17f3cff57d3e62cf8aff2ce06fc987fbbf7 | https://tevy.dev/models/norway-spruce/v1/lod0.glb
+  Sources/norway_spruce/LOD1.glb | 1837856 bytes | 1a99b9b1d8c5307337c204e4db26cecaf6493e4c2e11f51f6254d822dd1e6d07 | https://tevy.dev/models/norway-spruce/v1/lod1.glb
+  Sources/norway_spruce/LOD2.glb | 507592 bytes | 2dbb026f880470e94924e9eb99acba144a7486ecc27908487235a1558b91285f | https://tevy.dev/models/norway-spruce/v1/lod2.glb
+
+corrugated_sheet_barricade_fence - tevy
+https://tevy.dev/models/corrugated-sheet-barricade-fence
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://tevy.dev/models/corrugated-sheet-barricade-fence
+Authors: tevy
+  Sources/corrugated_sheet_barricade_fence/LOD0.glb | 1106980 bytes | 07408639bf7aa44a04fb8f4d52c9b51b6ad49c759ba3633db0a03c77709570a9 | https://tevy.dev/models/corrugated-sheet-barricade-fence/v1/lod0.glb
+
+campfire_flame - Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Fire_in_night.jpg
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Fire_in_night.jpg
+Authors: Thisik
+  Sources/campfire_flame/Fire_in_night.jpg | 1293193 bytes | 2097e05ecbc98432dcbf019789563caa51a91c3d23b7cba6d99da8e23e9edef1 | https://upload.wikimedia.org/wikipedia/commons/c/c0/Fire_in_night.jpg
+
+Local game-ready derivatives:
+FBX geometry uses metres with +Y up, triangulated UV-mapped original surfaces and lower-centre pivots. Logs, rocks and heavy static props simplified while retaining source UVs; six individual rock variations. Trees preserve all three original LOD meshes; lower LODs share LOD0 texture atlases. Opacity is in downloaded conifer albedo alpha. Metal rail/lumber IDs are their source models, not collision primitives.
+HDRP model mask: metalness / AO / neutral detail mask / inverse roughness. Terrain mask: metalness / AO / real displacement / inverse roughness. Terrain normals are DirectX, model normals OpenGL. Values not supplied by an original use its material constants. RGBA data are conversions of the published sources, not generated substitutes.
+
+dead_tree_trunk | Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk.fbx | 9999 tris | [3.051, 0.2904, 0.2775] m (Unity XYZ)
+rock_moss_set_01 | Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01.fbx | 7500 tris | [2.2376, 1.4727, 3.3688] m (Unity XYZ)
+barrel_03 | Assets/Models/Environment/barrel_03/barrel_03.fbx | 1473 tris | [0.6339, 0.9305, 0.6386] m (Unity XYZ)
+old_military_crate | Assets/Models/Environment/old_military_crate/old_military_crate.fbx | 10476 tris | [0.8154, 0.3009, 0.5376] m (Unity XYZ)
+concrete_road_barrier | Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier.fbx | 15000 tris | [1.5454, 0.831, 0.6387] m (Unity XYZ)
+stone_fire_pit | Assets/Models/Environment/stone_fire_pit/stone_fire_pit.fbx | 3887 tris | [1.4485, 0.3883, 1.4332] m (Unity XYZ)
+metal_jerrycan | Assets/Models/Environment/metal_jerrycan/metal_jerrycan.fbx | 15000 tris | [0.3503, 0.4552, 0.1717] m (Unity XYZ)
+scots_pine | Assets/Models/Environment/scots_pine/scots_pine.fbx | 46910 tris | [10.8562, 20.9013, 10.966] m (Unity XYZ)
+norway_spruce | Assets/Models/Environment/norway_spruce/norway_spruce.fbx | 41432 tris | [9.9908, 20.5949, 9.0768] m (Unity XYZ)
+corrugated_sheet_barricade_fence | Assets/Models/Environment/corrugated_sheet_barricade_fence/corrugated_sheet_barricade_fence.fbx | 3464 tris | [4.1483, 2.3606, 1.2499] m (Unity XYZ)

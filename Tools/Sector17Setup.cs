@@ -21,7 +21,7 @@ internal static class GameSetup
     internal const string Marker = ".sector17-installation";
     const string MarkerText = "Sector17 current-user game installation v1\n";
     static readonly HashSet<string> Top = new HashSet<string>(StringComparer.Ordinal)
-    { "Sector17.exe","Sector17-DX12.exe","Sector17-DX12.cmd","Sector17-DX11.cmd","UnityPlayer.dll","UnityCrashHandler64.exe","README.md","CREDITS.md","DiscordApplicationId.txt" };
+    { "Sector17.exe","Sector17-DX12.exe","Sector17-DX12.cmd","Sector17-DX11.cmd","Sector17-RustEnvironment-DX12.cmd","UnityPlayer.dll","UnityCrashHandler64.exe","README.md","CREDITS.md","DiscordApplicationId.txt" };
     static readonly HashSet<string> Folders=new HashSet<string>(StringComparer.Ordinal){"Sector17_Data","D3D12","MonoBleedingEdge"};
 
     [STAThread] static int Main(string[] args)

@@ -92,6 +92,7 @@ namespace Sector17
         static void Boot()
         {
             if (SceneManager.GetActiveScene().name != "Expedition") return;
+            if (RustEnvironmentLaunch.TryEnter()) return;
             new GameObject("Sector 17").AddComponent<SectorGame>();
         }
 

@@ -1,0 +1,302 @@
+{
+  "scots_pine": [
+    {
+      "path": "Assets/Models/Environment/scots_pine/scots_pine.fbx",
+      "triangleCount": 46910,
+      "sourceTriangles": 46910,
+      "bytes": 4373020,
+      "materials": [
+        "pine_branch",
+        "pine_deadwood",
+        "pine_needles",
+        "pine_bark"
+      ],
+      "dimensionsUnity": [
+        10.8562,
+        20.9013,
+        10.966
+      ]
+    },
+    {
+      "path": "Assets/Models/Environment/scots_pine/scots_pine_lod1.fbx",
+      "triangleCount": 11450,
+      "sourceTriangles": 11450,
+      "bytes": 1062236,
+      "materials": [
+        "pine_branch",
+        "pine_deadwood",
+        "pine_needles",
+        "pine_bark"
+      ],
+      "dimensionsUnity": [
+        10.9592,
+        21.0205,
+        11.0686
+      ]
+    },
+    {
+      "path": "Assets/Models/Environment/scots_pine/scots_pine_lod2.fbx",
+      "triangleCount": 1942,
+      "sourceTriangles": 1942,
+      "bytes": 192572,
+      "materials": [
+        "pine_branch",
+        "pine_needles",
+        "pine_bark"
+      ],
+      "dimensionsUnity": [
+        10.7905,
+        20.9503,
+        10.6654
+      ]
+    }
+  ],
+  "norway_spruce": [
+    {
+      "path": "Assets/Models/Environment/norway_spruce/norway_spruce.fbx",
+      "triangleCount": 41432,
+      "sourceTriangles": 41432,
+      "bytes": 3973980,
+      "materials": [
+        "spruce_branch",
+        "spruce_deadwood",
+        "spruce_needles",
+        "spruce_bark"
+      ],
+      "dimensionsUnity": [
+        9.9908,
+        20.5949,
+        9.0768
+      ]
+    },
+    {
+      "path": "Assets/Models/Environment/norway_spruce/norway_spruce_lod1.fbx",
+      "triangleCount": 14282,
+      "sourceTriangles": 14282,
+      "bytes": 1389420,
+      "materials": [
+        "spruce_branch",
+        "spruce_needles",
+        "spruce_bark"
+      ],
+      "dimensionsUnity": [
+        10.3013,
+        20.599,
+        9.8986
+      ]
+    },
+    {
+      "path": "Assets/Models/Environment/norway_spruce/norway_spruce_lod2.fbx",
+      "triangleCount": 2520,
+      "sourceTriangles": 2520,
+      "bytes": 304268,
+      "materials": [
+        "spruce_needles",
+        "spruce_bark"
+      ],
+      "dimensionsUnity": [
+        10.0028,
+        20.2723,
+        9.966
+      ]
+    }
+  ],
+  "barrel_03": [
+    {
+      "path": "Assets/Models/Environment/barrel_03/barrel_03.fbx",
+      "triangleCount": 1473,
+      "sourceTriangles": 1473,
+      "bytes": 114812,
+      "materials": [
+        "barrel_03"
+      ],
+      "dimensionsUnity": [
+        0.6339,
+        0.9305,
+        0.6386
+      ]
+    }
+  ],
+  "stone_fire_pit": [
+    {
+      "path": "Assets/Models/Environment/stone_fire_pit/stone_fire_pit.fbx",
+      "triangleCount": 3887,
+      "sourceTriangles": 3887,
+      "bytes": 341996,
+      "materials": [
+        "stone_fire_pit"
+      ],
+      "dimensionsUnity": [
+        1.4485,
+        0.3883,
+        1.4332
+      ]
+    }
+  ],
+  "dead_tree_trunk": [
+    {
+      "path": "Assets/Models/Environment/dead_tree_trunk/dead_tree_trunk.fbx",
+      "triangleCount": 9999,
+      "sourceTriangles": 101802,
+      "bytes": 1191628,
+      "materials": [
+        "dead_tree_trunk"
+      ],
+      "dimensionsUnity": [
+        3.051,
+        0.2904,
+        0.2775
+      ]
+    }
+  ],
+  "rock_moss_set_01": [
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01.fbx",
+      "triangleCount": 7500,
+      "sourceTriangles": 11000,
+      "bytes": 553164,
+      "materials": [
+        "rock_moss_set_01"
+      ],
+      "dimensionsUnity": [
+        2.2376,
+        1.4727,
+        3.3688
+      ]
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant02.fbx",
+      "triangleCount": 7499,
+      "sourceTriangles": 10996,
+      "bytes": 567132,
+      "materials": [
+        "rock_moss_set_01"
+      ],
+      "dimensionsUnity": [
+        2.6554,
+        1.262,
+        3.2637
+      ]
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant03.fbx",
+      "triangleCount": 5000,
+      "sourceTriangles": 5000,
+      "bytes": 353948,
+      "materials": [
+        "rock_moss_set_01"
+      ],
+      "dimensionsUnity": [
+        2.1086,
+        1.0997,
+        2.0796
+      ]
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant04.fbx",
+      "triangleCount": 7499,
+      "sourceTriangles": 10589,
+      "bytes": 605276,
+      "materials": [
+        "rock_moss_set_01"
+      ],
+      "dimensionsUnity": [
+        2.1276,
+        1.7683,
+        1.9647
+      ]
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant05.fbx",
+      "triangleCount": 7500,
+      "sourceTriangles": 16548,
+      "bytes": 603164,
+      "materials": [
+        "rock_moss_set_01"
+      ],
+      "dimensionsUnity": [
+        1.8173,
+        1.2055,
+        2.9987
+      ]
+    },
+    {
+      "path": "Assets/Models/Environment/rock_moss_set_01/rock_moss_set_01_variant06.fbx",
+      "triangleCount": 7500,
+      "sourceTriangles": 8994,
+      "bytes": 469100,
+      "materials": [
+        "rock_moss_set_01"
+      ],
+      "dimensionsUnity": [
+        2.126,
+        1.2619,
+        2.7573
+      ]
+    }
+  ],
+  "concrete_road_barrier": [
+    {
+      "path": "Assets/Models/Environment/concrete_road_barrier/concrete_road_barrier.fbx",
+      "triangleCount": 15000,
+      "sourceTriangles": 60928,
+      "bytes": 1068508,
+      "materials": [
+        "concrete_road_barrier"
+      ],
+      "dimensionsUnity": [
+        1.5454,
+        0.831,
+        0.6387
+      ]
+    }
+  ],
+  "old_military_crate": [
+    {
+      "path": "Assets/Models/Environment/old_military_crate/old_military_crate.fbx",
+      "triangleCount": 10476,
+      "sourceTriangles": 10476,
+      "bytes": 763436,
+      "materials": [
+        "military_crate_m_01"
+      ],
+      "dimensionsUnity": [
+        0.8154,
+        0.3009,
+        0.5376
+      ]
+    }
+  ],
+  "metal_jerrycan": [
+    {
+      "path": "Assets/Models/Environment/metal_jerrycan/metal_jerrycan.fbx",
+      "triangleCount": 15000,
+      "sourceTriangles": 20022,
+      "bytes": 1015292,
+      "materials": [
+        "metal_jerrycan"
+      ],
+      "dimensionsUnity": [
+        0.3503,
+        0.4552,
+        0.1717
+      ]
+    }
+  ],
+  "corrugated_sheet_barricade_fence": [
+    {
+      "path": "Assets/Models/Environment/corrugated_sheet_barricade_fence/corrugated_sheet_barricade_fence.fbx",
+      "triangleCount": 3464,
+      "sourceTriangles": 3464,
+      "bytes": 261452,
+      "materials": [
+        "barricade-set_body0"
+      ],
+      "dimensionsUnity": [
+        4.1483,
+        2.3606,
+        1.2499
+      ]
+    }
+  ]
+}

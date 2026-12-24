@@ -8,4 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Expedition.unity
     guid: 0fe5c58b1f024d4b8dbbe4464c207117
+  - enabled: 1
+    path: Assets/Scenes/RustEnvironmentQA.unity
+    guid: db7b6f9bcfc76614cb5b4aa76f966f9b
   m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0

@@ -116,3 +116,10 @@ CC0 1.0 Universal public-domain dedication for all seven non-musical recordings 
 - khenshom — real car headlight switch: https://freesound.org/people/khenshom/sounds/504954/
 - PKCubed — night crickets and wind: https://freesound.org/people/PKCubed/sounds/826093/
 - Dma62 — recorded campfire: https://commons.wikimedia.org/wiki/File:Fire_Crackle.wav
+## Licensed Rust Environment range art (0.48)
+
+CC0 1.0 Universal source models, authored tree LODs, real PBR surfaces and photographed flame. No Rust proprietary assets are used. Exact source URLs, authors, SHA-256 files and conversion records are preserved in Assets/Models/Environment/ASSETS_CREDITS.txt and Tools/RustEnvironment048.
+
+- Poly Haven CC0 (https://polyhaven.com/license): Rob Tuytel https://polyhaven.com/a/dead_tree_trunk , https://polyhaven.com/a/forrest_ground_03 , https://polyhaven.com/a/mossy_rock ; Kless Gyzen https://polyhaven.com/a/rock_moss_set_01 ; Serhii Khromov https://polyhaven.com/a/barrel_03 ; Jack Mavar https://polyhaven.com/a/old_military_crate ; Amal Kumar https://polyhaven.com/a/concrete_road_barrier and https://polyhaven.com/a/muddy_tracks ; Sebastian Platen https://polyhaven.com/a/stone_fire_pit ; Sean Buckley https://polyhaven.com/a/metal_jerrycan .
+- tevy CC0 authored Scots pine and Norway spruce with three original LOD levels, and corrugated rusted-sheet barricade: https://tevy.dev/models/scots-pine , https://tevy.dev/models/norway-spruce , https://tevy.dev/models/corrugated-sheet-barricade-fence .
+- Thisik, Wikimedia Commons CC0 photograph of real fire: https://commons.wikimedia.org/wiki/File:Fire_in_night.jpg ; cropped alpha extraction for a transparent flame billboard, not a synthetic replacement.
