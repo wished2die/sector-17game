@@ -232,10 +232,10 @@ namespace Sector17
         /// <summary>Manual only; exact approved Part A resources. There is intentionally no InitializeOnLoad or automatic hook.</summary>
         public static void ConfigurePartA()=>Configure(PartA,"PartA");
         /// <summary>Separate explicit later release; never called from Part A. Includes downloaded coffin/paper and original rigged MIT helper.</summary>
-        public static void ConfigureAdditional(){Guard(true);var data=new Data();CheckHelperInputs(data);Configure(Additional,"Additional");ConfigureHelper(data);}
+        public static void ConfigureAdditional(){Guard(true);var data=new Data();CheckHelperInputs(data);CheckBellAudioInputs();Configure(Additional,"Additional");ConfigureHelper(data);ConfigureBellAudio();}
         public static void ValidatePartA()=>Validate(PartA,"PartA");
 
-        public static void ValidateAdditional(){Guard(false);var data=new Data();CheckHelperInputs(data);Validate(Additional,"Additional");ValidateHelper(data);}
+        public static void ValidateAdditional(){Guard(false);var data=new Data();CheckHelperInputs(data);CheckBellAudioInputs();Validate(Additional,"Additional");ValidateHelper(data);ValidateBellAudio();}
 
         static void Configure(Plan[] plans,string scope)
         {
@@ -360,6 +360,8 @@ namespace Sector17
             im.importLights=false;im.importCameras=false;im.addCollider=false;
             im.materialImportMode=ModelImporterMaterialImportMode.ImportStandard;
             im.importNormals=ModelImporterNormals.Import;im.importTangents=ModelImporterTangents.Import;
+            // Preserve authored FBX triangle topology. Unity welding can collapse intentional source triangles.
+            im.weldVertices=false;
             foreach(var pair in mats)im.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material),pair.Key),pair.Value);
             im.SaveAndReimport();
         }
@@ -470,7 +472,7 @@ namespace Sector17
                 var v=ReadArt(art,root.transform);
                 CheckDimensions(v.bounds,Dimensions(plan,m),plan.wearable);
                 if(v.triangles!=(plan.wearable?m.wearableTriangles:m.triangles)||!v.slots.SetEquals(m.materials.Select(x=>x.slot)))
-                    throw new InvalidDataException("Source mesh count/slot validation failed for "+plan.resource);
+                    throw new InvalidDataException("Source topology/slot validation failed for "+plan.resource+": imported "+v.triangles+" triangles, expected "+(plan.wearable?m.wearableTriangles:m.triangles)+"; actual slots ["+string.Join(",",v.slots)+"] expected ["+string.Join(",",m.materials.Select(x=>x.slot))+"]");
                 if(!plan.wearable)
                 {
                     // Independent, precise fitted broad collider. Runtime station uses its own authored contact/interaction,

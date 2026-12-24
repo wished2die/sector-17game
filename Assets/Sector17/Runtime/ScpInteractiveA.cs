@@ -11,7 +11,7 @@ namespace Sector17
         public bool doorOpen;
         public bool lampOn=true;
     }
-    [Serializable] internal sealed class ScpInteractiveSave
+    [Serializable] internal sealed partial class ScpInteractiveSave
     {
         public string mask035="";
         public float maskExposure;
@@ -28,6 +28,7 @@ namespace Sector17
             used500??=new List<string>();controls079??=new List<Scp079ControlRecord>();
             var seen=new HashSet<string>(StringComparer.Ordinal);
             used500.RemoveAll(k=>!Key(k)||!seen.Add(k));if(used500.Count>64)used500.RemoveRange(64,used500.Count-64);
+            NormalizeB();
             seen.Clear();
             controls079.RemoveAll(r=>r==null||!Key(r.key)||!seen.Add(r.key));
             if(controls079.Count>32)controls079.RemoveRange(32,controls079.Count-32);
@@ -259,6 +260,8 @@ namespace Sector17
             string text="";
             if(!string.IsNullOrEmpty(d.mask035))text+="SCP-035: воздействие "+Mathf.RoundToInt(d.maskExposure)+"\n";
             if(d.crystal409)text+="SCP-409: кристаллизация "+Mathf.RoundToInt(d.crystalProgress)+"%\n";
+            if(d.glasses178)text+="SCP-178: надеты очки\n";
+            if(d.influence012>0)text+="SCP-012: влияние "+Mathf.RoundToInt(d.influence012)+"%\n";
             return text;
         }
     }
@@ -405,6 +408,7 @@ namespace Sector17
             for(int i=0;i<interactiveScpCount;i++)
             {
                 var station=scpStations[i];if(!station||!station.Visual||!station.Use)continue;
+                RefreshInteractiveBVisual(station,s);
                 if(station.Code=="035")
                 {
                     bool equipped=s.mask035==station.Key;

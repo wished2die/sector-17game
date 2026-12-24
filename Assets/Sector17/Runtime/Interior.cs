@@ -4,7 +4,7 @@ using Random = System.Random;
 
 namespace Sector17
 {
-    internal enum Location { Zone, Laboratory, Factory, Store, Maze, Pocket, Wing, Vault, Retail, Dungeon, Metro }
+    internal enum Location { Zone, Laboratory, Factory, Store, Maze, Pocket, Wing, Vault, Retail, Dungeon, Metro, Anomaly1499 }
 
     internal sealed partial class Interior
     {
@@ -62,6 +62,7 @@ namespace Sector17
             else if (kind == Location.Retail) BuildRetailInterior();
             else if (kind == Location.Dungeon) BuildDungeon(variant);
             else if (kind == Location.Metro) BuildMetroStation(variant);
+            else if (kind == Location.Anomaly1499) Build1499Dimension();
             else Stream(Entrance, true);
         }
 
@@ -109,7 +110,7 @@ namespace Sector17
         {
             if(kind==Location.Wing||kind==Location.Vault) UpdateContainmentState(position);
             if (kind == Location.Vault) UpdateVault(position);
-            else if (kind != Location.Laboratory && kind != Location.Factory && kind != Location.Retail && kind != Location.Dungeon && kind != Location.Metro) Stream(position, false);
+            else if (kind != Location.Laboratory && kind != Location.Factory && kind != Location.Retail && kind != Location.Dungeon && kind != Location.Metro && kind != Location.Anomaly1499) Stream(position, false);
             bool illuminated = hasPower && (kind != Location.Store || !night);
             if (illuminated != lightsOn)
             {
@@ -386,6 +387,7 @@ namespace Sector17
             var display = IndustrialArt.Group(parent, "SCP-" + id, pos);
             display.localRotation = Quaternion.Euler(0, pos.x > 0 ? 90 : -90, 0);
             art.Exhibit(display, id, accent);
+            bool importedMachineVisual=MountImportedLegacyMachine(display,id);
             art.Box(display, "Бирка", new Vector3(0, .54f, -.413f), new Vector3(.83f,.24f,.029f), accent);
             IndustrialArt.Sign(display, "SCP-" + id, new Vector3(0, .54f, -.44f), .044f, new Color(.92f, .95f, .84f));
             // One non-critical device per laboratory has lost its power bus. Keep its dossier readable.
@@ -398,7 +400,8 @@ namespace Sector17
                 art.Box(display,"Отказ",new Vector3(0,.71f,-.47f),new Vector3(.63f,.056f,.032f),art.Red);
             }
             string prompt=broken?"Неисправен · осмотреть SCP-":id=="216"?"Открыть сейф SCP-":"Изучить SCP-";
-            game.Attach(parent,pos+Vector3.up*1.1f,prompt+id,ActionKind.Exhibit,objectKey,id,variant:broken?1:0);
+            var exhibitUse=game.Attach(parent,pos+Vector3.up*1.1f,prompt+id,ActionKind.Exhibit,objectKey,id,variant:broken?1:0);
+            if(id=="914")AttachScp914(display,exhibitUse,importedMachineVisual);
             if (id == "094") game.Hazard(parent, pos, .76f, 38, false);
             if (id == "183")
             {

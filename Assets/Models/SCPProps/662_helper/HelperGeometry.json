@@ -1,0 +1,48 @@
+{
+  "id": "662_helper",
+  "path": "Assets/Models/SCPProps/662_helper/662_helper.fbx",
+  "sha256": "1cc36b13bb2f6cd96ed28e4140442e1036a7a9f03bc1a7e63be3bcd5d6951985",
+  "bytes": 4464924,
+  "triangles": 7810,
+  "bones": 80,
+  "vertices": 4163,
+  "scale": 0.9070130713457378,
+  "height": 1.65,
+  "roughness": {
+    "m020_body": 0.858578622341156,
+    "m020_head": 0.858578622341156,
+    "m020_opacity": 0.858578622341156
+  },
+  "motions": [
+    {
+      "name": "SCP662_Idle",
+      "source": "m_idle_neutral_01.max.fbx",
+      "sourceSha256": "818cc185af21390575f7fbfdeb3012ba2ce5969fbcb220ea725a2617b339a6e2",
+      "frames": 351,
+      "commonBones": 80,
+      "fps": 30
+    },
+    {
+      "name": "SCP662_Greet",
+      "source": "m_gestic_listen_accept_01.max.fbx",
+      "sourceSha256": "a48a54c173b43c683a5c8156205fd4fc5fcabb4e69866041a6eb01d642a14d76",
+      "frames": 112,
+      "commonBones": 80,
+      "fps": 30
+    },
+    {
+      "name": "SCP662_Walk",
+      "source": "m_walk_neutral_01.max.fbx",
+      "sourceSha256": "e6805ae6b6b49fe10f06c1b17b14ddde90d09b9fea689ac34793df252f44dcd0",
+      "frames": 37,
+      "commonBones": 80,
+      "fps": 30
+    }
+  ],
+  "materialSlots": [
+    "662_helper_m020_body",
+    "662_helper_m020_head",
+    "662_helper_m020_opacity"
+  ],
+  "sourceFile": "Sources/662_helper/Export/Business_Male_03.fbx"
+}

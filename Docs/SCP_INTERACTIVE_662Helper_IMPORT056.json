@@ -1,0 +1,14 @@
+{
+    "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/",
+    "license": "MIT",
+    "resource": "Sector17/SCPInteractive/662Helper",
+    "triangles": 7810,
+    "bones": 80,
+    "native2kMaps": 7,
+    "clips": 3,
+    "height": 1.6500000953674317,
+    "validRig": true,
+    "validAnimation": true,
+    "exactMaterials": true,
+    "visualOnly": true
+}

@@ -22,6 +22,7 @@ namespace Sector17
         Transform shell;
         internal SCPVisualActor RosterVisual { get; private set; }
         Transform[] limbs;
+        bool roster178Concealed;
         float height, windup = -1, stepTime, attackTimer, walkClock, routeAt;
         Vector3 route;
         float vertical;
@@ -242,6 +243,20 @@ namespace Sector17
                 gameObject.SetActive(false);
                 Destroy(gameObject);
                 return;
+            }
+            // 178-1 has no collision or attack while not admitted by the wearer's glasses.
+            // Retain scanner behavior for 966 and the independent 096 special dispatch.
+            if(Code=="178")
+            {
+                if(!game.Wearing178)
+                {
+                    if(body.enabled){body.enabled=false;roster178Concealed=true;}
+                    if(shell.gameObject.activeSelf)shell.gameObject.SetActive(false);
+                    phaseHidden=true;return;
+                }
+                if(roster178Concealed){body.enabled=true;roster178Concealed=false;}
+                phaseHidden=false;
+                if(!shell.gameObject.activeSelf)shell.gameObject.SetActive(true);
             }
             Stun = Mathf.Max(0, Stun - dt);
             attackTimer -= dt;

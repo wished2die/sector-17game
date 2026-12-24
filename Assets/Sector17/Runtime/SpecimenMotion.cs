@@ -192,7 +192,7 @@ namespace Sector17
             if (Code == "682") HitPoints = Mathf.Min(maxHealth, HitPoints + 8 * dt);
             if (Code == "966" || Code == "178")
             {
-                phaseHidden = !game.Scanning && !game.LitByFlashlight(Eyes);
+                phaseHidden = Code=="178"?!game.Wearing178:!game.Scanning && !game.LitByFlashlight(Eyes);
                 if (shell.gameObject.activeSelf == phaseHidden) shell.gameObject.SetActive(!phaseHidden);
             }
             if (distance > 8 || Time.time < specialAt || !Interior.Clear(Position, game.PlayerPosition)) return;

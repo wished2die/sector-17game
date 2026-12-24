@@ -202,6 +202,81 @@ namespace Sector17
             {if(variant)Object.DestroyImmediate(variant);if(root)Object.DestroyImmediate(root);EditorSceneManager.ClosePreviewScene(preview);}
         }
 
+        const string BellWave=ResourcesRoot+"662Bell.wav";
+        const string BellProvenance=ModelRoot+"handbell/662BellSource.json";
+        const string BellWaveSha="548c45c325fa7e2652bed49695b219cf4c6e253c8973baf932b480d092249ae6";
+        const string BellProvenanceSha="716d1c2f0b27195f419962f4f789eef889037c2c4f56fa7f5bc72049798d1e68";
+        const int BellFrames=179487, BellFrequency=44100;
+
+        static void VerifyBellFile(string path,long bytes,string sha)
+        {
+            if(!File.Exists(path)||new FileInfo(path).Length!=bytes)
+                throw new FileNotFoundException("Missing SHA-locked source recording/provenance: "+path);
+            using(var fs=File.OpenRead(path))
+            using(var h=System.Security.Cryptography.SHA256.Create())
+            {
+                var actual=BitConverter.ToString(h.ComputeHash(fs)).Replace("-","").ToLowerInvariant();
+                if(actual!=sha)throw new InvalidDataException("SCP-662 recording/provenance differs from approved source: "+path);
+            }
+        }
+
+        static void CheckBellAudioInputs()
+        {
+            // Separate Additional-only audio lock; never touch music or synthesize missing material.
+            VerifyBellFile(BellWave,359018,BellWaveSha);VerifyBellFile(BellProvenance,2085,BellProvenanceSha);
+            var p=File.ReadAllText(BellProvenance);
+            if(!p.Contains("WebbFilmsUK")||!p.Contains("https://freesound.org/people/WebbFilmsUK/sounds/200318/")
+                ||!p.Contains("CC0-1.0")||!p.Contains(BellWaveSha)||!p.Contains("Existing decoded audio only"))
+                throw new InvalidDataException("SCP-662 original source/CC0 notice is missing.");
+            using(var r=new BinaryReader(File.OpenRead(BellWave)))
+            {
+                string Four()=>System.Text.Encoding.ASCII.GetString(r.ReadBytes(4));
+                // This SHA-locked, source-only edit is exactly RIFF WAVE fmt PCM mono, 44.1k/16bit, data.
+                if(Four()!="RIFF"||r.ReadUInt32()!=359010||Four()!="WAVE"||Four()!="fmt "||r.ReadUInt32()!=16
+                    ||r.ReadUInt16()!=1||r.ReadUInt16()!=1||r.ReadUInt32()!=BellFrequency||r.ReadUInt32()!=BellFrequency*2
+                    ||r.ReadUInt16()!=2||r.ReadUInt16()!=16||Four()!="data"||r.ReadUInt32()!=BellFrames*2)
+                    throw new InvalidDataException("SCP-662 source is not exact 44.1kHz signed PCM16 mono WAV.");
+            }
+        }
+
+        static void ConfigureBellAudio()
+        {
+            CheckBellAudioInputs();
+            AssetDatabase.ImportAsset(BellWave,ImportAssetOptions.ForceSynchronousImport);
+            var ai=AssetImporter.GetAtPath(BellWave) as AudioImporter;
+            if(!ai)throw new InvalidDataException("Not a valid imported SCP-662 source recording.");
+            ai.forceToMono=true;ai.loadInBackground=false;
+            var a=ai.defaultSampleSettings;a.loadType=AudioClipLoadType.DecompressOnLoad;
+            a.compressionFormat=AudioCompressionFormat.PCM;a.sampleRateSetting=AudioSampleRateSetting.PreserveSampleRate;
+            ai.defaultSampleSettings=a;ai.SaveAndReimport();ValidateBellAudio();
+        }
+
+        [Serializable] sealed class BellAudioCheck
+        {public string resource,license,creator,source,sha256;public int channels,frequency,frames;public float seconds;public bool pcmPreserved,realSource;}
+
+        static void ValidateBellAudio()
+        {
+            CheckBellAudioInputs();
+            var ai=AssetImporter.GetAtPath(BellWave) as AudioImporter;
+            var clip=Resources.Load<AudioClip>(ResourceKey+"662Bell");
+            if(!ai||!clip||clip!=AssetDatabase.LoadAssetAtPath<AudioClip>(BellWave)
+                ||clip.channels!=1||clip.frequency!=BellFrequency||clip.samples!=BellFrames
+                ||Mathf.Abs(clip.length-4.07f)>.005f||!ai.forceToMono)
+                throw new InvalidDataException("SCP-662 source AudioClip is missing or not exact mono 44100Hz/4.07s recording.");
+            var a=ai.defaultSampleSettings;
+            if(a.loadType!=AudioClipLoadType.DecompressOnLoad||a.compressionFormat!=AudioCompressionFormat.PCM
+                ||a.sampleRateSetting!=AudioSampleRateSetting.PreserveSampleRate)
+                throw new InvalidDataException("SCP-662 PCM import configuration did not preserve source samples.");
+            Directory.CreateDirectory("Logs/SCP049/InteractiveStage/PropsImporter");
+            File.WriteAllText("Logs/SCP049/InteractiveStage/PropsImporter/Unity-662Bell-validation.json",
+                JsonUtility.ToJson(new BellAudioCheck{resource=ResourceKey+"662Bell",license="CC0-1.0",creator="WebbFilmsUK",
+                    source="https://freesound.org/people/WebbFilmsUK/sounds/200318/",sha256=BellWaveSha,
+                    channels=clip.channels,frequency=clip.frequency,frames=clip.samples,seconds=clip.length,
+                    pcmPreserved=true,realSource=true},true));
+            Debug.Log("[SCPPropAssetSetup] verified actual 662Bell CC0 recorded PCM AudioClip, mono 44100 Hz, 4.07 sec.");
+        }
+
+
         static void ConfigureHelper(Data data)
         {
             var d=CheckHelperInputs(data);

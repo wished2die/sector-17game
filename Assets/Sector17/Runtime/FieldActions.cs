@@ -215,6 +215,7 @@ namespace Sector17
             TickFlashlight(dt);
             RestAtFire(dt);
             TickInteractiveScp(dt);
+            TickInteractiveB(dt);
             energy = Mathf.Min(MaxEnergy, energy + dt * (2.25f + Stat(2) * .36f) * (1 - trauma[0] * .68f));
             if (infection > 0)
             {
@@ -412,6 +413,7 @@ namespace Sector17
 
         void Lose()
         {
+            ResetInteractiveBTransient();
             ResetInteractiveScpOnLoss();
             if(passengerRiding) ResetPassenger(true);
             if(driving) ExitVehicle(true);
@@ -800,6 +802,7 @@ namespace Sector17
 
         void UseExhibit(Interaction item)
         {
+            if(TryInteractiveScpB(item))return;
             if(TryInteractiveScp(item))return;
             Discover(item.Code);
             if(item.Variant==1 && (item.Code=="155" || item.Code=="261"))

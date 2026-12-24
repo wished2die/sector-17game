@@ -55,6 +55,7 @@ namespace Sector17
         }
         internal bool LanHost(int port=27817)=>StartWorldHost(port,null);
         bool StartWorldHost(int port,OnlineTransport via){
+            if(location==Location.Anomaly1499){lanStatus="Снимите SCP-1499 перед открытием мира по сети";return false;}
             if(lan!=null || !started || world==null || state==null || !ValidRole(state.role)){lanStatus="Сначала откройте свой мир";return false;}
             var d=new LanWorldData{Seed=state.seed,Map=state.mapVersion,Terrain=state.terrainVersion,Shop=state.shopVersion,
                 Bridge=state.bridgeStyleVersion,Urban=state.urbanStyleVersion,Layout=state.worldLayoutVersion,

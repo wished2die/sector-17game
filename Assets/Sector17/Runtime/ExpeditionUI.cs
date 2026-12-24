@@ -465,11 +465,14 @@ namespace Sector17
             // The local operator has just received this live frame. Text logs, static art,
             // unselected cameras and a powered-down display never report observations.
             if(feedTexture.IsCreated())
+            {
                 foreach(var mob in interior.Creatures)
                 {
                     if(mob && mob.Code=="096" && mob.ShownShyFace(feedCamera))mob.ObserveShyViewer(this);
                     else if(mob && mob.Code=="173")mob.ObserveStatueFeed(feedCamera,lens);
                 }
+                Observe895Feed(feedCamera,lens);
+            }
         }
 
         void SecurityScreen()
@@ -492,6 +495,7 @@ namespace Sector17
             else if (feedTexture != null)
             {
                 GUI.DrawTexture(image, feedTexture, ScaleMode.StretchToFill);
+                Draw895Glitch(image);
                 for (int y = 0; y < image.height; y += 6)
                     Fill(new Rect(image.x, image.y + y, image.width, 1), new Color(0, .14f, .1f, .24f));
                 Label(436, 180, 161, 30, "КАНАЛ " + (feedIndex + 1).ToString("00"), small, Moss);
@@ -596,6 +600,7 @@ namespace Sector17
                 Label(707,241,419,109,"Стоимость порции — 2 детали. Между заказами требуется перезапуск подачи.",body);
                 if(drinkReady>Time.time) Label(707,355,424,65,"Вернитесь в игру на "+Mathf.CeilToInt(drinkReady-Time.time)+" с",body,Signal);
             }
+            else if(code=="914"&&Draw914Panel()){}
             else if (code == "914")
             {
                 Craft(173, "Очень грубо · разобрать батарею", "cell", 1, "scrap", 3);
@@ -675,6 +680,7 @@ namespace Sector17
             Label(705, 331, 417, 194, ActiveEffects()+InteractiveScpStatus(),body,Moss);
             if(!string.IsNullOrEmpty(state?.scpInteractive?.mask035)&&Button(705,535,415,36,"Снять SCP-035"))
                 Remove035();
+            VitalsInteractiveB();
             if (Button(119, 567, 224, 49, "Закрыть")) Open(null);
         }
 

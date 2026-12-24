@@ -1,0 +1,350 @@
+{
+  "id": "662_helper",
+  "model": {
+    "id": "662_helper",
+    "path": "Assets/Models/SCPProps/662_helper/662_helper.fbx",
+    "sha256": "1cc36b13bb2f6cd96ed28e4140442e1036a7a9f03bc1a7e63be3bcd5d6951985",
+    "bytes": 4464924,
+    "triangles": 7810,
+    "bones": 80,
+    "vertices": 4163,
+    "scale": 0.9070130713457378,
+    "height": 1.65,
+    "roughness": {
+      "m020_body": 0.858578622341156,
+      "m020_head": 0.858578622341156,
+      "m020_opacity": 0.858578622341156
+    },
+    "motions": [
+      {
+        "name": "SCP662_Idle",
+        "source": "m_idle_neutral_01.max.fbx",
+        "sourceSha256": "818cc185af21390575f7fbfdeb3012ba2ce5969fbcb220ea725a2617b339a6e2",
+        "frames": 351,
+        "commonBones": 80,
+        "fps": 30
+      },
+      {
+        "name": "SCP662_Greet",
+        "source": "m_gestic_listen_accept_01.max.fbx",
+        "sourceSha256": "a48a54c173b43c683a5c8156205fd4fc5fcabb4e69866041a6eb01d642a14d76",
+        "frames": 112,
+        "commonBones": 80,
+        "fps": 30
+      },
+      {
+        "name": "SCP662_Walk",
+        "source": "m_walk_neutral_01.max.fbx",
+        "sourceSha256": "e6805ae6b6b49fe10f06c1b17b14ddde90d09b9fea689ac34793df252f44dcd0",
+        "frames": 37,
+        "commonBones": 80,
+        "fps": 30
+      }
+    ],
+    "materialSlots": [
+      "662_helper_m020_body",
+      "662_helper_m020_head",
+      "662_helper_m020_opacity"
+    ],
+    "sourceFile": "Sources/662_helper/Export/Business_Male_03.fbx"
+  },
+  "source": {
+    "id": "662_helper",
+    "sourcePage": "https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2020 Microsoft",
+    "licensePage": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/LICENSE.md",
+    "model": "Business_Male_03",
+    "sourceCommit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+    "files": [
+      {
+        "path": "Sources/662_helper/Export/Business_Male_03.fbx",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/Export/Business_Male_03.fbx",
+        "sha256": "585c82ebdea20203a18d64c2ec0cfafd3cfe064c3c58b70af25ebd9b8c4ac38f",
+        "gitBlobSHA1": "90d5a0ef48c870a33ec31c3d3160e084a83b45a8",
+        "bytes": 534112
+      },
+      {
+        "path": "Sources/662_helper/Textures/m020_body_color.tga",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/Textures/m020_body_color.tga",
+        "sha256": "fc5b3f2b9f54c720365b6f7feffe48e6a3bf8b923087a1b9983ce9304f4030f6",
+        "gitBlobSHA1": "67e0fdf3f2c94386f490c2cb00b2576fe479c572",
+        "bytes": 12582956
+      },
+      {
+        "path": "Sources/662_helper/Textures/m020_body_normal.tga",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/Textures/m020_body_normal.tga",
+        "sha256": "62db1e8829feeb12721a86d28e97049505181044606022d6f3381e2707127a41",
+        "gitBlobSHA1": "8433c2ca7eb8dde767e3de48ca20893996ab957c",
+        "bytes": 12582956
+      },
+      {
+        "path": "Sources/662_helper/Textures/m020_body_specular.tga",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/Textures/m020_body_specular.tga",
+        "sha256": "8d40270b4107797cbd86fbf258d5f0dfb859371c373d6b07a269c35a160be646",
+        "gitBlobSHA1": "1eb1a6fca6f03a15e218c010ab341103db068b91",
+        "bytes": 12582956
+      },
+      {
+        "path": "Sources/662_helper/Textures/m020_head_color.tga",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/Textures/m020_head_color.tga",
+        "sha256": "a2991d6c6a313ed9e8483ba94e0d5fc16c981a09873a792adebde5b8736bc3c5",
+        "gitBlobSHA1": "2a9997ac7f28cdd63bc34b8607725f488be37351",
+        "bytes": 12582956
+      },
+      {
+        "path": "Sources/662_helper/Textures/m020_head_normal.tga",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/Textures/m020_head_normal.tga",
+        "sha256": "d8285d5ea2ad747a3d8659f4c33a7283926f853d0b427f5e5f12d076318f6270",
+        "gitBlobSHA1": "0def77d382d3f1d1896a2459b2da24434c85f115",
+        "bytes": 12582956
+      },
+      {
+        "path": "Sources/662_helper/Textures/m020_head_specular.tga",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/Textures/m020_head_specular.tga",
+        "sha256": "38a8fbd35386804fd550fa01f37a604ba2758aaa71d0515ec9a2f3679235b2e6",
+        "gitBlobSHA1": "4c2796939e2c64554cfb8601d5200d244d8cd41c",
+        "bytes": 12582956
+      },
+      {
+        "path": "Sources/662_helper/Textures/m020_opacity_color.tga",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions/Business_Male_03/Textures/m020_opacity_color.tga",
+        "sha256": "bdf589201336169ca659fac8652fc2b4105fc1634363a5cc461c8a8fa32679a2",
+        "gitBlobSHA1": "72972c248d2ebbd5b744914ccf17a0f28ad06e02",
+        "bytes": 16777260
+      },
+      {
+        "path": "Sources/662_helper/LICENSE.md",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/LICENSE.md",
+        "sha256": "17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352",
+        "gitBlobSHA1": "9bcfb3ece5301a55d3a41bbd00a029ab27d61d13",
+        "bytes": 1066
+      },
+      {
+        "path": "Sources/662_helper/Animations/m_gestic_listen_accept_01.max.fbx",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_static/m_gestic_listen_accept_01.max.fbx",
+        "sha256": "a48a54c173b43c683a5c8156205fd4fc5fcabb4e69866041a6eb01d642a14d76",
+        "gitBlobSHA1": "b54a88bdee94d2d2d235b77eeacc05d1ee02b2f0",
+        "bytes": 1655280
+      },
+      {
+        "path": "Sources/662_helper/Animations/m_idle_neutral_01.max.fbx",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+        "sha256": "818cc185af21390575f7fbfdeb3012ba2ce5969fbcb220ea725a2617b339a6e2",
+        "gitBlobSHA1": "a2d92c3326a9c503af677c9fa6082387f060d6c4",
+        "bytes": 2418544
+      },
+      {
+        "path": "Sources/662_helper/Animations/m_walk_neutral_01.max.fbx",
+        "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx",
+        "sha256": "e6805ae6b6b49fe10f06c1b17b14ddde90d09b9fea689ac34793df252f44dcd0",
+        "gitBlobSHA1": "33955a38a7db608935477e7a0fd605dee5230c0c",
+        "bytes": 994336
+      }
+    ],
+    "description": "Original professionally authored formal black-suit male avatar; not official SCP model or tailored period butler, full rig and native 2K diffuse, normal, specular and opacity textures. Static Mint exact-butler source rejected due fused tray/no rig."
+  },
+  "files": [
+    {
+      "source": "m020_body_color.tga",
+      "path": "Assets/Models/SCPProps/662_helper/textures/m020_body_color.png",
+      "sha256": "341a96cf24177a3197e60730eca0297ede15af28831fe207cfc4d265e44dce8b",
+      "sourceSHA256": "fc5b3f2b9f54c720365b6f7feffe48e6a3bf8b923087a1b9983ce9304f4030f6",
+      "bytes": 3720491,
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "extrema": [
+        [
+          0,
+          238
+        ],
+        [
+          0,
+          247
+        ],
+        [
+          0,
+          242
+        ]
+      ]
+    },
+    {
+      "source": "m020_body_normal.tga",
+      "path": "Assets/Models/SCPProps/662_helper/textures/m020_body_normal.png",
+      "sha256": "b7ca584ac4f9c4d98eba068252a3f6cf0865c8f46b57b585661acd0d5332bfc2",
+      "sourceSHA256": "62db1e8829feeb12721a86d28e97049505181044606022d6f3381e2707127a41",
+      "bytes": 3722839,
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "extrema": [
+        [
+          43,
+          217
+        ],
+        [
+          34,
+          231
+        ],
+        [
+          192,
+          255
+        ]
+      ]
+    },
+    {
+      "source": "m020_body_specular.tga",
+      "path": "Assets/Models/SCPProps/662_helper/textures/m020_body_specular.png",
+      "sha256": "edfdbc0840b31cb45c4dd897a3c40bf592fdf2303f5c8208f7a656a38429453d",
+      "sourceSHA256": "8d40270b4107797cbd86fbf258d5f0dfb859371c373d6b07a269c35a160be646",
+      "bytes": 1537412,
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "extrema": [
+        [
+          0,
+          100
+        ],
+        [
+          0,
+          100
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    {
+      "source": "m020_head_color.tga",
+      "path": "Assets/Models/SCPProps/662_helper/textures/m020_head_color.png",
+      "sha256": "01061e7c39b5c62bd60d7a99133aea9eb3df42d36b4240c48d423a6c50a509c9",
+      "sourceSHA256": "a2991d6c6a313ed9e8483ba94e0d5fc16c981a09873a792adebde5b8736bc3c5",
+      "bytes": 4926602,
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          223
+        ],
+        [
+          0,
+          210
+        ]
+      ]
+    },
+    {
+      "source": "m020_head_normal.tga",
+      "path": "Assets/Models/SCPProps/662_helper/textures/m020_head_normal.png",
+      "sha256": "85007f9435b588b62fce4d2deed3582733be4a8f5f1357d534f3b426731ca102",
+      "sourceSHA256": "d8285d5ea2ad747a3d8659f4c33a7283926f853d0b427f5e5f12d076318f6270",
+      "bytes": 4700748,
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "extrema": [
+        [
+          20,
+          251
+        ],
+        [
+          17,
+          242
+        ],
+        [
+          194,
+          255
+        ]
+      ]
+    },
+    {
+      "source": "m020_head_specular.tga",
+      "path": "Assets/Models/SCPProps/662_helper/textures/m020_head_specular.png",
+      "sha256": "676a6312385f1825d84ec1bce4945437f3d542f28cad1feeba64961dcf643623",
+      "sourceSHA256": "38a8fbd35386804fd550fa01f37a604ba2758aaa71d0515ec9a2f3679235b2e6",
+      "bytes": 1547810,
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "extrema": [
+        [
+          0,
+          203
+        ],
+        [
+          0,
+          203
+        ],
+        [
+          0,
+          203
+        ]
+      ]
+    },
+    {
+      "source": "m020_opacity_color.tga",
+      "path": "Assets/Models/SCPProps/662_helper/textures/m020_opacity_color.png",
+      "sha256": "8a69ed47f188e6ad0b3ffe3f0589ec901e2070804843f40149f689a5bc3e84d2",
+      "sourceSHA256": "bdf589201336169ca659fac8652fc2b4105fc1634363a5cc461c8a8fa32679a2",
+      "bytes": 4618125,
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGBA",
+      "extrema": [
+        [
+          0,
+          173
+        ],
+        [
+          0,
+          168
+        ],
+        [
+          0,
+          159
+        ],
+        [
+          0,
+          255
+        ]
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "slot": "662_helper_m020_body",
+      "albedo": "Assets/Models/SCPProps/662_helper/textures/m020_body_color.png",
+      "normal": "Assets/Models/SCPProps/662_helper/textures/m020_body_normal.png",
+      "specular": "Assets/Models/SCPProps/662_helper/textures/m020_body_specular.png",
+      "smoothness": 0.141421377658844,
+      "alphaCutout": false
+    },
+    {
+      "slot": "662_helper_m020_head",
+      "albedo": "Assets/Models/SCPProps/662_helper/textures/m020_head_color.png",
+      "normal": "Assets/Models/SCPProps/662_helper/textures/m020_head_normal.png",
+      "specular": "Assets/Models/SCPProps/662_helper/textures/m020_head_specular.png",
+      "smoothness": 0.141421377658844,
+      "alphaCutout": false
+    },
+    {
+      "slot": "662_helper_m020_opacity",
+      "albedo": "Assets/Models/SCPProps/662_helper/textures/m020_opacity_color.png",
+      "normal": "",
+      "specular": "",
+      "smoothness": 0.141421377658844,
+      "alphaCutout": true
+    }
+  ],
+  "normalConvention": "Original Rocketbox official Unity importer marks normal map with no channel flip; maps are retained verbatim.",
+  "pbrWorkflow": "HDRP Lit specular-color; actual native source normal/specular maps. Source shininess converted to smoothness by FBX import. Hair overlay uses original RGBA image with cutout; no fake maps.",
+  "resource": "Sector17/SCPInteractive/662Helper"
+}

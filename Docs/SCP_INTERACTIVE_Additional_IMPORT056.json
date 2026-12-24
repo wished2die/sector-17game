@@ -1,0 +1,631 @@
+{
+    "scope": "Additional",
+    "checkedUtc": "2026-12-24T02:53:13.7486872Z",
+    "successful": true,
+    "results": [
+        {
+            "resource": "Sector17/SCPInteractive/294",
+            "model": "294_vending",
+            "source": "https://grab3d.com/models/city/vending-machine/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/294.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/294.prefab",
+            "assetPath": "Assets/Models/SCPProps/294_vending/294_vending.fbx",
+            "meshes": 7,
+            "triangles": 17700,
+            "materialSlots": 8,
+            "native2kSourceImages": 6,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.9070000052452087,
+                "y": 1.8500001430511475,
+                "z": 0.8460002541542053
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.2887491607216362e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 1.1266602918896893e-14,
+                "y": 1.0,
+                "z": 1.2887491607216362e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/914",
+            "model": "914_engine",
+            "source": "https://grab3d.com/models/props/steam-engine/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/914.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/914.prefab",
+            "assetPath": "Assets/Models/SCPProps/914_engine/914_engine.fbx",
+            "meshes": 4,
+            "triangles": 19852,
+            "materialSlots": 8,
+            "native2kSourceImages": 6,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 3.9000003337860109,
+                "y": 3.5099997520446779,
+                "z": 2.750000476837158
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.222659449240382e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 1.0688828193047579e-14,
+                "y": 1.0,
+                "z": 1.222659449240382e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/914_Gears",
+            "model": "914_gears",
+            "source": "https://grab3d.com/models/tools/gear-set/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/914_Gears.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/914_Gears.prefab",
+            "assetPath": "Assets/Models/SCPProps/914_gears/914_gears.fbx",
+            "meshes": 5,
+            "triangles": 25016,
+            "materialSlots": 5,
+            "native2kSourceImages": 15,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.2614603638648987,
+                "y": 0.05350000411272049,
+                "z": 0.14132070541381837
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.1398410748597598e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 9.964807299624179e-15,
+                "y": 1.0,
+                "z": 1.1398410748597598e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/914_Clock",
+            "model": "914_clock",
+            "source": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/914_Clock.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/914_Clock.prefab",
+            "assetPath": "Assets/Models/SCPProps/914_clock/914_clock.fbx",
+            "meshes": 3,
+            "triangles": 8582,
+            "materialSlots": 2,
+            "native2kSourceImages": 4,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.6256247758865356,
+                "y": 2.190591812133789,
+                "z": 0.426616907119751
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.0883753276402786e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 9.514879491668693e-15,
+                "y": 1.0,
+                "z": 1.0883753276402786e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/178",
+            "model": "goggles",
+            "source": "https://grab3d.com/models/props/safety-goggles/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/178.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/178.prefab",
+            "assetPath": "Assets/Models/SCPProps/goggles/goggles.fbx",
+            "meshes": 2,
+            "triangles": 10560,
+            "materialSlots": 2,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.21762636303901673,
+                "y": 0.06795601546764374,
+                "z": 0.19149959087371827
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.3694263145680453e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 1.197190523121892e-14,
+                "y": 1.0,
+                "z": 1.3694263145680453e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/1499",
+            "model": "1499_gasmask",
+            "source": "https://polyhaven.com/a/old_gas_mask",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/1499.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/1499.prefab",
+            "assetPath": "Assets/Models/SCPProps/1499_gasmask/1499_gasmask.fbx",
+            "meshes": 1,
+            "triangles": 18900,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.21052557229995728,
+                "y": 1.1256645917892457,
+                "z": 0.3087273836135864
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.0590125043563603e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 9.258181074805593e-15,
+                "y": 1.0,
+                "z": 1.0590125043563603e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/662",
+            "model": "handbell",
+            "source": "https://grab3d.com/models/props/bell/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/662.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/662.prefab",
+            "assetPath": "Assets/Models/SCPProps/handbell/handbell.fbx",
+            "meshes": 1,
+            "triangles": 7240,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.10240000486373902,
+                "y": 0.20149999856948853,
+                "z": 0.1024000346660614
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.4790235525197205e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 1.2930035019835095e-14,
+                "y": 1.0,
+                "z": 1.4790235525197205e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/458",
+            "model": "458_box",
+            "source": "https://grab3d.com/models/food/pizza-box/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/458.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/458.prefab",
+            "assetPath": "Assets/Models/SCPProps/458_box/458_box.fbx",
+            "meshes": 2,
+            "triangles": 14648,
+            "materialSlots": 2,
+            "native2kSourceImages": 6,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.34299999475479128,
+                "y": 0.3454568386077881,
+                "z": 0.3384058475494385
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742278367890322e-8,
+                "y": 8.62693170233797e-8,
+                "z": -1.0
+            },
+            "up": {
+                "x": 7.541903435321143e-15,
+                "y": 1.0,
+                "z": 8.62693170233797e-8
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/458_Slice",
+            "model": "458_slice",
+            "source": "https://grab3d.com/models/food/pizza-slice/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/458_Slice.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/458_Slice.prefab",
+            "assetPath": "Assets/Models/SCPProps/458_slice/458_slice.fbx",
+            "meshes": 1,
+            "triangles": 9768,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.2638684809207916,
+                "y": 0.02720789611339569,
+                "z": 0.26386845111846926
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.1294388002625056e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 9.873867301308116e-15,
+                "y": 1.0,
+                "z": 1.1294388002625056e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/Radio",
+            "model": "radio",
+            "source": "https://polyhaven.com/a/vintage_radio_transceiver",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/Radio.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/Radio.prefab",
+            "assetPath": "Assets/Models/SCPProps/radio/radio.fbx",
+            "meshes": 14,
+            "triangles": 42350,
+            "materialSlots": 2,
+            "native2kSourceImages": 6,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.6181803941726685,
+                "y": 0.4343927502632141,
+                "z": 0.41787415742874148
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 9.641951237426838e-8,
+                "z": -1.0
+            },
+            "up": {
+                "x": 8.429261080095379e-15,
+                "y": 1.0,
+                "z": 9.641951237426838e-8
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/Gramophone",
+            "model": "gramophone",
+            "source": "https://grab3d.com/models/music/gramophone/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/Gramophone.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/Gramophone.prefab",
+            "assetPath": "Assets/Models/SCPProps/gramophone/gramophone.fbx",
+            "meshes": 2,
+            "triangles": 19520,
+            "materialSlots": 2,
+            "native2kSourceImages": 6,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.4215860068798065,
+                "y": 0.6947919130325317,
+                "z": 0.4664573073387146
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 8.578776800050037e-8,
+                "z": -1.0
+            },
+            "up": {
+                "x": 7.499805050809657e-15,
+                "y": 1.0,
+                "z": 8.578776800050037e-8
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/500_BottleOpen",
+            "model": "500_bottle",
+            "source": "https://grab3d.com/models/props/pill-bottle/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/500_BottleOpen.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/500_BottleOpen.prefab",
+            "assetPath": "Assets/Models/SCPProps/500_bottle/500_bottle.fbx",
+            "meshes": 4,
+            "triangles": 10688,
+            "materialSlots": 4,
+            "native2kSourceImages": 0,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.04595400393009186,
+                "y": 0.07700000703334809,
+                "z": 0.04595400393009186
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 9.676080026110867e-8,
+                "z": -1.0
+            },
+            "up": {
+                "x": 8.459097815662412e-15,
+                "y": 1.0,
+                "z": 9.676080026110867e-8
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/500_Medicine",
+            "model": "500_medicine",
+            "source": "https://grab3d.com/models/props/medicine-pills/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/500_Medicine.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/500_Medicine.prefab",
+            "assetPath": "Assets/Models/SCPProps/500_medicine/500_medicine.fbx",
+            "meshes": 2,
+            "triangles": 10880,
+            "materialSlots": 2,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.18702523410320283,
+                "y": 0.0549594908952713,
+                "z": 0.1342836320400238
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742278367890322e-8,
+                "y": 7.967461357338834e-8,
+                "z": -1.0
+            },
+            "up": {
+                "x": 6.9653759654866608e-15,
+                "y": 1.0,
+                "z": 7.967461357338834e-8
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/409_Colored",
+            "model": "409_crystal",
+            "source": "https://grab3d.com/models/nature/crystal-cluster/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/409_Colored.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/409_Colored.prefab",
+            "assetPath": "Assets/Models/SCPProps/409_crystal/409_crystal.fbx",
+            "meshes": 2,
+            "triangles": 7898,
+            "materialSlots": 5,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.6669245958328247,
+                "y": 0.5622928142547607,
+                "z": 0.4749515950679779
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 8.937240636441857e-8,
+                "z": -1.0
+            },
+            "up": {
+                "x": 7.813183524371225e-15,
+                "y": 1.0,
+                "z": 8.937240636441857e-8
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/895",
+            "model": "895_coffin",
+            "source": "https://mint.gg/free-3d-models/wooden-coffin",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/895.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/895.prefab",
+            "assetPath": "Assets/Models/SCPProps/895_coffin/895_coffin.fbx",
+            "meshes": 1,
+            "triangles": 18590,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 1.0594756603240967,
+                "y": 0.8528553247451782,
+                "z": 1.999999761581421
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.1920930376163597e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 1.0421607932913687e-14,
+                "y": 1.0,
+                "z": 1.1920930376163597e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        },
+        {
+            "resource": "Sector17/SCPInteractive/012",
+            "model": "012_parchment",
+            "source": "https://grab3d.com/models/props/scroll/",
+            "license": "CC0 1.0",
+            "prefab": "Assets/Prefabs/SCPInteractive/012.prefab",
+            "resourcesPrefab": "Assets/Resources/Sector17/SCPInteractive/012.prefab",
+            "assetPath": "Assets/Models/SCPProps/012_parchment/012_parchment.fbx",
+            "meshes": 1,
+            "triangles": 3708,
+            "materialSlots": 1,
+            "native2kSourceImages": 3,
+            "physicalColliderCount": 1,
+            "dimensions": {
+                "x": 0.2900000214576721,
+                "y": 0.06223868578672409,
+                "z": 0.1467912197113037
+            },
+            "origin": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "front": {
+                "x": -8.742277657347586e-8,
+                "y": 1.0276664141883885e-7,
+                "z": -1.0
+            },
+            "up": {
+                "x": 8.984145587578093e-15,
+                "y": 1.0,
+                "z": 1.0276664141883885e-7
+            },
+            "wearableBackClearance": 0.0,
+            "wearable": false,
+            "validBounds": true,
+            "validSourceAxis": true,
+            "sourceHashesVerified": true
+        }
+    ]
+}

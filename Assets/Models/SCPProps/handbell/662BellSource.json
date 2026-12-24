@@ -1,0 +1,54 @@
+{
+  "resource": "Sector17/SCPInteractive/662Bell",
+  "assetPath": "Assets/Resources/Sector17/SCPInteractive/662Bell.wav",
+  "source": {
+    "key": "662Bell",
+    "title": "Hand Bell.wav",
+    "creator": "WebbFilmsUK",
+    "description": "Actual old-fashioned hand bell recorded on Zoom H4 in a lively acoustic.",
+    "page": "https://freesound.org/people/WebbFilmsUK/sounds/200318/",
+    "media": "https://cdn.freesound.org/previews/200/200318_2641534-hq.mp3",
+    "final_url": "https://cdn.freesound.org/previews/200/200318_2641534-hq.mp3",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download_kind": "Official Freesound public full HQ preview (MP3, not original WAV)",
+    "advertised_duration_s": 8.954,
+    "filename": "662Bell.mp3",
+    "encoded_bytes": 206784,
+    "sha256": "e28414dbd6cc5425b4deb36723d3d28bfce4ddabedf7b7a516008ce9b4a852d3",
+    "mime": "audio/mpeg",
+    "source_rate": 48000,
+    "source_channels": 2,
+    "decoded_duration_s": 9.024,
+    "source_full_decode_frames": 397959
+  },
+  "final": {
+    "peak_dbfs": -5.0004,
+    "rms_dbfs": -25.5608,
+    "clipped_samples": 0,
+    "filename": "662Bell.wav",
+    "bytes": 359018,
+    "sha256": "548c45c325fa7e2652bed49695b219cf4c6e253c8973baf932b480d092249ae6",
+    "frames": 179487,
+    "seconds": 4.07,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_depth": 16,
+    "format": "PCM WAV",
+    "source_crop_s": [
+      3.53,
+      7.6
+    ],
+    "source_crop_stats": {
+      "peak_dbfs": -6.8226,
+      "rms_dbfs": -27.3717,
+      "clipped_samples": 0
+    },
+    "gain_db": 1.8189,
+    "decode_verified": true,
+    "kind": "one-shot",
+    "note": "Final hand-bell shake and full natural decay. Physical old-fashioned handbell; actual alloy not verified, used as silver-like foley.",
+    "processing": "Existing decoded audio only; 44.1kHz conversion and mono, contiguous crop, remove DC mean, 12ms fade-in/60ms fade-out, gain. No generation, no pitch shift, no music."
+  },
+  "no_synthesis": true
+}
