@@ -90,7 +90,11 @@ namespace Sector17
         public int points = 3;
         public bool[] skills;
         public int secured;
-        public int shifts;
+        public int shifts; // legacy wire/calendar day counter, no shift gameplay
+        public bool noStarterBase; // absent: original worlds retain their starting structure
+        public bool hasSavedWorldClock, hasSavedSurfacePosition;
+        public float savedWorldClock;
+        public Vector3 savedSurfacePosition;
         public int experience;
         public bool submittedTape;
         public int operations;
@@ -205,7 +209,9 @@ namespace Sector17
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(staging, JsonUtility.ToJson(state, true));
-                if (File.Exists(path)) File.Replace(staging, path, path + ".bak");
+                // Protect the last valid backup when recovering a damaged primary (also used by automatic saves).
+                if (TryRead(staging,state.seed)==null) return false;
+                if (File.Exists(path)) File.Replace(staging,path,TryRead(path,state.seed)!=null?path+".bak":null);
                 else File.Move(staging, path);
                 return true;
             }

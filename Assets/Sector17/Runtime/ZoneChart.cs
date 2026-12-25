@@ -82,7 +82,7 @@ namespace Sector17
             for (int z=center.y-radius;z<=center.y+radius;z++)
             {
                 SiteKind kind=WorldLayout.Site(state.seed,x,z);
-                if (kind==SiteKind.None && (x!=0||z!=0)) continue;
+                if (kind==SiteKind.None && (!world.HasStarterBase||x!=0||z!=0)) continue;
                 Vector3 p=kind==SiteKind.None ? world.Post : world.SiteCenter(x,z);
                 Vector2 pixel=Plot(p);
                 if (!MapBox.Contains(pixel)) continue;

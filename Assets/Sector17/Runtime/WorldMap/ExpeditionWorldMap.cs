@@ -287,7 +287,7 @@ namespace Sector17
                 foreach (var s in atlasMetroSpots)
                     AddSurveyPlace("metro/" + s.Site, s.Name, s.Entry, new Color(.74f, .52f, .92f));
             }
-            AddSurveyPlace("home", "Сторожевой пост", world.Post, Moss, MapMarkerType.Base);
+            if(world.HasStarterBase)AddSurveyPlace("home", "Сторожевой пост", world.Post, Moss, MapMarkerType.Base);
         }
 
         void AddSurveyPlace(string id, string name, Vector3 p, Color color, MapMarkerType type = MapMarkerType.POI)

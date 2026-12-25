@@ -114,12 +114,12 @@ namespace Sector17
         {
             RustFoundation("Pause","Пауза","ЭКСПЕДИЦИЯ   /   СИСТЕМНОЕ МЕНЮ","settings");
             RustWord("Session",new Rect(132,208,774,42),LanActive?"Сетевая сессия продолжается":"Экспедиция приостановлена",25,RustPale,true);
-            RustWord("Checkpoint",new Rect(132,258,950,44),"Контрольная точка записывается в радиорубке на базе.",18,RustAsh);
+            RustWord("Checkpoint",new Rect(132,258,950,44),"Мир автоматически сохраняется каждую минуту.",18,RustAsh);
             if(rustConfirm)
             {
-                string warning=rustConfirmMode==1?"Завершить жизнь персонажа и перейти к возрождению?":rustConfirmMode==2?"Закрыть игру? Несохранённый прогресс будет потерян.":"Выйти в главное меню? Несохранённый прогресс будет потерян.";
+                string warning=rustConfirmMode==1?"Завершить жизнь персонажа и перейти к возрождению?":rustConfirmMode==2?(lanGuestWorld?"Закрыть игру и выйти из сетевого мира?":"Сохранить мир и закрыть игру?"):(lanGuestWorld?"Выйти из сетевого мира?":"Сохранить мир и выйти в главное меню?");
                 RustWord("Confirm",new Rect(131,319,990,52),warning,23,RustPale,true);
-                RustButton(new Rect(132,403,320,54),"ConfirmAction",rustConfirmMode==1?"Завершить жизнь":rustConfirmMode==2?"Закрыть игру":"Выйти без сохранения",()=>{if(rustConfirmMode==1){if(state!=null&&panel==Panel.Pause){Lose();RustMarkFatal("Добровольное возрождение");}}else if(rustConfirmMode==2){PlayerPrefs.Save();Application.Quit();}else BackToTitle();},true);
+                RustButton(new Rect(132,403,320,54),"ConfirmAction",rustConfirmMode==1?"Завершить жизнь":rustConfirmMode==2?"Закрыть игру":(lanGuestWorld?"Выйти из мира":"Сохранить и выйти"),()=>{if(rustConfirmMode==1){if(state!=null&&panel==Panel.Pause){Lose();RustMarkFatal("Добровольное возрождение");}}else if(rustConfirmMode==2){PlayerPrefs.Save();Application.Quit();}else BackToTitle();},true);
                 RustButton(new Rect(472,403,240,54),"Cancel","Остаться",()=>{rustConfirm=false;rustRebuild=true;});return;
             }
             RustButton(new Rect(132,331,402,60),"Continue","Продолжить",()=>Open(null),true);

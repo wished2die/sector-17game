@@ -178,7 +178,7 @@ namespace Sector17
             }
         }
         void AddRtSite(RtCatalog c,Vector2Int cell,SiteKind kind){
-            bool home=cell==Vector2Int.zero;
+            bool home=HasStarterBase && cell==Vector2Int.zero;
             if(!home&&(kind==SiteKind.None||kind==SiteKind.Thermal||(kind==SiteKind.Store&&HasHiddenShops)))return;
             var p=SiteCenter(cell.x,cell.y);string raw=home?"Пост Сектора 17":kind.ToString();
             string label=home?raw:kind==SiteKind.Laboratory?"Лаборатория SCP":kind==SiteKind.Store?"Магазин":kind==SiteKind.Factory?"Энергостанция":kind==SiteKind.Outpost?"Аванпост":"Насосная станция";

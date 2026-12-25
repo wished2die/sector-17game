@@ -447,6 +447,7 @@ namespace Sector17
             health = 0;
             Sound("clang", .5f);
             Open(Panel.Lost);
+            QueueSurvivalRespawn();
         }
 
         bool Spend(string id, int amount)
@@ -828,7 +829,7 @@ namespace Sector17
             battery = 100;
             Notice(load > 0 ? "Экспедиция сохранена · сдано образцов " + load : "Контрольная точка сохранена");
             Sound("relay");
-            if (ready) Open(Panel.Debrief);
+            if (ready) Notice("Отчёт передан. Выживание продолжается.");
         }
 
         void UseExhibit(Interaction item)

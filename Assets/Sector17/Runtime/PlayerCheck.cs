@@ -21,6 +21,13 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-continuous-extended-only")>=0){
+                yield return VerifyContinuousSurvivalExtended();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Continuous survival extended checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-continuous-survival-only")>=0){yield return VerifyContinuousSurvival();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Continuous survival checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-ui-release-only")>=0){yield return VerifyRustUIRelease();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust UI release checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-world-map-integration-only")>=0){yield return VerifyRustWorldMapIntegration();Application.logMessageReceived-=CountCheckErrors;Debug.Log("World map integration checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-wilderness-masonry-only")>=0){yield return VerifyWildernessMasonryModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Wilderness masonry checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
@@ -280,6 +287,12 @@ namespace Sector17
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
             bool lanHostTest=Array.IndexOf(args,"-sector17-lan-host-only")>=0;
+            if(Array.IndexOf(args,"-sector17-continuous-lan-qa")>=0){
+                yield return VerifyContinuousSurvivalLan(lanHostTest);
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 continuous LAN check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(lanHostTest||Array.IndexOf(args,"-sector17-lan-guest-only")>=0||Array.IndexOf(args,"-sector17-lan-only")>=0){
                 if(Array.IndexOf(args,"-sector17-lan-only")>=0)yield return VerifyLanTransport();else yield return VerifyLanTwoPlayers(lanHostTest);
                 Application.logMessageReceived-=CountCheckErrors;
@@ -734,11 +747,13 @@ namespace Sector17
             Check(location == Location.Laboratory, "return to lab");
             TestLabExit();
             Check(!Indoor && controller.enabled, "return to zone");
+            var dispatchWorld=world;var dispatchState=state;var dispatchGenerated=generated;
             Dispatch();
             var saved = SaveDisk.Read(state.seed);
-            Check(panel == Panel.Debrief && saved != null && saved.submittedTape && saved.notes.Contains(6) &&
-                saved.notes.Contains(10) && saved.clearance[recording.Variant], "submitted mission and isolated checkpoint");
-            yield return CaptureFrame("debrief");
+            Check(!Frozen && panel != Panel.Debrief && ReferenceEquals(dispatchWorld,world) && ReferenceEquals(dispatchState,state) && dispatchGenerated==generated &&
+                saved != null && saved.submittedTape && saved.notes.Contains(6) &&
+                saved.notes.Contains(10) && saved.clearance[recording.Variant], "submitted mission, isolated checkpoint and uninterrupted world");
+            yield return CaptureFrame("checkpoint-continued");
             Open(null);
             RunCommand("creative on");
             int creativeStoneCount = state.pack[Supplies.Stone] + 3;

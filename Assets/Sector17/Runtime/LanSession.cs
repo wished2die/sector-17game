@@ -21,12 +21,13 @@ namespace Sector17
     {
         internal int Seed,Map,Terrain,Shop,Bridge,Urban,Layout,Shifts;internal float Clock;
         internal Vector3 Start;
+        internal bool NoStarterBase;
         internal HashSet<string> Taken=new HashSet<string>(StringComparer.Ordinal);
     }
     // LAN only. Bounded nonblocking IO drained on the game thread, so admission and shared claims are atomic.
     internal sealed partial class LanSession:IDisposable
     {
-        const int Revision=11,MaxFrame=16384,MaxQueue=98304;
+        const int Revision=12,MaxFrame=16384,MaxQueue=98304;
         enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye,MimicRevoke}
         sealed class Link{
             internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
@@ -228,7 +229,7 @@ namespace Sector17
             var p=Person(id,role,World.Start,face,skin,hair);p.Label=PublicName(nick,id);l.Peer=p;l.Ticket=Guid.NewGuid().ToString("N");peers.Add(p);
             Enqueue(l,Frame(Op.Welcome,w=>{w.Write(Revision);w.Write(id);w.Write((byte)role);Str(w,l.Ticket,40);w.Write(World.Seed);
                 foreach(int v in new[]{World.Map,World.Terrain,World.Shop,World.Bridge,World.Urban,World.Layout})w.Write((byte)v);
-                Vec(w,World.Start);w.Write(World.Clock);w.Write(World.Shifts);}));
+                Vec(w,World.Start);w.Write(World.Clock);w.Write(World.Shifts);w.Write(World.NoStarterBase);}));
             if(NoiseWorldDamage.Count>0)l.NoiseSnapshot=new List<KeyValuePair<string,ushort>>(NoiseWorldDamage).ToArray();
             if(World.Taken.Count>0){l.Snapshot=new string[World.Taken.Count];World.Taken.CopyTo(l.Snapshot);}Enqueue(l,PackRoster());
         }
@@ -252,7 +253,7 @@ namespace Sector17
                 if(op==Op.Reject){Status="Отказ: "+Str(r,240);l.Closing=true;return;}
                 if(op!=Op.Welcome||r.ReadInt32()!=Revision)throw new IOException();
                 Self=r.ReadInt32();int role=r.ReadByte();ticket=Str(r,40);
-                var w=new LanWorldData{Seed=r.ReadInt32(),Map=r.ReadByte(),Terrain=r.ReadByte(),Shop=r.ReadByte(),Bridge=r.ReadByte(),Urban=r.ReadByte(),Layout=r.ReadByte(),Start=Vec(r),Clock=r.ReadSingle(),Shifts=r.ReadInt32()};
+                var w=new LanWorldData{Seed=r.ReadInt32(),Map=r.ReadByte(),Terrain=r.ReadByte(),Shop=r.ReadByte(),Bridge=r.ReadByte(),Urban=r.ReadByte(),Layout=r.ReadByte(),Start=Vec(r),Clock=r.ReadSingle(),Shifts=r.ReadInt32(),NoStarterBase=r.ReadBoolean()};
                 if(role<3||role>7||Self<2||w.Map>1||w.Layout>SketchRegion.CurrentLayout||w.Terrain>4||w.Shop>1||w.Bridge>1||w.Urban>4||!Finite(w.Clock)||w.Shifts<0)throw new IOException();
                 if(WorldBounds.Enabled(w.Layout)&&!WorldBounds.Contains(w.Start))throw new IOException();
                 World=w;peers.Add(Person(Self,role,w.Start,Face,Skin,Hair));Active=true;Connecting=false;Status="Подключено к миру";return;

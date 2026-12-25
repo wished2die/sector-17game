@@ -45,7 +45,9 @@ namespace Sector17
         void EnsurePackArt()
         {
             int key=LookKey(state.dFace,state.dSkin,state.dHair);
-            if(packOperative!=null && photoLook==key && packIcons!=null) return;
+            // The Null test intentionally has no photographed pixels, but normal icon arrays,
+            // inventory layout and pack state still initialize via the original code below.
+            if(photoLook==key && packIcons!=null && (packOperative!=null || InventoryStudio.HeadlessContinuousLanVisuals)) return;
             // Publish only a complete generation. If a render request fails, do not
             // permanently cache an array of empty slots or discard the last good portrait.
             var pending=packIcons==null ? new Texture2D[Supplies.Id.Length] : null;

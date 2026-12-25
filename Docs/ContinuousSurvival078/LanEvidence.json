@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "patch": "0.078",
+  "actual_player_build": "Latest-078-20261225-0600-saveproof",
+  "wire_revision": 12,
+  "seed": 781433,
+  "scope": {
+    "cpu": "Actual compiled managed LAN transport and TCP host gates; no Unity game/world/save runtime",
+    "unity_pair": "Two actual separate Unity players, localhost, Null renderer; real gameplay, network, physics and save runtime; graphical inventory/intake photographs omitted only for QA. No screenshots or GPU claims."
+  },
+  "source_logs": {
+    "cpu": {
+      "path": "Logs/ContinuousSurvivalLanRateQA/ActualLanChatRateCheck.log",
+      "sha256": "5737F072157AF2F0FE16D34BC510B3D0762A2397BFAA0FC88BDA8745193C571C"
+    },
+    "host": {
+      "path": "Logs/ContinuousSurvival078/saveproof2-lan-host-null.log",
+      "sha256": "C2C2B0F73BC95CE869A1B82DC70130B5EAFDEB07560EB06D51E0F72C4087FD1D"
+    },
+    "guest": {
+      "path": "Logs/ContinuousSurvival078/saveproof2-lan-guest-null.log",
+      "sha256": "1C8D28B0E1B77B468F3FA763006D63C2F03128461B06AFCBF5DFD26B8581C430"
+    }
+  },
+  "cpu": {
+    "passed": 29,
+    "total": 29,
+    "checks": [
+      "actual compiled revision 12",
+      "actual loopback TCP host",
+      "actual independent TCP guest dialing",
+      "guest welcome and roster accepted",
+      "NoStarterBase and seed/layout transmitted; assigned unique origin",
+      "real shared gather snapshot received",
+      "exterior respawn displacement accepted by existing host gate",
+      "first real chat handshake token queued",
+      "actual host receives first token",
+      "second fast token appears queued to sender",
+      "actual Wing canonical transition accepted independently",
+      "real host silently discarded raced second chat despite accepting Wing pose",
+      "rate-spaced second token queued",
+      "600ms rate-aware handshake succeeds with actual Wing pose still authoritative",
+      "host recorded actual last outdoor anchor",
+      "far exterior return rejected even after debounce",
+      "outside world coordinate rejected",
+      "valid indoor-death return near actual host anchor accepted",
+      "no new join, ticket, identity, or origin after both life transitions",
+      "host clock continues through same live session",
+      "revision 11 gets an actual reject frame",
+      "old protocol rejected by actual host, not silently admitted",
+      "rejected stale revision does not replace active guest",
+      "real guest disconnect frees host roster",
+      "host world object and clock/state survive guest disconnect",
+      "guest dials same host with real reconnect ticket",
+      "valid ticket recovers same actual identity",
+      "origin and NoStarterBase preserved on reconnect",
+      "actual unexpected network EOF clears guest session"
+    ]
+  },
+  "unity_pair": {
+    "host": {
+      "passed": 16,
+      "total": 16,
+      "errors": 0,
+      "checks": [
+        "host creates actual isolated no-starter-base world and opens localhost room",
+        "host baseline checkpoint",
+        "guest has actual live avatar in world",
+        "host accepts real guest exterior death landing within normal position gates, same identity/role",
+        "host receives canonical actual guest hub entrance and keeps outside anchor",
+        "host accepts real indoor death return near existing host-owned outside anchor",
+        "host death keeps live room and world",
+        "host exterior death leaves guest membership, world and all gameplay lists intact",
+        "host retains saved collected state and continuing clock",
+        "host real interior death retains room and network",
+        "host saves current checkpoint after both deaths",
+        "host checkpoint retained seed, collected marker, clock and physical surface state",
+        "clean guest disconnect frees roster, host stays in same world",
+        "rejoin uses same available ticket, origin and peer ID",
+        "guest ready for production unexpected disconnect",
+        "host local state still live on transport shutdown"
+      ]
+    },
+    "guest": {
+      "passed": 16,
+      "total": 16,
+      "errors": 0,
+      "checks": [
+        "pre-existing guest same-seed slot and legacy file created",
+        "genuine pre-existing same-seed solo map journal created and read exactly",
+        "byte baseline captures every original local save, slot ID and solo journal",
+        "guest adopts host NoStarterBase/seed via actual rev12 session",
+        "guest real exterior death returns physically within same world/life inventory/session",
+        "host independently saw real exterior landing",
+        "guest entered actual hub",
+        "host independently saw guest interior and outside anchor",
+        "actual guest indoor death preserves hidden room/world/session",
+        "guest survives both host deaths; same connection and world",
+        "explicit network gameplay checkpoint denied",
+        "every pre-existing local file byte unchanged; only exact valid personal guest map journal allowed",
+        "clean production disconnect preserves all original gameplay/solo files and creates no unauthorized files",
+        "actual guest rejoin after disconnect",
+        "host coordinated transport failure",
+        "unexpected production disconnect preserves every original same-seed byte; only exact valid guest personal map journal allowed"
+      ]
+    },
+    "total_passed": 32,
+    "total_checks": 32
+  },
+  "guest_save_audit": {
+    "explicit_gameplay_checkpoint_denial": true,
+    "baseline_file_sha256": {
+      "/expedition-781433.json": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+      "/field-maps/solo-781433.bin": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+      "/world-slots-v1/format": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+      "/world-slots-v1/slot-03/checkpoint.json": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+      "/world-slots-v1/slot-03/world-id": "A5D6AB8CE6AC2DBAC28F3E12A439DB746E219B14460B98821646CDAEB950A63E"
+    },
+    "phase_audits": {
+      "checkpoint denied": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "after_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "after_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "A5D6AB8CE6AC2DBAC28F3E12A439DB746E219B14460B98821646CDAEB950A63E",
+            "after_sha256": "A5D6AB8CE6AC2DBAC28F3E12A439DB746E219B14460B98821646CDAEB950A63E",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8a3b6f04-781433.bin": {
+            "sha256": "AAA7FC2517CC69E3729F3CEC12C52AD573715E8AC37599A62FB9C2320B96549D",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          },
+          "/field-maps/guest-8a3b6f04-781433.bin.bak": {
+            "sha256": "6AB86607B61DA3DCA7BBAFFC4E4503A43C50E0089D185073804230E9788D4416",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      },
+      "clean disconnect": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "after_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "after_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "A5D6AB8CE6AC2DBAC28F3E12A439DB746E219B14460B98821646CDAEB950A63E",
+            "after_sha256": "A5D6AB8CE6AC2DBAC28F3E12A439DB746E219B14460B98821646CDAEB950A63E",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8a3b6f04-781433.bin": {
+            "sha256": "B3EAC6EA0BC3649D87BDBE410CDAFB01683B88164EB7F6E0C2A051E9ADD32239",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          },
+          "/field-maps/guest-8a3b6f04-781433.bin.bak": {
+            "sha256": "AAA7FC2517CC69E3729F3CEC12C52AD573715E8AC37599A62FB9C2320B96549D",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      },
+      "unexpected disconnect": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "after_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "after_sha256": "E1C68120F220911EE6F4B9B7681B3B848B545AD3B335480D322B701730624108",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "A5D6AB8CE6AC2DBAC28F3E12A439DB746E219B14460B98821646CDAEB950A63E",
+            "after_sha256": "A5D6AB8CE6AC2DBAC28F3E12A439DB746E219B14460B98821646CDAEB950A63E",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8a3b6f04-781433.bin": {
+            "sha256": "B3EAC6EA0BC3649D87BDBE410CDAFB01683B88164EB7F6E0C2A051E9ADD32239",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          },
+          "/field-maps/guest-8a3b6f04-781433.bin.bak": {
+            "sha256": "AAA7FC2517CC69E3729F3CEC12C52AD573715E8AC37599A62FB9C2320B96549D",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      }
+    },
+    "preexisting_comparisons_passed": 15,
+    "allowed_guest_journal_comparisons_passed": 6,
+    "final_independent_fixture_header_inspection": {
+      "/field-maps/guest-8a3b6f04-781433.bin": {
+        "bytes": 262400,
+        "sha256": "B3EAC6EA0BC3649D87BDBE410CDAFB01683B88164EB7F6E0C2A051E9ADD32239",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 216,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      },
+      "/field-maps/guest-8a3b6f04-781433.bin.bak": {
+        "bytes": 262400,
+        "sha256": "AAA7FC2517CC69E3729F3CEC12C52AD573715E8AC37599A62FB9C2320B96549D",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 216,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      },
+      "/field-maps/solo-781433.bin": {
+        "bytes": 262210,
+        "sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      }
+    },
+    "no_other_files": true
+  }
+}

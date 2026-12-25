@@ -86,7 +86,7 @@ namespace Sector17
             if (started && !choice.HasValue) RefreshHeldItem();
             if (choice == Panel.Map){factionBoard=false;labPlan=location==Location.Laboratory;}
             SyncSurveyWindow(choice);
-            Time.timeScale = choice.HasValue && started && !LanActive ? 0 : 1;
+            Time.timeScale = choice.HasValue && choice!=Panel.Lost && started && !LanActive ? 0 : 1;
             holding = null;
             interactionTime = 0;
             if (roomTone != null) roomTone.mute = choice.HasValue || !Indoor;
@@ -311,18 +311,21 @@ namespace Sector17
         void PauseScreen()
         {
             Frame("Экспедиция приостановлена", "СЕКТОР 17");
-            Label(120, 171, 960, 34, "Контрольная точка записывается у зеленого терминала на посту.", body);
+            Label(120, 171, 960, 34, lanGuestWorld?"Мир сохраняет его владелец.":"Мир автоматически сохраняется каждую минуту.", body);
             if (Button(119, 226, 342, 46, "Продолжить", true)) Open(null);
             if (Button(119, 284, 342, 46, "Настройки"))
             {
                 settingsBack = Panel.Pause;
                 Open(Panel.Settings);
             }
-            if (Button(119, 342, 342, 46, "В меню без сохранения")) BackToTitle();
+            if (Button(119, 342, 342, 46, lanGuestWorld?"Выйти из сетевого мира":"Сохранить и выйти в меню")) BackToTitle();
         }
 
-        void BackToTitle()
+        void BackToTitle()=>BackToTitle(true);
+        void BackToTitle(bool saveCheckpoint)
         {
+            if(saveCheckpoint&&started&&!verifying&&!lanGuestWorld)WriteCurrentCheckpoint();
+            RetireContinuousRooms();
             RetireSurveyMap();
             SuspendNoiseCapture();
             Reset939Habitat();
@@ -417,7 +420,7 @@ namespace Sector17
 
         void TabletScreen()
         {
-            Frame("Полевой планшет", "КЛАСС " + RoleName(state.role) + "   /   СМЕНА " + (state.shifts + 1));
+            Frame("Полевой планшет", "КЛАСС " + RoleName(state.role));
             Label(119, 163, 495, 34, "Маршрут", header);
             Label(119, 207, 490, 56, Objective(), body);
             if (Button(119, 269, 245, 40, "Лаборатория", tracked == SiteKind.Laboratory)) Track(SiteKind.Laboratory);
@@ -698,8 +701,8 @@ namespace Sector17
         void LostScreen()
         {
             Frame("Связь с исследователем потеряна", "СЕКТОР 17");
-            Label(120, 174, 960, 59, "Следующая вылазка начнётся с последней контрольной точки на посту.", body);
-            if (Button(120, 260, 376, 51, "Вернуться на пост", true)) Begin(state.seed, state.role, respawn: true);
+            Label(120, 174, 960, 59, "Ищем безопасное место в текущем мире.", body);
+            if (Button(120, 260, 376, 51, "Повторить поиск", true)) TryContinuousRespawn();
             if (Button(120, 323, 376, 45, "В главное меню")) BackToTitle();
         }
 

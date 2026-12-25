@@ -47,9 +47,11 @@ namespace Sector17
         internal int UrbanStyleVersion {get;}
         internal int WorldLayoutVersion {get;}
         internal bool HasHiddenShops {get;}
-        internal ZoneWorld(SectorGame game, IndustrialArt art, Transform parent, int seed,bool sketch=false,int terrainVersion=1,int shopVersion=0,int bridgeStyleVersion=0,int urbanStyleVersion=0,int worldLayoutVersion=0)
+        internal bool HasStarterBase {get;}
+        internal ZoneWorld(SectorGame game, IndustrialArt art, Transform parent, int seed,bool sketch=false,int terrainVersion=1,int shopVersion=0,int bridgeStyleVersion=0,int urbanStyleVersion=0,int worldLayoutVersion=0,bool noStarterBase=false)
         {
             this.game = game;
+            HasStarterBase=!noStarterBase;
             this.art = art;
             terrainMaterial=new Material(Resources.Load<Shader>("Sector17/GroundHDRP")){name="Почва · переход к горизонту"};
             // GroundHDRP always renders relief from habitat, slope and elevation.
@@ -240,7 +242,7 @@ namespace Sector17
             if(!surface)terrain.gameObject.AddComponent<MeshRenderer>().sharedMaterial = terrainMaterial;
             terrain.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
             terrain.gameObject.AddComponent<BenchGround>();
-            bool hasSite=coordinate==Vector2Int.zero || kind!=SiteKind.None;
+            bool hasSite=(HasStarterBase&&coordinate==Vector2Int.zero) || kind!=SiteKind.None;
             // The outer ring remains gameplay-ready. Fine vegetation streams one ring closer.
             chunks.Add(coordinate,new Chunk{Root=holder,Surface=surface,Mesh=mesh,Samples=groundSamples,Rim=KeepRim(groundSamples),Blend=meadowWeights,Meadow=freshMeadow,Site=hasSite});
             if(TerrainVersion>=3){chunks[coordinate].RegionalPavement=BuildRegionalPavement(holder,coordinate,origin);
@@ -248,7 +250,7 @@ namespace Sector17
             if(IsSketch)BuildSketchTerrain(coordinate,origin,holder,mesh,chunks[coordinate]);
             if (portable.TryGetValue(coordinate, out var devices))
                 foreach (var device in devices) BuildDevice(holder, device);
-            bool home = coordinate == Vector2Int.zero;
+            bool home = HasStarterBase && coordinate == Vector2Int.zero;
             if (home || kind != SiteKind.None)
             {
                 Vector3 center = SiteCenter(coordinate.x, coordinate.y) - origin;

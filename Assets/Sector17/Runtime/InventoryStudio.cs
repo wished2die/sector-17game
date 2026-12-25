@@ -6,9 +6,20 @@ namespace Sector17
     internal static class InventoryStudio
     {
         const int Layer = 30;
+        // Test-only visual suppression. An explicit isolated LAN QA flag, disposable save mode,
+        // batch mode and an actual Null graphics device must ALL be present. No fake thumbnail.
+        internal static bool HeadlessContinuousLanVisuals => SaveDisk.TestMode &&
+            Application.isBatchMode && SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null &&
+            System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-continuous-lan-qa")>=0;
+        static bool headlessNotice;
 
         internal static Texture2D Photograph(IndustrialArt a, int face, int skin, int hair, Texture2D[] items=null)
         {
+            if(HeadlessContinuousLanVisuals)
+            {
+                if(!headlessNotice){headlessNotice=true;Debug.Log("Continuous LAN QA: Null device; only graphical inventory/intake photographs omitted.");}
+                return null;
+            }
             Texture2D operative=null;
             var booth=IndustrialArt.Group(null,"Inventory photo booth",new Vector3(1800,720,1800));
             bool fog=RenderSettings.fog;

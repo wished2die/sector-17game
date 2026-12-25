@@ -89,8 +89,12 @@ namespace Sector17
             return archived;
         }
 
-        bool WriteCurrentCheckpoint()=>!lanGuestWorld && (activeWorldSlot>0?
-            SaveDisk.WriteSlot(activeWorldSlot,activeWorldKey,state):SaveDisk.Write(state));
+        bool WriteCurrentCheckpoint()
+        {
+            if(lanGuestWorld||state==null)return false;
+            CaptureContinuousCheckpoint();
+            return activeWorldSlot>0?SaveDisk.WriteSlot(activeWorldSlot,activeWorldKey,state):SaveDisk.Write(state);
+        }
 
         void DrawWorldSlots()
         {
@@ -107,7 +111,7 @@ namespace Sector17
                     Label(300,y+4,491,27,"Экспедиция "+slot.State.seed+(slot.Imported?"   ·   ИЗ ПРЕЖНИХ":""),
                         text,Ink);
                     string date=slot.UpdatedUtc==DateTime.MinValue?"":slot.UpdatedUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")+"   /   ";
-                    Label(300,y+32,491,22,date+(ValidRole(slot.State.role)?"Класс "+RoleName(slot.State.role):"Регистратура")+"   /   Смена "+(slot.State.shifts+1),small,Muted);
+                    Label(300,y+32,491,22,date+(ValidRole(slot.State.role)?"Класс "+RoleName(slot.State.role):"Регистратура"),small,Muted);
                     if(Button(815,y+10,151,43,"Продолжить",true)){SelectWorldSlot(slot.Id);return;}
                 }
                 else if(slot.Occupied)

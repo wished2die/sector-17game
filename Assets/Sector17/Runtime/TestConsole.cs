@@ -95,7 +95,7 @@ namespace Sector17
         {
             const string usage="time HH:MM — 00:00–23:59; morning, noon или night. Без аргументов — текущее время.";
             if(!started||world==null||state==null)return "Сначала откройте мир.";
-            if(args.Length==1)return "Текущее время: "+ClockLabel()+". Смена "+(state.shifts+1)+".\n"+usage;
+            if(args.Length==1)return "Текущее время: "+ClockLabel()+".\n"+usage;
             if(args.Length!=2)return usage;
             int minutes;
             switch(args[1]){

@@ -140,7 +140,7 @@ namespace Sector17
             int originalCount=len+1+(broken?1:0)+world.ResearchSites.Count;
             atlasSpots=new AtlasSpot[originalCount+(sc.WorldLayoutVersion>=4?PrototypeMapPlace.All.Length:0)];
             if(projectGui) chartMarks.Clear();
-            for(int i=0;i<len;i++){var pt=world.Sites.Points[i];var w=pt.Place==SketchPlace.Base?world.Post:world.SiteCenter(pt.Cell.x,pt.Cell.y);
+            for(int i=0;i<len;i++){var pt=world.Sites.Points[i];if(pt.Place==SketchPlace.Base&&!world.HasStarterBase)continue;var w=pt.Place==SketchPlace.Base?world.Post:world.SiteCenter(pt.Cell.x,pt.Cell.y);
                 var role=world.HasHiddenShops && pt.Kind==SiteKind.Store ? SiteKind.None : pt.Kind;
                 atlasSpots[i]=new AtlasSpot(pt.Name,pt.Badge,FlatPoint(w), PlaceHue(pt.Place),role);
                 if(projectGui){var uv=AtlasGui(FlatPoint(w));if(MapBox.Contains(uv))chartMarks.Add(new ChartMark{World=w,Point=uv,Kind=role});}
@@ -161,6 +161,7 @@ namespace Sector17
                 var place=PrototypeMapPlace.All[i];var center=sc.PrototypeAnchor(place.Anchor);
                 atlasSpots[originalCount+i]=new AtlasSpot(place.Name,place.Badge,center,place.Ink,SiteKind.None,place.ShortName,PrototypeMapPlace.Approach(center));
             }
+            if(!world.HasStarterBase)atlasSpots=System.Array.FindAll(atlasSpots,s=>s.Name!=null);
         }
 
         // Try adjacent positions without painting a new caption over a station, an older

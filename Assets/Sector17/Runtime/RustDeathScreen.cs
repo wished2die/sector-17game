@@ -23,8 +23,8 @@ namespace Sector17
             RustWord("Death.Cause",new Rect(156,244,964,51),string.IsNullOrEmpty(rustFatalCause)?"Причина не установлена":rustFatalCause,30,RustPale,true);
             string duration="Нет данных";if(rustLifeSeconds>=0){var span=TimeSpan.FromSeconds(rustLifeSeconds);duration=((int)span.TotalHours).ToString("00")+":"+span.Minutes.ToString("00")+":"+span.Seconds.ToString("00");}
             RustWord("Death.Time",new Rect(158,312,870,48),"Время в этой экспедиции:   "+duration,21,RustPale);
-            RustWord("Death.Checkpoint",new Rect(132,414,990,62),lanGuestWorld?"Возвращение доступно по правилам сетевого мира.":"Оператор вышлет команду из последней контрольной точки на базе.",18,RustAsh);
-            RustButton(new Rect(132,511,412,60),"Respawn","Возродиться на базе",()=>{if(state!=null&&panel==Panel.Lost)Begin(state.seed,state.role,respawn:true);},true,state!=null);
+            RustWord("Death.Checkpoint",new Rect(132,414,990,62),"Возрождение в безопасной точке живого мира.",18,RustAsh);
+            RustButton(new Rect(132,511,412,60),"Respawn","Повторить поиск безопасной точки",()=>{if(state!=null&&panel==Panel.Lost)TryContinuousRespawn();},true,state!=null);
             RustButton(new Rect(562,511,270,60),"Main","Главное меню",BackToTitle);
         }
         void RustLock()

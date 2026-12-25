@@ -132,7 +132,7 @@ namespace Sector17
                 DrawIcon(compassRose,new Vector2(left+47,bottom-56),52,Color.white);
             }
             Label(left+80,bottom-85,266,31,region,text,Parchment);
-            Label(left+83,bottom-58,238,25,ClockLabel()+"   /   Смена "+(state.shifts+1),visorHint,Readout);
+            Label(left+83,bottom-58,238,25,ClockLabel(),visorHint,Readout);
 
             if(CompactHudEnabled)
             {

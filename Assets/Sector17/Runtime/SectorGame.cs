@@ -251,6 +251,7 @@ namespace Sector17
                 return;
             }
 
+            TickContinuousSurvival();
             if(!lanBlocks)Windows();
             lanBlocks |= LanActive && Frozen; // An opening modal consumes input on this very frame.
             Tick714Safety();
@@ -258,14 +259,17 @@ namespace Sector17
             RefreshDroppedItems();
             bool freezeSimulation=Frozen&&(!LanActive||panel==Panel.Lost);
             SyncMetroRecordingPause(freezeSimulation);
-            if(freezeSimulation)return;
             float dt = Mathf.Min(.05f, Time.deltaTime);
+            // Failed safe spawn leaves the pawn dead, but must not stop the living world's
+            // clock, faction simulation or active lifts for every connected player.
+            if(panel==Panel.Lost&&ContinuousRespawnPending){TickDeadContinuousWorld(dt);return;}
+            if(freezeSimulation)return;
             StepEffects(dt);
             TickRosterVehicleNoise();
             StepDeepMetroLifts(dt);
             StepFactionWorld(dt);
             if(panel==Panel.Lost)return;
-            if(metroRiding){StepMetroRide(dt,!lanBlocks);Tick939DuringMetro(dt);UpdateAmbience();return;}
+            if(metroRiding){AdvanceShiftClock(dt);StepMetroRide(dt,!lanBlocks);Tick939DuringMetro(dt);UpdateAmbience();return;}
             if(!lanBlocks&&metroAt>=0)MetroPlatformTick();
             AdvanceShiftClock(dt);
 
@@ -320,7 +324,7 @@ namespace Sector17
             int urban=carry?.urbanStyleVersion??(terrain>=3?(verifying?verifyUrbanStyleVersion:4):0);
             int layout=carry?.worldLayoutVersion??(terrain>=3?(verifying?verifyWorldLayoutVersion:SketchRegion.CurrentLayout):0);
             return new ExpeditionSave{seed=seed,role=role,mapVersion=map,terrainVersion=terrain,shopVersion=shop,
-                bridgeStyleVersion=bridge,urbanStyleVersion=urban,worldLayoutVersion=layout,factionWar=carry?.factionWar,skills=new bool[Skills.Length]};
+                bridgeStyleVersion=bridge,urbanStyleVersion=urban,worldLayoutVersion=layout,noStarterBase=carry?.noStarterBase??(!verifying||verifyNoStarterBase),factionWar=carry?.factionWar,skills=new bool[Skills.Length]};
         }
 
         bool Begin(int seed, int role, bool newWorld = false, bool respawn = false)
@@ -339,8 +343,12 @@ namespace Sector17
                 loaded=slot.State;
             }
             else if(!verifying || role==-1)loaded=SaveDisk.Read(seed);
+            // CaptureContinuousCheckpoint must never read the previous world's clock/position
+            // while Begin is assigning and saving a freshly loaded role.
+            started=false;
             RetireRustTitle();
             RetireSurveyMap();
+            RetireContinuousRooms();
             airBulletSpent=false;
             Reset939Habitat();
             AmbientWildlifeReset();
@@ -413,29 +421,38 @@ namespace Sector17
             stamina = MaxStamina;
             energy = MaxEnergy;
             battery = 100;
-            clock = 115;
+            clock = state.hasSavedWorldClock?Mathf.Repeat(state.savedWorldClock,ShiftLength):115;
             flashOn = false;
             tracked = SiteKind.Laboratory;
             pinned = false;
             landmarkAt = 0;
             location = Location.Zone;
-            lastNight = relayDown = false;
+            lastNight = relayDown = Night;
             journalPage = 0;
             journalScroll = Vector2.zero;
             codeBuffer = "";
-            world = new ZoneWorld(this, art, generated, seed,state.mapVersion>=1,state.terrainVersion,state.shopVersion,state.bridgeStyleVersion,state.urbanStyleVersion,state.worldLayoutVersion);
+            world = new ZoneWorld(this, art, generated, seed,state.mapVersion>=1,state.terrainVersion,state.shopVersion,state.bridgeStyleVersion,state.urbanStyleVersion,state.worldLayoutVersion,state.noStarterBase);
             outdoors = new Interior(this, art, generated, Location.Zone, "", seed);
             s17Lighting.Seed(seed);
             if (state.devices == null) state.devices = new List<FieldDevice>();
             RestoreLocker();
             foreach (var device in state.devices) world.Register(device);
             BeginFactions();
-            world.LoadAround(world.Base, true);
+            // Park saved and authored vehicles before candidate capsule probes.
+            world.LoadAround(ContinuousStartCenter(),true);
             world.InitializeVehicles(state);
+            Vector3? selected=lanGuestWorld||state.noStarterBase||state.hasSavedSurfacePosition
+                ?SelectContinuousStart():(Vector3?)world.Base;
+            if(!selected.HasValue){BackToTitle();Notice("Безопасная точка входа не найдена. Повторите вход в мир.");return false;}
+            var start=selected.Value;
+            world.LoadAround(start,true);
+            world.RefreshVehicles(start);
             Physics.SyncTransforms();
-            Teleport(world.Base, 0);
-            landmark = world.Nearest(world.Base, tracked);
+            Teleport(start,0);
+            continuousHostStart=start;
+            landmark=world.Nearest(start,tracked);
             started = true;
+            survivalSaveAt=Time.unscaledTime+60;
             RustStartLife();
             BeginSurveyMap();
             Open(respawn ? (Panel?)null : Panel.Dossier);
@@ -501,7 +518,7 @@ namespace Sector17
                 else interior.Show(false);
             }
             location = destination;
-            interior = new Interior(this, art, generated, destination, key, WorldLayout.TextSeed(state.seed + "/" + key),variant,anchor);
+            interior = RestoreContinuousRoom(destination,key)??new Interior(this, art, generated, destination, key, WorldLayout.TextSeed(state.seed + "/" + key),variant,anchor);
             if(anchor.HasValue)RestoreSpatialDrops(interior);
             Physics.SyncTransforms();
             Teleport(interior.Entrance, interior.Facing);
@@ -566,17 +583,14 @@ namespace Sector17
         }
 
         int weatherOverride=-1;
-        /// <summary>The shift counter wraps at midnight; it must never replay dusk or restore dawn power.</summary>
+        /// <summary>The solar clock wraps at midnight; no shift completion or periodic shift event.</summary>
         void AdvanceShiftClock(float dt)
         {
-            clock += dt;
+            if(!lanGuestWorld)clock += dt;
             if (clock >= ShiftLength)
             {
                 clock -= ShiftLength;
-                state.shifts++;
-                // Midnight advances the shift, not daylight. Keep the nightly power state intact.
-                // Dawn (below) unlocks the daytime relay and store lighting.
-                Notice("Началась новая смена.");
+                if(!lanGuestWorld&&state.shifts<int.MaxValue)state.shifts++; // calendar for legacy saves/wire/weather
             }
             if (!Night && lastNight)
             {
@@ -588,10 +602,8 @@ namespace Sector17
             {
                 relayDown = true;
                 if (location == Location.Store) Sound("store_close0");
-                Notice(state.shifts % 5 == 4 ? "Авария содержания · сеть обесточена" : "Ночная смена · сбой питания");
+                Notice("Ночь · сбой питания");
                 Spatial("relay", PlayerPosition, .7f, 11);
-                if (state.shifts % 5 == 4 && interior != null && (location == Location.Laboratory || location == Location.Factory))
-                    interior.SpawnAt(PlayerPosition + Vector3.down * .02f, "280");
             }
             lastNight = Night;
         }
@@ -666,6 +678,12 @@ namespace Sector17
             }
             monitor.Blink = phaseDelay>0 ? .83f : blinkClock > 0 ? Mathf.Clamp01(blinkClock * 8) : 0;
             monitor.Stress = Mathf.Clamp01(hitFlash + (1 - health / MaxHealth) * .66f + (infection > 0 ? .17f : 0));
+        }
+
+        // Also runs when Windows closes the game externally (Alt+F4 or window X).
+        void OnApplicationQuit()
+        {
+            if(started&&!verifying&&!lanGuestWorld)WriteCurrentCheckpoint();
         }
 
         void OnDestroy()

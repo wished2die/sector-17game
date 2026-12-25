@@ -87,7 +87,7 @@ namespace Sector17
         {
             const string disclosure="SCP-939: короткие фразы из передаваемого голосового чата 1–3 с могут воспроизводиться рядом с существом. Только оперативная память, до 45 секунд, удаление при смене, выходе, F8 или отзыве. Никаких файлов или дополнительных отправок голоса.";
             if(args.Length==2&&args[1]=="off"){Disable939Voice();return "Имитация выключена; фразы удалены.";}
-            if(args.Length==3&&args[1]=="on"&&args[2]=="agree")return Enable939Voice()?"Имитация разрешена на эту смену. F8 или mimic off — отозвать.":"Недоступно: начните экспедицию и включите голос.";
+            if(args.Length==3&&args[1]=="on"&&args[2]=="agree")return Enable939Voice()?"Имитация разрешена до следующих игровых суток. F8 или mimic off — отозвать.":"Недоступно: начните экспедицию и включите голос.";
             if(args.Length==2&&args[1]=="on")return disclosure+" Для согласия: mimic on agree";
             return (VoiceMimicConsent?"Включено. ":"Выключено. ")+disclosure+" mimic on / off / status";
         }

@@ -59,7 +59,7 @@ namespace Sector17
             if(lan!=null || !started || world==null || state==null || !ValidRole(state.role)){lanStatus="Сначала откройте свой мир";return false;}
             var d=new LanWorldData{Seed=state.seed,Map=state.mapVersion,Terrain=state.terrainVersion,Shop=state.shopVersion,
                 Bridge=state.bridgeStyleVersion,Urban=state.urbanStyleVersion,Layout=state.worldLayoutVersion,
-                Clock=clock,Shifts=state.shifts,Start=world.Base};
+                Clock=clock,Shifts=state.shifts,Start=continuousHostStart,NoStarterBase=state.noStarterBase};
             foreach(var k in collected)if(k!=null&&k.StartsWith("forage/",StringComparison.Ordinal)&&k.Length<=80)d.Taken.Add(k);
             if(d.Taken.Count>8192){lanStatus="Этот мир превышает лимит общего журнала сбора";return false;}
             var s=NewLan();if(via!=null)s.Nick=OnlineNick;if(!s.Host(d,state.role,port,Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-lan-host-only")>=0,via)){lanStatus=s.Status;s.Dispose();return false;}
@@ -75,7 +75,7 @@ namespace Sector17
         }
         internal bool LanSendText(string text)=>lan!=null&&lan.SendText(text);
         internal bool LanSendVoice(byte[] frame)=>lan!=null&&lan.SendVoice(frame,VoiceMimicConsent);
-        internal void LanStop(){bool leave=lanGuestWorld;EndLan("Соединение закрыто");if(leave&&started)BackToTitle();}
+        internal void LanStop(){bool leave=lanGuestWorld;EndLan("Соединение закрыто");if(leave&&started)BackToTitle(false);}
         void SetLanBackground(){if(!lanBackgroundSet){lanWasBackground=Application.runInBackground;lanBackgroundSet=true;}Application.runInBackground=true;}
         void EndLan(string why){
             ClearOnlineRoom();
@@ -93,15 +93,16 @@ namespace Sector17
             if(lan.Hosting){lan.World.Clock=clock;lan.World.Shifts=state.shifts;}
             UpdateLanPose();lan.Tick();
             if(!lan.Active&&!lan.Connecting){
-                var why=lan.Status;bool leave=lanGuestWorld;EndLan(why);if(leave&&started){BackToTitle();Notice(why);}return;
+                var why=lan.Status;bool leave=lanGuestWorld;EndLan(why);if(leave&&started){BackToTitle(false);Notice(why);}return;
             }
             if(!lan.Active)return;
             if(!lan.Hosting&&!lanGuestWorld){
                 var p=LanFind(lan.Self);if(p==null)return;
                 lanGuestWorld=true;joinTicket=lan.Ticket;activeWorldSlot=pendingWorldSlot=0;activeWorldKey=null;
                 if(!Begin(lan.World.Seed,p.Origin,true,true)){EndLan("Не удалось открыть гостевой мир");return;}
-                var at=lan.World.Start+new Vector3((p.Id%3-1)*1.5f,0,1.5f);
-                at.y=world.Height(at.x,at.z)+.22f;Teleport(at,0);RefreshLanPickups();Open(null);
+                // Begin already picked and validated the guest position with loaded cars.
+                // A second probe and warp could diverge from the advertised initial pose.
+                RefreshLanPickups();Open(null);UpdateLanPose();
             }
             if(!started)return;
             if(!lan.Hosting){
@@ -124,7 +125,7 @@ namespace Sector17
         LanPeer LanFind(int id){foreach(var p in LanRoster)if(p.Id==id)return p;return null;}
         ExpeditionSave GuestWorldState(int seed,int role){
             var n=lan.World;return new ExpeditionSave{seed=seed,role=role,dFace=lan.Face,dSkin=lan.Skin,dHair=lan.Hair,mapVersion=n.Map,terrainVersion=n.Terrain,shopVersion=n.Shop,
-                bridgeStyleVersion=n.Bridge,urbanStyleVersion=n.Urban,worldLayoutVersion=n.Layout,skills=new bool[Skills.Length],
+                bridgeStyleVersion=n.Bridge,urbanStyleVersion=n.Urban,worldLayoutVersion=n.Layout,noStarterBase=n.NoStarterBase,skills=new bool[Skills.Length],
                 found=new List<string>(n.Taken),factionWar=lan.FactionSnapshot};
         }
         void UpdateLanBodies(){
