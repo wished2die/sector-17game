@@ -260,6 +260,13 @@ namespace Sector17
                 Debug.Log("Sector 17 communications check complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
+            if(Array.IndexOf(args,"-sector17-looks-only")>=0){
+                yield return VerifyLooks088Safely();
+                yield return VerifyTrueAdamRegression(); // production intake/save/loopback roster/remote bodies
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 Looks088 check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-face-only")>=0){
                 yield return VerifyTrueAdamRegression();
                 Application.logMessageReceived-=CountCheckErrors;

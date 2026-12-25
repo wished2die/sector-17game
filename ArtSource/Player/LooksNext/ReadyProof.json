@@ -1,0 +1,10 @@
+{
+  "maxBoneHeadRestDeltaMeters": 3.6053131633041556e-07,
+  "morphMaxPosedDisplacementMeters": {
+    "FaceWide": 0.012022929633660594,
+    "FaceNarrow": 0.013449261436046099,
+    "FaceAdam": 0.015623642946530918
+  },
+  "texturesAllNative2K": true,
+  "geometryMetersChecked": true
+}

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d39a67e99af40948ee3d7e8f9388a88, type: 3}
+  m_Name: SurvivorLooks088
+  m_EditorClassIdentifier: 
+  originalHead: {fileID: -6012695823992712060, guid: a89ab652e8a96f948b65c8429557d041, type: 3}
+  variantHead: {fileID: 4300000, guid: 5ea1b7ee2cf5e354d93ab55fc8179bc5, type: 2}
+  originalHeadMaterial: {fileID: 2100000, guid: fedc81b1c5b88ed45b6ecf78fabefccc, type: 2}
+  originalBodyMaterial: {fileID: 2100000, guid: 52ec2378f61c01f409e1b1a83e62430c, type: 2}
+  headTones:
+  - {fileID: 2100000, guid: fedc81b1c5b88ed45b6ecf78fabefccc, type: 2}
+  - {fileID: 2100000, guid: 10e4c0fedab2ade479da7375527fb80b, type: 2}
+  - {fileID: 2100000, guid: dd347e6a19f58b840b8c73cfa5c96af5, type: 2}
+  - {fileID: 2100000, guid: f04244d22210b364abab8e1ceaf71a12, type: 2}
+  - {fileID: 2100000, guid: f1603998266abb341bd5e59f755cb9f6, type: 2}
+  bodyTones:
+  - {fileID: 2100000, guid: 52ec2378f61c01f409e1b1a83e62430c, type: 2}
+  - {fileID: 2100000, guid: 4bb66b90d11a1f549aa55f17d40a819a, type: 2}
+  - {fileID: 2100000, guid: f0bfe24a28db51e48810ef03ad13be43, type: 2}
+  - {fileID: 2100000, guid: 9b92f6ba9fc115f4a8cae620e95dd8ff, type: 2}
+  - {fileID: 2100000, guid: a2bfa5420a8bf5d44b55620cbbe45219, type: 2}
