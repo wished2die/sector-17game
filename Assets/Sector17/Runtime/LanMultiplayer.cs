@@ -51,7 +51,7 @@ namespace Sector17
             UnpackLook(DefaultLook,out int face,out int skin,out int hair);
             var s=new LanSession{Face=started&&state!=null?state.dFace:face,Skin=started&&state!=null?state.dSkin:skin,Hair=started&&state!=null?state.dHair:hair};
             s.Chat=(id,label,msg)=>OnLanChat(id,label,msg);s.Voice=(id,buf)=>{if(verifying)lanCheckVoiceCount++;OnLanVoice(id,buf);};
-            s.MimicFrame=Receive939Voice;s.MimicRevoked=Revoke939Voice;s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;s.AuthoredSiteLift=AcceptCampusLift;BindTeleport(s);BindLanFactions(s);return s;
+            s.MimicFrame=Receive939Voice;s.MimicRevoked=Revoke939Voice;s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;s.AuthoredSiteLift=AcceptCampusLift;BindTeleport(s);BindLanFactions(s);BindUrbanDoors(s);return s;
         }
         internal bool LanHost(int port=27817)=>StartWorldHost(port,null);
         bool StartWorldHost(int port,OnlineTransport via){
@@ -62,7 +62,7 @@ namespace Sector17
                 Clock=clock,Shifts=state.shifts,Start=continuousHostStart,NoStarterBase=state.noStarterBase};
             foreach(var k in collected)if(k!=null&&k.StartsWith("forage/",StringComparison.Ordinal)&&k.Length<=80)d.Taken.Add(k);
             if(d.Taken.Count>8192){lanStatus="Этот мир превышает лимит общего журнала сбора";return false;}
-            var s=NewLan();if(via!=null)s.Nick=OnlineNick;if(!s.Host(d,state.role,port,Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-lan-host-only")>=0,via)){lanStatus=s.Status;s.Dispose();return false;}
+            var s=NewLan();if(state.worldLayoutVersion>=6)s.ImportUrbanDoors(state.openBranchDoors);if(via!=null)s.Nick=OnlineNick;if(!s.Host(d,state.role,port,Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-lan-host-only")>=0,via)){lanStatus=s.Status;s.Dispose();return false;}
             lan=s;SetLanBackground();lanStatus=s.Status;lanApplied.Clear();RefreshLanPickups();UpdateLanPose();return true;
         }
         internal bool LanJoin(string address,int port=27817){

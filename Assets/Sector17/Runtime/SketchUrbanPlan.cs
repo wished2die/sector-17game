@@ -37,10 +37,12 @@ namespace Sector17
             this.region=region;this.seed=seed;this.shops=shops;this.natural=natural;this.sites=SketchSitePlan.For(region);
             Style=style;
             for(int i=1;i<=3;i++){
-                if(Style>=3 && region.Island!=null && region.Island.Districts)DistrictCity(i);
+                if(region.WorldLayoutVersion>=BranchLayout && Style>=4 && region.Island!=null && region.Island.Districts)BranchCity(i);
+                else if(Style>=3 && region.Island!=null && region.Island.Districts)DistrictCity(i);
                 else if(Style>=1)CompactCity(i);
                 else City(i);
             }
+            if(region.WorldLayoutVersion>=BranchLayout && Style>=4)BranchRoadsideLots();
             if(region.WorldLayoutVersion>=1)AssignSideDungeons();
         }
         void AssignSideDungeons()
@@ -51,7 +53,8 @@ namespace Sector17
                 var usable=new List<int>();
                 for(int i=0;i<Buildings.Count;i++){
                     var b=Buildings[i];
-                    if(b.City==city && b.Crate && b.Kind!=UrbanBuildingKind.Rubble && b.Size.x>7.5f && b.Size.y>7.4f)usable.Add(i);
+                    if(b.City==city && b.Crate && b.Kind!=UrbanBuildingKind.Rubble && b.Size.x>7.5f && b.Size.y>7.4f &&
+                        (region.WorldLayoutVersion<BranchLayout || (b.Center-center).sqrMagnitude<345*345))usable.Add(i);
                 }
                 usable.Sort((a,b)=>{
                     var x=Buildings[a];var y=Buildings[b];
@@ -555,6 +558,7 @@ namespace Sector17
                 var building=IndustrialArt.Group(area,"Дом V3 · "+lot.Kind+" · "+lot.Id,p);
                 building.localRotation=Quaternion.Euler(0,lot.Yaw,0);
                 // The original lot's origin, yaw, landmark ID and inventory key remain authoritative.
+                if(WorldLayoutVersion>=SketchUrbanPlan.BranchLayout && UrbanStyleVersion>=4 && !lot.Dungeon){BuildBranchLot(building,lot);continue;}
                 Vector3 contents;
                 if(UrbanStyleVersion<4 || !RadtownComplexGenerator.TryBuildUrbanLot(building,lot,seed,art,out contents)){
                     var pick=SketchUrbanArt.Build(art,building,lot.Kind,lot.Size,lot.Floors,lot.Style,UrbanStyleVersion>=3);

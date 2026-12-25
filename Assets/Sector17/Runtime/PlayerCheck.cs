@@ -195,6 +195,12 @@ namespace Sector17
                 Debug.Log("Containment + outposts: complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
+            if(Array.IndexOf(args,"-sector17-branch-city-only")>=0){
+                yield return VerifyBranchCities();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("V6 cities: targeted checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-district-only")>=0){
                 yield return VerifyDistrict();Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("District: check complete. Errors: "+checkErrors);
@@ -287,6 +293,12 @@ namespace Sector17
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
             bool lanHostTest=Array.IndexOf(args,"-sector17-lan-host-only")>=0;
+            if(Array.IndexOf(args,"-sector17-world-cities-lan-qa")>=0){
+                yield return VerifyWorldCitiesLan(lanHostTest);
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 world cities LAN check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-continuous-lan-qa")>=0){
                 yield return VerifyContinuousSurvivalLan(lanHostTest);
                 Application.logMessageReceived-=CountCheckErrors;

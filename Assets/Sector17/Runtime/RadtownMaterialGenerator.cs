@@ -42,7 +42,16 @@ namespace Sector17
                     if (options && options.At(k)) { result[k] = options.At(k); continue; }
                     string path = k == 3 ? "Sector17/RadtownGlass" : "Sector17/RadtownSurface";
                     var shader = Resources.Load<Shader>(path);
-                    if (!shader || !shader.isSupported)
+                    // A loaded authored shader can report unsupported on the Null device,
+                    // which has no rendering backend. Only the isolated city LAN gameplay QA
+                    // may retain that real material so mesh slots/physics remain unchanged.
+                    // A genuinely missing shader still fails, even in QA.
+                    bool nullCityQa = shader && !shader.isSupported && SaveDisk.TestMode &&
+                        Application.isBatchMode && SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null &&
+                        Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-world-cities-lan-qa") >= 0;
+                    if (nullCityQa)
+                        Debug.LogWarning("City LAN QA: retaining authored Radtown shader on Null device; no rendering evidence: " + path);
+                    if (!shader || (!shader.isSupported && !nullCityQa))
                         throw new InvalidOperationException("Radtown: required HDRP shader unavailable: " + path);
                     var material = new Material(shader) {
                         name = "Radtown | " + Names[k], enableInstancing = true, hideFlags = HideFlags.DontSave

@@ -1,0 +1,422 @@
+{
+  "schema": 1,
+  "patch": "0.079",
+  "actual_player_build": "Latest-079-20261225-0618-nullmaterials",
+  "wire_revision": 13,
+  "world_layout": 6,
+  "seed": 781433,
+  "actual_planned_leaf": "urban-house/3/600348/portal-0",
+  "scope": "Two separate actual Unity players on localhost with Null renderer: world generation, physical collider/ray interaction dispatcher, real TCP, host authority and save runtime. Explicit QA-only omitted visual inventory photos and retained existing authored glass shader despite Null support flag. No GPU or screenshot claim.",
+  "source_logs": {
+    "host": {
+      "path": "Logs/WorldCities079/nullmaterials-lan-host-null.log",
+      "sha256": "E1F8CF9D7ED75302652E167BD36AA8CF4D52BC27BBF6EE9CAC7D1F45E07EBF3F"
+    },
+    "guest": {
+      "path": "Logs/WorldCities079/nullmaterials-lan-guest-null.log",
+      "sha256": "ABF16679648CB5304258135ED26F99350BED2ADF1BDBD5F86D841AB631282802"
+    }
+  },
+  "unity_pair": {
+    "host": {
+      "passed": 23,
+      "total": 23,
+      "errors": 0,
+      "checks": [
+        "real isolated V6 expedition",
+        "selected real loaded planned parcel exterior solid leaf",
+        "host starts rev13 session",
+        "actual independent guest joined",
+        "guest fresh canonical pose beside real registered leaf",
+        "guest F opens actual host leaf, removes center collision and publishes signed angle",
+        "host sees actual remote capsule in oriented closing arc",
+        "remote obstruction rejects close and keeps host solid angle",
+        "remote left swept arc with fresh accepted pose",
+        "unobstructed guest F closes actual host leaf and restores collision",
+        "host uses actual ray and F dispatch to reopen",
+        "host reopened actual physical leaf",
+        "host slot checkpoint stores exact signed open leaf",
+        "clean disconnect keeps host live leaf open",
+        "guest reconnects using same identity and origin",
+        "guest reconstructed loaded physical leaf from authoritative rejoin snapshot",
+        "far real plan parcel for unload fixture",
+        "host moved to real far ground",
+        "ordinary stream eviction removes host leaf but keeps authority state",
+        "request denied for actual unloaded host parcel, no mutation",
+        "guest clean final leave",
+        "actual host checkpoint reload retains signed state",
+        "reload rematerializes actual open collider and exact saved angle"
+      ]
+    },
+    "guest": {
+      "passed": 24,
+      "total": 24,
+      "errors": 0,
+      "checks": [
+        "same-seed prior solo slot, legacy and real fog journal",
+        "captures all preexisting guest SHA-256 files",
+        "actual guest accepts V6 world and stable leaf address",
+        "canonical stable parcel door address",
+        "actual guest loaded closed solid and targets its ray",
+        "guest F dispatch has no optimistic local movement",
+        "authoritative update moves actual guest collider and clears centre",
+        "real safe standing point in closing arc",
+        "occupied guest sends actual request through wire",
+        "authoritative obstruction denial delivered, guest leaf unchanged",
+        "guest moves outside sweep and targets actual open leaf",
+        "guest sends unobstructed F close with no local prediction",
+        "absolute closed update restores real guest collision",
+        "guest rests clear of host reopening sweep",
+        "host local F update received and physically open",
+        "guest checkpoint denied and all prior bytes intact",
+        "production clean leave preserves original checkpoint and solo journal bytes",
+        "real reconnect receives exact absolute door snapshot before local reload",
+        "host independently confirmed reconnect identity",
+        "newly loaded guest leaf uses snapshot and has open physical center",
+        "guest sends real F against locally loaded leaf while host parcel evicted",
+        "unloaded host parcel rejection arrives without optimistic angle or collision change",
+        "host confirmed intact authority state after denial",
+        "final disconnect preserves every original same-seed byte; only exact valid personal guest map journal allowed"
+      ]
+    },
+    "total_passed": 47,
+    "total_checks": 47
+  },
+  "door_evidence": {
+    "host_handshakes": {
+      "NEAR": {
+        "remote_world_position_xyz": [
+          941.24,
+          12.81,
+          2331.04
+        ],
+        "area": 0,
+        "host_angle_degrees": 0.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      },
+      "OPENED": {
+        "remote_world_position_xyz": [
+          941.24,
+          12.81,
+          2331.04
+        ],
+        "area": 0,
+        "host_angle_degrees": 94.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      },
+      "BLOCK": {
+        "remote_world_position_xyz": [
+          940.05,
+          12.79,
+          2333.76
+        ],
+        "area": 0,
+        "host_angle_degrees": 94.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      },
+      "BLOCK_DENIED": {
+        "remote_world_position_xyz": [
+          937.92,
+          12.79,
+          2333.04
+        ],
+        "area": 0,
+        "host_angle_degrees": 94.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      },
+      "CLEAR": {
+        "remote_world_position_xyz": [
+          937.92,
+          12.79,
+          2333.04
+        ],
+        "area": 0,
+        "host_angle_degrees": 94.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      },
+      "CLOSED": {
+        "remote_world_position_xyz": [
+          937.92,
+          12.79,
+          2333.04
+        ],
+        "area": 0,
+        "host_angle_degrees": 0.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      },
+      "REST": {
+        "remote_world_position_xyz": [
+          941.44,
+          12.81,
+          2330.64
+        ],
+        "area": 0,
+        "host_angle_degrees": 0.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      },
+      "REJOIN": {
+        "remote_world_position_xyz": [
+          90.75,
+          8.46,
+          66.71
+        ],
+        "area": 0,
+        "host_angle_degrees": 94.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      },
+      "SNAPSHOT_LEAF": {
+        "remote_world_position_xyz": [
+          938.01,
+          12.78,
+          2333.08
+        ],
+        "area": 0,
+        "host_angle_degrees": 94.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      },
+      "UNLOADED_DENIED": {
+        "remote_world_position_xyz": [
+          938.01,
+          12.78,
+          2333.08
+        ],
+        "area": 0,
+        "host_angle_degrees": 94.0,
+        "chat_received": true,
+        "actual_condition_met": true
+      }
+    },
+    "host_position_after_stream_eviction_xyz": [
+      -4887.53,
+      20.95,
+      3941.43
+    ],
+    "host_to_guest_distance_m_approx": 6043.49,
+    "signed_checkpoint_entry": "+urban-house/3/600348/portal-0",
+    "validated_authoritative_states_degrees": [
+      0,
+      94,
+      94,
+      0,
+      94,
+      94,
+      94
+    ],
+    "notes": "Host independently saw fresh exterior pose, actual remote capsule in oriented closing arc, no mutation on obstruction, valid close restores collision, local host F reopen, same identity reconnect and signed snapshot on rematerialized guest leaf, actual host-unloaded parcel denial, signed state after host save/reload.",
+    "independent_final_host_checkpoint": {
+      "path": "world-slots-v1/slot-01/checkpoint.json",
+      "sha256": "ABCA775E9B1C9E516E04E78E7FAF696C91C7532FCFF035FFABA419FF9A5A6949",
+      "seed": 781433,
+      "world_layout": 6,
+      "open_branch_doors": [
+        "+urban-house/3/600348/portal-0"
+      ]
+    }
+  },
+  "guest_save_audit": {
+    "explicit_guest_checkpoint_denied": true,
+    "baseline_file_sha256": {
+      "/expedition-781433.json": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+      "/field-maps/solo-781433.bin": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+      "/world-slots-v1/format": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+      "/world-slots-v1/slot-03/checkpoint.json": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+      "/world-slots-v1/slot-03/world-id": "736C845EF62BAC31EC0510E1346E4D12245EC1E767DA7CC804A73F2194CEFD0A"
+    },
+    "phase_audits": {
+      "explicit guest checkpoint": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "after_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "after_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "736C845EF62BAC31EC0510E1346E4D12245EC1E767DA7CC804A73F2194CEFD0A",
+            "after_sha256": "736C845EF62BAC31EC0510E1346E4D12245EC1E767DA7CC804A73F2194CEFD0A",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-853b6725-781433.bin": {
+            "sha256": "4CF34E2BCC0A806295A5B67F1CBC4CF59A4E037DB3C419F66B86181071F66130",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          },
+          "/field-maps/guest-853b6725-781433.bin.bak": {
+            "sha256": "000A2D2BA3E806D31D886D9C7D9D5F5FD4A26187A689BD2232DEA5A3C1FA1E48",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      },
+      "clean disconnect": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "after_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "after_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "736C845EF62BAC31EC0510E1346E4D12245EC1E767DA7CC804A73F2194CEFD0A",
+            "after_sha256": "736C845EF62BAC31EC0510E1346E4D12245EC1E767DA7CC804A73F2194CEFD0A",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-853b6725-781433.bin": {
+            "sha256": "E01C5C6BC81A650A942DB4DF5ABAB13E15FEB849A348BB85C707B6DBBFE671FA",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          },
+          "/field-maps/guest-853b6725-781433.bin.bak": {
+            "sha256": "4CF34E2BCC0A806295A5B67F1CBC4CF59A4E037DB3C419F66B86181071F66130",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      },
+      "final leave": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "after_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "after_sha256": "7415379354A50B7C40EF91D57CC37BCA533A2F5EFC5FE9966B91733A8A8E870A",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "736C845EF62BAC31EC0510E1346E4D12245EC1E767DA7CC804A73F2194CEFD0A",
+            "after_sha256": "736C845EF62BAC31EC0510E1346E4D12245EC1E767DA7CC804A73F2194CEFD0A",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-853b6725-781433.bin": {
+            "sha256": "E01C5C6BC81A650A942DB4DF5ABAB13E15FEB849A348BB85C707B6DBBFE671FA",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          },
+          "/field-maps/guest-853b6725-781433.bin.bak": {
+            "sha256": "4CF34E2BCC0A806295A5B67F1CBC4CF59A4E037DB3C419F66B86181071F66130",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      }
+    },
+    "preexisting_comparisons_passed": 15,
+    "allowed_guest_journal_comparisons_passed": 6,
+    "final_independent_fixture_header_inspection": {
+      "/field-maps/guest-853b6725-781433.bin": {
+        "bytes": 262210,
+        "sha256": "E01C5C6BC81A650A942DB4DF5ABAB13E15FEB849A348BB85C707B6DBBFE671FA",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      },
+      "/field-maps/guest-853b6725-781433.bin.bak": {
+        "bytes": 262210,
+        "sha256": "4CF34E2BCC0A806295A5B67F1CBC4CF59A4E037DB3C419F66B86181071F66130",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      },
+      "/field-maps/solo-781433.bin": {
+        "bytes": 262210,
+        "sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      }
+    },
+    "no_other_files": true
+  }
+}

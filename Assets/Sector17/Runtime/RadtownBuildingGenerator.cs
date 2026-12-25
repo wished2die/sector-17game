@@ -14,6 +14,7 @@ namespace Sector17
         public RadtownFootprint Shape=RadtownFootprint.Rectangle;
         public RadtownBuildingKind Kind=RadtownBuildingKind.Residential;
         public bool OverheadBridge; public RadtownArchetype? Archetype;
+        public bool ExactDoorways,GroundFloorLoot;
         public RadtownArchetypePreset Preset;
     }
     public sealed class RadtownLootSocket
@@ -27,6 +28,7 @@ namespace Sector17
         public int FloorCount; public float FloorHeight; public Bounds LocalBounds;
         public readonly List<Transform> Entrances=new List<Transform>();
         public readonly List<RadtownLootSocket> LootSockets=new List<RadtownLootSocket>();
+        public readonly List<RadtownDoorway> Doorways=new List<RadtownDoorway>();
         // Local-space foot positions, ordered from ground landing to roof. Markers do not block movement.
         public readonly List<Vector3> StairRoute=new List<Vector3>();
         public readonly List<Vector3> FloorLandings=new List<Vector3>();
@@ -137,6 +139,7 @@ namespace Sector17
                             floor.Commit(res.Root,"Level "+f,lease,mats);
                         }finally{floor.Cleanup();}
                     }
+                    if(s.GroundFloorLoot)EnsureBranchLoot();
                     RadtownArchetypeDetails.Append(res,s,mats,nx,nz,X,Z,cw,cd,H,Get,
                         Rect.MinMaxRect(ax-.68f,z0-.55f,bx+1.55f,z3+.80f));
                     var pieces=res.Root.GetComponentsInChildren<MeshFilter>(true); bool first=true;
@@ -213,14 +216,16 @@ namespace Sector17
                         m.Box(plate+q*new Vector3(dx,dy,-.023f),hor?new Vector3(.126f,.019f,.009f):new Vector3(.018f,.086f,.009f),0,false,q);
                     }}
             }
-            static void Portal(FloorMesh m,Vector3 c,float yaw,float w,float h,float opening,float thick,int slot)
+            void Portal(FloorMesh m,Vector3 c,float yaw,float w,float h,float opening,float thick,int slot)
             {
                 Quaternion q=Quaternion.Euler(0,yaw,0);float ow=Mathf.Min(w-.3f,opening),sl=(w-ow)*.5f;
-                float door=Mathf.Min(2.40f,h-.27f);
+                if(s.ExactDoorways){ow=Mathf.Min(w-.3f,1.2f);sl=(w-ow)*.5f;}
+                float door=Mathf.Min(s.ExactDoorways?2.2f:2.40f,h-.27f);
                 for(int sign=-1;sign<=1;sign+=2){
                     Vector3 p=c+q*new Vector3(sign*(ow+sl)*.5f,h*.5f,0);
                     m.Box(p,new Vector3(sl,h,thick),slot,true,q);}
                 m.Box(c+Vector3.up*(door+(h-door)*.5f),new Vector3(ow,h-door,thick),slot,true,q);
+                if(s.ExactDoorways)res.Doorways.Add(new RadtownDoorway(c,yaw,ow,door,"portal-"+res.Doorways.Count));
             }
             void RoofEdge(FloorMesh m,int i,int j,int f,float x,float z,float y)
             {
@@ -243,7 +248,7 @@ namespace Sector17
             void Dress(FloorMesh m,int i,int j,int f,float x,float z,float y)
             {
                 if(Core(i,j)||i==liftX&&j==liftZ)return;
-                float n=R(i,j,f,600);if(n>.42f)return;
+                float n=R(i,j,f,600);if(n>.42f && !(s.GroundFloorLoot&&f==0))return;
                 float px=x+cw-.83f,pz=z+.76f;
                 bool home=s.Kind==RadtownBuildingKind.Residential;
                 int mat=home||s.Kind==RadtownBuildingKind.Administrative?2:1;
@@ -252,13 +257,43 @@ namespace Sector17
                 for(int k=-1;k<=1;k+=2)m.Box(new Vector3(px+k*.49f,y+.25f,pz),new Vector3(.10f,.5f,.5f),mat,false);
                 if(!home&&s.Kind!=RadtownBuildingKind.Administrative)
                     m.Box(new Vector3(px,y+1.34f,pz-.22f),new Vector3(1.10f,.10f,.48f),1,false);
-                if(n>.17f||res.LootSockets.Count>=36)return;
+                if((n>.17f && !(s.GroundFloorLoot&&f==0))||res.LootSockets.Count>=36)return;
                 string id="f"+f+"/r"+j+"c"+i;
                 string kind=home?"Residential":s.Kind==RadtownBuildingKind.Administrative?"Documents":
                     s.Kind==RadtownBuildingKind.Military?"Supply":s.Kind==RadtownBuildingKind.Depot?"Storage":"Tools";
                 var t=Tag(res.Root,"Loot "+id,new Vector3(px,y+.607f,pz));
                 res.LootSockets.Add(new RadtownLootSocket(t,id,kind));
             }
+            // Fallback floor socket only where the actual room grid contains a slab,
+            // never in a stair/elevator core or immediately in a hinged door's path.
+            // Opposite corner from the standard table prevents floating or hidden crates.
+            void EnsureBranchLoot()
+            {
+                bool Clear(Vector3 p){
+                    foreach(var door in res.Doorways){
+                        if(Mathf.Abs(p.y-door.Position.y)>1.45f)continue;
+                        var hinge=door.Position+Quaternion.Euler(0,door.Yaw,0)*new Vector3(-.565f,0,0);
+                        var d=p-hinge;d.y=0;
+                        if(d.sqrMagnitude<1.56f*1.56f)return false;
+                    }
+                    return true;
+                }
+                for(int f=0;f<F;f++){
+                    bool found=false;
+                    foreach(var marker in res.LootSockets)
+                        if(marker.Marker&&Mathf.FloorToInt(marker.Marker.localPosition.y/H)==f&&Clear(marker.Marker.localPosition)){found=true;break;}
+                    if(found)continue;
+                    for(int j=0;j<nz&&!found;j++)for(int i=0;i<nx&&!found;i++){
+                        if(Get(i,j)<=f||Core(i,j)||(i==liftX&&j==liftZ))continue;
+                        var p=new Vector3(X+i*cw+.88f,f*H+.025f,Z+j*cd+cd-.90f);
+                        if(!Clear(p))continue;
+                        string id="f"+f+"/r"+j+"c"+i+"/corner";
+                        var t=Tag(res.Root,"Safe floor loot "+id,p);
+                        res.LootSockets.Add(new RadtownLootSocket(t,id,"Storage"));found=true;
+                    }
+                }
+            }
+
             void Stairs(FloorMesh m,int f)
             {
                 float y=f*H,half=H*.5f,mid=Mid(ax,bx),width=(bx-ax)*.5f-.035f;
@@ -306,11 +341,12 @@ namespace Sector17
                 float y=H*F,mid=Mid(ax,bx),zz=Mid(z0,z3),width=bx-ax;
                 for(int i=-1;i<=1;i+=2)m.Box(new Vector3(mid,y+1.29f,i<0?z0:z3),new Vector3(width+.22f,2.58f,.13f),0,true);
                 m.Box(new Vector3(ax-.04f,y+1.29f,zz),new Vector3(.13f,2.58f,z3-z0),0,true);
-                float doorMid=Mid(z0,z1),clear=Mathf.Min(z1-z0-.03f,1.24f),a=doorMid-clear*.5f,b=doorMid+clear*.5f;
+                float doorMid=Mid(z0,z1),clear=Mathf.Min(z1-z0-.03f,s.ExactDoorways?1.2f:1.24f),a=doorMid-clear*.5f,b=doorMid+clear*.5f;
                 if(a>z0+.001f)m.Box(new Vector3(bx+.03f,y+1.29f,Mid(a,z0)),new Vector3(.13f,2.58f,a-z0),0,true);
                 if(z3>b)m.Box(new Vector3(bx+.03f,y+1.29f,Mid(b,z3)),new Vector3(.13f,2.58f,z3-b),0,true);
-                m.Box(new Vector3(bx+.03f,y+2.45f,doorMid),new Vector3(.13f,.26f,clear),0,true);
+                float openingHeight=s.ExactDoorways?2.2f:2.32f;float lintel=2.58f-openingHeight; m.Box(new Vector3(bx+.03f,y+openingHeight+lintel*.5f,doorMid),new Vector3(.13f,lintel,clear),0,true);
                 m.Box(new Vector3(mid,y+2.65f,zz),new Vector3(width+.38f,.14f,z3-z0+.22f),1,true);
+                if(s.ExactDoorways)res.Doorways.Add(new RadtownDoorway(new Vector3(bx+.03f,y,doorMid),90,clear,openingHeight,"roof"));
                 res.RoofAccess=Tag(res.Root,"Roof access | headhouse",new Vector3(bx+.55f,y+.022f,doorMid));
                 res.StairRoute.Add(res.RoofAccess.localPosition);
                 if(res.LootSockets.Count==0){

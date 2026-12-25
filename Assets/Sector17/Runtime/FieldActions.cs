@@ -656,6 +656,9 @@ namespace Sector17
                 case ActionKind.DungeonEnter:
                     EnterDungeon(action);
                     break;
+                case ActionKind.UrbanDoor:
+                    ActivateBranchDoor(action);
+                    break;
                 case ActionKind.DungeonDoor:
                     if(action.Door!=null && !action.Door.Open){action.Door.Open=true;}
                     break;

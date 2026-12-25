@@ -5,7 +5,7 @@ namespace Sector17
 {
     internal sealed partial class SketchRegion
     {
-        internal const int CurrentLayout=WorldBounds.Layout;
+        internal const int CurrentLayout=SketchUrbanPlan.BranchLayout;
         // New-world plan only. The first and third entries refer to existing, functional sites.
         // 0 city, 1 depot, 2 SCP laboratories, 3 woodland reserve, 4 upland post.
         internal Vector2 PrototypeAnchor(int index)=>Island.ReferenceSites[index];

@@ -134,7 +134,7 @@ namespace Sector17
         }
         static bool Clearance(Collider[] cs,Vector3 feet)
             =>!Hit(cs,feet+Vector3.up*.39f,Vector3.up,1.26f,out _);
-        static void WalkRoute(Action<bool,string> check,RadtownBuildingResult result,Transform root,Collider[] cs,string label)
+        internal static void WalkRoute(Action<bool,string> check,RadtownBuildingResult result,Transform root,Collider[] cs,string label)
         {
             bool supports=true,head=true,pass=true;var route=result.StairRoute;int samples=0;string first="";
             for(int i=1;i<route.Count;i++){

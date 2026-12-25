@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Sector17
 {
-    internal enum ActionKind { Enter, Exit, Door, Camera, Station, Relay, Workbench, Dispatch, Exhibit, Supply, Sample, ArchiveRecord, LowerLevel, Note, Freight, Keypad, Release, Gather, Vehicle, HouseCrate, DungeonEnter, DungeonDoor, TrainDoor, MetroEntrance, MetroSchedule, MetroBoard, MetroExit, DroppedItem, MetroLift, Stove, Newspaper, FactionContact, ContainmentStation }
+    internal enum ActionKind { Enter, Exit, Door, Camera, Station, Relay, Workbench, Dispatch, Exhibit, Supply, Sample, ArchiveRecord, LowerLevel, Note, Freight, Keypad, Release, Gather, Vehicle, HouseCrate, DungeonEnter, DungeonDoor, TrainDoor, MetroEntrance, MetroSchedule, MetroBoard, MetroExit, DroppedItem, MetroLift, Stove, Newspaper, FactionContact, ContainmentStation, UrbanDoor }
     internal enum Panel { Main, Dossier, Pause, Tablet, Archive, Inventory, Talents, Workbench, Settings, Vitals, Lost, Security, Journal, Keypad, Debrief, Map, Console, Intake, Metro, WorldSlots, WorldSlotArchive, RangedWorkbench, Newspaper, Terminal, Lan }
 
     internal sealed class Interaction : MonoBehaviour
@@ -119,6 +119,7 @@ namespace Sector17
         public string lastArchive = "";
         public List<FieldDevice> devices = new List<FieldDevice>();
         public List<HouseCrateRecord> houseCrates = new List<HouseCrateRecord>();
+        public List<string> openBranchDoors; // V6 only; stable signed door addresses.
         public List<DroppedItemRecord> droppedItems = new List<DroppedItemRecord>();
         public List<VehicleRecord> vehicles = new List<VehicleRecord>();
     }

@@ -5,7 +5,7 @@ using Rng = System.Random;
 
 namespace Sector17
 {
-    internal enum UrbanBuildingKind { Apartment, PanelTower, RowHouse, Workshop, Office, School, Service, Rubble }
+    internal enum UrbanBuildingKind { Apartment, PanelTower, RowHouse, Workshop, Office, School, Service, Rubble, Clinic, Retail, Garage }
 
     // One world-seeded civic shell per lot. Facade -Z, footings at the lot origin.
     internal static partial class SketchUrbanArt
