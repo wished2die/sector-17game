@@ -20,6 +20,9 @@ namespace Sector17
         static readonly Color NightFogAlbedo=new Color32(17,30,50,255);
         const float MoonMaxLux=1.2f;
         internal const float ReclamationVaultEV=6.25f;
+        internal const float FreightCargoEV=6.5f;
+        internal float CurrentCargoExposureWeight {get;private set;}
+        internal float CurrentUnadaptedCargoEV {get;private set;}=float.NaN;
         internal float CurrentExposureEV=>exposure!=null?exposure.fixedExposure.value:float.NaN;
         // Diagnostic values for the private B2 camera only. NaN = no local B2 adaptation.
         internal float CurrentExpandedB2ExposureEV {get;private set;}=float.NaN;
@@ -253,7 +256,7 @@ namespace Sector17
 
         internal void Title() => Apply(false,true,false,false,false,false,0,0,0,0,92);
         internal void Apply(bool field,bool indoor,bool isStore,bool powerless,bool nightVision,bool storeNight,
-            float t,float day,float dusk,float clear,float far,float nightWeather=-1f,float vaultExposureWeight=0f,float expandedB2ExposureEV=float.NaN)
+            float t,float day,float dusk,float clear,float far,float nightWeather=-1f,float vaultExposureWeight=0f,float expandedB2ExposureEV=float.NaN,float cargoExposureWeight=0f)
         {
             // Preview only changes the local lighting evaluation, never the game/save/network clock.
             if(field && RustMorningLight.Preview){t=RustMorningLight.DayFraction;day=1f;dusk=0f;clear=1f;}
@@ -300,7 +303,10 @@ namespace Sector17
             // That leaks thousands of lux through a closed metal roof at interior
             // adaptation. Respect full physical occlusion in this actual vault;
             // reset the exact ordinary shadow settings outside (direct sun stays).
-            float fullVaultShadow=field?Mathf.Clamp01(vaultExposureWeight):0f;
+            CurrentCargoExposureWeight=field&&!indoor?Mathf.Clamp01(cargoExposureWeight):0f;
+            // Roof/side steel is also physically opaque in the V9 cargo cavity.
+            // Full shadows inside retain any actual direct sun through the real open door.
+            float fullVaultShadow=field?Mathf.Max(Mathf.Clamp01(vaultExposureWeight),CurrentCargoExposureWeight):0f;
             hdSun.SetShadowDimmer(Mathf.Lerp(.89f,1f,fullVaultShadow),Mathf.Lerp(.88f,1f,fullVaultShadow));
             hdMoon.SetShadowDimmer(Mathf.Lerp(.93f,1f,fullVaultShadow),Mathf.Lerp(.93f,1f,fullVaultShadow));
             key.enabled=field;
@@ -397,7 +403,10 @@ namespace Sector17
             // Suppress leaking exterior probe/indirect light in this eye's private
             // volume only. Every Apply restores the exact original exterior factors
             // at zero weight; the actual outdoor sky, sun, moon, clouds and fog stay.
-            float vaultOpticalGain=field?Mathf.Lerp(1f,.02f,Mathf.Clamp01(vaultExposureWeight)):1f;
+            // The open container receives real daylight through its door. Preserve
+            // substantial indirect/probe light unlike a sealed vault; only limit the
+            // sky probe leaking through its unbaked opaque walls.
+            float vaultOpticalGain=field?Mathf.Lerp(1f,.02f,Mathf.Clamp01(vaultExposureWeight))*Mathf.Lerp(1f,.50f,CurrentCargoExposureWeight):1f;
             ambient.indirectDiffuseLightingMultiplier.Override(field?Mathf.Lerp(1.23f,RustMorningLight.Ambient,morning)*diffuseGain*vaultOpticalGain:.96f);
             ambient.reflectionLightingMultiplier.Override(field?specularGain*vaultOpticalGain:1f);
             ambient.reflectionProbeIntensityMultiplier.Override(field?indirectSafe*vaultOpticalGain:1f);
@@ -409,6 +418,10 @@ namespace Sector17
             // of power. The local optical seal above never changes outdoor lights.
             if(field&&vaultExposureWeight>0)ev=Mathf.Lerp(ev,ReclamationVaultEV,Mathf.Clamp01(vaultExposureWeight));
             float visionGain=nightVision?(field&&day>.5f?.4f:1.55f):0f;
+            CurrentUnadaptedCargoEV=ev-visionGain;
+            // Adapt a daylight eye to the dark cargo only. At night the outdoor eye
+            // may already use lower EV; entering a container never makes it darker.
+            if(CurrentCargoExposureWeight>0f)ev=Mathf.Lerp(ev,Mathf.Min(ev,FreightCargoEV),CurrentCargoExposureWeight);
             CurrentUnadaptedB2ExposureEV=ev-visionGain;
             // Only a camera physically inside the V8 B2 deck supplies a local EV.
             // Every other eye evaluation keeps exactly the baseline above.

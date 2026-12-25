@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5639d14c12a854a380cf42b3090efde1, type: 3}
+  m_Name: FreightTerminalAssets
+  m_EditorClassIdentifier: 
+  Barrel: {fileID: 6942154531013644716, guid: fd95a089ff1f563459a60bf3f7847021, type: 3}
+  Crate: {fileID: 6887822485522677700, guid: 513531aa2b5b3764ab22e9ef8497289a, type: 3}
+  Barrier: {fileID: 52437027159543873, guid: 20cc1ec18ddbf684887d96bf6ef402ce, type: 3}
+  Fence: {fileID: 6318534829537757618, guid: 9cdf09d0ba65c9d499b1f3ac8947ba5f, type: 3}
+  Jerrycan: {fileID: 2728612084357448902, guid: 8702c158387ff624db7b3b92c8b4b1a7, type: 3}

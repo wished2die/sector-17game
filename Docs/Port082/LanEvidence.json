@@ -1,0 +1,649 @@
+{
+  "schema": 1,
+  "patch": "0.082",
+  "actual_player_build": "Latest-082-20261225-0744-cargolight",
+  "wire_revision": 15,
+  "world_layout": 9,
+  "seed": 781433,
+  "scope": "Two separate actual Unity players via localhost Null renderer; real streams/physics/F/transport/checkpoints. No GPU visual, FPS, Ray Tracing or external-server claim. Existing crate behavior is per-player runtime, not shared or persistently saved for guests.",
+  "source_logs": {
+    "host": {
+      "path": "Logs/Port082/cargolight-lan-host-null.log",
+      "sha256": "0E26F4C696653B8F27D6BA45D285192839DFE6D727752FA25ADB1D5B2CEC80B8"
+    },
+    "guest": {
+      "path": "Logs/Port082/cargolight-lan-guest-null.log",
+      "sha256": "1BFA004B4C315DA56718E491DA2CB4D7E6DA0F029F7FA033F04CD94DD5F5388F"
+    }
+  },
+  "unity_pair": {
+    "host": {
+      "passed": 14,
+      "total": 14,
+      "errors": 0,
+      "checks": [
+        "real V9 host, six parcels and 16 distinct cargo crates, V7/V8/no-base retained",
+        "host actual supported cargo walk and private F loot transfers exact inventory stack",
+        "host actual slot contains exact depleted private crate",
+        "real loopback host started at valid RT approach",
+        "actual peer roster",
+        "host sees actual approved guest port pose",
+        "guest actual crate pose and local transfer leave host private crate unchanged",
+        "clean guest leave preserves host crate and live session",
+        "same guest identity and origin via real reconnect",
+        "rejoined actual port approach accepted",
+        "rejoin private guest crate reconstruction does not reset or modify host crate",
+        "host final actual checkpoint after guest leaves",
+        "true host slot reload preserves V9, prior layouts, port plan and private depleted crate",
+        "host reload actual F opens exact persisted crate"
+      ]
+    },
+    "guest": {
+      "passed": 19,
+      "total": 19,
+      "errors": 0,
+      "checks": [
+        "prior same-seed V8 slot, legacy expedition and actual solo fog journal",
+        "captures every prior save SHA",
+        "actual guest welcome accepts V9/no-base/old layouts",
+        "ordinary host-approved exterior TP arrived at actual port approach",
+        "guest materializes same six parcels, 16 crates and actual layout",
+        "host and guest exact actual plan SHA including every parcel and crate seed/position",
+        "guest physical open aperture walk and actual private F inventory transfer",
+        "guest crate is deterministic private initial contents, not host-depleted shared state",
+        "host acknowledged its crate unchanged by guest private transfer",
+        "guest gameplay crate cannot write original save, exact separate journal policy",
+        "clean guest leave preserves every original save byte",
+        "fresh rejoin same identity, origin, V9/no-base layout",
+        "fresh guest runtime has no private prior crate record",
+        "host confirms original plan fingerprint after reconnect",
+        "ordinary host-approved exterior TP arrived at actual port approach",
+        "rejoin same actual port location and cargo plan",
+        "fresh guest real F reconstructs deterministic private crate contents; no shared/persistent guest claim",
+        "host confirms its separate crate retained",
+        "all original solo/save bytes remain unchanged after reconnect"
+      ]
+    },
+    "total_passed": 33
+  },
+  "port_evidence": {
+    "plan_sha256": "0E2BF995D1778A14881E04128F692989303D82614C21664EDD41819DE5C1D272",
+    "actual_site_observations": {
+      "host": [
+        {
+          "center_xyz": [
+            -4776.0,
+            13.79,
+            -1272.0
+          ],
+          "approach_xyz": [
+            -4767.0,
+            16.22,
+            -1344.0
+          ],
+          "landing_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ],
+          "parcels": 6,
+          "cargo": 16,
+          "tested_crate": "house-crate/rt_freight_port/v1/2/container-0",
+          "plan_sha256": "0E2BF995D1778A14881E04128F692989303D82614C21664EDD41819DE5C1D272"
+        },
+        {
+          "center_xyz": [
+            -4776.0,
+            13.79,
+            -1272.0
+          ],
+          "approach_xyz": [
+            -4767.0,
+            16.22,
+            -1344.0
+          ],
+          "landing_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ],
+          "parcels": 6,
+          "cargo": 16,
+          "tested_crate": "house-crate/rt_freight_port/v1/2/container-0",
+          "plan_sha256": "0E2BF995D1778A14881E04128F692989303D82614C21664EDD41819DE5C1D272"
+        }
+      ],
+      "guest": [
+        {
+          "center_xyz": [
+            -4776.0,
+            13.79,
+            -1272.0
+          ],
+          "approach_xyz": [
+            -4767.0,
+            16.22,
+            -1344.0
+          ],
+          "landing_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ],
+          "parcels": 6,
+          "cargo": 16,
+          "tested_crate": "house-crate/rt_freight_port/v1/2/container-0",
+          "plan_sha256": "0E2BF995D1778A14881E04128F692989303D82614C21664EDD41819DE5C1D272"
+        },
+        {
+          "center_xyz": [
+            -4776.0,
+            13.79,
+            -1272.0
+          ],
+          "approach_xyz": [
+            -4767.0,
+            16.22,
+            -1344.0
+          ],
+          "landing_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ],
+          "parcels": 6,
+          "cargo": 16,
+          "tested_crate": "house-crate/rt_freight_port/v1/2/container-0",
+          "plan_sha256": "0E2BF995D1778A14881E04128F692989303D82614C21664EDD41819DE5C1D272"
+        }
+      ]
+    },
+    "physical_controller_walks": {
+      "host": [
+        {
+          "real_shell": true,
+          "open_aperture": true,
+          "controller_walked": true,
+          "actual_floor": true,
+          "cargo_local_xyz": [
+            0.0,
+            0.21,
+            1.18
+          ]
+        },
+        {
+          "real_shell": true,
+          "open_aperture": true,
+          "controller_walked": true,
+          "actual_floor": true,
+          "cargo_local_xyz": [
+            0.0,
+            0.21,
+            1.18
+          ]
+        }
+      ],
+      "guest": [
+        {
+          "real_shell": true,
+          "open_aperture": true,
+          "controller_walked": true,
+          "actual_floor": true,
+          "cargo_local_xyz": [
+            0.0,
+            0.21,
+            1.18
+          ]
+        },
+        {
+          "real_shell": true,
+          "open_aperture": true,
+          "controller_walked": true,
+          "actual_floor": true,
+          "cargo_local_xyz": [
+            0.0,
+            0.21,
+            1.18
+          ]
+        }
+      ]
+    },
+    "actual_private_transfers": {
+      "host": {
+        "initial_crate_sha256": "67DBE915DD9A5BFBC904CA7BD64B7D4A5D63C16E8AF0A83EFCDA470E935AE186",
+        "after_transfer_crate_sha256": "DFAA031059E9B3661DDEEADFD1389970644534B40E825F84814E4749BE0886B9",
+        "items_transferred": 14,
+        "exact_inventory_delta": true
+      },
+      "guest": {
+        "initial_crate_sha256": "67DBE915DD9A5BFBC904CA7BD64B7D4A5D63C16E8AF0A83EFCDA470E935AE186",
+        "after_transfer_crate_sha256": "DFAA031059E9B3661DDEEADFD1389970644534B40E825F84814E4749BE0886B9",
+        "items_transferred": 14,
+        "exact_inventory_delta": true
+      }
+    },
+    "handshakes": {
+      "host": {
+        "AT_PORT": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4765.55,
+            16.32,
+            -1344.0
+          ]
+        },
+        "REJOIN": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            90.75,
+            8.46,
+            66.71
+          ]
+        },
+        "REJOIN_PORT": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4765.55,
+            16.32,
+            -1344.0
+          ]
+        },
+        "GUEST_PRIVATE_RESET": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4739.57,
+            14.77,
+            -1276.44
+          ]
+        }
+      },
+      "guest": {
+        "READY:0E2BF995D1778A14881E04128F692989303D82614C21664EDD41819DE5C1D272": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "ARRIVED": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "LOOT:67DBE915DD9A5BFBC904CA7BD64B7D4A5D63C16E8AF0A83EFCDA470E935AE186": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "HOST_UNCHANGED": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "REJOIN_ACK:0E2BF995D1778A14881E04128F692989303D82614C21664EDD41819DE5C1D272": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "REJOIN_ARRIVED": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "FINAL_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "space": "0",
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        }
+      }
+    },
+    "actual_sends": {
+      "host": {
+        "READY:0E2BF995D1778A14881E04128F692989303D82614C21664EDD41819DE5C1D272": {
+          "queued": true,
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "LOOT:67DBE915DD9A5BFBC904CA7BD64B7D4A5D63C16E8AF0A83EFCDA470E935AE186": {
+          "queued": true,
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "ARRIVED": {
+          "queued": true,
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "HOST_UNCHANGED": {
+          "queued": true,
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "REJOIN_ACK:0E2BF995D1778A14881E04128F692989303D82614C21664EDD41819DE5C1D272": {
+          "queued": true,
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "REJOIN_ARRIVED": {
+          "queued": true,
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        },
+        "FINAL_ACK": {
+          "queued": true,
+          "world_position_xyz": [
+            -4767.0,
+            16.29,
+            -1344.0
+          ]
+        }
+      },
+      "guest": {
+        "AT_PORT": {
+          "queued": true,
+          "world_position_xyz": [
+            -4765.55,
+            16.32,
+            -1344.0
+          ]
+        },
+        "GUEST_LOOT:DFAA031059E9B3661DDEEADFD1389970644534B40E825F84814E4749BE0886B9": {
+          "queued": true,
+          "world_position_xyz": [
+            -4739.57,
+            14.77,
+            -1276.44
+          ]
+        },
+        "REJOIN": {
+          "queued": true,
+          "world_position_xyz": [
+            90.75,
+            8.46,
+            66.71
+          ]
+        },
+        "REJOIN_PORT": {
+          "queued": true,
+          "world_position_xyz": [
+            -4765.55,
+            16.32,
+            -1344.0
+          ]
+        },
+        "GUEST_PRIVATE_RESET": {
+          "queued": true,
+          "world_position_xyz": [
+            -4739.57,
+            14.77,
+            -1276.44
+          ]
+        }
+      }
+    },
+    "host_private_crate_unchanged_by_guest": true,
+    "guest_runtime_private_contents_reset_on_fresh_rejoin": true,
+    "shared_loot_claim": false,
+    "independent_actual_host_checkpoint": {
+      "path": "world-slots-v1/slot-01/checkpoint.json",
+      "sha256": "18A1D6D01DF60298CF287347FE3522D40D4306F662376BFD2F27C9B57B413D07",
+      "seed": 781433,
+      "world_layout": 9,
+      "crate_key": "house-crate/rt_freight_port/v1/2/container-0",
+      "crate_content_sha256": "DFAA031059E9B3661DDEEADFD1389970644534B40E825F84814E4749BE0886B9",
+      "retained_stack_counts": [
+        0,
+        1,
+        0,
+        6,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ]
+    }
+  },
+  "guest_save_audit": {
+    "prior_slot_world_layout": 8,
+    "explicit_guest_checkpoint_denied": true,
+    "baseline_file_sha256": {
+      "/expedition-781433.json": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+      "/field-maps/solo-781433.bin": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+      "/world-slots-v1/format": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+      "/world-slots-v1/slot-03/checkpoint.json": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+      "/world-slots-v1/slot-03/world-id": "DE19827BBC8DC62A772B5A70954E0FD30CB09FCF681100C9FF19A0BBCAC3F5FF"
+    },
+    "phase_audits": {
+      "explicit denied": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "after_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "after_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "DE19827BBC8DC62A772B5A70954E0FD30CB09FCF681100C9FF19A0BBCAC3F5FF",
+            "after_sha256": "DE19827BBC8DC62A772B5A70954E0FD30CB09FCF681100C9FF19A0BBCAC3F5FF",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {}
+      },
+      "clean leave": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "after_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "after_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "DE19827BBC8DC62A772B5A70954E0FD30CB09FCF681100C9FF19A0BBCAC3F5FF",
+            "after_sha256": "DE19827BBC8DC62A772B5A70954E0FD30CB09FCF681100C9FF19A0BBCAC3F5FF",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8b2ea4a4-781433.bin": {
+            "sha256": "550FE213FB076FDC7F5F06697CBA86EE0C3302B78879B07B1017EAF13E455EBF",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      },
+      "final leave": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "after_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "after_sha256": "810BDCC8336EB00CF8557AC831CA59DE9A357D5F3E93D5186A99C1D9897E3801",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "DE19827BBC8DC62A772B5A70954E0FD30CB09FCF681100C9FF19A0BBCAC3F5FF",
+            "after_sha256": "DE19827BBC8DC62A772B5A70954E0FD30CB09FCF681100C9FF19A0BBCAC3F5FF",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8b2ea4a4-781433.bin": {
+            "sha256": "550FE213FB076FDC7F5F06697CBA86EE0C3302B78879B07B1017EAF13E455EBF",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      }
+    },
+    "preexisting_comparisons_passed": 15,
+    "allowed_guest_journal_comparisons_passed": 2,
+    "final_independent_fixture_header_inspection": {
+      "/field-maps/guest-8b2ea4a4-781433.bin": {
+        "bytes": 262210,
+        "sha256": "550FE213FB076FDC7F5F06697CBA86EE0C3302B78879B07B1017EAF13E455EBF",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      },
+      "/field-maps/solo-781433.bin": {
+        "bytes": 262210,
+        "sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      }
+    },
+    "no_other_files": true
+  }
+}

@@ -282,6 +282,7 @@ namespace Sector17
                 }
             }
             if(IsSketch)BuildSketchLandmark(holder,coordinate,origin);
+            if(IsSketch)BuildFreightTerminalParcel(holder,coordinate,origin);
             if(IsSketch)BuildReclamationParcel(holder,coordinate,origin);
             if(MetroAvailable)BuildMetroEntrances(holder,coordinate,origin);
             if(TerrainVersion>=4)BuildWildernessRuin(holder,coordinate,origin);

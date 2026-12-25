@@ -437,6 +437,7 @@ namespace Sector17
             outdoors = new Interior(this, art, generated, Location.Zone, "", seed);
             // Resolve V7 reservations before either saved or generated faction pads are bound.
             world.EnsureReclamationPrepared();
+            world.EnsureFreightPrepared();
             s17Lighting.Seed(seed);
             if (state.devices == null) state.devices = new List<FieldDevice>();
             RestoreLocker();
@@ -653,8 +654,9 @@ namespace Sector17
             eye.clearFlags=outdoorsVisible?CameraClearFlags.Skybox:CameraClearFlags.SolidColor;
             float vaultExposure=outdoorsVisible&&!Indoor&&world!=null?world.ReclamationVaultExposureWeight(eye.transform.position):0;
             float b2Exposure=ExpandedScpEyeExposure(eye.transform.position,relayDown||blackout>0);
+            float cargoExposure=outdoorsVisible&&!Indoor&&world!=null?world.FreightCargoExposureWeight(eye.transform.position):0f;
             s17Lighting.Apply(outdoorsVisible,Indoor,location==Location.Store,relayDown||blackout>0,nightVision>0,
-                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure,b2Exposure);
+                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure,b2Exposure,cargoExposure);
             monitor.NightVision=nightVision>0;
             monitor.River=FieldVisible && world!=null && world.IsSketch;
             if(FieldVisible)
