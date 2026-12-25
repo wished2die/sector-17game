@@ -11,7 +11,7 @@ namespace Sector17
         bool dragBelt, dragCrate, isDragging;
         int lastQuickCell=-1;
         Vector2 dragOrigin;
-        const int PackColumns=6, Rows=3, BeltCount=PackColumns;
+        const int PackColumns=6, Rows=4, BeltCount=PackColumns;
         const int BaseBagSlots=Rows*PackColumns, BackpackSlots=4;
         bool backpackOpen;
         bool BackpackEquipped=>state!=null && state.backpackEquipped && state.pack!=null &&
@@ -19,7 +19,7 @@ namespace Sector17
         int BagCapacity=>BaseBagSlots+(BackpackEquipped?BackpackSlots:0);
         static readonly Rect GearSlot=new Rect(100,553,56,56);
         // The belt is the bottom row of the inventory, aligned with the gameplay HUD.
-        const float BagX=466, BagY=462, Pitch=58, BeltPitch=Pitch, BeltX=BagX, BeltY=BagY+Rows*Pitch, RecipesX=823, RecipesY=449;
+        const float BagX=466, BagY=404, Pitch=58, BeltPitch=Pitch, BeltX=BagX, BeltY=BagY+Rows*Pitch, RecipesX=823, RecipesY=449;
 
         readonly struct FieldRecipe
         {
@@ -77,7 +77,7 @@ namespace Sector17
             int capacity=BagCapacity;
             var oldLayout=state.packLayout;
             var oldBelt=state.packBelt;
-            if(oldLayout==null || oldLayout.Length!=capacity) System.Array.Resize(ref state.packLayout,capacity);
+            if(oldLayout==null || oldLayout.Length!=capacity) state.packLayout=RustInventoryLayout.ResizeBag(oldLayout,BackpackEquipped);
             if(oldBelt==null || oldBelt.Length!=BeltCount) System.Array.Resize(ref state.packBelt,BeltCount);
             int items=Mathf.Min(state.pack.Length,Supplies.Id.Length);
             if(oldBelt==null && oldLayout==null)
@@ -169,6 +169,7 @@ namespace Sector17
         {
             if(packOperative!=null) Destroy(packOperative);
             if(packIcons!=null) foreach(var tex in packIcons) if(tex!=null) Destroy(tex);
+            if(rustPack)Destroy(rustPack.gameObject);if(rustItemStudio)Destroy(rustItemStudio.gameObject);
             DisposePackPreview();
         }
         void PackFonts()
@@ -236,7 +237,8 @@ namespace Sector17
         bool PackWorldDropZone(Vector2 p)
         {
             if(uiScale<=0 || !new Rect(-uiPadX/uiScale,-uiPadY/uiScale,Screen.width/uiScale,Screen.height/uiScale).Contains(p))return false;
-            if(new Rect(BagX-3,BagY-30,PackColumns*Pitch+5,(Rows+1)*Pitch+52).Contains(p) ||
+            if(new Rect(76,29,1114,58).Contains(p) || new Rect(76,97,354,535).Contains(p) || new Rect(RecipesX-2,219,368,488).Contains(p))return false;
+            if(new Rect(BagX-10,BagY-43,PackColumns*Pitch+5,(Rows+1)*Pitch+52).Contains(p) ||
                new Rect(98,551,302,61).Contains(p) ||
                new Rect(RecipesX-4,418,349,143).Contains(p) ||
                new Rect(86,78,284,474).Contains(p) || new Rect(376,103,240,26).Contains(p) ||
@@ -362,7 +364,7 @@ namespace Sector17
             if(r.Contains(Event.current.mousePosition))PackText(new Rect(981,y-1,161,22),caption,packAmount);
         }
 
-        void FieldInventoryScreen()
+        void LegacyFieldInventoryScreen()
         {
             PackFonts(); SyncPackSlots(); PackInput(Event.current);
             Fill(new Rect(-uiPadX/uiScale,-uiPadY/uiScale,Screen.width/uiScale,Screen.height/uiScale),new Color(.10f,.105f,.080f,.26f));

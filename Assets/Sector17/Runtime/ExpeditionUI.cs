@@ -4,12 +4,13 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
-        static readonly Color Ink = new Color(.89f,.92f,.85f);
-        static readonly Color Muted = new Color(.61f,.69f,.63f);
-        static readonly Color Signal = new Color(1,.655f,.249f);
+        static readonly Color Ink = new Color32(231,231,225,255);
+        static readonly Color Muted = new Color32(166,173,177,255);
+        static readonly Color Signal = new Color32(242,119,94,255); // readable warning text
+        static readonly Color RustAccent = new Color32(205,65,43,255);
         static readonly Color Moss = new Color(.49f,.87f,.688f);
-        static readonly Color Dark = new Color(.025f,.055f,.057f,.985f);
-        static readonly Color Edge = new Color(.106f,.181f,.169f,.95f);
+        static readonly Color Dark = new Color32(22,24,26,232);
+        static readonly Color Edge = new Color32(44,48,52,244);
         static readonly string[] Anatomy = { "Голова", "Грудь", "Руки", "Ноги" };
         GUIStyle text, centered, small, header, title, button, field, body, menuOption;
         Texture2D titleShade;
@@ -71,6 +72,7 @@ namespace Sector17
             bool wasInventory = panel == Panel.Inventory;
             if(choice!=Panel.Inventory){activeHouseCrate=null;dropKeyHeld=false;}
             if(panel==Panel.Intake && choice!=Panel.Intake) DropIntakePreview();
+            if(panel!=choice){rustPanelChangedAt=Time.unscaledTime;HideRustSecondary();if(choice==Panel.Lost)RustFreezeLife();}
             panel = choice;
             if(metroSound!=null)metroSound.mute=choice.HasValue;
             if (monitor != null) monitor.PackFocus = choice == Panel.Inventory;
@@ -96,8 +98,8 @@ namespace Sector17
         void Styles()
         {
             if (text != null) return;
-            var font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial" }, 18) ?? IndustrialArt.Font;
-            var compact = Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Arial" }, 72) ?? font;
+            var font = RustUITheme.LegacyFont ?? Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial" }, 18) ?? IndustrialArt.Font;
+            var compact = RustUITheme.LegacyFont ?? Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Arial" }, 72) ?? font;
             var mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Courier New" }, 15) ?? font;
             text = new GUIStyle(GUI.skin.label) { font = font, fontSize = 17, clipping = TextClipping.Clip };
             text.normal.textColor = Ink;
@@ -106,13 +108,14 @@ namespace Sector17
             small.normal.textColor = Muted;
             header = new GUIStyle(text) { font = compact, fontSize = 32, fontStyle = FontStyle.Bold };
             title = new GUIStyle(header) { fontSize = 86, richText = true };
-            title.normal.textColor = new Color(.96f,.91f,.78f);
+            title.normal.textColor = Ink;
             body = new GUIStyle(text) { fontSize = 18, wordWrap = true, clipping = TextClipping.Overflow };
             button = new GUIStyle(text) { padding = new RectOffset(14, 14, 4, 4), alignment = TextAnchor.MiddleLeft };
             button.hover.textColor = Signal;
             button.active.textColor = Color.white;
             menuOption = new GUIStyle(button) { font = compact, fontSize = 23, padding = new RectOffset(22, 12, 4, 4) };
             field = new GUIStyle(GUI.skin.textField) { font = font, fontSize = 18, padding = new RectOffset(8, 8, 5, 5) };
+            RustApplyFieldStyle(field);
             const string symbols = "Sector17/Attributes/";
             attributeIcons = new[] {
                 Resources.Load<Texture2D>(symbols + "Strength"),
@@ -134,7 +137,11 @@ namespace Sector17
         {
             if(storePhotoMode && !storePhotoShowPrompt)return;
             if(!LanTyping && !(panel==Panel.Settings && bindingMenu))RouteConsoleGuiEvent(Event.current, Application.isFocused, Time.frameCount);
+            if(RustFrontConsumesGui()){HideRustSecondary();return;}
             Styles();
+            GUISkin oldSkin=GUI.skin;
+            GUI.skin=RustSkin();
+            try{
             uiScale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
             uiPadX = (Screen.width - 1280 * uiScale) * .5f;
             uiPadY = (Screen.height - 720 * uiScale) * .5f;
@@ -149,10 +156,12 @@ namespace Sector17
                 return;
             }
             if(lanChatOpen && panel.HasValue){
+                HideRustSecondary();
                 // Keep the underlying panel state, but do not deliver keyboard/mouse events to it.
                 Fill(new Rect(-uiPadX/uiScale,-uiPadY/uiScale,Screen.width/uiScale,Screen.height/uiScale),new Color(.02f,.04f,.04f,.56f));
                 DrawLanChat();DrawFpsBadge();return;
             }
+            if(DrawRustSecondary()){MenuChatShortcut();DrawFpsBadge();return;}
             if (!panel.HasValue)
             {
                 Hud();
@@ -193,8 +202,9 @@ namespace Sector17
                     break;
                 case Panel.Metro: MetroScheduleScreen(); break;
             }
-            if (panel != Panel.Talents) Toast(670);
+            if (panel != Panel.Talents && panel != Panel.Inventory) Toast(670);
             MenuChatShortcut();DrawFpsBadge();
+            }finally{GUI.skin=oldSkin;}
         }
 
         static void Fill(Rect area, Color color)
@@ -226,31 +236,24 @@ namespace Sector17
         {
             var area = new Rect(x, y, w, h);
             bool hover = area.Contains(Event.current.mousePosition) && GUI.enabled;
-            Fill(area,selected?Signal:hover?Moss:new Color(.24f,.36f,.31f));
-            Fill(new Rect(x+1,y+1,w-2,h-2),selected?new Color(.265f,.171f,.084f):hover?new Color(.137f,.279f,.226f):Edge);
-            Fill(new Rect(x, y, selected || hover ? 4 : 2, h), selected || hover ? Signal : Moss * .45f);
-            return GUI.Button(area, wording, button);
+            RustPanel(area, selected ? new Color32(104,40,30,247) : hover ? new Color32(45,48,50,245) : new Color32(29,31,34,241), selected || hover ? RustAccent : Edge, .12f);
+            Fill(new Rect(x, y, selected || hover ? 4 : 2, h), selected || hover ? RustAccent : Muted * .38f);
+            var clicked = GUI.Button(area, wording, button);
+            RustButtonFeedback(area, hover, clicked);
+            return clicked;
         }
 
         void Frame(string name, string locationLabel)
         {
             Fill(new Rect(-uiPadX / uiScale, -uiPadY / uiScale, Screen.width / uiScale, Screen.height / uiScale),
-                new Color(.012f,.02f,.017f,.65f));
-            Color accent=panel==Panel.Map?Signal:Moss;
-            Fill(new Rect(80,51,1120,619),new Color(.019f,.027f,.027f));
-            Fill(new Rect(83,53,1114,614),new Color(.21f,.27f,.235f));
-            Fill(new Rect(87,57,1106,606),Edge);
-            Fill(new Rect(92,62,1096,596),Dark);
-            Fill(new Rect(103,72,1074,62),new Color(.068f,.112f,.106f));
+                new Color(.045f,.05f,.06f,Mathf.Lerp(.48f,.78f,Mathf.Clamp01((Time.unscaledTime-rustPanelChangedAt)*7f))));
+            Color accent=RustAccent;
+            RustPanel(new Rect(80,51,1120,619),new Color32(15,17,19,250),new Color32(60,63,66,255),.20f);
+            RustPanel(new Rect(91,61,1098,597),Dark,Edge,.11f);
+            RustPanel(new Rect(103,72,1074,62),new Color32(30,33,36,250),Edge,.16f);
             Fill(new Rect(104,72,4,62),accent);
-            Fill(new Rect(111,143,1058,1),accent*.65f);
-            for(int i=0;i<4;i++)
-            {
-                float x=(i%2==0?92:1180),y=i<2?62:649;
-                Fill(new Rect(x,y,8,8),Muted);
-                Fill(new Rect(x+1,y+3,6,2),Dark);
-            }
-            for(int i=0;i<11;i++)Fill(new Rect(890+i*10,120,7,3),i<3?accent:Muted*.52f);
+            Fill(new Rect(111,143,1058,1),Edge);
+            for(int i=0;i<11;i++)Fill(new Rect(890+i*10,120,7,3),i<3?accent:Muted*.40f);
             Fill(new Rect(112,640,1057,1),Edge);
             Fill(new Rect(112,639,66,3),accent);
             Label(114, 75, 772, 55, name, header);
@@ -395,6 +398,7 @@ namespace Sector17
         void SaveSettings()
         {
             if(CloseVoiceSettings()||CloseKeybindingLayer())return;
+            if(worldDetailSettings){worldDetailSettings=false;return;}
             PlayerPrefs.SetFloat("s17.sensitivity", sensitivity);
             PlayerPrefs.SetFloat("s17.volume", volume);
             PlayerPrefs.SetFloat("s17.vhs",monitor.Vhs);

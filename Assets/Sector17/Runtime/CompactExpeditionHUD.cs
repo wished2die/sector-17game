@@ -8,15 +8,6 @@ namespace Sector17
         bool? compactHudPreference,compactHudVerificationOverride;
         int compactHudFrames,classicHudFrames;
         CompactVitalReadout compactLastDraw;
-        GUIStyle compactChipTitle,compactChipValue;
-        static readonly Color CompactBack=new Color32(11,17,18,229);
-        static readonly Color CompactEmpty=new Color32(43,50,53,255);
-        static readonly Color CompactHealth=new Color32(99,183,92,255);
-        static readonly Color CompactStamina=new Color32(87,167,197,255);
-        static readonly Color CompactEnergy=new Color32(220,169,72,255);
-        static readonly Color CompactReady=new Color32(190,219,196,255);
-        static readonly Color CompactUnavailable=new Color32(188,155,100,255);
-
         readonly struct CompactVitalReadout
         {
             public readonly float Health,HealthMax,Stamina,StaminaMax,Energy,EnergyMax;
@@ -31,7 +22,7 @@ namespace Sector17
         }
 
         /// <summary>Presentation only: no inventory, movement, saved-world or network mutation.</summary>
-        bool CompactHudEnabled=>compactHudVerificationOverride??(compactHudPreference??=PlayerPrefs.GetInt(CompactHudPref,0)==1);
+        bool CompactHudEnabled=>compactHudVerificationOverride??(compactHudPreference??=PlayerPrefs.GetInt(CompactHudPref,1)==1);
         CompactVitalReadout ReadCompactVitals()=>new CompactVitalReadout(health,MaxHealth,stamina,MaxStamina,energy,MaxEnergy);
         bool CompactFootControls=>!driving&&!passengerRiding&&!metroRiding&&!noclipActive;
         static Rect CompactHudBounds(float right,float bottom,bool foot)
@@ -63,45 +54,48 @@ namespace Sector17
                 ReadoutStrip(left+12+172,top+7+111,warning,Critical);
             }
         }
-        void CompactHudFonts()
+        RustHudView rustHud;
+        float rustHudRefresh;
+        bool RustHudVisible()=>started && !panel.HasValue && !storePhotoMode && CompactHudEnabled;
+        void RustHudAimPoint(Color tint)
         {
-            if(compactChipTitle!=null)return;
-            compactChipTitle=new GUIStyle(visorHint){fontSize=11,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter,wordWrap=false};
-            compactChipValue=new GUIStyle(compactChipTitle){fontSize=11,fontStyle=FontStyle.Normal};
+            var matrix=GUI.matrix;GUI.matrix=Matrix4x4.identity;
+            var centre=eye.pixelRect.center;float px=Mathf.Max(2,Mathf.Round(uiScale*2));
+            Fill(new Rect(Mathf.Round(centre.x-px*.5f),Mathf.Round(Screen.height-centre.y-px*.5f),px,px),tint);GUI.matrix=matrix;
+        }
+        string RustHudDriveLegend()
+        {
+            if(!drivenCar.Pickup)return DrivingReadout(); // Preserve hull/wreck and radio navigation on legacy vehicles.
+            bool fleet=drivenCar.Pickup is RustVehiclePhysics;
+            string exit=GameKeys.Label(fleet?KeyCode.G:KeyCode.F),receiver=GameKeys.Label(KeyCode.U);
+            string radio=RadioRanges[drivenCar.Radio]>0?RadioRanges[drivenCar.Radio]+" м":"выкл";
+            string recovery=fleet?"Перевернуть":"Толкнуть";
+            return $"[{exit}] Выйти    [{GameKeys.Label(fleet?KeyCode.F:KeyCode.E)}] Фары    [{receiver}] Радио: {radio}    [{GameKeys.Label(KeyCode.LeftShift)}+{receiver}] Музыка    [{GameKeys.Label(KeyCode.Space)}] Тормоз    [{GameKeys.Label(KeyCode.R)}] {recovery}";
         }
         void DrawCompactVitals(float right,float bottom)
         {
-            CompactHudFonts();
-            bool foot=CompactFootControls;
-            Rect card=CompactHudBounds(right,bottom,foot);
-            Fill(card,CompactBack);Fill(new Rect(card.x,card.y,card.width,1),new Color(.44f,.60f,.57f,.8f));
+            if(!rustHud)rustHud=RustHudView.Create(this,"RustHud.Expedition",true,RustHudVisible);
             var data=ReadCompactVitals();compactLastDraw=data;
-            CompactGauge(card.x+8,card.y+7,"Здоровье",data.Health,data.HealthMax,CompactHealth);
-            CompactGauge(card.x+8,card.y+32,"Выносливость",data.Stamina,data.StaminaMax,CompactStamina);
-            CompactGauge(card.x+8,card.y+57,"Энергия",data.Energy,data.EnergyMax,CompactEnergy);
-            if(!foot)return; // No unavailable foot-action advice while driving/passenger/metro/noclip.
-            float y=card.y+88;
-            DrawCompactSkill(new Rect(card.x+7,y,98,36),ReadCompactScan());
-            DrawCompactSkill(new Rect(card.x+107,y,98,36),ReadCompactDash());
-            DrawCompactSkill(new Rect(card.x+207,y,98,36),ReadCompactPulse());
-        }
-        void CompactGauge(float x,float y,string title,float current,float maximum,Color fill)
-        {
-            float level=maximum>0?Mathf.Clamp01(current/maximum):0;
-            var bar=new Rect(x+105,y+3,190,17);
-            Label(x,y,103,23,title,gaugeTitle,Parchment);
-            Fill(bar,CompactEmpty);
-            if(level>0)Fill(new Rect(bar.x,bar.y,bar.width*level,bar.height),fill);
-            string n=Mathf.Clamp(Mathf.CeilToInt(current),0,Mathf.Max(0,Mathf.CeilToInt(maximum)))+"/"+Mathf.Max(0,Mathf.CeilToInt(maximum));
-            Label(bar.x+1,bar.y+1,bar.width-7,17,n,gaugeValue,Color.black);
-            Label(bar.x,bar.y,bar.width-7,17,n,gaugeValue,Color.white);
-        }
-        void DrawCompactSkill(Rect r,CompactSkillReadout skill)
-        {
-            Color accent=skill.Ready?CompactReady:CompactUnavailable;
-            Fill(r,new Color(.12f,.15f,.16f,.92f));Fill(new Rect(r.x,r.y,r.width,2),accent);
-            Label(r.x+1,r.y+3,r.width-2,15,skill.Title,compactChipTitle,Parchment);
-            Label(r.x+1,r.y+18,r.width-2,17,skill.Status,compactChipValue,accent);
+            rustHud.Vital(0,data.Health,data.HealthMax);rustHud.Vital(1,data.Stamina,data.StaminaMax);rustHud.Vital(2,data.Energy,data.EnergyMax);
+            var motor=driving?drivenCar.Pickup:null;
+            rustHud.Drive(driving,driving?(motor?motor.SpeedKmh:Mathf.Abs(drivenCar.Speed)*3.6f):0,motor);
+            rustHud.Notify(Time.unscaledTime<=noticeUntil?notice:null);rustHud.ShowSkills(CompactFootControls);
+            if(!verifying && Time.unscaledTime<rustHudRefresh)return;
+            rustHudRefresh=Time.unscaledTime+.08f;
+            for(int i=0;i<6;i++)
+            {
+                int item=StockedBeltItem(i);
+                Texture image=item>=0 && packIcons!=null && item<packIcons.Length?packIcons[item]:null;
+                rustHud.Slot(i,i==state.activeBeltSlot,image,item>=0?Supplies.Name[item]:"",item>=0 && CanStackOnGround(item)?state.pack[item]:0);
+            }
+            int held=HeldSupply;rustHud.Held(held==Supplies.Workbench?(Indoor?"Верстак I · выйдите в Зону":"ЛКМ / Q · поставить    ПКМ · повернуть"):held>=0?Supplies.Name[held]:"Кулаки");
+            if(CompactFootControls)
+            {
+                var scan=ReadCompactScan();var dash=ReadCompactDash();var pulse=ReadCompactPulse();
+                rustHud.Skill(0,scan.Title,scan.Status,scan.Ready,0);
+                rustHud.Skill(1,dash.Title,dash.Status,dash.Ready,(dashAt-Time.time)/Mathf.Max(.1f,1.6f-.2f*Level(Perk.Economy)));
+                rustHud.Skill(2,pulse.Title,pulse.Status,pulse.Ready,(pulseAt-Time.time)/Mathf.Max(.1f,6f-.6f*Level(Perk.Frequency)));
+            }
         }
         CompactSkillReadout ReadCompactScan()
         {
@@ -116,6 +110,7 @@ namespace Sector17
             string key=(RangedCatalog.IsWeapon(HeldSupply)?"Alt+":"")+GameKeys.Label(KeyCode.R);
             string name=$"[{key}] Рывок";
             if(Level(Perk.Dash)==0)return new CompactSkillReadout(name,"Изучить",false);
+            if(Ring714Active)return new CompactSkillReadout(name,"блокировка",false);
             if(Time.time<dashAt)return new CompactSkillReadout(name,Mathf.CeilToInt(dashAt-Time.time)+" с",false);
             if(!controller||!controller.isGrounded)return new CompactSkillReadout(name,"На земле",false);
             if(rollClock>0||dashClock>0)return new CompactSkillReadout(name,"Занят",false);

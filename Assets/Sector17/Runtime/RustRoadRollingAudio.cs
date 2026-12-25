@@ -85,7 +85,7 @@ namespace Sector17
             float moving=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.9f,2.8f,speed));
             float target=.28f*contactFraction*moving*Mathf.Lerp(.07f,1f,Mathf.InverseLerp(.9f,28f,speed));
             TargetGain=target;
-            source.volume=Mathf.MoveTowards(source.volume,target,1.8f*Time.unscaledDeltaTime);
+            source.volume=Mathf.MoveTowards(source.volume,target*RustCategoryVolume.Vehicle,1.8f*Time.unscaledDeltaTime);
             source.pitch=Mathf.Lerp(.85f,1.18f,Mathf.Clamp01(speed/45f));
             if(target>.001f&&!source.isPlaying)source.Play();
             if(target<=0&&source.volume<.002f&&source.isPlaying)source.Stop();

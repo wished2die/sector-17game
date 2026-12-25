@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 namespace Sector17.WorldMap
 {
@@ -48,7 +49,7 @@ namespace Sector17.WorldMap
         readonly List<Record> ordered = new List<Record>(32);
         readonly Stack<MapMarkerGlyph> pool = new Stack<MapMarkerGlyph>();
         RectTransform boundary, tip;
-        Text tipText;
+        TextMeshProUGUI tipText;
         Record hover;
         int hoverDistance = int.MinValue;
         int version, pickedVersion = -1;
@@ -341,17 +342,17 @@ namespace Sector17.WorldMap
             var image = bg.GetComponent<Image>();
             image.color = new Color(.07f, .08f, .09f, .96f);
             image.raycastTarget = false;
-            var label = new GameObject("Text", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-            tipText = label.GetComponent<Text>();
+            var label = new GameObject("Text", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            tipText = label.GetComponent<TextMeshProUGUI>();
             var rt = tipText.rectTransform;
             rt.SetParent(tip, false);
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
             rt.offsetMin = new Vector2(8, 2); rt.offsetMax = new Vector2(-8, -2);
-            tipText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            tipText.fontSize = 15; tipText.alignment = TextAnchor.MiddleLeft;
-            tipText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            tipText.resizeTextForBestFit = true; tipText.resizeTextMinSize = 10; tipText.resizeTextMaxSize = 15;
-            tipText.raycastTarget = false; tipText.supportRichText = false;
+            tipText.font = RustUITheme.Typeface;
+            tipText.fontSize = 15; tipText.alignment = TextAlignmentOptions.MidlineLeft;
+            tipText.textWrappingMode=TextWrappingModes.Normal; tipText.overflowMode=TextOverflowModes.Truncate;
+            tipText.enableAutoSizing=true; tipText.fontSizeMin=10; tipText.fontSizeMax=15;
+            tipText.raycastTarget=false; tipText.richText=false;
         }
 
         public void ClearHover()

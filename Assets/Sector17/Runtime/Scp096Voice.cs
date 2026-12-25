@@ -91,7 +91,7 @@ namespace Sector17
                 var clip=Clip(scream?1:0);
                 throat.priority=chase?80:distress?95:138;
                 throat.maxDistance=chase?74:distress?48:22;
-                throat.volume=chase?.70f:distress?Mathf.Lerp(.41f,.68f,alarm):.28f;
+                throat.volume=(chase?.70f:distress?Mathf.Lerp(.41f,.68f,alarm):.28f)*RustCategoryVolume.Anomaly;
                 throat.pitch=(scream?.94f:.97f)+Variation()*.06f;
                 if(distress)throat.pitch+=alarm*.07f;
                 if(clip){throat.clip=clip;throat.Play();}
@@ -101,7 +101,7 @@ namespace Sector17
             }
             if(chase && speed>.35f && now>=nextFoot){
                 var clip=Clip(2+(foot++&1));feet.pitch=.94f+.13f*Variation();
-                feet.volume=Mathf.Lerp(.31f,.58f,Mathf.Clamp01(speed/9f));
+                feet.volume=Mathf.Lerp(.31f,.58f,Mathf.Clamp01(speed/9f))*RustCategoryVolume.Anomaly;
                 if(clip)feet.PlayOneShot(clip);
                 nextFoot=now+.5f/Shy096Rig.ChaseCadence;
             }

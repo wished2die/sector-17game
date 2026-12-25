@@ -37,6 +37,7 @@ namespace Sector17
                 Open(Panel.WorldSlots);
                 return false;
             }
+            if(QueueRustSlot(id,slot.Key))return true;
             activeWorldSlot=id;activeWorldKey=slot.Key;pendingWorldSlot=0;
             if(Begin(slot.State.seed,-1))return true;
             activeWorldSlot=0;activeWorldKey=null;

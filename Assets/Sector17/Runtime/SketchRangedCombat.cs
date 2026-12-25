@@ -5,7 +5,7 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
-        const float FieldFov=72;
+        float FieldFov=>RustFieldFov;
         const int RangedFxCount=32;
         int rangedItem=-1, rangedBurst, rangedShotsFired;
         bool rangedDrawing, rangedDry;

@@ -109,6 +109,7 @@ namespace Sector17
             sensitivity = PlayerPrefs.GetFloat("s17.sensitivity", 2);
             volume = PlayerPrefs.GetFloat("s17.volume", .85f);
             LoadDisplayMode();
+            if(!Array.Exists(Environment.GetCommandLineArgs(), a=>a.StartsWith("-sector17-",StringComparison.OrdinalIgnoreCase)))RustApplySavedQuality();
             AudioListener.volume = volume;
             BuildPawn();
             PrepareArmoury();
@@ -136,7 +137,7 @@ namespace Sector17
             controller.enabled = false;
             var cameraObject = IndustrialArt.Group(pawn, "Визор", new Vector3(0, 1.58f, 0)).gameObject;
             eye = cameraObject.AddComponent<Camera>();
-            eye.fieldOfView = 72;
+            eye.fieldOfView = FieldFov;
             eye.nearClipPlane = .035f;
             eye.farClipPlane = 92;
             eye.clearFlags = CameraClearFlags.SolidColor;
@@ -182,6 +183,7 @@ namespace Sector17
 
         void BuildTitle()
         {
+            if(TryStartRustTitle())return;
             if(dWorld!=null) dWorld.SetActive(false);
             eye.clearFlags = CameraClearFlags.SolidColor;
             generated = IndustrialArt.Group(transform, "Фон меню", Vector3.zero);
@@ -220,6 +222,7 @@ namespace Sector17
         {
             UpdateDiscordPresence();
             TickLanNetwork();
+            if(TickRustFrontControls())return;
             if(landscapeRun || (verifying&&captureWeaponPose)) return;
             bool lanBlocks=PollLanUiInput();
             TickSurveyMap();
@@ -231,11 +234,13 @@ namespace Sector17
             FpsFrame(!lanBlocks&&!bindingMenu&&GameKeys.Down(KeyCode.F3),Time.unscaledDeltaTime);
             if (!started)
             {
-                float t = Time.unscaledTime;
-                pawn.position = new Vector3(.37f + Mathf.Sin(t * .17f) * .11f, 0, 2.04f);
-                eye.transform.localPosition = Vector3.up * (1.42f + Mathf.Sin(t * .41f) * .024f);
-                eye.transform.localRotation = Quaternion.Euler(-3, -6 + Mathf.Sin(t * .167f) * .81f, -2.4f);
-                titleBeacon.intensity = HdrpWorldLighting.Candela(Mathf.Sin(t * 2.34f) > .973f ? .38f : 2.74f + .66f * Mathf.Sin(t * 2.12f));
+                if(!TickRustBackdrop()){
+                    float t = Time.unscaledTime;
+                    pawn.position = new Vector3(.37f + Mathf.Sin(t * .17f) * .11f, 0, 2.04f);
+                    eye.transform.localPosition = Vector3.up * (1.42f + Mathf.Sin(t * .41f) * .024f);
+                    eye.transform.localRotation = Quaternion.Euler(-3, -6 + Mathf.Sin(t * .167f) * .81f, -2.4f);
+                    if(titleBeacon)titleBeacon.intensity=HdrpWorldLighting.Candela(Mathf.Sin(t * 2.34f) > .973f ? .38f : 2.74f + .66f * Mathf.Sin(t * 2.12f));
+                }
                 if (!lanBlocks && Input.GetKeyDown(KeyCode.Escape) && panel != Panel.Main)
                 {
                     if (panel == Panel.Settings) SaveSettings();
@@ -334,6 +339,7 @@ namespace Sector17
                 loaded=slot.State;
             }
             else if(!verifying || role==-1)loaded=SaveDisk.Read(seed);
+            RetireRustTitle();
             RetireSurveyMap();
             airBulletSpent=false;
             Reset939Habitat();
@@ -430,6 +436,7 @@ namespace Sector17
             Teleport(world.Base, 0);
             landmark = world.Nearest(world.Base, tracked);
             started = true;
+            RustStartLife();
             BeginSurveyMap();
             Open(respawn ? (Panel?)null : Panel.Dossier);
             UpdateAmbience();
@@ -663,6 +670,7 @@ namespace Sector17
 
         void OnDestroy()
         {
+            ReleaseRustFrontEnd();RustReleaseSharedUI();
             RetireSurveyMap();
             Disable939Voice();
             Reset1499Session();Reset714Session();

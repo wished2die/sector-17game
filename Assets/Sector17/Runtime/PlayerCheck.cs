@@ -21,6 +21,7 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-ui-release-only")>=0){yield return VerifyRustUIRelease();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust UI release checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-world-map-integration-only")>=0){yield return VerifyRustWorldMapIntegration();Application.logMessageReceived-=CountCheckErrors;Debug.Log("World map integration checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-wilderness-masonry-only")>=0){yield return VerifyWildernessMasonryModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Wilderness masonry checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-wilderness-roof-only")>=0){yield return VerifyWildernessRoofModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Wilderness roof module checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
@@ -469,13 +470,13 @@ namespace Sector17
             noticeUntil = 0;
             Check(packOperative != null && packIcons != null && packIcons.Length == Supplies.Id.Length &&
                 Array.TrueForAll(packIcons, tex=>tex!=null) && monitor.PackFocus, "inventory studio and world blur");
-            bool aligned=state.packLayout.Length==18 && state.packBelt.Length==6 && Rows+1==4;
+            bool aligned=state.packLayout.Length==24 && state.packBelt.Length==6 && Rows+1==5;
             for(int col=0;col<BeltCount;col++)
             {
                 Rect above=PackRect(false,(Rows-1)*PackColumns+col), belt=PackRect(true,col);
                 aligned &= above.x==belt.x && above.size==belt.size && Mathf.Approximately(belt.y-above.yMax,2f) && belt.yMax<=720;
             }
-            Check(aligned,"three six-slot storage rows and one aligned six-slot hotbar form the entire inventory");
+            Check(aligned,"four six-slot storage rows and one aligned six-slot hotbar form the entire inventory");
             yield return CaptureFrame("inventory");
             int savedBinding=state.packBelt[0];
             state.packBelt[0]=int.MaxValue; SyncPackSlots();
@@ -1187,7 +1188,7 @@ namespace Sector17
                 retained &= state.pack[i]==(wasStocked?i+1:0) &&
                     Array.FindAll(layout,x=>x==i+1).Length+Array.FindAll(belt,x=>x==i+1).Length==(wasStocked?1:0);
             }
-            Check(layout.Length==18 && layout[0]==11 && Array.IndexOf(layout,9)<0 && Array.IndexOf(layout,2)<0 && retained,
+            Check(layout.Length==24 && layout[18]==11 && Array.IndexOf(layout,9)<0 && Array.IndexOf(layout,2)<0 && retained,
                 "legacy overlapping shortcuts collapse without losing quantities or removed-row items");
             bool same=belt.Length==6;
             for(int i=0;i<belt.Length && same;i++) same=belt[i]==legacyBelt[i];

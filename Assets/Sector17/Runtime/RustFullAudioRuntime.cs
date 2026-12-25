@@ -212,7 +212,7 @@ namespace Sector17
             // Do not steal a deliberate local UI/footstep event just to render a distant collision.
             if(found<0){if(!local||replace<0)return false;found=replace;}
             var s=shots[found];s.Stop();s.transform.position=pos;s.clip=clip;s.loop=false;s.spatialBlend=local?0f:1f;
-            s.maxDistance=Mathf.Max(2,range);s.volume=Mathf.Clamp01(gain);s.Play();
+            s.maxDistance=Mathf.Max(2,range);s.volume=Mathf.Clamp01(gain)*RustCategoryVolume.Environment;s.Play();
             shotUntil[found]=now+clip.length+.05f;return true;
         }
         void Update()
@@ -265,7 +265,7 @@ namespace Sector17
         {
             if(!s||!s.clip)return;
             if(target>.002f&&!s.isPlaying)s.Play();
-            s.volume=Mathf.MoveTowards(s.volume,target,dt*.7f);
+            s.volume=Mathf.MoveTowards(s.volume,target*RustCategoryVolume.Environment,dt*.7f);
             if(target<=0&&s.volume<.001f&&s.isPlaying)s.Stop();
         }
         void SelectProps(Vector3 position,bool active)

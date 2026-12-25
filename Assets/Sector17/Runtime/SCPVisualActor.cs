@@ -89,7 +89,7 @@ namespace Sector17
             if (!source || !HasClips(clips)) return false;
             var clip = clips[index % clips.Length]; index = (index + 1) % clips.Length;
             if (!clip) return false;
-            if (!source.isPlaying) source.PlayOneShot(clip, level);
+            if (!source.isPlaying) source.PlayOneShot(clip, level*RustCategoryVolume.Anomaly);
             return true; // Suppress legacy sound even while a real clip is still playing.
         }
         internal bool Step(float level) => Valid && Play(footSource, data.stepSounds, ref steps, level);
@@ -129,7 +129,7 @@ namespace Sector17
                 if(!HasAttackSounds||!voiceSource)return false;
                 var clip=data.attackSounds[attacks%data.attackSounds.Length];attacks=(attacks+1)%data.attackSounds.Length;
                 if(!clip)return false;
-                voiceSource.Stop();voiceSource.PlayOneShot(clip,Mathf.Clamp01(level));
+                voiceSource.Stop();voiceSource.PlayOneShot(clip,Mathf.Clamp01(level)*RustCategoryVolume.Anomaly);
                 LastPriorityAttackCue=clip;PriorityAttackCueCount++;
                 return true;
             }

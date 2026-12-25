@@ -160,7 +160,7 @@ public sealed class RustCarAudio : MonoBehaviour
         float blend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1400f, 4200f, EngineRpm));
         float pitch = Mathf.Lerp(MinPitch, MaxPitch, rpmFraction);
         // Equal-power blend, avoiding the abrupt level jumps caused by switching whole recordings.
-        float gain = .34f + .12f * rpmFraction + .08f * throttle;
+        float gain = (.34f + .12f * rpmFraction + .08f * throttle) * Sector17.RustCategoryVolume.Vehicle;
         if (controller is RustVehiclePhysics fleet) pitch *= fleet.pitchScale;
         EngineIdle.pitch = EngineHigh.pitch = pitch;
         EngineIdle.volume = gain * Mathf.Cos(blend * Mathf.PI * .5f);
@@ -178,7 +178,7 @@ public sealed class RustCarAudio : MonoBehaviour
         Slip = Mathf.MoveTowards(Slip, slip, 6f * dt);
         float targetSkid = .50f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SlipThreshold, .90f, Slip));
         skidVolume = immediate ? targetSkid : Mathf.MoveTowards(skidVolume, targetSkid, 2f * dt);
-        TireSkid.volume = skidVolume;
+        TireSkid.volume = skidVolume * Sector17.RustCategoryVolume.Vehicle;
         TireSkid.pitch = Mathf.Lerp(.9f, 1.18f, Mathf.Clamp01(Slip));
         if (skidVolume > .008f && !skidPlaying && TireSkid.clip)
         { TireSkid.Play(); skidPlaying = true; }
@@ -195,7 +195,7 @@ public sealed class RustCarAudio : MonoBehaviour
         EnsureSources();
         if (!Impact.clip) return false;
         impactAfter = Time.unscaledTime + ImpactCooldown;
-        Impact.PlayOneShot(Impact.clip, Mathf.Lerp(.22f, .92f, Mathf.InverseLerp(1.75f, 18f, relativeSpeed)));
+        Impact.PlayOneShot(Impact.clip, Sector17.RustCategoryVolume.Vehicle * Mathf.Lerp(.22f, .92f, Mathf.InverseLerp(1.75f, 18f, relativeSpeed)));
         ImpactPlayCount++;
         return true;
     }
@@ -211,7 +211,7 @@ public sealed class RustCarAudio : MonoBehaviour
         if (!isActiveAndEnabled) return;
         EnsureSources();
         if (!HeadlightClick.clip) return;
-        HeadlightClick.PlayOneShot(HeadlightClick.clip, .74f);
+        HeadlightClick.PlayOneShot(HeadlightClick.clip, .74f * Sector17.RustCategoryVolume.Vehicle);
         HeadlightPlayCount++;
     }
 }

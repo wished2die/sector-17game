@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 namespace Sector17.WorldMap
 {
@@ -446,7 +447,7 @@ namespace Sector17.WorldMap
             pins.UpdateHover(At(p),null);
             int metres = Mathf.RoundToInt(Vector2.Distance(new Vector2(p.x,p.z),new Vector2(target.position.x,target.position.z)));
             bool tip = false;
-            foreach (var label in ui.Viewport.GetComponentsInChildren<Text>(false))
+            foreach (var label in ui.Viewport.GetComponentsInChildren<TextMeshProUGUI>(false))
                 tip |= label.text.Contains("Map QA POI") && label.text.Contains(metres.ToString());
             Require(tip, "pointer hover displays the POI name and actual XZ distance in metres");
             pins.ClearHover();

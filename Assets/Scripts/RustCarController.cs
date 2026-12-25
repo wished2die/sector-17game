@@ -41,6 +41,7 @@ public class RustCarController : MonoBehaviour
     public float ForwardSpeed => Vector3.Dot(body.linearVelocity, transform.forward);
     public bool IsPushing => pushing;
     public bool HeadlightsOn => lights;
+    public bool HandbrakeOn => handbrake;
     public float AudioThrottle => handbrake ? 0f : Mathf.Abs(pedal);
     public event System.Action HeadlightsToggled;
 

@@ -5,6 +5,11 @@ namespace Sector17
     /// <summary>Recorded outdoor ambience, deliberately separate from interior hum and voice/radio.</summary>
     public static class RealEnvironmentAudio
     {
+        static readonly System.Collections.Generic.List<AudioSource> fires=new System.Collections.Generic.List<AudioSource>();
+        internal static void RefreshFireGain(float gain)
+        {
+            for(int i=fires.Count-1;i>=0;i--){if(!fires[i])fires.RemoveAt(i);else fires[i].volume=.35f*gain;}
+        }
         public const float FireNearDistance = 2f, FireFarDistance = 15f;
 
         public static AudioSource AttachFire(Transform flame)
@@ -21,7 +26,9 @@ namespace Sector17
             source.minDistance = FireNearDistance;
             source.maxDistance = FireFarDistance;
             source.dopplerLevel = 0f;
-            source.volume = .35f;
+            for(int i=fires.Count-1;i>=0;i--)if(!fires[i])fires.RemoveAt(i);
+            if(!fires.Contains(source))fires.Add(source);
+            source.volume = .35f * RustCategoryVolume.Environment;
             source.priority = 132;
             if (flame.gameObject.activeInHierarchy && source.clip && !source.isPlaying) source.Play();
             return source;
@@ -64,7 +71,7 @@ namespace Sector17
                 nightWind.Play();
                 windPlaying = true;
             }
-            nightWind.volume = Mathf.MoveTowards(nightWind.volume, target ? .22f*Mathf.Clamp01(exterior) : 0f, .48f * Time.unscaledDeltaTime);
+            nightWind.volume = Mathf.MoveTowards(nightWind.volume, target ? .22f*RustCategoryVolume.Environment*Mathf.Clamp01(exterior) : 0f, .48f * Time.unscaledDeltaTime);
             if (!target && windPlaying && nightWind.volume <= .001f)
             {
                 nightWind.Stop();

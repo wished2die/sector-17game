@@ -84,7 +84,13 @@ namespace Sector17
         void ReadoutStrip(float centerX,float y,string message,Color color)
         {
             float w = Mathf.Max(248,visorAlert.CalcSize(new GUIContent(message)).x + 80);
-            GUI.DrawTexture(new Rect(centerX - w/2,y,w,38),visorRibbon);
+            if(CompactHudEnabled)
+            {
+                w=Mathf.Min(w,1214);
+                Fill(new Rect(centerX-w*.5f,y+4,w,30),new Color(.096f,.104f,.105f,.79f));
+                Fill(new Rect(centerX-w*.5f,y+4,2,30),new Color(.80f,.27f,.16f,.92f));
+            }
+            else GUI.DrawTexture(new Rect(centerX - w/2,y,w,38),visorRibbon);
             Label(centerX - w/2,y,w,38,message,visorAlert,color);
         }
 
@@ -114,12 +120,27 @@ namespace Sector17
                 location == Location.Factory ? "Химический цех" : location == Location.Retail ? "Городской магазин" :
                 location == Location.Dungeon ? "Подземные отсеки" : location==Location.Metro?"Метро · "+MetroTitle(metroAt):
                 OnResearchFloor?"B1 · Этаж 0"+(interior.Storey(PlayerPosition)+1):"B1 · Подземный комплекс";
-            GUI.DrawTexture(new Rect(left,bottom-90,364,68),visorWing);
-            DrawIcon(compassRose,new Vector2(left+47,bottom-56),52,Color.white);
+            if(CompactHudEnabled)
+            {
+                Fill(new Rect(left+12,bottom-81,282,57),new Color(.09f,.10f,.105f,.77f));
+                Fill(new Rect(left+12,bottom-81,3,57),new Color(.80f,.27f,.16f));
+                Label(left+24,bottom-73,48,30,Mathf.RoundToInt(Mathf.Repeat(yaw,360))+"°",gaugeTitle,Readout);
+            }
+            else
+            {
+                GUI.DrawTexture(new Rect(left,bottom-90,364,68),visorWing);
+                DrawIcon(compassRose,new Vector2(left+47,bottom-56),52,Color.white);
+            }
             Label(left+80,bottom-85,266,31,region,text,Parchment);
             Label(left+83,bottom-58,238,25,ClockLabel()+"   /   Смена "+(state.shifts+1),visorHint,Readout);
 
-            GUI.DrawTextureWithTexCoords(new Rect(right-353,bottom-111,353,92),visorWing,new Rect(1,0,-1,1));
+            if(CompactHudEnabled)
+            {
+                // Three live vitals occupy the lower edge; keep ammo and control notices clear of them.
+                bottom-=146;
+                if(driving || passengerRiding)return;
+            }
+            else GUI.DrawTextureWithTexCoords(new Rect(right-353,bottom-111,353,92),visorWing,new Rect(1,0,-1,1));
             float x=right-287;
             int carried=HeldSupply;
             if(!driving && !passengerRiding && carried==Supplies.Flashlight)
@@ -177,10 +198,10 @@ namespace Sector17
             DrawSelectedVitals(left,top,1280-left,720-top);
             Navigation(top+20);
             FieldReadouts(left,1280-left,720-top);
-            DrawGameplayHotbar(720-top);
+            if(!CompactHudEnabled)DrawGameplayHotbar(720-top);
             Draw714Hud(left,top);Draw1499Hud(left,top);
             if (creativeMode) ReadoutStrip(640,top+63,"КРЕАТИВ",Moss);
-            if(driving){ReadoutStrip(640,top+(creativeMode?91:63),DrivingReadout(),Signal);DrawFieldRadio();}
+            if(driving){ReadoutStrip(640,top+(creativeMode?91:63),CompactHudEnabled?RustHudDriveLegend():DrivingReadout(),Signal);DrawFieldRadio();}
             if(passengerRiding) ReadoutStrip(640,top+(creativeMode?91:63),PassengerReadout(),Signal);
             if(metroRiding) ReadoutStrip(640,top+63,"МЕТРО · "+MetroTitle(metroDestination)+" · "+Mathf.Max(0,Mathf.CeilToInt(metroDuration-metroElapsed))+" с",Signal);
             if(noclipActive) ReadoutStrip(640,top+(creativeMode?91:63),$"NOCLIP · [{GameKeys.Label(KeyCode.Space)}] ВВЕРХ  [{GameKeys.Label(KeyCode.LeftControl)}] ВНИЗ  [{GameKeys.Label(KeyCode.LeftShift)}] УСКОРЕНИЕ",Signal);
@@ -188,19 +209,20 @@ namespace Sector17
             if(!DrawRangedCrosshair())
             {
                 Color reticle = target != null ? Signal : new Color(.72f,.81f,.71f,.68f);
-                DrawSight(reticle,0);
+                if(CompactHudEnabled && eye)RustHudAimPoint(reticle);else DrawSight(reticle,0);
             }
             string status = RoleStatus();
             Label(1009-left,top+5,270,24,status,visorText,Color.black);
             Label(1008-left,top+4,270,24,status,visorText,Signal);
             if (invisible > 0 || protection > 0 || nightVision > 0 || adrenaline>0 || Sleep966Fatigue>.02f)
                 Label(1008-left,top+28,255,140,ActiveEffects(),small,Moss);
+            if(CompactHudEnabled && rustHud && target==null)rustHud.PromptLine("");
             if (target != null)
             {
                 string verb=target.Kind==ActionKind.DroppedItem?$"[{GameKeys.Label(KeyCode.F)}]  ·  ":target.Hold>0?$"[{GameKeys.Label(KeyCode.F)}/{GameKeys.Label(KeyCode.G)}] удерживать  ·  ":$"[{GameKeys.Label(KeyCode.F)}]  ·  ";
                 if(target.Kind==ActionKind.Stove && target.TryGetComponent<FieldStove>(out var hearth) &&
                     hearth.Device.campfire && !hearth.Device.lit)verb="";
-                ReadoutStrip(640,389,verb + target.Label,Parchment);
+                if(CompactHudEnabled && rustHud)rustHud.PromptLine(verb+target.Label);else ReadoutStrip(640,389,verb + target.Label,Parchment);
                 if (holding != null) Meter(496,429,288,4,interactionTime/holding.Hold,Signal);
             }
             else if(!Indoor && !driving && !noclipActive && MeleeTrace(out var h) &&
@@ -211,7 +233,7 @@ namespace Sector17
                 ReadoutStrip(640,456,$"МОРГАНИЕ   [{GameKeys.Label(KeyCode.B)}]",Parchment);
                 Meter(548,495,184,4,blinkLeft/7f,Signal);
             }
-            if (Time.unscaledTime <= noticeUntil) ReadoutStrip(640,553,notice,Signal);
+            if(!CompactHudEnabled && Time.unscaledTime<=noticeUntil)ReadoutStrip(640,553,notice,Signal);
             if (scanUntil > Time.time && Encounter != null) ScanLabels();
         }
     }

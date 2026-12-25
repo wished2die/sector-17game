@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 namespace Sector17.WorldMap
 {
@@ -26,8 +27,8 @@ namespace Sector17.WorldMap
         public RectTransform Content { get; private set; }
         public MapLayerController Layers { get; private set; }
 
-        static readonly Color Ink = new Color(.057f,.083f,.085f,1f);
-        static readonly Color Muted = new Color(.62f,.72f,.68f,1f);
+        static readonly Color Ink = new Color32(22,24,26,255);
+        static readonly Color Muted = new Color32(174,180,185,255);
         static readonly Color Amber = new Color(.96f,.77f,.41f,1f);
 
         GameObject canvasObject;
@@ -39,7 +40,7 @@ namespace Sector17.WorldMap
         MapGridGraphic grid;
         Material fogMaterial;
         Font font;
-        Text cellText, iconText, zoomText, alternateText, refinementText;
+        TextMeshProUGUI cellText, iconText, zoomText, alternateText, refinementText;
         Image swatch;
         CursorLockMode previousLock;
         bool previousCursor, configured, dragging;
@@ -276,7 +277,7 @@ namespace Sector17.WorldMap
         void ApplyModeStyle(MapViewMode mode)
         {
             for (int i=0; i<viewBackgrounds.Length; ++i)
-                viewBackgrounds[i].color=(int)mode==i ? new Color(.22f,.39f,.39f,1) : new Color(.12f,.17f,.18f,1);
+                viewBackgrounds[i].color=(int)mode==i ? new Color32(205,65,43,255) : new Color32(44,48,52,255);
             if (markers) markers.SetDisplayMode(mode);
         }
 
@@ -300,7 +301,7 @@ namespace Sector17.WorldMap
 
         void BuildUI()
         {
-            font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font=RustUITheme.LegacyFont ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var root=Node("WorldMapCanvas",transform);
             canvasObject=root.gameObject;
             var canvas=canvasObject.AddComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay; canvas.sortingOrder=900;
@@ -310,6 +311,7 @@ namespace Sector17.WorldMap
 
             var panel=Fill("Chart",root);
             Paint(panel,Ink);
+            if(RustUITheme.Grain){var grain=Fill("LicensedGrain",panel).gameObject.AddComponent<RawImage>();grain.texture=RustUITheme.Grain;grain.uvRect=new Rect(0,0,4,3);grain.color=new Color(.38f,.39f,.40f,.022f);grain.raycastTarget=false;}
             var title=Label("Title",panel,"ПОЛЕВАЯ КАРТА",20,TextAnchor.MiddleLeft,Color.white);
             Box(title.rectTransform,new Vector2(0,1),new Vector2(0,1),new Vector2(20,-8),new Vector2(210,36));
             cellText=Label("GridReference",panel,"··",18,TextAnchor.MiddleLeft,Amber);
@@ -357,18 +359,19 @@ namespace Sector17.WorldMap
             canvasObject.SetActive(false);
         }
 
-        RectTransform Button(RectTransform parent,string name,Vector2 anchor,Vector2 pivot,Vector2 pos,Vector2 size,out Text label)
+        RectTransform Button(RectTransform parent,string name,Vector2 anchor,Vector2 pivot,Vector2 pos,Vector2 size,out TextMeshProUGUI label)
         {
             var box=Node(name,parent); Box(box,anchor,pivot,pos,size);
-            Paint(box,new Color(.14f,.20f,.19f,1)); label=Label("Label",box,"",15,TextAnchor.MiddleCenter,Color.white);
+            Paint(box,new Color32(44,48,52,255)); label=Label("Label",box,"",15,TextAnchor.MiddleCenter,Color.white);
             return box;
         }
 
-        Text Label(string name,RectTransform parent,string value,int size,TextAnchor alignment,Color color)
+        TextMeshProUGUI Label(string name,RectTransform parent,string value,int size,TextAnchor alignment,Color color)
         {
-            var label=Fill(name,parent).gameObject.AddComponent<Text>();
-            label.raycastTarget=false; label.font=font; label.fontSize=size; label.color=color; label.alignment=alignment;
-            label.horizontalOverflow=HorizontalWrapMode.Wrap; label.verticalOverflow=VerticalWrapMode.Truncate; label.text=value;
+            var label=Fill(name,parent).gameObject.AddComponent<TextMeshProUGUI>();
+            label.raycastTarget=false; label.font=RustUITheme.Typeface; label.fontSize=size; label.color=color;
+            label.alignment=alignment==TextAnchor.MiddleCenter?TextAlignmentOptions.Center:alignment==TextAnchor.MiddleRight?TextAlignmentOptions.MidlineRight:TextAlignmentOptions.MidlineLeft;
+            label.textWrappingMode=TextWrappingModes.Normal; label.overflowMode=TextOverflowModes.Truncate; label.richText=false; label.text=value;
             return label;
         }
 

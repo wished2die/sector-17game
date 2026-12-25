@@ -416,6 +416,7 @@ namespace Sector17
             recoil = impulse.normalized * 3.45f * (1-Level(Perk.Anchor)*.25f);
             float before=health;
             Damage((protection > 0 ? amount * .48f : amount) * (1-Level(Perk.Armor)*.07f), Random.Range(0, trauma.Length));
+            if(health<=0)RustMarkFatal("Атака SCP-"+code);
             if(code=="939" && health<before && health>0)
             {
                 biteBleed=5;

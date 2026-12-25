@@ -55,7 +55,7 @@ namespace Sector17
             string signal=game.LanActive?Take():null;
             int index=clip++%3;
             speaker.pitch=.92f+index*.046f;
-            speaker.volume=Interior.Clear(actor.Position,game.PlayerPosition)?.84f:.36f;
+            speaker.volume=(Interior.Clear(actor.Position,game.PlayerPosition)?.84f:.36f)*RustCategoryVolume.Anomaly;
             speaker.clip=game.LureClip(signal==null?index:-1);
             if(speaker.clip)speaker.Play();
             if(signal!=null)game.Notice("Слабый сигнал  ·  «"+signal+"…»");

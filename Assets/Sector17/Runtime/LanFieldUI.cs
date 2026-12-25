@@ -147,7 +147,7 @@ namespace Sector17
             string f=GUI.GetNameOfFocusedControl();
             lanOtherTextFocus=f=="s17-archive-search" || f=="s17-lan-port" || f=="lan-host" ||
                 f==ConsoleFieldName || f=="sector17-online-nick" || f=="sector17-online-room" || f=="sector17-friend-code";
-            if(Button(247,9,147,31,$"[{GameKeys.Label(KeyCode.T)}] Чат"))TryOpenSessionChat(true);
+            if(Button(1060,3,118,22,$"[{GameKeys.Label(KeyCode.T)}] Чат"))TryOpenSessionChat(true);
         }
         partial void OnLanChat(int senderId,string label,string text)=>AppendFieldLine(senderId,label,text,false);
         void AppendFieldLine(int senderId,string label,string text,bool local)
@@ -226,17 +226,17 @@ namespace Sector17
                 int first=lanLines.Count;
                 while(first>0&&lanLines.Count-first<2&&Time.unscaledTime-lanLines[first-1].Received<7)first--;
                 float h=26+(lanLines.Count-first)*26;
-                Fill(new Rect(x,baseY-h,w,h),new Color(.023f,.047f,.045f,.84f));
+                RustPanel(new Rect(x,baseY-h,w,h),new Color32(22,24,26,225),Edge,.04f);
                 string channel=!LanActive?"ЛОКАЛЬНО":(OnlineActive?"ОНЛАЙН ":"LAN ")+LanRoster.Count+"/5";
-                Label(x+9,baseY-h+3,w-16,23,channel+$"   [{GameKeys.Label(KeyCode.T)}] ЧАТ   "+VoiceHudLabel,lanTagStyle,LanVoiceTransmitting?Signal:Moss);
+                Label(x+9,baseY-h+3,w-16,23,channel+$"   [{GameKeys.Label(KeyCode.T)}] ЧАТ   "+VoiceHudLabel,lanTagStyle,LanVoiceTransmitting?Signal:Ink);
                 for(int i=first;i<lanLines.Count;i++){
                     var row=lanLines[i];Label(x+9,baseY-h+26+(i-first)*26,w-16,24,row.Label+": "+row.Body,lanTagStyle,Ink);
                 }
                 return;
             }
             const float hOpen=274;float top=baseY-hOpen;
-            Fill(new Rect(x,top,w,hOpen),new Color(.02f,.045f,.048f,.97f));
-            Fill(new Rect(x,top,3,hOpen),Moss);
+            RustPanel(new Rect(x,top,w,hOpen),new Color32(22,24,26,247),Edge,.08f);
+            Fill(new Rect(x,top,3,hOpen),RustAccent);
             Label(x+11,top+7,w-22,25,LanActive?"СВЯЗЬ ОТРЯДА   /   "+LanRoster.Count+" ИГРОКОВ":"ЛОКАЛЬНЫЕ ЗАПИСИ   /   ВИДНЫ ТОЛЬКО ВАМ",lanTagStyle,Moss);
             const float contentW=w-44, viewportH=152;
             float total=4;foreach(var row in lanLines)total+=23+Mathf.Max(21,lanMessageStyle.CalcHeight(new GUIContent(row.Body),contentW))+4;
