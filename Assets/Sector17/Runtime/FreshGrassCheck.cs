@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -21,8 +22,13 @@ namespace Sector17
                 yield return null;
                 int tiles=0,invalid=0,cells=0,green=0,dry=0,bare=0,rocky=0,masks=0,geometry=0,lowland=0,dominant=0,natural=0,naturalGreen=0,naturalBrown=0,anchors=0,greenAnchors=0;
                 float normError=0,maskError=0,meshError=0,greenPeak=0,barePeak=0,rockPeak=0;
+                bool authored=Fix14VegetationLibrary.Ready!=null;
+                var residentRoots=new List<Vector3>(8192);
+                int authoredTotal=0,authoredMatched=0,legacyTotal=0;
                 void Inspect()
                 {
+                    residentRoots.Clear();int legacyPass=0,matchedPass=0;
+                    if(authored)authoredTotal+=world.CopyFix14ResidentGrassRoots(residentRoots);
                     foreach(var terrain in Terrain.activeTerrains){
                         var data=terrain.terrainData;var collider=terrain.GetComponentInParent<MeshCollider>();
                         int w=data.alphamapWidth,h=data.alphamapHeight;
@@ -77,21 +83,51 @@ namespace Sector17
                                 meshError=Mathf.Max(meshError,Mathf.Abs(rendered-colliderY));geometry++;
                             }
                         }
-                        // Real instanced grass anchors, not a threshold-dependent synthetic mask.
-                        int dw=data.detailWidth,dh=data.detailHeight;
-                        var tufts=data.GetDetailLayer(0,0,dw,dh,0);
-                        for(int j=0;j<dh;j++)for(int k=0;k<dw;k++){
-                            if(tufts[j,k]==0)continue;
-                            int x=Mathf.Min((int)((k+.5f)*w/dw),w-1),z=Mathf.Min((int)((j+.5f)*h/dh),h-1);
+                        // The original eligibility and green-sod test applies to either
+                        // real source. The authored renderer supplies each actual tuft root;
+                        // bucket roots by the actual terrain alphamap cell so all tufts count.
+                        void CountEligibleAnchor(int x,int z,int count)
+                        {
                             int i=(z*w+x)*6;
                             float soilBare=Mathf.Max(Mask(v[i]),Mathf.Max(Mask(v[i+1]),Mask(v[i+2])));
-                            if(soilBare>=.02f || weights[z,x,2]>=.15f || v[i].y>=180f)continue;
+                            if(soilBare>=.02f || weights[z,x,2]>=.15f || v[i].y>=180f)return;
                             var center=collider.transform.TransformPoint((v[i]+v[i+1]+v[i+2]+v[i+5])*.25f);
-                            if(!world.MeadowNaturalProbe(center))continue;
-                            anchors+=tufts[j,k];
-                            if(weights[z,x,3]>.50f)greenAnchors+=tufts[j,k];
+                            if(!world.MeadowNaturalProbe(center))return;
+                            anchors+=count;
+                            if(weights[z,x,3]>.50f)greenAnchors+=count;
+                        }
+                        // Always log legacy detail anchors as a source counter. In authored
+                        // mode an empty new source must fail; never silently use old details.
+                        int dw=data.detailWidth,dh=data.detailHeight;
+                        if(dw>0&&dh>0&&data.detailPrototypes.Length>0){
+                            var tufts=data.GetDetailLayer(0,0,dw,dh,0);
+                            for(int j=0;j<dh;j++)for(int k=0;k<dw;k++){
+                                int count=tufts[j,k];if(count==0)continue;
+                                legacyPass+=count;
+                                if(!authored){
+                                    int x=Mathf.Min((int)((k+.5f)*w/dw),w-1),z=Mathf.Min((int)((j+.5f)*h/dh),h-1);
+                                    CountEligibleAnchor(x,z,count);
+                                }
+                            }
+                        }
+                        if(authored){
+                            var origin=terrain.GetPosition();var size=data.size;
+                            if(size.x<=0||size.z<=0)continue;
+                            var counts=new int[w*h];
+                            foreach(var root in residentRoots){
+                                float u=(root.x-origin.x)/size.x,vv=(root.z-origin.z)/size.z;
+                                // Half-open tile bounds prevent counting a shared edge twice.
+                                if(u<0||u>=1||vv<0||vv>=1||float.IsNaN(u)||float.IsNaN(vv))continue;
+                                int x=Mathf.Min((int)(u*w),w-1),z=Mathf.Min((int)(vv*h),h-1);
+                                counts[z*w+x]++;matchedPass++;
+                            }
+                            for(int z=0;z<h;z++)for(int x=0;x<w;x++){
+                                int count=counts[z*w+x];if(count!=0)CountEligibleAnchor(x,z,count);
+                            }
                         }
                     }
+                    authoredMatched+=matchedPass;legacyTotal+=legacyPass;
+                    Debug.Log($"Fresh grass source snapshot: authored={authored} legacyDetailTufts={legacyPass} currentResidentRoots={residentRoots.Count} rootsOnInspectedTerrain={matchedPass} submittedGrass={world.Fix14GrassRendered} submittedLods={world.Fix14GrassLods} submittedSpeciesMask={world.Fix14GrassSpeciesMask}");
                 }
                 Inspect();
                 // Load a genuine steep rocky area in this seed, rather than relying on
@@ -112,6 +148,7 @@ namespace Sector17
                 Check(green>0&&greenPeak>.08f,"Fresh grass: green ground exists under the green vegetation field cells="+green+" max="+greenPeak);
                 Check(natural>0&&naturalGreen>=natural*.90f,"Fresh grass: green in natural gentle lowland "+naturalGreen+"/"+natural+" (including deliberately bare pads: "+dominant+"/"+lowland+")");
                 Check(naturalBrown>0&&naturalBrown<=natural*.12f,"Fresh grass: actual natural brown soil occurs in sparse patches "+naturalBrown+"/"+natural);
+                Debug.Log($"Fresh grass census: source={(authored?"Fix14 active registered roots":"Terrain detail layer")} authoredResident={authoredTotal} matchedTerrain={authoredMatched} legacyDetailTufts={legacyTotal} eligible={anchors} green={greenAnchors}");
                 Check(anchors>0&&greenAnchors>=anchors*.90f,"Fresh grass: actual eligible grass anchors sit mostly over green sod "+greenAnchors+"/"+anchors);
                 Check(dry>0,"Fresh grass: dry grass remains without fresh pigment cells="+dry);
                 Check(bare>0&&barePeak<.008f,"Fresh grass: road/rail/water bare cells have no fresh pigment cells="+bare+" max="+barePeak);

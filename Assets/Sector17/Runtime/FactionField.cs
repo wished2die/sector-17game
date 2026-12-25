@@ -52,7 +52,7 @@ namespace Sector17
                 state.factionWar=w;
             }
             if(w==null){factionUnavailable=true;Debug.LogWarning("Sector 17: нет безопасных площадок для лагерей");return;}
-            world.BindFactionPads(w);factionRevision=w.revision;
+            world.BindFactionPads(w);factionRevision=w.revision;ResetNpcLootObservation(w);
         }
 
         bool UsableFactionCamp(Vector2 p)=>ClearFactionProperty(p,world.TerrainVersion>=3?150:24)&&world.CanPlaceFactionBase(p);
@@ -75,6 +75,7 @@ namespace Sector17
                     factionPlayers.Add(new FactionPlayerPoint{id=p.Id,origin=p.Origin,position=FlatPoint(p.Position)});
                 FactionWar.Tick(w,dt,FlatPoint(PlayerPosition),field&&FactionAvatarAvailable,factionGroundTest,factionPlayers,FactionMe,state.role,factionSightTest,factionBridgeTest);
             }
+            ObserveNpcLoot(w,field);
             if(factionRevision!=w.revision){
                 if(factionRevision>=0&&!string.IsNullOrEmpty(w.lastEvent)&&field&&!Frozen)Notice(w.lastEvent);
                 factionRevision=w.revision;
@@ -114,11 +115,12 @@ namespace Sector17
                 var s=w.squads[i];
                 for(int j=0;j<2;j++){
                     int k=2*i+j;var rig=factionActors[k];
-                    bool present=!w.defeated[(int)s.side]&&s.hp>(j==0?0:38)&&(s.position-here).sqrMagnitude<103*103;
+                    var role=FactionNpcRoles.For((int)s.side,i,j);
+                    bool present=!w.defeated[(int)s.side]&&s.hp>FactionNpcRoles.AliveThreshold(role,j)&&(s.position-here).sqrMagnitude<103*103;
                     if(!present){if(rig)SetFactionNode(rig.Root,false);continue;}
                     var xz=FormationPoint(w,s,j);var at=FactionFloor(xz);
                     if(!rig){
-                        rig=factionActors[k]=FactionVisuals.BuildNpc(art,factionField,s.side,FactionVariant(i,j));
+                        rig=factionActors[k]=FactionVisuals.BuildNpc(art,factionField,s.side,FactionVariant(i,j),role);
                         var root=rig.Root.gameObject;root.layer=8;
                         var c=root.AddComponent<CapsuleCollider>();c.center=Vector3.up*.89f;c.height=1.77f;c.radius=.275f;
                         root.AddComponent<FactionSoldier>().Squad=i;
@@ -130,6 +132,7 @@ namespace Sector17
                     var prev=factionGoal[k];factionGoal[k]=at;
                     factionMoving[k]=(prev-at).sqrMagnitude>.015f;
                     string tag=FactionWar.Name(s.side);
+                    if(role!=FactionNpcRole.Legacy)tag+=" · "+FactionNpcRoles.Label(role);
                     factionTalk[k].Label=s.side==FactionId.Chaos&&!FactionWar.Ally(w,s.side,state.role)?"Хаос · согласиться на эвакуацию":tag+" · патруль";
                 }
             }

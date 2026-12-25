@@ -21,7 +21,7 @@ namespace Sector17
         internal static void BuildCoach(IndustrialArt art,Transform parent)
         {
             var depot=depots.GetValue(art,a=>new Depot(a));
-            if(depot.Coach==null)depot.Coach=CoachMesh().Finish("Электровагон · кабина и салон",depot.Materials,out depot.CoachPaint);
+            if(depot.Coach==null)depot.Coach=CoachMesh().Finish("Электровагон · кабина и салон",depot.Materials,out depot.CoachPaint,retainCpuData:true);
             Mount(parent,"Электровагон · салон",depot.Coach,depot.CoachPaint,depot);
             var ambient=art.Lamp(parent,V(0,2.01f,.75f),new Color(.83f,.90f,.83f),5.65f,.73f);
             ambient.name="Свет салона метро";ambient.renderMode=LightRenderMode.Auto;
@@ -321,7 +321,7 @@ namespace Sector17
                     idx.Add(i+1);idx.Add(i+2);idx.Add(i);idx.Add(i+2);idx.Add(i+3);
                 }
             }
-            public Mesh Finish(string name,Material[] palette,out Material[] materials)
+            public Mesh Finish(string name,Material[] palette,out Material[] materials,bool retainCpuData=false)
             {
                 var output=new Mesh{name=name};
                 if(pos.Count>65535)output.indexFormat=IndexFormat.UInt32;
@@ -330,7 +330,8 @@ namespace Sector17
                 for(int i=0;i<slots.Length;i++)if(slots[i].Count>0)colors.Add(palette[i]);
                 output.subMeshCount=colors.Count;
                 int s=0;for(int i=0;i<slots.Length;i++)if(slots[i].Count>0)output.SetTriangles(slots[i],s++,false);
-                output.RecalculateBounds();output.UploadMeshData(true);
+                // Only cabin/salon geometry is also the runtime Metro MeshCollider. Keep its exact CPU triangles.
+                output.RecalculateBounds();output.UploadMeshData(!retainCpuData);
                 materials=colors.ToArray();return output;
             }
         }

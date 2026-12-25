@@ -8,7 +8,20 @@ namespace Sector17
     internal sealed partial class FactionNpcRig : MonoBehaviour
     {
         internal Transform Root => transform;
-        internal Transform Head => joints[2];
+        internal Transform Head => importedVisual?importedVisual.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head):joints[2];
+        internal FactionNpcRole VisualRole {get; private set;}
+        internal bool HasImportedVisual=>importedVisual;
+        FactionNpcPresentation importedVisual;
+        internal void AttachImportedVisual(FactionNpcRole role)
+        {
+            VisualRole=role;importedVisual=FactionNpcPresentation.Create(transform,role);
+            if(!importedVisual)return;
+            var old=GetComponent<SkinnedMeshRenderer>();if(old)old.enabled=false;
+            var left=IndustrialArt.Group(joints[4],"Imported hand pose L",new Vector3(0,-.279f,.033f));
+            var right=IndustrialArt.Group(joints[6],"Imported hand pose R",new Vector3(0,-.279f,.033f));
+            importedVisual.BindPoseGoals(left,right);
+            ConfigureImportedHeldDisplay();
+        }
         Transform[] joints;
         internal static readonly int[] Parent = { -1,0,1,1,3,1,5,0,7,0,9 };
         internal static readonly Vector3[] Bind = {
@@ -46,7 +59,7 @@ namespace Sector17
                 joints[l].localRotation=Quaternion.Euler(29*wave*m,0,sign*1.5f);
                 joints[l+1].localRotation=Quaternion.Euler(3+34*Mathf.Max(0,-wave)*m,0,0);
             }
-            PoseHeld(phaseRadians,moving);
+            PoseHeld(phaseRadians,moving);if(importedVisual)importedVisual.Pose(moving);
         }
         void OnDestroy(){FactionVisuals.Release();}
     }
@@ -65,12 +78,12 @@ namespace Sector17
             var m=a.Paint("#FFFEFD",.38f,0,Stock.Canvas);
             if(m.HasProperty("_TintByVertex"))m.SetFloat("_TintByVertex",1); return m;
         }
-        internal static FactionNpcRig BuildNpc(IndustrialArt art,Transform parent,FactionId faction,int variant)
+        internal static FactionNpcRig BuildNpc(IndustrialArt art,Transform parent,FactionId faction,int variant,FactionNpcRole role=FactionNpcRole.Legacy)
         {
             int id=(int)faction; Mesh mesh;
             if(!cache.TryGetValue(id,out mesh)){mesh=BakeNpc(faction);cache.Add(id,mesh);}
             var root=IndustrialArt.Group(parent,"Field actor / "+faction,Vector3.zero);
-            var rig=root.gameObject.AddComponent<FactionNpcRig>(); Retain(); rig.Init(mesh,Dye(art),variant); rig.Equip(art,Issue(faction,variant)); return rig;
+            var rig=root.gameObject.AddComponent<FactionNpcRig>(); Retain(); rig.Init(mesh,Dye(art),variant); rig.Equip(art,Issue(faction,variant));rig.AttachImportedVisual(role);return rig;
         }
         static readonly uint[] Cloth={0x28384E,0x596572,0x697052,0x374D42};
         static readonly uint[] Trouser={0x2B3C52,0x48515B,0xA79776,0x423F37};

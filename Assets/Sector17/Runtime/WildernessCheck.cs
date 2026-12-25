@@ -66,6 +66,36 @@ namespace Sector17
                     var mf=mark?mark.GetComponent<MeshFilter>():null;
                     bool drawn=mf && mf.sharedMesh && mf.sharedMesh.vertexCount>36 && mark.GetComponentInChildren<MeshRenderer>()!=null;
                     bool solid=mark && Array.Exists(mark.GetComponentsInChildren<Collider>(),c=>c.enabled&&!c.isTrigger);
+                    // Incoming natural hearths are true child RustCampfire prefabs rather than
+                    // the old single root mesh. Require the exact streamed hearth, not the
+                    // neighbouring forage props, so a missing rig or collider still fails.
+                    if(site.Kind==WildernessKind.Firepit && mark){
+                        var hearths=mark.GetComponentsInChildren<RustCampfire>(false);
+                        var hearth=hearths.Length==1?hearths[0]:null;
+                        int renderedParts=0,solidParts=0;
+                        if(hearth){
+                            foreach(var part in hearth.GetComponentsInChildren<MeshFilter>(false)){
+                                var renderer=part.GetComponent<MeshRenderer>();
+                                if(part.sharedMesh&&part.sharedMesh.vertexCount>36&&renderer&&renderer.enabled&&
+                                    !renderer.forceRenderingOff&&renderer.gameObject.activeInHierarchy)renderedParts++;
+                            }
+                            foreach(var c in hearth.GetComponentsInChildren<Collider>(false))
+                                if(c&&c.enabled&&!c.isTrigger&&c.gameObject.activeInHierarchy)solidParts++;
+                        }
+                        var cell=world.Coordinate(p);
+                        string key="wildfire/"+state.seed+"/"+WorldLayout.Key(cell.x,cell.y);
+                        var stoves=mark.GetComponentsInChildren<FieldStove>(false);
+                        var stove=stoves.Length==1?stoves[0]:null;
+                        var use=stove?stove.GetComponent<Interaction>():null;
+                        var trigger=stove?stove.GetComponent<SphereCollider>():null;
+                        bool linked=hearth&&stove&&stove.Device!=null&&stove.Device.campfire&&
+                            stove.Device.wildernessKey==key&&stove.Fire==hearth.HotRoot&&
+                            use&&use.Kind==ActionKind.Stove&&use.Key==key&&use.gameObject.activeInHierarchy&&
+                            trigger&&trigger.enabled&&trigger.isTrigger;
+                        drawn=hearths.Length==1&&renderedParts>0&&linked;
+                        solid=solidParts>0;
+                        Debug.Log(WildProof+$"natural hearth actual child rigs={hearths.Length} visible mesh parts >36 vertices={renderedParts} solid colliders={solidParts} stove actions={stoves.Length} linked={linked}");
+                    }
                     Check(marks.Length==1 && drawn && solid,WildProof+site.Kind+" streams a unique rendered ruin with collision");
                     if(mark && (site.Kind==WildernessKind.Cottage||site.Kind==WildernessKind.Firepit))
                     {

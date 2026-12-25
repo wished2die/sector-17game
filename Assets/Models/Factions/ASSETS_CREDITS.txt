@@ -1,0 +1,35 @@
+SECTOR 17 / FOUNDATION NPC VISUAL ASSETS (fictional game characters)
+
+Scientist / protective coverall base:
+Mint, Worker in Hazmat Suit.
+Source: https://mint.gg/free-3d-models/worker-in-hazmat-suit
+Static original: https://mint.gg/free-3d-models/download/worker-in-hazmat-suit.glb
+Original SHA-256 c3af0ccd2c4d8564051e52b1c1703853021eb8bcb1a090ece6ca4a3871309469 (1,402,236 bytes).
+Publisher CC0 1.0 Universal. Static source mesh and embedded 2K material maps only.
+Final geometry 18,834 triangles, 1.80m; blue clothing tint, independent 24-bone fitted rig.
+
+Heavy / protective uniform base:
+Mint, Soldier in Gas Mask.
+Source: https://mint.gg/free-3d-models/soldier-in-gas-mask
+Static original: https://mint.gg/free-3d-models/download/soldier-in-gas-mask.glb
+Original SHA-256 fc52c39778c43a0c4c66edd6d1afa4f78af3cd3c7659dfe92138778fc518619e (1,577,864 bytes).
+Publisher CC0 1.0 Universal. Static source mesh and embedded 2K material maps only.
+Final geometry 19,838 triangles, 1.80m; green clothing tint, independent 24-bone fitted rig.
+
+Scientist and Heavy independent rig donor: Grab3D Hiker, existing Assets/Models/Player/Survivor.fbx
+Original project donor SHA-256 53ca3644c3af32b94d943935528d0e28c725ba52792c3cfdd07c5947385b46ca.
+License and AI-assisted disclosure: Assets/Models/Player/MODEL_LICENSE.txt.
+Both protective models use fitted donor skeleton and normalized skin weights; no Mint paid/free moving-pack rig, motion or other uncertain-license derived data is distributed.
+
+MTF / soldier base:
+Grab3D Soldier, https://grab3d.com/models/characters/soldier/
+Rigged source: https://grab3d.com/dl/soldier-rigged/soldier-rigged.glb
+Original SHA-256 b1f32017868a6f951c21c45b84646696431e6b4c813d563af37944123f673a59 (13,566,236 bytes).
+Local publisher package explicitly CC0 1.0, published from Germany; AI-assisted base mesh and textures generated with Meshy, then cleaned and textured in Blender. Keep this disclosure if a publishing platform asks.
+Final geometry 44,999 triangles, 24 bones, 1.80m; decimated source mesh with existing UVs and 2K material maps.
+
+All final NPC materials use actual 2048x2048 albedo, normal and HDRP packed (metallic/roughness-derived) mask sidecars; no scan/photorender claim. No source animation clips are exported with these model FBXs.
+Retarget via the existing licensed Quaternius / KinemIQ free animation pack (CC0 1.0); see Assets/Models/Player/Animations/SOURCE_LICENSE.txt for original motion license and attribution.
+CC0 legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+No radio sound files, raw asset caches, unlicensed motion packages, or alternate unused NPC models are included in this overlay.

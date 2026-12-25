@@ -83,6 +83,24 @@ namespace Sector17
             }
             return !float.IsPositiveInfinity(best);
         }
+        // QA snapshot of actual registered grass roots owned by active streamed pages.
+        // Match the former Terrain detail-layer census (resident anchors, not a camera
+        // frustum/budget subset). Do not regenerate points or change pages/renderer state.
+        internal int CopyResidentGrassRoots(List<Vector3> roots)
+        {
+            if(roots==null)throw new ArgumentNullException(nameof(roots));
+            int first=roots.Count;
+            foreach(var page in pages){
+                if(!page.Owner||!page.Owner.gameObject.activeInHierarchy)continue;
+                var basis=page.Owner.localToWorldMatrix;
+                foreach(var entry in page.Plants){
+                    if(entry.Plant.FarTree||Array.IndexOf(Fix14VegetationLibrary.Grass,entry.Plant.Species)<0)continue;
+                    roots.Add(basis.MultiplyPoint3x4(entry.Plant.Root));
+                }
+            }
+            return roots.Count-first;
+        }
+
         void LateUpdate(){var cam=CameraForWorld?.Invoke();if(cam&&cam.isActiveAndEnabled)Submit(cam);}
         internal void Submit(Camera cam){
             if(!library||!cam||groups==null||!isActiveAndEnabled)return;
@@ -176,6 +194,7 @@ namespace Sector17
         internal int Fix14GrassSpeciesMask=>fix14VegetationDraw?fix14VegetationDraw.GrassSpeciesMask:0;
         internal Vector3Int Fix14GrassLods=>fix14VegetationDraw?fix14VegetationDraw.GrassLods:Vector3Int.zero;
         internal bool TryFix14GrassAnchor(out Vector3 foot){foot=default;return fix14VegetationDraw&&fix14VegetationDraw.Anchor(out foot);}
+        internal int CopyFix14ResidentGrassRoots(List<Vector3> roots)=>fix14VegetationDraw?fix14VegetationDraw.CopyResidentGrassRoots(roots):0;
         void SubmitFix14Vegetation(Camera cam){if(fix14VegetationDraw)fix14VegetationDraw.Submit(cam);}
     }
 }

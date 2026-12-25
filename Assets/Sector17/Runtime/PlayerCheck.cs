@@ -223,6 +223,11 @@ namespace Sector17
                 Debug.Log("Sector 17 RT teleport check complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
+            if(Array.IndexOf(args,"-sector17-faction-npc-only")>=0){
+                yield return VerifyFactionNpcSafely();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 NPC imported roles check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-factions-only")>=0){
                 yield return VerifyFactionWarSafely();Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("Sector 17 factions check complete. Errors: "+checkErrors);

@@ -317,6 +317,20 @@ namespace Sector17
                 Check(!MetroTripActive,tag+"the departure door cannot be used before the arriving train docks");
                 yield return new WaitForSeconds(3.45f);
                 bool docked=metroCoach && metroCoach.gameObject.activeInHierarchy && Vector3.Distance(metroCoach.position,world.Metro.TrackAt(start)+Vector3.up*.9f)<.18f;
+                // The old layout's actual meshed cabin/salon now owns a kinematic collision shell.
+                // A reference alone is not proof of cooking: raycast onto the real aisle collider.
+                if(docked&&!activeMetroArt){
+                    var mesh=metroCoach.GetComponentInChildren<MeshFilter>();
+                    var shell=mesh?mesh.GetComponent<MeshCollider>():null;
+                    var body=metroCoach.GetComponent<Rigidbody>();
+                    Physics.SyncTransforms();
+                    var floorRay=new Ray(metroCoach.TransformPoint(new Vector3(0,1.65f,0)),-metroCoach.up);
+                    bool hits=shell&&shell.Raycast(floorRay,out var floorHit,3f)&&floorHit.collider==shell&&
+                        Vector3.Dot(floorHit.normal,metroCoach.up)>.65f;
+                    Check(mesh&&mesh.sharedMesh&&mesh.sharedMesh.isReadable&&shell&&shell.sharedMesh==mesh.sharedMesh&&
+                        shell.enabled&&!shell.isTrigger&&body&&body.isKinematic&&hits,
+                        tag+"legacy cabin retains original readable mesh and real cooked aisle collision");
+                }
                 var originalCoach=metroCoach;
                 bool aboard=MetroRealPress(ActionKind.MetroBoard,start) && MetroTripActive && !controller.enabled && !viewArms.gameObject.activeSelf;
                 Check(docked && aboard && !Indoor && !LeaveMetroCoach(),tag+"the train physically reaches the platform, admits E boarding and prevents mid-route exit");
