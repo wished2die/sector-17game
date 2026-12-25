@@ -89,9 +89,10 @@ namespace Sector17
             bool At(Vector3 p,Vector3 socket)=>Mathf.Abs(p.y-socket.y)<1.9f &&
                 new Vector2(p.x-socket.x,p.z-socket.z).sqrMagnitude<4.2f*4.2f;
             Vector3 b1Panel=basePoint+ResearchBlock.Anchor+Hv(0,Interior.DeckRise*3,-9.78f);
-            Vector3 wingSpawn=basePoint+Hv(0,-11.87f,-5),freight=basePoint+Hv(3.9f,-12,-.57f);
+            Vector3 wingSpawn=basePoint+Hv(0,-11.87f,-5),freight=basePoint+Hv(3.9f,-12,ExpandedScpWorld?36.74f:-.57f);
             Vector3 vaultSpawn=basePoint+Hv(0,-22.87f,-12),vaultExit=basePoint+Hv(0,-23,-14.4f);
             if(into)return next.Space==w&&At(prior.Position,b1Panel)&&At(next.Position,wingSpawn);
+            if(down&&ExpandedScpWorld&&!ExpandedScpMarked(b2,"gate-hcz"))return false;
             return down?prior.Space==w&&next.Space==v&&At(prior.Position,freight)&&At(next.Position,vaultSpawn):
                 prior.Space==v&&next.Space==w&&At(prior.Position,vaultExit)&&At(next.Position,freight);
         }

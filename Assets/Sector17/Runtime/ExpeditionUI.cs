@@ -201,6 +201,7 @@ namespace Sector17
                 case Panel.Keypad: KeypadScreen(); break;
                 case Panel.Debrief: DebriefScreen(); break;
                 case Panel.Map:
+                    if(ExpandedScpActive){DrawExpandedScpPlan();break;}
                     if (!surveyLegacy && surveyUI) return;
                     MapScreen();
                     if (Button(860,82,242,40,"Карта разведки")) SwitchSurveyAtlas();
@@ -326,6 +327,7 @@ namespace Sector17
         {
             if(saveCheckpoint&&started&&!verifying&&!lanGuestWorld)WriteCurrentCheckpoint();
             RetireContinuousRooms();
+            expandedWingKey=null;
             RetireSurveyMap();
             SuspendNoiseCapture();
             Reset939Habitat();

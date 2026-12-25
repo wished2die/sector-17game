@@ -154,7 +154,8 @@ namespace Sector17
                 }
                 return;
             }
-            surveyLegacy = location == Location.Laboratory && interior != null;
+            surveyLegacy = (location == Location.Laboratory && interior != null)||ExpandedScpActive;
+            if(ExpandedScpActive){if(surveyUI)surveyUI.SetOpen(false);return;}
             if (surveyLegacy) { Chart(); return; }
             ShowSurveyMap();
         }

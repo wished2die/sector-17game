@@ -21,6 +21,9 @@ namespace Sector17
         const float MoonMaxLux=1.2f;
         internal const float ReclamationVaultEV=6.25f;
         internal float CurrentExposureEV=>exposure!=null?exposure.fixedExposure.value:float.NaN;
+        // Diagnostic values for the private B2 camera only. NaN = no local B2 adaptation.
+        internal float CurrentExpandedB2ExposureEV {get;private set;}=float.NaN;
+        internal float CurrentUnadaptedB2ExposureEV {get;private set;}=float.NaN;
         internal float CurrentIndirectDiffuse=>ambient!=null?ambient.indirectDiffuseLightingMultiplier.value:float.NaN;
         internal float CurrentReflectionProbe=>ambient!=null?ambient.reflectionProbeIntensityMultiplier.value:float.NaN;
         internal float CurrentSunShadowDimmer=>hdSun?hdSun.shadowDimmer:float.NaN;
@@ -250,7 +253,7 @@ namespace Sector17
 
         internal void Title() => Apply(false,true,false,false,false,false,0,0,0,0,92);
         internal void Apply(bool field,bool indoor,bool isStore,bool powerless,bool nightVision,bool storeNight,
-            float t,float day,float dusk,float clear,float far,float nightWeather=-1f,float vaultExposureWeight=0f)
+            float t,float day,float dusk,float clear,float far,float nightWeather=-1f,float vaultExposureWeight=0f,float expandedB2ExposureEV=float.NaN)
         {
             // Preview only changes the local lighting evaluation, never the game/save/network clock.
             if(field && RustMorningLight.Preview){t=RustMorningLight.DayFraction;day=1f;dusk=0f;clear=1f;}
@@ -405,7 +408,13 @@ namespace Sector17
             // Camera-only adaptation in the actual sealed V7 vault, independent
             // of power. The local optical seal above never changes outdoor lights.
             if(field&&vaultExposureWeight>0)ev=Mathf.Lerp(ev,ReclamationVaultEV,Mathf.Clamp01(vaultExposureWeight));
-            if(nightVision) ev-=field&&day>.5f?.4f:1.55f;
+            float visionGain=nightVision?(field&&day>.5f?.4f:1.55f):0f;
+            CurrentUnadaptedB2ExposureEV=ev-visionGain;
+            // Only a camera physically inside the V8 B2 deck supplies a local EV.
+            // Every other eye evaluation keeps exactly the baseline above.
+            CurrentExpandedB2ExposureEV=!field&&indoor&&!float.IsNaN(expandedB2ExposureEV)?expandedB2ExposureEV:float.NaN;
+            if(!float.IsNaN(CurrentExpandedB2ExposureEV))ev=CurrentExpandedB2ExposureEV;
+            ev-=visionGain;
             exposure.fixedExposure.Override(ev);
             // Hands reflect the scene. No warm camera lamp painted on the player's fingers at night.
             heldFill.intensity=Mathf.Lerp(Mathf.Clamp(Mathf.Pow(2,ev-5f)*1.5f,.2f,60f),.012f,darkness);

@@ -51,7 +51,7 @@ namespace Sector17
             UnpackLook(DefaultLook,out int face,out int skin,out int hair);
             var s=new LanSession{Face=started&&state!=null?state.dFace:face,Skin=started&&state!=null?state.dSkin:skin,Hair=started&&state!=null?state.dHair:hair};
             s.Chat=(id,label,msg)=>OnLanChat(id,label,msg);s.Voice=(id,buf)=>{if(verifying)lanCheckVoiceCount++;OnLanVoice(id,buf);};
-            s.MimicFrame=Receive939Voice;s.MimicRevoked=Revoke939Voice;s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;s.AuthoredSiteLift=AcceptCampusLift;BindTeleport(s);BindLanFactions(s);BindUrbanDoors(s);return s;
+            s.MimicFrame=Receive939Voice;s.MimicRevoked=Revoke939Voice;s.Gathered=ApplyLanGather;s.ValidateGather=ValidateLanGather;s.AuthoredSiteLift=AcceptCampusLift;s.ExpandedPose=ValidateExpandedScpPose;BindTeleport(s);BindLanFactions(s);BindUrbanDoors(s);return s;
         }
         internal bool LanHost(int port=27817)=>StartWorldHost(port,null);
         bool StartWorldHost(int port,OnlineTransport via){
@@ -60,6 +60,7 @@ namespace Sector17
             var d=new LanWorldData{Seed=state.seed,Map=state.mapVersion,Terrain=state.terrainVersion,Shop=state.shopVersion,
                 Bridge=state.bridgeStyleVersion,Urban=state.urbanStyleVersion,Layout=state.worldLayoutVersion,
                 Clock=clock,Shifts=state.shifts,ReclamationProgress=ReclamationMask(),Start=continuousHostStart,NoStarterBase=state.noStarterBase};
+            PopulateExpandedScpProgress(d);
             foreach(var k in collected)if(k!=null&&k.StartsWith("forage/",StringComparison.Ordinal)&&k.Length<=80)d.Taken.Add(k);
             if(d.Taken.Count>8192){lanStatus="Этот мир превышает лимит общего журнала сбора";return false;}
             var s=NewLan();if(state.worldLayoutVersion>=6)s.ImportUrbanDoors(state.openBranchDoors);if(via!=null)s.Nick=OnlineNick;if(!s.Host(d,state.role,port,Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-lan-host-only")>=0,via)){lanStatus=s.Status;s.Dispose();return false;}
@@ -107,7 +108,7 @@ namespace Sector17
             if(!started)return;
             if(!lan.Hosting){
                 bool wasNight=Night;float oldClock=clock;int oldShift=state.shifts;
-                clock=lan.World.Clock;state.shifts=lan.World.Shifts;RefreshGuestReclamation();
+                clock=lan.World.Clock;state.shifts=lan.World.Shifts;RefreshGuestReclamation();RefreshGuestExpandedScp();
                 // Ordinary snapshots come every 100 ms. A discontinuous same-shift seek is
                 // presentation, not simulated elapsed time: don't replay the nightly anomaly.
                 // Compare circularly so a normal wrap/new shift still uses the normal lifecycle.

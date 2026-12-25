@@ -22,13 +22,14 @@ namespace Sector17
         internal int Seed,Map,Terrain,Shop,Bridge,Urban,Layout,Shifts;internal float Clock;
         internal Vector3 Start;
         internal byte ReclamationProgress;
+        internal readonly Dictionary<Vector2Int,byte> ExpandedScpProgress=new Dictionary<Vector2Int,byte>();
         internal bool NoStarterBase;
         internal HashSet<string> Taken=new HashSet<string>(StringComparer.Ordinal);
     }
     // LAN only. Bounded nonblocking IO drained on the game thread, so admission and shared claims are atomic.
     internal sealed partial class LanSession:IDisposable
     {
-        const int Revision=14,MaxFrame=16384,MaxQueue=98304;
+        const int Revision=15,MaxFrame=16384,MaxQueue=98304;
         enum Op:byte {Hello=1,Welcome,Reject,Roster,Pose,Text,Voice,Claim,Award,SyncTaken,Bye,MimicRevoke,UrbanDoorRequest=13,UrbanDoorState=14,UrbanDoorDenied=15}
         sealed class Link{
             internal Socket Sock;internal int Channel=-1;internal LanPeer Peer;internal string Ticket;
@@ -112,7 +113,7 @@ namespace Sector17
         static void Close(Socket s){try{s?.Dispose();}catch(SocketException){}}
         internal bool Host(LanWorldData data,int role,int port,bool loopback=false,OnlineTransport via=null){
             if(Active||Connecting||data==null||role<3||role>7||!AllowedPort(port)||
-                data.Layout<0||data.Layout>SketchRegion.CurrentLayout||!ValidReclamation(data.ReclamationProgress)||(data.Layout<ZoneWorld.ReclamationLayout&&data.ReclamationProgress!=0)||
+                data.Layout<0||data.Layout>SketchRegion.CurrentLayout||!ExpandedScpWire.Valid(data.Layout,data.ExpandedScpProgress)||!ValidReclamation(data.ReclamationProgress)||(data.Layout<ZoneWorld.ReclamationLayout&&data.ReclamationProgress!=0)||
                 (WorldBounds.Enabled(data.Layout)&&!WorldBounds.Contains(data.Start)))return false;
             relay=via;
             if(relay==null)try{
@@ -210,7 +211,7 @@ namespace Sector17
         void Remove(Link l){Close(l.Sock);links.Remove(l);if(l.Peer!=null){peers.Remove(l.Peer);
             RevokeMimic(l.Peer.Id);if(prior.Count>=24)prior.Clear();prior[l.Ticket]=new Prior{Id=l.Peer.Id,Role=l.Peer.Origin,Time=time.ElapsedMilliseconds};}}
         void Fail(string reason){Dispose();Status=reason;}
-        internal Func<LanPeer,LanPeer,bool> AuthoredSiteLift;
+        internal Func<LanPeer,LanPeer,bool> AuthoredSiteLift,ExpandedPose;
         internal void SetPose(Vector3 pos,float yaw,int area,string space){
             if(!Active||!ValidWorldPose(pos,area)||!Finite(yaw)||!Canonical(area,space))return;
             var me=Find(Self);if(me==null)return;
@@ -221,7 +222,7 @@ namespace Sector17
         static void Pose(BinaryReader r,LanPeer p){var v=Vec(r);float yaw=r.ReadSingle();int area=r.ReadByte();string sp=Str(r,24);
             if(!Finite(yaw)||!Canonical(area,sp))throw new IOException();p.Position=v;p.Yaw=Mathf.Repeat(yaw,360);p.Area=area;p.Space=sp;
             p.NoiseFace=NoiseSlot.Read(r);p.NoiseHand=NoiseSlot.Read(r);p.NoiseSight=NoiseWitness.Read(r);p.CarAudio=LanCarAudio.Read(r);}
-        byte[] PackRoster()=>Frame(Op.Roster,w=>{w.Write(World.Clock);w.Write(World.Shifts);w.Write(World.ReclamationProgress);w.Write((byte)peers.Count);
+        byte[] PackRoster()=>Frame(Op.Roster,w=>{w.Write(World.Clock);w.Write(World.Shifts);w.Write(World.ReclamationProgress);ExpandedScpWire.Write(w,World.ExpandedScpProgress);w.Write((byte)peers.Count);
             foreach(var p in peers){if(!CarPoseFresh(p))p.CarAudio=default;w.Write(p.Id);w.Write((byte)p.Origin);w.Write((byte)p.Face);w.Write((byte)p.Skin);w.Write((byte)p.Hair);Str(w,PublicName(p.Label,p.Id),96);Pose(w,p);}});
         void Welcome(Link l,string old,int face,int skin,int hair,string nick,long now){
             if(peers.Count>=5){Reject(l,"В мире уже пять игроков");return;}
@@ -233,7 +234,7 @@ namespace Sector17
             var p=Person(id,role,World.Start,face,skin,hair);p.Label=PublicName(nick,id);l.Peer=p;l.Ticket=Guid.NewGuid().ToString("N");peers.Add(p);
             Enqueue(l,Frame(Op.Welcome,w=>{w.Write(Revision);w.Write(id);w.Write((byte)role);Str(w,l.Ticket,40);w.Write(World.Seed);
                 foreach(int v in new[]{World.Map,World.Terrain,World.Shop,World.Bridge,World.Urban,World.Layout})w.Write((byte)v);
-                Vec(w,World.Start);w.Write(World.Clock);w.Write(World.Shifts);w.Write(World.NoStarterBase);w.Write(World.ReclamationProgress);}));
+                Vec(w,World.Start);w.Write(World.Clock);w.Write(World.Shifts);w.Write(World.NoStarterBase);w.Write(World.ReclamationProgress);ExpandedScpWire.Write(w,World.ExpandedScpProgress);}));
             if(NoiseWorldDamage.Count>0)l.NoiseSnapshot=new List<KeyValuePair<string,ushort>>(NoiseWorldDamage).ToArray();
             PrepareUrbanDoorSnapshot(l);
             if(World.Taken.Count>0){l.Snapshot=new string[World.Taken.Count];World.Taken.CopyTo(l.Snapshot);}Enqueue(l,PackRoster());
@@ -259,6 +260,7 @@ namespace Sector17
                 if(op!=Op.Welcome||r.ReadInt32()!=Revision)throw new IOException();
                 Self=r.ReadInt32();int role=r.ReadByte();ticket=Str(r,40);
                 var w=new LanWorldData{Seed=r.ReadInt32(),Map=r.ReadByte(),Terrain=r.ReadByte(),Shop=r.ReadByte(),Bridge=r.ReadByte(),Urban=r.ReadByte(),Layout=r.ReadByte(),Start=Vec(r),Clock=r.ReadSingle(),Shifts=r.ReadInt32(),NoStarterBase=r.ReadBoolean(),ReclamationProgress=r.ReadByte()};
+                ExpandedScpWire.Read(r,w.Layout,w.ExpandedScpProgress);
                 if(!ValidReclamation(w.ReclamationProgress)||(w.Layout<ZoneWorld.ReclamationLayout&&w.ReclamationProgress!=0)||role<3||role>7||Self<2||w.Map>1||w.Layout>SketchRegion.CurrentLayout||w.Terrain>4||w.Shop>1||w.Bridge>1||w.Urban>4||!Finite(w.Clock)||w.Shifts<0)throw new IOException();
                 if(WorldBounds.Enabled(w.Layout)&&!WorldBounds.Contains(w.Start))throw new IOException();
                 World=w;peers.Add(Person(Self,role,w.Start,Face,Skin,Hair));Active=true;Connecting=false;Status="Подключено к миру";return;
@@ -269,7 +271,7 @@ namespace Sector17
                     if(++l.Poses>35)throw new IOException();var candidate=new LanPeer();Pose(r,candidate);byte inactive=r.ReadByte();if(inactive>1||r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();
                     int area=candidate.Area;var pos=candidate.Position;bool changed=p.Space!=candidate.Space;
                     // Reject exterior boundary violations without accepting movement or transition timestamps.
-                    if(!ValidWorldPose(pos,area))return;
+                    if(!ValidWorldPose(pos,area)||ExpandedPose!=null&&!ExpandedPose(p,candidate))return;
                     if(changed){
                         if(p.LastTransition>0&&now-p.LastTransition<450)return;
                         if(area>0){
@@ -277,7 +279,7 @@ namespace Sector17
                             // One cannot change an instance tag to teleport across the surface.
                             if(area==p.Area)return;
                             bool legacyRoom=pos.y<=-55 && pos.y>=-240 && Mathf.Abs(pos.x)<=550 && Mathf.Abs(pos.z)<=550;
-                            if(!legacyRoom && (AuthoredSiteLift==null || !AuthoredSiteLift(p,candidate)))return;
+                            if((!legacyRoom||World.Layout>=Interior.ExpandedComplexLayout&&(area==(int)Location.Wing||area==(int)Location.Vault)) && (AuthoredSiteLift==null || !AuthoredSiteLift(p,candidate)))return;
                             if(p.Area==0){p.Outside=p.Position;p.HadOutside=true;}
                         }else if(!p.HadOutside || ((p.Outside-pos).sqrMagnitude>80*80 && (World.Start-pos).sqrMagnitude>12*12))return;
                         p.LastTransition=now;l.FactionGateUntil=0;
@@ -303,7 +305,7 @@ namespace Sector17
             }
             if(op==Op.Pose){int kind=r.ReadByte();if(kind==FactionEffectKind)ReadFactionEffect(r);else GuestTp(kind,r);return;}
             if(op==Op.Roster){
-                float clock=r.ReadSingle();int shifts=r.ReadInt32();byte reclamation=r.ReadByte();int n=r.ReadByte();if(!ValidReclamation(reclamation)||(World.Layout<ZoneWorld.ReclamationLayout&&reclamation!=0)||n<1||n>5||!Finite(clock)||shifts<0)throw new IOException();
+                float clock=r.ReadSingle();int shifts=r.ReadInt32();byte reclamation=r.ReadByte();ExpandedScpWire.Read(r,World.Layout,World.ExpandedScpProgress);int n=r.ReadByte();if(!ValidReclamation(reclamation)||(World.Layout<ZoneWorld.ReclamationLayout&&reclamation!=0)||n<1||n>5||!Finite(clock)||shifts<0)throw new IOException();
                 World.Clock=clock;World.Shifts=shifts;World.ReclamationProgress=reclamation;var fresh=new List<LanPeer>(n);int roles=0;
                 for(int i=0;i<n;i++){int id=r.ReadInt32(),v=r.ReadByte();if(id<1||v<3||v>7||(roles&(1<<v))!=0||fresh.Exists(p=>p.Id==id))throw new IOException();
                     roles|=1<<v;var p=Person(id,v,default,r.ReadByte(),r.ReadByte(),r.ReadByte());p.Label=PublicName(Str(r,96),id);Pose(r,p);if(!ValidWorldPose(p.Position,p.Area))throw new IOException();p.LastPose=now;fresh.Add(p);}

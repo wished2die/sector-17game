@@ -120,10 +120,12 @@ namespace Sector17
             art.Bench(h,dutyDesk);FieldNote(h,dutyDesk+CPos(0,.91f,-.2f),8);
             art.Portal(h,CPos(0,0,-2.62f),art.Green);Caption(h,"ЛИФТ B1",0,2.65f,-2.63f,.12f,180);
             game.Attach(h,CPos(0,1.28f,-2.48f),"Лифт в архив",ActionKind.Exit,key+"/Wing/"+WorldLayout.Key(0,0)).Hold=1;
-            art.Portal(h,CPos(3.9f,0,4.59f),art.Amber);Caption(h,"ГРУЗОВОЙ  B3",3.9f,2.69f,4.46f,.11f);
-            game.Attach(h,CPos(3.9f,1.21f,4.43f),"Грузовой спуск на B3",ActionKind.Freight,key+"/Wing/"+WorldLayout.Key(0,0)).Hold=1;
+            float freightZ=game.ExpandedScpWorld?41.9f:4.59f;
+            art.Portal(h,CPos(3.9f,0,freightZ),art.Amber);Caption(h,"ГРУЗОВОЙ  B3",3.9f,2.69f,freightZ-.13f,.11f);
+            game.Attach(h,CPos(3.9f,1.21f,freightZ-.16f),"Грузовой спуск на B3",ActionKind.Freight,key+"/Wing/"+WorldLayout.Key(0,0)).Hold=1;
             Caption(h,"ГАЛЕРЕЯ ДОПОЛНИТЕЛЬНЫХ КАМЕР",0,3.25f,-6.69f,.085f,180);
             FitB2Isolation(h);FitB2ShadowCell(h);FitDutyStaff(h);BatchFixed(h);
+            BuildExpandedComplex(h);
         }
     }
 }

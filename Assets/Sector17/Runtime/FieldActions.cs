@@ -643,6 +643,8 @@ namespace Sector17
         {
             switch (action.Kind)
             {
+                case ActionKind.ExpandedScpAccess:
+                    ActivateExpandedScp(action);break;
                 case ActionKind.Reclamation:
                     ActivateReclamation(action);break;
                 case ActionKind.ContainmentStation:
@@ -702,6 +704,7 @@ namespace Sector17
                     MoveTo(Location.Wing, action.Key);
                     break;
                 case ActionKind.Freight:
+                    if(!ExpandedScpCanFreight())break;
                     MoveTo(Location.Vault, action.Key + "/vault");
                     break;
                 case ActionKind.Keypad:
@@ -768,7 +771,7 @@ namespace Sector17
                     if (action.Door.Open) break;
                     if (!state.clearance[action.Variant]) { Notice("Закрыто · нужен допуск «" + Interior.Departments[action.Variant] + "»"); break; }
                     if (relayDown || blackout > 0) { Notice("Шлюз обесточен"); break; }
-                    action.Door.Open = true;
+                    if(PersistExpandedScpLabDoor(action))action.Door.Open = true;
                     break;
                 case ActionKind.Relay:
                     relayDown = false;

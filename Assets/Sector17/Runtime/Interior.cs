@@ -340,6 +340,7 @@ namespace Sector17
                 doors.Add(door);
                 game.Attach(room, new Vector3(side * 2.04f, 1.16f, 0), "Шлюз · допуск «" + Departments[department] + "»",
                     ActionKind.Door, roomKey, "", "", department).Door = door;
+                RestoreExpandedLabDoor(door,roomKey,department);
                 art.Box(panel.transform, "Полоса шлюза", new Vector3(-side * .57f, .2f, 0), new Vector3(.17f, .041f, .89f), trim);
             }
 

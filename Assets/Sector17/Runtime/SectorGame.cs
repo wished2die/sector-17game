@@ -349,6 +349,7 @@ namespace Sector17
             RetireRustTitle();
             RetireSurveyMap();
             RetireContinuousRooms();
+            expandedWingKey=null;
             reclamationObserved=-1;
             airBulletSpent=false;
             Reset939Habitat();
@@ -521,7 +522,7 @@ namespace Sector17
                 else interior.Show(false);
             }
             location = destination;
-            interior = RestoreContinuousRoom(destination,key)??new Interior(this, art, generated, destination, key, WorldLayout.TextSeed(state.seed + "/" + key),variant,anchor);
+            interior = RestoreExpandedScpRoom(destination,key)??RestoreContinuousRoom(destination,key)??new Interior(this, art, generated, destination, key, WorldLayout.TextSeed(state.seed + "/" + key),variant,anchor);
             if(anchor.HasValue)RestoreSpatialDrops(interior);
             Physics.SyncTransforms();
             Teleport(interior.Entrance, interior.Facing);
@@ -550,7 +551,7 @@ namespace Sector17
             int index = previous.Count - 1;
             var frame = previous[index];
             previous.RemoveAt(index);
-            interior.Dispose();
+            if(!RetainExpandedScpRoom(interior,location))interior.Dispose();
             interior = frame.Interior;
             location = frame.Location;
             noticeUntil = 0;
@@ -651,8 +652,9 @@ namespace Sector17
             eye.farClipPlane=outdoorsVisible&&world!=null?world.DrawDistance(noclipActive):92f;
             eye.clearFlags=outdoorsVisible?CameraClearFlags.Skybox:CameraClearFlags.SolidColor;
             float vaultExposure=outdoorsVisible&&!Indoor&&world!=null?world.ReclamationVaultExposureWeight(eye.transform.position):0;
+            float b2Exposure=ExpandedScpEyeExposure(eye.transform.position,relayDown||blackout>0);
             s17Lighting.Apply(outdoorsVisible,Indoor,location==Location.Store,relayDown||blackout>0,nightVision>0,
-                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure);
+                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure,b2Exposure);
             monitor.NightVision=nightVision>0;
             monitor.River=FieldVisible && world!=null && world.IsSketch;
             if(FieldVisible)

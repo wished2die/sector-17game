@@ -28,9 +28,11 @@ namespace Sector17
                 // The archive entrance is on the outside of its gated compartment. Do not cross
                 // the locked bulkhead; cells, access conditions and return frames remain intact.
                 var arrival=root?interior.Entrance:tr.TransformPoint(new Vector3(0,0,-5.7f));
+                if(!ExpandedScpAllowsPoint(arrival))continue;
                 string id=root?"rt_room_"+location.ToString().ToLowerInvariant():"rt_room_"+RtCompact(raw)+"_"+RtCatalog.Loc(p)+"_"+Mathf.RoundToInt(p.y);
                 c.Add(id,raw+(root?" (вход)":" (со стороны входа)"),p,arrival,raw);
             }
+            AddExpandedScpRt(c);
             return c;
         }
         internal void TryIndexRemoteRt(string id){
@@ -94,6 +96,7 @@ namespace Sector17
                     for(int i=0;i<(d==0?1:12);i++){
                         float ang=i*Mathf.PI/6;var q=start+new Vector3(Mathf.Sin(ang)*d,0,Mathf.Cos(ang)*d);
                         if(!target.Indoor&&!ExteriorAllows(q,PlayerBoundaryMargin))continue;
+                        if(target.Indoor&&!ExpandedScpAllowsPoint(q))continue;
                         float y=q.y;
                         bool fixedY=target.Indoor||target.Subsurface||target.Id.StartsWith("rt_bridge_",StringComparison.Ordinal)||
                             target.Id.StartsWith("rt_platform_",StringComparison.Ordinal);

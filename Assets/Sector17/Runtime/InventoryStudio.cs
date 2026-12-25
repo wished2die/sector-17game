@@ -12,7 +12,8 @@ namespace Sector17
             Application.isBatchMode && SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null &&
             (System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-continuous-lan-qa")>=0||
              System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-world-cities-lan-qa")>=0||
-             System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-reclamation-lan-qa")>=0);
+             System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-reclamation-lan-qa")>=0||
+             System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-expanded-scp-lan-qa")>=0);
         static bool headlessNotice;
 
         internal static Texture2D Photograph(IndustrialArt a, int face, int skin, int hair, Texture2D[] items=null)

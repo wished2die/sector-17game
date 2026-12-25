@@ -49,7 +49,8 @@ namespace Sector17
                     bool nullCityQa = shader && !shader.isSupported && SaveDisk.TestMode &&
                         Application.isBatchMode && SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null &&
                         (Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-world-cities-lan-qa") >= 0 ||
-                         Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-reclamation-lan-qa") >= 0);
+                         Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-reclamation-lan-qa") >= 0 ||
+                         Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-expanded-scp-lan-qa") >= 0);
                     if (nullCityQa)
                         Debug.LogWarning("City LAN QA: retaining authored Radtown shader on Null device; no rendering evidence: " + path);
                     if (!shader || (!shader.isSupported && !nullCityQa))

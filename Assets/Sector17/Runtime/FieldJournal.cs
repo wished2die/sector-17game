@@ -12,6 +12,7 @@ namespace Sector17
 
         string Objective()
         {
+            if(ExpandedScpActive)return ExpandedScpObjective();
             if(location==Location.Dungeon) return "Ищите резерв в дальних отсеках. Номера над дверями помогают найти дорогу назад к выходному шлюзу.";
             if (location==Location.Retail) return "Осмотрите торговый зал и подсобку. Через входную дверь можно вернуться на улицу.";
             if (state.submittedTape) return "Дело D-617 закрыто. Собирайте образцы и пополняйте архив Сектора.";

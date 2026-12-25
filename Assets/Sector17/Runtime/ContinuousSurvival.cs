@@ -131,8 +131,8 @@ namespace Sector17
             ResetMetroSession();ResetPassenger();ResetDriving();ResetNoclip();Reset1499Session();
             // Keep interiors and their instance-specific doors/loot. A research floor is owned
             // by its chunk and is NOT disposed here.
-            RetainSurvivalRoom(interior);
-            foreach(var frame in previous)RetainSurvivalRoom(frame.Interior);
+            if(!RetainExpandedScpRoom(interior,location))RetainSurvivalRoom(interior);
+            foreach(var frame in previous)if(!RetainExpandedScpRoom(frame.Interior,frame.Location))RetainSurvivalRoom(frame.Interior);
             previous.Clear();interior=null;location=Location.Zone;
             // Keep the live attached research gate pointer. Normal walking out of B1
             // also leaves its open door and inactive console intact; CrossResearchDoor
