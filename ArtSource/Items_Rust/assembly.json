@@ -1,0 +1,4123 @@
+{
+ "items": [
+  {
+   "index": 0,
+   "key": "kit",
+   "name": "Аптечка",
+   "model": "Item_LargeMedkit",
+   "triangles": 33312,
+   "distant": 5504,
+   "collision": 124,
+   "mass": 2.4,
+   "radius": 0.014,
+   "hands": 0.166,
+   "fit": "case",
+   "angles": [
+    -3,
+    170,
+    1
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.33,
+    0.259,
+    0.1328481
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.242,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_LargeMedkit_Shell_Near",
+     "materials": [
+      "MAT_Olive",
+      "MAT_Moss",
+      "MAT_Gasket",
+      "MAT_Gun",
+      "MAT_Steel",
+      "MAT_Nickel",
+      "MAT_DarkSteel",
+      "MAT_Zinc",
+      "MAT_Rubber",
+      "MAT_Iron",
+      "MAT_Graphite",
+      "MAT_MedRed",
+      "MAT_Ivory",
+      "MAT_Marks",
+      "MAT_Rust",
+      "MAT_Pitted"
+     ]
+    },
+    {
+     "name": "SM_Item_LargeMedkit_Shell_Far",
+     "materials": [
+      "MAT_Olive",
+      "MAT_Moss",
+      "MAT_Gasket",
+      "MAT_Gun",
+      "MAT_Steel",
+      "MAT_Nickel",
+      "MAT_DarkSteel",
+      "MAT_Zinc",
+      "MAT_Rubber",
+      "MAT_Iron",
+      "MAT_Graphite",
+      "MAT_MedRed",
+      "MAT_Ivory",
+      "MAT_Marks"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "key": "cell",
+   "name": "Батарея",
+   "model": "Item_Battery",
+   "triangles": 6164,
+   "distant": 824,
+   "collision": 176,
+   "mass": 0.14,
+   "radius": 0.017,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -2,
+    137,
+    -9
+   ],
+   "floor": [
+    0,
+    0,
+    80
+   ],
+   "note": "",
+   "dimensions": [
+    0.03522,
+    0.063095,
+    0.03522
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.032,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Battery_Shell_Near",
+     "materials": [
+      "MAT_Gun",
+      "MAT_Copper",
+      "MAT_Gasket",
+      "MAT_Nickel",
+      "MAT_Machined",
+      "MAT_Steel",
+      "MAT_Labels"
+     ]
+    },
+    {
+     "name": "SM_Item_Battery_Shell_Far",
+     "materials": [
+      "MAT_Gun",
+      "MAT_Copper",
+      "MAT_Gasket",
+      "MAT_Nickel",
+      "MAT_Machined",
+      "MAT_Steel",
+      "MAT_Labels"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "key": "bandage",
+   "name": "Бинт",
+   "model": "Item_Bandage",
+   "triangles": 30704,
+   "distant": 6880,
+   "collision": 126,
+   "mass": 0.109,
+   "radius": 0.033,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -9,
+    154,
+    -35
+   ],
+   "floor": [
+    0,
+    0,
+    90
+   ],
+   "note": "",
+   "dimensions": [
+    0.1165028,
+    0.0890855,
+    0.0718595
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.044,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Bandage_Shell_Near",
+     "materials": [
+      "MAT_Gauze",
+      "MAT_Cotton",
+      "MAT_Paper",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_Bandage_Shell_Far",
+     "materials": [
+      "MAT_Gauze",
+      "MAT_Cotton",
+      "MAT_Paper",
+      "MAT_Marks"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "key": "serum",
+   "name": "Сыворотка",
+   "model": "Item_Serum",
+   "triangles": 12052,
+   "distant": 1966,
+   "collision": 170,
+   "mass": 0.17,
+   "radius": 0.0145,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -7,
+    151,
+    5
+   ],
+   "floor": [
+    0,
+    8,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0293805,
+    0.082183,
+    0.0292397
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.02844,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Serum_Glass_Near",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_Serum_Liquid_Near",
+     "materials": [
+      "MAT_Solution"
+     ]
+    },
+    {
+     "name": "SM_Item_Serum_Shell_Near",
+     "materials": [
+      "MAT_Chrome",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Red",
+      "MAT_Labels",
+      "MAT_Gun"
+     ]
+    },
+    {
+     "name": "SM_Item_Serum_Glass_Far",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_Serum_Liquid_Far",
+     "materials": [
+      "MAT_Solution"
+     ]
+    },
+    {
+     "name": "SM_Item_Serum_Shell_Far",
+     "materials": [
+      "MAT_Chrome",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Red",
+      "MAT_Labels",
+      "MAT_Gun"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "key": "adrenaline",
+   "name": "Адреналин",
+   "model": "Item_MedicalSyringe",
+   "triangles": 23582,
+   "distant": 3498,
+   "collision": 138,
+   "mass": 0.054,
+   "radius": 0.01,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -142,
+    23,
+    -25
+   ],
+   "floor": [
+    0,
+    0,
+    90
+   ],
+   "note": "",
+   "dimensions": [
+    0.038,
+    0.13925,
+    0.024
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.082,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_MedicalSyringe_Glass_Near",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_MedicalSyringe_Liquid_Near",
+     "materials": [
+      "MAT_Serum"
+     ]
+    },
+    {
+     "name": "SM_Item_MedicalSyringe_Shell_Near",
+     "materials": [
+      "MAT_Turquoise",
+      "MAT_Cream",
+      "MAT_Chrome",
+      "MAT_Gasket",
+      "MAT_Rubber",
+      "MAT_White",
+      "MAT_Red",
+      "MAT_Crimson",
+      "MAT_Blue"
+     ]
+    },
+    {
+     "name": "SM_Item_MedicalSyringe_Glass_Far",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_MedicalSyringe_Liquid_Far",
+     "materials": [
+      "MAT_Serum"
+     ]
+    },
+    {
+     "name": "SM_Item_MedicalSyringe_Shell_Far",
+     "materials": [
+      "MAT_Turquoise",
+      "MAT_Cream",
+      "MAT_Chrome",
+      "MAT_Gasket",
+      "MAT_Rubber",
+      "MAT_White",
+      "MAT_Red",
+      "MAT_Crimson",
+      "MAT_Blue"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "key": "food",
+   "name": "Рацион",
+   "model": "Item_FoodCan",
+   "triangles": 22828,
+   "distant": 2444,
+   "collision": 172,
+   "mass": 0.39,
+   "radius": 0.04,
+   "hands": 0.046,
+   "fit": "pair",
+   "angles": [
+    5,
+    170,
+    -4
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.08976,
+    0.087388,
+    0.08976
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.042,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_FoodCan_Shell_Near",
+     "materials": [
+      "MAT_Zinc",
+      "MAT_Machined",
+      "MAT_Gun",
+      "MAT_Steel",
+      "MAT_Nickel",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_MedRed"
+     ]
+    },
+    {
+     "name": "SM_Item_FoodCan_Shell_Far",
+     "materials": [
+      "MAT_Zinc",
+      "MAT_Machined",
+      "MAT_Gun",
+      "MAT_Steel",
+      "MAT_Nickel",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_MedRed"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "key": "scrap",
+   "name": "Детали",
+   "model": "Item_Scrap",
+   "triangles": 57022,
+   "distant": 12248,
+   "collision": 152,
+   "mass": 1.95,
+   "radius": 0.026,
+   "hands": 0.09,
+   "fit": "pair",
+   "angles": [
+    12,
+    155,
+    -16
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1785572,
+    0.1120952,
+    0.1225224
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.052,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Scrap_Shell_Near",
+     "materials": [
+      "MAT_Rust",
+      "MAT_Pitted",
+      "MAT_Steel",
+      "MAT_Iron",
+      "MAT_Zinc",
+      "MAT_Gun",
+      "MAT_Blued"
+     ]
+    },
+    {
+     "name": "SM_Item_Scrap_Shell_Far",
+     "materials": [
+      "MAT_Rust",
+      "MAT_Pitted",
+      "MAT_Steel",
+      "MAT_Iron",
+      "MAT_Zinc",
+      "MAT_Gun",
+      "MAT_Blued"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "key": "sample",
+   "name": "Образец",
+   "model": "Item_Sample",
+   "triangles": 17476,
+   "distant": 2118,
+   "collision": 174,
+   "mass": 0.17,
+   "radius": 0.017,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -7,
+    151,
+    5
+   ],
+   "floor": [
+    0,
+    8,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0343497,
+    0.0998615,
+    0.0342397
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.03492,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Sample_Glass_Near",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_Sample_Liquid_Near",
+     "materials": [
+      "MAT_Fuel"
+     ]
+    },
+    {
+     "name": "SM_Item_Sample_Shell_Near",
+     "materials": [
+      "MAT_Chrome",
+      "MAT_Orange",
+      "MAT_White",
+      "MAT_Labels",
+      "MAT_Gun"
+     ]
+    },
+    {
+     "name": "SM_Item_Sample_Glass_Far",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_Sample_Liquid_Far",
+     "materials": [
+      "MAT_Fuel"
+     ]
+    },
+    {
+     "name": "SM_Item_Sample_Shell_Far",
+     "materials": [
+      "MAT_Chrome",
+      "MAT_Orange",
+      "MAT_White",
+      "MAT_Labels",
+      "MAT_Gun"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "key": "soul",
+   "name": "Душа",
+   "model": "Item_Soul",
+   "triangles": 17828,
+   "distant": 3918,
+   "collision": 170,
+   "mass": 0.17,
+   "radius": 0.0145,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -7,
+    151,
+    5
+   ],
+   "floor": [
+    0,
+    8,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.03412,
+    0.082183,
+    0.03412
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.02844,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Soul_Glass_Near",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_Soul_Liquid_Near",
+     "materials": [
+      "MAT_Solution"
+     ]
+    },
+    {
+     "name": "SM_Item_Soul_Shell_Near",
+     "materials": [
+      "MAT_Chrome",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Diode",
+      "MAT_Gun",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_Soul_Glass_Far",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_Soul_Liquid_Far",
+     "materials": [
+      "MAT_Solution"
+     ]
+    },
+    {
+     "name": "SM_Item_Soul_Shell_Far",
+     "materials": [
+      "MAT_Chrome",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Diode",
+      "MAT_Gun",
+      "MAT_Marks"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "key": "glue",
+   "name": "Молекулярный клей",
+   "model": "Item_Glue",
+   "triangles": 13428,
+   "distant": 1412,
+   "collision": 172,
+   "mass": 0.17,
+   "radius": 0.019,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -7,
+    151,
+    5
+   ],
+   "floor": [
+    0,
+    8,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0383251,
+    0.11036,
+    0.0382396
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.02988,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Glue_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Chrome",
+      "MAT_Red",
+      "MAT_Crimson",
+      "MAT_Labels",
+      "MAT_Gun"
+     ]
+    },
+    {
+     "name": "SM_Item_Glue_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Chrome",
+      "MAT_Red",
+      "MAT_Crimson",
+      "MAT_Labels",
+      "MAT_Gun"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 11,
+   "key": "multitool",
+   "name": "Мультитул",
+   "model": "Item_Multitool",
+   "triangles": 8168,
+   "distant": 992,
+   "collision": 42,
+   "mass": 0.319,
+   "radius": 0.017,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -4,
+    158,
+    -8
+   ],
+   "floor": [
+    90,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1063713,
+    0.1763757,
+    0.02275
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.054,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Multitool_Shell_Near",
+     "materials": [
+      "MAT_Machined",
+      "MAT_BlackPaint",
+      "MAT_Rubber",
+      "MAT_DarkSteel",
+      "MAT_MedRed",
+      "MAT_Chrome",
+      "MAT_Gasket",
+      "MAT_Iron",
+      "MAT_Steel",
+      "MAT_Nickel",
+      "MAT_Blued",
+      "MAT_Edge"
+     ]
+    },
+    {
+     "name": "SM_Item_Multitool_Shell_Far",
+     "materials": [
+      "MAT_Machined",
+      "MAT_BlackPaint",
+      "MAT_Rubber",
+      "MAT_DarkSteel",
+      "MAT_MedRed",
+      "MAT_Chrome",
+      "MAT_Iron",
+      "MAT_Steel",
+      "MAT_Nickel",
+      "MAT_Blued",
+      "MAT_Edge"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 12,
+   "key": "flashlight",
+   "name": "Полевой фонарь",
+   "model": "Item_Flashlight",
+   "triangles": 40780,
+   "distant": 5304,
+   "collision": 84,
+   "mass": 0.446,
+   "radius": 0.0183,
+   "hands": 0.0,
+   "fit": "torch",
+   "angles": [
+    -3,
+    -8,
+    3
+   ],
+   "floor": [
+    90,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0704,
+    0.0704,
+    0.22262
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    {
+     "name": "BeamPoint",
+     "p": [
+      -0.0,
+      -0.0,
+      0.153
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Flashlight_Shell_Near",
+     "materials": [
+      "MAT_Gun",
+      "MAT_BlackPaint",
+      "MAT_Gasket",
+      "MAT_Rubber",
+      "MAT_Graphite",
+      "MAT_DarkSteel",
+      "MAT_Blued",
+      "MAT_Machined",
+      "MAT_Tape",
+      "MAT_White",
+      "MAT_Chrome",
+      "MAT_Warm",
+      "MAT_Steel",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_Flashlight_Glass_Near",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_Flashlight_Shell_Far",
+     "materials": [
+      "MAT_Gun",
+      "MAT_BlackPaint",
+      "MAT_Gasket",
+      "MAT_Rubber",
+      "MAT_Graphite",
+      "MAT_DarkSteel",
+      "MAT_Blued",
+      "MAT_Machined",
+      "MAT_Tape",
+      "MAT_White",
+      "MAT_Chrome",
+      "MAT_Warm",
+      "MAT_Steel",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_Flashlight_Glass_Far",
+     "materials": [
+      "MAT_Glass"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 15,
+   "key": "hatchet",
+   "name": "Каменный топор",
+   "model": "Item_Hatchet",
+   "triangles": 17796,
+   "distant": 2944,
+   "collision": 102,
+   "mass": 1.1,
+   "radius": 0.018,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    13,
+    -42,
+    6
+   ],
+   "floor": [
+    90,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1680128,
+    0.437,
+    0.053577
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.077896,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Hatchet_Shell_Near",
+     "materials": [
+      "MAT_Ash",
+      "MAT_Rubber",
+      "MAT_Tape",
+      "MAT_String",
+      "MAT_Walnut",
+      "MAT_Iron",
+      "MAT_Machined",
+      "MAT_Edge",
+      "MAT_Gun",
+      "MAT_Blued",
+      "MAT_Nickel",
+      "MAT_Gasket",
+      "MAT_Leather",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_Hatchet_Shell_Far",
+     "materials": [
+      "MAT_Ash",
+      "MAT_Rubber",
+      "MAT_Tape",
+      "MAT_String",
+      "MAT_Iron",
+      "MAT_Machined",
+      "MAT_Edge",
+      "MAT_Gun",
+      "MAT_Blued",
+      "MAT_Nickel",
+      "MAT_Leather",
+      "MAT_Marks"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 18,
+   "key": "ammo_light",
+   "name": "Лёгкие патроны",
+   "model": "Item_Ammo_9mm",
+   "triangles": 16872,
+   "distant": 5384,
+   "collision": 52,
+   "mass": 0.32,
+   "radius": 0.024,
+   "hands": 0.033,
+   "fit": "pair",
+   "angles": [
+    -16,
+    164,
+    -6
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0761966,
+    0.068325,
+    0.0863805
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0094438,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_9mm_Shell_Near",
+     "materials": [
+      "MAT_CardBlue",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Jacket",
+      "MAT_Gold"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_9mm_Shell_Far",
+     "materials": [
+      "MAT_CardBlue",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Jacket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 19,
+   "key": "ammo_heavy",
+   "name": "Тяжёлые патроны",
+   "model": "Item_Ammo_Heavy",
+   "triangles": 10992,
+   "distant": 3408,
+   "collision": 52,
+   "mass": 0.32,
+   "radius": 0.023644000000000002,
+   "hands": 0.0326,
+   "fit": "pair",
+   "angles": [
+    -16,
+    164,
+    -6
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0789202,
+    0.0740311,
+    0.0807869
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.013501,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_Heavy_Shell_Near",
+     "materials": [
+      "MAT_Canvas",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Jacket",
+      "MAT_Gold"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_Heavy_Shell_Far",
+     "materials": [
+      "MAT_Canvas",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Jacket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 20,
+   "key": "ammo_shell",
+   "name": "Картечь",
+   "model": "Item_Ammo_12Gauge",
+   "triangles": 17576,
+   "distant": 4080,
+   "collision": 66,
+   "mass": 0.32,
+   "radius": 0.023092,
+   "hands": 0.057,
+   "fit": "pair",
+   "angles": [
+    -16,
+    164,
+    -6
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1298417,
+    0.0829586,
+    0.0789224
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0159436,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_12Gauge_Shell_Near",
+     "materials": [
+      "MAT_CardRed",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Crimson",
+      "MAT_Red",
+      "MAT_Gold"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_12Gauge_Shell_Far",
+     "materials": [
+      "MAT_CardRed",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Crimson",
+      "MAT_Red",
+      "MAT_Gold"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 21,
+   "key": "ammo_carbine",
+   "name": "Карабинный боезапас",
+   "model": "Item_Ammo_556",
+   "triangles": 16872,
+   "distant": 5384,
+   "collision": 48,
+   "mass": 0.32,
+   "radius": 0.024,
+   "hands": 0.0325,
+   "fit": "pair",
+   "angles": [
+    -16,
+    164,
+    -6
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0822439,
+    0.085273,
+    0.0851375
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0175582,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_556_Shell_Near",
+     "materials": [
+      "MAT_CardGreen",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Jacket",
+      "MAT_Gold"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_556_Shell_Far",
+     "materials": [
+      "MAT_CardGreen",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Jacket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 22,
+   "key": "ammo_precision",
+   "name": "Точный боезапас",
+   "model": "Item_Ammo_Precision",
+   "triangles": 9576,
+   "distant": 2920,
+   "collision": 60,
+   "mass": 0.32,
+   "radius": 0.0162104,
+   "hands": 0.038299999999999994,
+   "fit": "pair",
+   "angles": [
+    -16,
+    164,
+    -6
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0973676,
+    0.0778843,
+    0.055678
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0216154,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_Precision_Shell_Near",
+     "materials": [
+      "MAT_Graphite",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Jacket",
+      "MAT_Gold"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_Precision_Shell_Far",
+     "materials": [
+      "MAT_Graphite",
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Brass",
+      "MAT_Jacket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 23,
+   "key": "ammo_arrow",
+   "name": "Стрелы",
+   "model": "Item_Ammo_Arrows",
+   "triangles": 20676,
+   "distant": 3476,
+   "collision": 112,
+   "mass": 0.6,
+   "radius": 0.019,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -62,
+    149,
+    -36
+   ],
+   "floor": [
+    90,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.071841,
+    0.7354925,
+    0.0742002
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      -0.0525,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_Arrows_Shell_Near",
+     "materials": [
+      "MAT_Ash",
+      "MAT_Machined",
+      "MAT_Blued",
+      "MAT_Edge",
+      "MAT_Orange",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Red",
+      "MAT_Leather",
+      "MAT_Tanned",
+      "MAT_String",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_Arrows_Shell_Far",
+     "materials": [
+      "MAT_Ash",
+      "MAT_Machined",
+      "MAT_Blued",
+      "MAT_Edge",
+      "MAT_Orange",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Red",
+      "MAT_Leather",
+      "MAT_Tanned",
+      "MAT_String",
+      "MAT_Marks"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 24,
+   "key": "ammo_nail",
+   "name": "Гвозди",
+   "model": "Item_Ammo_Nails",
+   "triangles": 19428,
+   "distant": 3780,
+   "collision": 48,
+   "mass": 0.4,
+   "radius": 0.025,
+   "hands": 0.04,
+   "fit": "pair",
+   "angles": [
+    -19,
+    166,
+    0
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1013746,
+    0.08966,
+    0.0879343
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.021,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_Nails_Shell_Near",
+     "materials": [
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Marks",
+      "MAT_Iron",
+      "MAT_Machined",
+      "MAT_Steel"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_Nails_Shell_Far",
+     "materials": [
+      "MAT_Kraft",
+      "MAT_Paper",
+      "MAT_Marks",
+      "MAT_Iron",
+      "MAT_Machined",
+      "MAT_Steel"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 25,
+   "key": "ammo_harpoon",
+   "name": "Гарпуны",
+   "model": "Item_Ammo_Harpoons",
+   "triangles": 8712,
+   "distant": 1436,
+   "collision": 134,
+   "mass": 0.6,
+   "radius": 0.019,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -62,
+    149,
+    -36
+   ],
+   "floor": [
+    90,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0696388,
+    0.5837332,
+    0.0586
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      -0.042,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_Harpoons_Shell_Near",
+     "materials": [
+      "MAT_Blued",
+      "MAT_Steel",
+      "MAT_Machined",
+      "MAT_Rubber",
+      "MAT_Chrome",
+      "MAT_Leather",
+      "MAT_Tanned",
+      "MAT_String",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_Harpoons_Shell_Far",
+     "materials": [
+      "MAT_Blued",
+      "MAT_Steel",
+      "MAT_Machined",
+      "MAT_Rubber",
+      "MAT_Chrome",
+      "MAT_Leather",
+      "MAT_Tanned",
+      "MAT_String",
+      "MAT_Marks"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 26,
+   "key": "ammo_dart",
+   "name": "Дротики",
+   "model": "Item_Ammo_Darts",
+   "triangles": 20676,
+   "distant": 3476,
+   "collision": 118,
+   "mass": 0.6,
+   "radius": 0.019,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -62,
+    149,
+    -36
+   ],
+   "floor": [
+    90,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0659963,
+    0.2599723,
+    0.0629716
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      -0.018525,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_Darts_Shell_Near",
+     "materials": [
+      "MAT_DarkSteel",
+      "MAT_Machined",
+      "MAT_Blued",
+      "MAT_Edge",
+      "MAT_Orange",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Red",
+      "MAT_Leather",
+      "MAT_Tanned",
+      "MAT_String",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_Darts_Shell_Far",
+     "materials": [
+      "MAT_DarkSteel",
+      "MAT_Machined",
+      "MAT_Blued",
+      "MAT_Edge",
+      "MAT_Orange",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Red",
+      "MAT_Leather",
+      "MAT_Tanned",
+      "MAT_String",
+      "MAT_Marks"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 27,
+   "key": "ammo_charge",
+   "name": "Тяжёлые заряды",
+   "model": "Item_Ammo_Charge",
+   "triangles": 13292,
+   "distant": 1208,
+   "collision": 160,
+   "mass": 0.71,
+   "radius": 0.03,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    1,
+    147,
+    -5
+   ],
+   "floor": [
+    0,
+    0,
+    90
+   ],
+   "note": "",
+   "dimensions": [
+    0.064,
+    0.182,
+    0.064
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.079,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_Charge_Shell_Near",
+     "materials": [
+      "MAT_Olive",
+      "MAT_Gun",
+      "MAT_Amber",
+      "MAT_Marks",
+      "MAT_Gasket",
+      "MAT_Steel",
+      "MAT_Orange"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_Charge_Shell_Far",
+     "materials": [
+      "MAT_Olive",
+      "MAT_Gun",
+      "MAT_Amber",
+      "MAT_Marks",
+      "MAT_Gasket",
+      "MAT_Steel",
+      "MAT_Orange"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 28,
+   "key": "ammo_fuel",
+   "name": "Топливные ячейки",
+   "model": "Item_Ammo_Fuel",
+   "triangles": 14558,
+   "distant": 1552,
+   "collision": 154,
+   "mass": 0.71,
+   "radius": 0.03,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    1,
+    147,
+    -5
+   ],
+   "floor": [
+    0,
+    0,
+    90
+   ],
+   "note": "",
+   "dimensions": [
+    0.064,
+    0.1892358,
+    0.064
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.079,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Ammo_Fuel_Shell_Near",
+     "materials": [
+      "MAT_MedRed",
+      "MAT_Gun",
+      "MAT_Machined",
+      "MAT_Labels",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Gold",
+      "MAT_Red"
+     ]
+    },
+    {
+     "name": "SM_Item_Ammo_Fuel_Shell_Far",
+     "materials": [
+      "MAT_MedRed",
+      "MAT_Gun",
+      "MAT_Machined",
+      "MAT_Labels",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Gold",
+      "MAT_Red"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 68,
+   "key": "raw_meat",
+   "name": "Сырое мясо",
+   "model": "Item_RawMeat",
+   "triangles": 5062,
+   "distant": 2016,
+   "collision": 130,
+   "mass": 0.34,
+   "radius": 0.019,
+   "hands": 0.078,
+   "fit": "pair",
+   "angles": [
+    12,
+    166,
+    2
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1803561,
+    0.0359979,
+    0.1155493
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.014,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_RawMeat_Shell_Near",
+     "materials": [
+      "MAT_Raw",
+      "MAT_Fat",
+      "MAT_Bone",
+      "MAT_Rind"
+     ]
+    },
+    {
+     "name": "SM_Item_RawMeat_Shell_Far",
+     "materials": [
+      "MAT_Raw",
+      "MAT_Fat",
+      "MAT_Bone",
+      "MAT_Rind"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 69,
+   "key": "cooked_meat",
+   "name": "Жареное мясо",
+   "model": "Item_CookedMeat",
+   "triangles": 5062,
+   "distant": 2016,
+   "collision": 130,
+   "mass": 0.34,
+   "radius": 0.019,
+   "hands": 0.078,
+   "fit": "pair",
+   "angles": [
+    12,
+    166,
+    2
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1803561,
+    0.0359979,
+    0.1155493
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.014,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_CookedMeat_Shell_Near",
+     "materials": [
+      "MAT_Grill",
+      "MAT_Crust",
+      "MAT_Bone",
+      "MAT_Charred"
+     ]
+    },
+    {
+     "name": "SM_Item_CookedMeat_Shell_Far",
+     "materials": [
+      "MAT_Grill",
+      "MAT_Crust",
+      "MAT_Bone",
+      "MAT_Charred"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 71,
+   "key": "berries",
+   "name": "Ягоды",
+   "model": "Item_Berries",
+   "triangles": 16740,
+   "distant": 4764,
+   "collision": 122,
+   "mass": 0.09,
+   "radius": 0.016,
+   "hands": 0.061,
+   "fit": "pair",
+   "angles": [
+    28,
+    174,
+    3
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.15222,
+    0.0474599,
+    0.118
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.012,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Berries_Shell_Near",
+     "materials": [
+      "MAT_Leaf",
+      "MAT_Jam",
+      "MAT_Gasket",
+      "MAT_Berry",
+      "MAT_NavyCloth",
+      "MAT_Twig",
+      "MAT_Sage"
+     ]
+    },
+    {
+     "name": "SM_Item_Berries_Shell_Far",
+     "materials": [
+      "MAT_Leaf",
+      "MAT_Jam",
+      "MAT_Gasket",
+      "MAT_Berry",
+      "MAT_NavyCloth",
+      "MAT_Twig",
+      "MAT_Sage"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 77,
+   "key": "roast",
+   "name": "Мясо на углях",
+   "model": "Item_Roast",
+   "triangles": 6978,
+   "distant": 2912,
+   "collision": 136,
+   "mass": 0.6,
+   "radius": 0.019,
+   "hands": 0.078,
+   "fit": "pair",
+   "angles": [
+    12,
+    166,
+    2
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.2036543,
+    0.04156,
+    0.1155493
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.014,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Roast_Shell_Near",
+     "materials": [
+      "MAT_Grill",
+      "MAT_Crust",
+      "MAT_Bone",
+      "MAT_Charred",
+      "MAT_String",
+      "MAT_Wood"
+     ]
+    },
+    {
+     "name": "SM_Item_Roast_Shell_Far",
+     "materials": [
+      "MAT_Grill",
+      "MAT_Crust",
+      "MAT_Bone",
+      "MAT_Charred",
+      "MAT_String",
+      "MAT_Wood"
+     ]
+    }
+   ]
+  },
+  {
+   "index": 80,
+   "key": "glass_flask",
+   "name": "Стеклянная колба",
+   "model": "Item_GlassFlask",
+   "triangles": 18036,
+   "distant": 2558,
+   "collision": 170,
+   "mass": 0.38,
+   "radius": 0.032,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -7,
+    151,
+    5
+   ],
+   "floor": [
+    0,
+    8,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.064165,
+    0.135894,
+    0.0642394
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.04752,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_GlassFlask_Glass_Near",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_GlassFlask_Liquid_Near",
+     "materials": [
+      "MAT_Solution"
+     ]
+    },
+    {
+     "name": "SM_Item_GlassFlask_Shell_Near",
+     "materials": [
+      "MAT_Chrome",
+      "MAT_Blue",
+      "MAT_White",
+      "MAT_Labels",
+      "MAT_Gun"
+     ]
+    },
+    {
+     "name": "SM_Item_GlassFlask_WearA_Near",
+     "materials": [
+      "MAT_Ivory"
+     ]
+    },
+    {
+     "name": "SM_Item_GlassFlask_WearB_Near",
+     "materials": [
+      "MAT_Ivory"
+     ]
+    },
+    {
+     "name": "SM_Item_GlassFlask_Glass_Far",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_GlassFlask_Liquid_Far",
+     "materials": [
+      "MAT_Solution"
+     ]
+    },
+    {
+     "name": "SM_Item_GlassFlask_Shell_Far",
+     "materials": [
+      "MAT_Chrome",
+      "MAT_Blue",
+      "MAT_White",
+      "MAT_Labels",
+      "MAT_Gun"
+     ]
+    },
+    {
+     "name": "SM_Item_GlassFlask_WearA_Far",
+     "materials": [
+      "MAT_Ivory"
+     ]
+    },
+    {
+     "name": "SM_Item_GlassFlask_WearB_Far",
+     "materials": [
+      "MAT_Ivory"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "SCP500",
+   "name": "Панацея",
+   "model": "Item_SCP500",
+   "where": "SCPInteractive/500",
+   "triangles": 28196,
+   "distant": 3136,
+   "collision": 174,
+   "mass": 0.14,
+   "radius": 0.024,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -4,
+    160,
+    -10
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.04528,
+    0.0772,
+    0.0455598
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.03,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_SCP500_Glass_Near",
+     "materials": [
+      "MAT_BrownGlass"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Shell_Near",
+     "materials": [
+      "MAT_Amber",
+      "MAT_Red",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Cream",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_MedRed"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Glass_Far",
+     "materials": [
+      "MAT_BrownGlass"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Shell_Far",
+     "materials": [
+      "MAT_Amber",
+      "MAT_Red",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Cream",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_MedRed"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "SCP500_Open",
+   "name": "Открытая банка панацеи",
+   "model": "Item_SCP500_Open",
+   "where": "SCPInteractive/500_BottleOpen",
+   "triangles": 25924,
+   "distant": 3552,
+   "collision": 172,
+   "mass": 0.14,
+   "radius": 0.024,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -4,
+    160,
+    -10
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0865195,
+    0.07209,
+    0.0565451
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.03,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_SCP500_Open_Glass_Near",
+     "materials": [
+      "MAT_BrownGlass"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Open_Shell_Near",
+     "materials": [
+      "MAT_Amber",
+      "MAT_Red",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Cream",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_MedRed"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Open_Glass_Far",
+     "materials": [
+      "MAT_BrownGlass"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Open_Shell_Far",
+     "materials": [
+      "MAT_Amber",
+      "MAT_Red",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Cream",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_MedRed"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "SCP500_Medicine",
+   "name": "Флакон лекарства",
+   "model": "Item_SCP500_Medicine",
+   "where": "SCPInteractive/500_Medicine",
+   "triangles": 28196,
+   "distant": 3136,
+   "collision": 174,
+   "mass": 0.14,
+   "radius": 0.024,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -4,
+    160,
+    -10
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.04528,
+    0.0772,
+    0.0455598
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.03,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_SCP500_Medicine_Glass_Near",
+     "materials": [
+      "MAT_PET"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Medicine_Shell_Near",
+     "materials": [
+      "MAT_Amber",
+      "MAT_Red",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Cream",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_MedRed"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Medicine_Glass_Far",
+     "materials": [
+      "MAT_PET"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Medicine_Shell_Far",
+     "materials": [
+      "MAT_Amber",
+      "MAT_Red",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Cream",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_MedRed"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "SCP500_Pill",
+   "name": "Капсула",
+   "model": "Item_SCP500_Pill",
+   "where": "SCPInteractive/500_Pill",
+   "triangles": 568,
+   "distant": 208,
+   "collision": 168,
+   "mass": 0.002,
+   "radius": 0.004,
+   "hands": 0.013,
+   "fit": "pair",
+   "angles": [
+    0,
+    153,
+    15
+   ],
+   "floor": [
+    0,
+    0,
+    90
+   ],
+   "note": "",
+   "dimensions": [
+    0.009192,
+    0.021216,
+    0.009192
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_SCP500_Pill_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Crimson",
+      "MAT_Red"
+     ]
+    },
+    {
+     "name": "SM_Item_SCP500_Pill_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Crimson"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "FuelJerrycan",
+   "name": "Стальная канистра 20 л",
+   "model": "Item_FuelJerrycan",
+   "where": "FreightTerminalMonument",
+   "triangles": 23628,
+   "distant": 7016,
+   "collision": 148,
+   "mass": 17,
+   "radius": 0.015,
+   "hands": 0.0,
+   "fit": "case",
+   "angles": [
+    0,
+    152,
+    2
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.3435903,
+    0.4605095,
+    0.1887674
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.005,
+      0.441,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_FuelJerrycan_Shell_Near",
+     "materials": [
+      "MAT_FuelRed",
+      "MAT_MedRed",
+      "MAT_Marks",
+      "MAT_Pitted",
+      "MAT_Iron",
+      "MAT_Rust",
+      "MAT_Gasket",
+      "MAT_Nickel",
+      "MAT_Gun",
+      "MAT_Steel",
+      "MAT_Chrome"
+     ]
+    },
+    {
+     "name": "SM_Item_FuelJerrycan_Shell_Far",
+     "materials": [
+      "MAT_FuelRed",
+      "MAT_MedRed",
+      "MAT_Marks",
+      "MAT_Gasket",
+      "MAT_Nickel",
+      "MAT_Iron",
+      "MAT_Gun",
+      "MAT_Steel",
+      "MAT_Pitted",
+      "MAT_Chrome"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "ElectricFuse",
+   "name": "Стеклянный предохранитель",
+   "model": "Item_ElectricFuse",
+   "where": "ReclamationMonument, StorageDepotMonument",
+   "triangles": 11868,
+   "distant": 2112,
+   "collision": 106,
+   "mass": 0.064,
+   "radius": 0.013,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -8,
+    127,
+    -33
+   ],
+   "floor": [
+    0,
+    0,
+    90
+   ],
+   "note": "",
+   "dimensions": [
+    0.02692,
+    0.125,
+    0.02692
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_ElectricFuse_Glass_Near",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_ElectricFuse_Shell_Near",
+     "materials": [
+      "MAT_Nickel",
+      "MAT_Gun",
+      "MAT_Brass",
+      "MAT_Copper",
+      "MAT_Jacket",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_ElectricFuse_Glass_Far",
+     "materials": [
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_ElectricFuse_Shell_Far",
+     "materials": [
+      "MAT_Nickel",
+      "MAT_Gun",
+      "MAT_Brass",
+      "MAT_Copper",
+      "MAT_Jacket",
+      "MAT_Marks"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Keycard_Green",
+   "name": "Зелёная карта",
+   "model": "Item_Keycard_Green",
+   "where": "ReclamationMonument",
+   "triangles": 2452,
+   "distant": 668,
+   "collision": 152,
+   "mass": 0.008,
+   "radius": 0.009,
+   "hands": 0.0,
+   "fit": "card",
+   "angles": [
+    -74,
+    164,
+    -12
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0856,
+    0.0018,
+    0.05398
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      0.028,
+      0.00125,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Keycard_Green_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Paper"
+     ]
+    },
+    {
+     "name": "SM_Item_Keycard_Green_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Keycard_Blue",
+   "name": "Синяя карта",
+   "model": "Item_Keycard_Blue",
+   "where": "StorageDepotMonument",
+   "triangles": 2452,
+   "distant": 668,
+   "collision": 152,
+   "mass": 0.008,
+   "radius": 0.009,
+   "hands": 0.0,
+   "fit": "card",
+   "angles": [
+    -74,
+    164,
+    -12
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0856,
+    0.0018,
+    0.05398
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      0.028,
+      0.00125,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Keycard_Blue_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Paper"
+     ]
+    },
+    {
+     "name": "SM_Item_Keycard_Blue_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Keycard_SCP1",
+   "name": "Допуск 01",
+   "model": "Item_Keycard_SCP1",
+   "where": "ExpandedScpComplex, LCZ",
+   "triangles": 2452,
+   "distant": 668,
+   "collision": 152,
+   "mass": 0.008,
+   "radius": 0.009,
+   "hands": 0.0,
+   "fit": "card",
+   "angles": [
+    -74,
+    164,
+    -12
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0856,
+    0.0018,
+    0.05398
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      0.028,
+      0.00125,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Keycard_SCP1_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Paper"
+     ]
+    },
+    {
+     "name": "SM_Item_Keycard_SCP1_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Keycard_SCP2",
+   "name": "Допуск 02",
+   "model": "Item_Keycard_SCP2",
+   "where": "ExpandedScpComplex, HCZ",
+   "triangles": 2452,
+   "distant": 668,
+   "collision": 152,
+   "mass": 0.008,
+   "radius": 0.009,
+   "hands": 0.0,
+   "fit": "card",
+   "angles": [
+    -74,
+    164,
+    -12
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0856,
+    0.0018,
+    0.05398
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      0.028,
+      0.00125,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Keycard_SCP2_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Paper"
+     ]
+    },
+    {
+     "name": "SM_Item_Keycard_SCP2_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Arrow",
+   "name": "Застрявшая стрела",
+   "model": "Item_Arrow",
+   "where": "RecoverableArrows",
+   "triangles": 2672,
+   "distant": 468,
+   "collision": 90,
+   "mass": 0.073,
+   "radius": 0.006,
+   "hands": 0.0,
+   "fit": "torch",
+   "angles": [
+    -30,
+    4,
+    -8
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.027485,
+    0.0317369,
+    0.7
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0,
+      -0.209
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Arrow_Shell_Near",
+     "materials": [
+      "MAT_Ash",
+      "MAT_Machined",
+      "MAT_Blued",
+      "MAT_Edge",
+      "MAT_Orange",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Red"
+     ]
+    },
+    {
+     "name": "SM_Item_Arrow_Shell_Far",
+     "materials": [
+      "MAT_Ash",
+      "MAT_Machined",
+      "MAT_Blued",
+      "MAT_Edge",
+      "MAT_Orange",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Red"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Bolt",
+   "name": "Арбалетный болт",
+   "model": "Item_Bolt",
+   "where": "RecoverableArrows",
+   "triangles": 2672,
+   "distant": 468,
+   "collision": 88,
+   "mass": 0.073,
+   "radius": 0.006,
+   "hands": 0.0,
+   "fit": "torch",
+   "angles": [
+    -30,
+    4,
+    -8
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.027485,
+    0.0317369,
+    0.45
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0,
+      -0.209
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Bolt_Shell_Near",
+     "materials": [
+      "MAT_DarkSteel",
+      "MAT_Machined",
+      "MAT_Blued",
+      "MAT_Edge",
+      "MAT_Orange",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Red"
+     ]
+    },
+    {
+     "name": "SM_Item_Bolt_Shell_Far",
+     "materials": [
+      "MAT_DarkSteel",
+      "MAT_Machined",
+      "MAT_Blued",
+      "MAT_Edge",
+      "MAT_Orange",
+      "MAT_Crimson",
+      "MAT_Ivory",
+      "MAT_Gasket",
+      "MAT_Brass",
+      "MAT_Red"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "RadPills",
+   "name": "Противорадиационные таблетки",
+   "model": "Item_RadPills",
+   "where": "доп.",
+   "triangles": 27980,
+   "distant": 3112,
+   "collision": 174,
+   "mass": 0.14,
+   "radius": 0.024,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -4,
+    160,
+    -10
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.04528,
+    0.0770375,
+    0.0455598
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.03,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_RadPills_Shell_Near",
+     "materials": [
+      "MAT_White",
+      "MAT_Ivory",
+      "MAT_Red",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Cream",
+      "MAT_Crimson",
+      "MAT_Orange"
+     ]
+    },
+    {
+     "name": "SM_Item_RadPills_Shell_Far",
+     "materials": [
+      "MAT_White",
+      "MAT_Ivory",
+      "MAT_Red",
+      "MAT_Paper",
+      "MAT_Labels",
+      "MAT_Marks",
+      "MAT_Cream",
+      "MAT_Crimson",
+      "MAT_Orange"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "LowGradeFuel",
+   "name": "Самодельная бутыль топлива",
+   "model": "Item_LowGradeFuel",
+   "where": "доп.",
+   "triangles": 32214,
+   "distant": 3820,
+   "collision": 162,
+   "mass": 1.49,
+   "radius": 0.043,
+   "hands": 0.052,
+   "fit": "pair",
+   "angles": [
+    -9,
+    152,
+    3
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1138685,
+    0.266735,
+    0.1036011
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.091,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_LowGradeFuel_Glass_Near",
+     "materials": [
+      "MAT_Tint"
+     ]
+    },
+    {
+     "name": "SM_Item_LowGradeFuel_Liquid_Near",
+     "materials": [
+      "MAT_Fuel"
+     ]
+    },
+    {
+     "name": "SM_Item_LowGradeFuel_Shell_Near",
+     "materials": [
+      "MAT_White",
+      "MAT_Rubber",
+      "MAT_Red",
+      "MAT_Tape",
+      "MAT_Gasket",
+      "MAT_Labels",
+      "MAT_Amber",
+      "MAT_Leather"
+     ]
+    },
+    {
+     "name": "SM_Item_LowGradeFuel_Glass_Far",
+     "materials": [
+      "MAT_Tint"
+     ]
+    },
+    {
+     "name": "SM_Item_LowGradeFuel_Liquid_Far",
+     "materials": [
+      "MAT_Fuel"
+     ]
+    },
+    {
+     "name": "SM_Item_LowGradeFuel_Shell_Far",
+     "materials": [
+      "MAT_White",
+      "MAT_Rubber",
+      "MAT_Red",
+      "MAT_Tape",
+      "MAT_Gasket",
+      "MAT_Labels",
+      "MAT_Amber",
+      "MAT_Leather"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "MetalFragments",
+   "name": "Фрагменты металла",
+   "model": "Item_MetalFragments",
+   "where": "доп.",
+   "triangles": 4296,
+   "distant": 904,
+   "collision": 76,
+   "mass": 2.6,
+   "radius": 0.02,
+   "hands": 0.108,
+   "fit": "pair",
+   "angles": [
+    -8,
+    -27,
+    -6
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.2093876,
+    0.0659914,
+    0.128301
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.033,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_MetalFragments_Shell_Near",
+     "materials": [
+      "MAT_Rust",
+      "MAT_Steel",
+      "MAT_Iron",
+      "MAT_Pitted",
+      "MAT_Gun"
+     ]
+    },
+    {
+     "name": "SM_Item_MetalFragments_Shell_Far",
+     "materials": [
+      "MAT_Rust",
+      "MAT_Steel",
+      "MAT_Iron",
+      "MAT_Pitted",
+      "MAT_Gun"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "HQM",
+   "name": "Слиток МВК",
+   "model": "Item_HQM",
+   "where": "доп.",
+   "triangles": 2040,
+   "distant": 440,
+   "collision": 134,
+   "mass": 3.1,
+   "radius": 0.021,
+   "hands": 0.084,
+   "fit": "pair",
+   "angles": [
+    -14,
+    144,
+    -11
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.169,
+    0.039395,
+    0.081
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.019,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_HQM_Shell_Near",
+     "materials": [
+      "MAT_Machined",
+      "MAT_Nickel",
+      "MAT_Marks",
+      "MAT_DarkSteel"
+     ]
+    },
+    {
+     "name": "SM_Item_HQM_Shell_Far",
+     "materials": [
+      "MAT_Machined",
+      "MAT_Nickel",
+      "MAT_Marks",
+      "MAT_DarkSteel"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Gears",
+   "name": "Шестерни",
+   "model": "Item_Gears",
+   "where": "доп.",
+   "triangles": 24072,
+   "distant": 4456,
+   "collision": 156,
+   "mass": 0.93,
+   "radius": 0.018,
+   "hands": 0.065,
+   "fit": "pair",
+   "angles": [
+    -49,
+    156,
+    0
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1290827,
+    0.0487004,
+    0.1143472
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.016,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Gears_Shell_Near",
+     "materials": [
+      "MAT_Rust",
+      "MAT_Iron",
+      "MAT_Pitted",
+      "MAT_Steel",
+      "MAT_Gun"
+     ]
+    },
+    {
+     "name": "SM_Item_Gears_Shell_Far",
+     "materials": [
+      "MAT_Rust",
+      "MAT_Iron",
+      "MAT_Pitted",
+      "MAT_Steel",
+      "MAT_Gun"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Spring",
+   "name": "Пружина",
+   "model": "Item_Spring",
+   "where": "доп.",
+   "triangles": 11186,
+   "distant": 2128,
+   "collision": 174,
+   "mass": 0.35,
+   "radius": 0.022,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -18,
+    145,
+    10
+   ],
+   "floor": [
+    0,
+    0,
+    90
+   ],
+   "note": "",
+   "dimensions": [
+    0.0518354,
+    0.1368142,
+    0.05184
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Spring_Shell_Near",
+     "materials": [
+      "MAT_Blued",
+      "MAT_Iron"
+     ]
+    },
+    {
+     "name": "SM_Item_Spring_Shell_Far",
+     "materials": [
+      "MAT_Blued"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Pipe",
+   "name": "Труба",
+   "model": "Item_Pipe",
+   "where": "доп.",
+   "triangles": 10068,
+   "distant": 1700,
+   "collision": 166,
+   "mass": 1.19,
+   "radius": 0.021,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -49,
+    146,
+    23
+   ],
+   "floor": [
+    0,
+    0,
+    90
+   ],
+   "note": "",
+   "dimensions": [
+    0.0532,
+    0.26954,
+    0.0532
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      -0.049,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Pipe_Shell_Near",
+     "materials": [
+      "MAT_Rust",
+      "MAT_Pitted",
+      "MAT_Steel",
+      "MAT_Iron",
+      "MAT_Zinc"
+     ]
+    },
+    {
+     "name": "SM_Item_Pipe_Shell_Far",
+     "materials": [
+      "MAT_Rust",
+      "MAT_Pitted",
+      "MAT_Steel",
+      "MAT_Iron",
+      "MAT_Zinc"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "CircuitBoard",
+   "name": "Плата с микросхемами",
+   "model": "Item_CircuitBoard",
+   "where": "доп.",
+   "triangles": 48564,
+   "distant": 7132,
+   "collision": 110,
+   "mass": 0.11,
+   "radius": 0.016,
+   "hands": 0.068,
+   "fit": "pair",
+   "angles": [
+    -58,
+    170,
+    -7
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.135,
+    0.016405,
+    0.085
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.002,
+      0.005
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_CircuitBoard_Shell_Near",
+     "materials": [
+      "MAT_Pcb",
+      "MAT_Gold",
+      "MAT_Gasket",
+      "MAT_Nickel",
+      "MAT_Green",
+      "MAT_Rubber",
+      "MAT_Zinc",
+      "MAT_Marks",
+      "MAT_White",
+      "MAT_Blue",
+      "MAT_Iron",
+      "MAT_Kraft",
+      "MAT_Cream"
+     ]
+    },
+    {
+     "name": "SM_Item_CircuitBoard_Shell_Far",
+     "materials": [
+      "MAT_Pcb",
+      "MAT_Gold",
+      "MAT_Gasket",
+      "MAT_Nickel",
+      "MAT_Green",
+      "MAT_Rubber",
+      "MAT_Zinc",
+      "MAT_Marks",
+      "MAT_White",
+      "MAT_Blue",
+      "MAT_Iron",
+      "MAT_Kraft",
+      "MAT_Cream"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "BuildingHammer",
+   "name": "Строительная киянка",
+   "model": "Item_BuildingHammer",
+   "where": "доп.",
+   "triangles": 18900,
+   "distant": 2400,
+   "collision": 98,
+   "mass": 1.5,
+   "radius": 0.018,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    13,
+    -42,
+    6
+   ],
+   "floor": [
+    90,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.1615,
+    0.368603,
+    0.071932
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.06643,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_BuildingHammer_Shell_Near",
+     "materials": [
+      "MAT_Wood",
+      "MAT_Rubber",
+      "MAT_Tape",
+      "MAT_String",
+      "MAT_Walnut",
+      "MAT_Blued",
+      "MAT_Gun",
+      "MAT_Machined",
+      "MAT_Iron",
+      "MAT_Steel",
+      "MAT_Nickel",
+      "MAT_Gasket",
+      "MAT_Pitted"
+     ]
+    },
+    {
+     "name": "SM_Item_BuildingHammer_Shell_Far",
+     "materials": [
+      "MAT_Wood",
+      "MAT_Rubber",
+      "MAT_Tape",
+      "MAT_String",
+      "MAT_Blued",
+      "MAT_Gun",
+      "MAT_Machined",
+      "MAT_Iron",
+      "MAT_Steel",
+      "MAT_Nickel",
+      "MAT_Pitted"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Pickaxe",
+   "name": "Кирка",
+   "model": "Item_Pickaxe",
+   "where": "доп.",
+   "triangles": 15064,
+   "distant": 2456,
+   "collision": 132,
+   "mass": 2.4,
+   "radius": 0.018,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    13,
+    -42,
+    6
+   ],
+   "floor": [
+    90,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.466,
+    0.59,
+    0.072
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.10738,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Pickaxe_Shell_Near",
+     "materials": [
+      "MAT_Wood",
+      "MAT_Rubber",
+      "MAT_Tape",
+      "MAT_String",
+      "MAT_Walnut",
+      "MAT_Iron",
+      "MAT_Edge",
+      "MAT_Machined",
+      "MAT_Pitted",
+      "MAT_Gun",
+      "MAT_Steel",
+      "MAT_Gasket"
+     ]
+    },
+    {
+     "name": "SM_Item_Pickaxe_Shell_Far",
+     "materials": [
+      "MAT_Wood",
+      "MAT_Rubber",
+      "MAT_Tape",
+      "MAT_String",
+      "MAT_Iron",
+      "MAT_Edge",
+      "MAT_Machined",
+      "MAT_Pitted",
+      "MAT_Gun",
+      "MAT_Steel"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Keycard_Red",
+   "name": "Красная карта",
+   "model": "Item_Keycard_Red",
+   "where": "доп.",
+   "triangles": 2452,
+   "distant": 668,
+   "collision": 152,
+   "mass": 0.008,
+   "radius": 0.009,
+   "hands": 0.0,
+   "fit": "card",
+   "angles": [
+    -74,
+    164,
+    -12
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0856,
+    0.0018,
+    0.05398
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      0.028,
+      0.00125,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Keycard_Red_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Paper"
+     ]
+    },
+    {
+     "name": "SM_Item_Keycard_Red_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Keycard_SCP3",
+   "name": "Допуск 03",
+   "model": "Item_Keycard_SCP3",
+   "where": "доп.",
+   "triangles": 2452,
+   "distant": 668,
+   "collision": 152,
+   "mass": 0.008,
+   "radius": 0.009,
+   "hands": 0.0,
+   "fit": "card",
+   "angles": [
+    -74,
+    164,
+    -12
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0856,
+    0.0018,
+    0.05398
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      0.028,
+      0.00125,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Keycard_SCP3_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Paper"
+     ]
+    },
+    {
+     "name": "SM_Item_Keycard_SCP3_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Keycard_SCP4",
+   "name": "Допуск 04",
+   "model": "Item_Keycard_SCP4",
+   "where": "доп.",
+   "triangles": 2452,
+   "distant": 668,
+   "collision": 152,
+   "mass": 0.008,
+   "radius": 0.009,
+   "hands": 0.0,
+   "fit": "card",
+   "angles": [
+    -74,
+    164,
+    -12
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0856,
+    0.0018,
+    0.05398
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      0.028,
+      0.00125,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Keycard_SCP4_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Paper"
+     ]
+    },
+    {
+     "name": "SM_Item_Keycard_SCP4_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "Keycard_SCP5",
+   "name": "Допуск 05",
+   "model": "Item_Keycard_SCP5",
+   "where": "доп.",
+   "triangles": 2452,
+   "distant": 668,
+   "collision": 152,
+   "mass": 0.008,
+   "radius": 0.009,
+   "hands": 0.0,
+   "fit": "card",
+   "angles": [
+    -74,
+    164,
+    -12
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0856,
+    0.0018,
+    0.05398
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      0.028,
+      0.00125,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_Keycard_SCP5_Shell_Near",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket",
+      "MAT_Paper"
+     ]
+    },
+    {
+     "name": "SM_Item_Keycard_SCP5_Shell_Far",
+     "materials": [
+      "MAT_Cream",
+      "MAT_Identity",
+      "MAT_Marks",
+      "MAT_Gold",
+      "MAT_Iron",
+      "MAT_Brass",
+      "MAT_Machined",
+      "MAT_Gasket"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "CodeLock",
+   "name": "Кодовый замок",
+   "model": "Item_CodeLock",
+   "where": "доп.",
+   "triangles": 16620,
+   "distant": 4812,
+   "collision": 142,
+   "mass": 1.38,
+   "radius": 0.031,
+   "hands": 0.074,
+   "fit": "pair",
+   "angles": [
+    1,
+    161,
+    0
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.124,
+    0.23042,
+    0.067365
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.069,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_CodeLock_Shell_Near",
+     "materials": [
+      "MAT_Blued",
+      "MAT_DarkSteel",
+      "MAT_BlackPaint",
+      "MAT_Steel",
+      "MAT_Gasket",
+      "MAT_Chrome",
+      "MAT_Machined",
+      "MAT_Nickel",
+      "MAT_Rubber",
+      "MAT_Marks",
+      "MAT_Diode",
+      "MAT_Ruby",
+      "MAT_Gun"
+     ]
+    },
+    {
+     "name": "SM_Item_CodeLock_Shell_Far",
+     "materials": [
+      "MAT_Blued",
+      "MAT_DarkSteel",
+      "MAT_BlackPaint",
+      "MAT_Steel",
+      "MAT_Gasket",
+      "MAT_Chrome",
+      "MAT_Machined",
+      "MAT_Nickel",
+      "MAT_Rubber",
+      "MAT_Marks",
+      "MAT_Diode",
+      "MAT_Ruby",
+      "MAT_Gun"
+     ]
+    }
+   ]
+  },
+  {
+   "index": -1,
+   "key": "WaterBottle",
+   "name": "Вода",
+   "model": "Item_WaterBottle",
+   "where": "доп.",
+   "triangles": 27024,
+   "distant": 3934,
+   "collision": 166,
+   "mass": 0.61,
+   "radius": 0.032,
+   "hands": 0.0,
+   "fit": "palm",
+   "angles": [
+    -9,
+    152,
+    3
+   ],
+   "floor": [
+    0,
+    0,
+    0
+   ],
+   "note": "",
+   "dimensions": [
+    0.0665226,
+    0.224735,
+    0.06729
+   ],
+   "points": [
+    {
+     "name": "GripPoint",
+     "p": [
+      -0.0,
+      0.091,
+      -0.0
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "name": "SM_Item_WaterBottle_Glass_Near",
+     "materials": [
+      "MAT_PET",
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_WaterBottle_Liquid_Near",
+     "materials": [
+      "MAT_Water"
+     ]
+    },
+    {
+     "name": "SM_Item_WaterBottle_Shell_Near",
+     "materials": [
+      "MAT_White",
+      "MAT_Blue",
+      "MAT_Labels",
+      "MAT_Marks"
+     ]
+    },
+    {
+     "name": "SM_Item_WaterBottle_Glass_Far",
+     "materials": [
+      "MAT_PET",
+      "MAT_Glass"
+     ]
+    },
+    {
+     "name": "SM_Item_WaterBottle_Liquid_Far",
+     "materials": [
+      "MAT_Water"
+     ]
+    },
+    {
+     "name": "SM_Item_WaterBottle_Shell_Far",
+     "materials": [
+      "MAT_White",
+      "MAT_Blue",
+      "MAT_Labels",
+      "MAT_Marks"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -138,6 +138,7 @@ namespace Sector17.EditorTools
                 var audio=RealEnvironmentAudio.AttachFire(hot.transform);
                 if(!audio||!audio.clip)throw new InvalidDataException("Existing recorded campfire audio unavailable; no duplicate or synthesized clip allowed.");
                 var rig=root.AddComponent<RustCampfire>();rig.Configure(hot,glow,primary,secondary,embers,smoke,coals.ToArray());
+                RustCampfireRefinement.Refine(root);
                 var prefab=PrefabUtility.SaveAsPrefabAsset(root,CampPath);
                 if(!prefab)throw new IOException("Unable to save real campfire prefab.");
                 return prefab;

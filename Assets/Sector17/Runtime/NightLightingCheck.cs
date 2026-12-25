@@ -102,9 +102,18 @@ namespace Sector17
                     for(int i=0;i<frames;i++)
                     {
                         if((i&7)==0)world.LoadAround(PlayerPosition,false);else world.TickStreamVisualFrame(PlayerPosition);
+                        // landscapeRun pauses normal Update(); advance the real lighting
+                        // evaluation at this same fixed clock while an optical seek settles.
+                        // No scene state or pixel values are substituted.
+                        if(s17Lighting.DarkNightFallbackActive){UpdateAmbience();armSpace.gameObject.SetActive(hands);}
                         world.SubmitFocusForManualCamera();SectorCapture.Render(eye,target);
                         yield return null;
                     }
+                }
+                IEnumerator RestoreClearPhysicalSky()
+                {
+                    float deadline=Time.unscaledTime+4f;
+                    while(s17Lighting.DarkNightFallbackActive&&Time.unscaledTime<deadline)yield return Draw(1);
                 }
                 Color32[] ReadFrame(string file)
                 {
@@ -125,7 +134,10 @@ namespace Sector17
                 Debug.Log(NightProof+"17:00 warm daylight "+NightStats(dusk,ground));
                 SetClock((19*60+55)/1440f);yield return Draw(1);
                 var firstNight=NightStats(ReadFrame("night-qa-1955-first"),ground);
-                yield return Draw(48);var night=ReadFrame("night-qa-1955");
+                yield return Draw(48);yield return RestoreClearPhysicalSky();
+                Check(s17Lighting.PhysicalNightSkyActive&&!s17Lighting.DarkNightFallbackActive,
+                    NightProof+"clear physical sky returns after the bounded daylight-seek transition");
+                var night=ReadFrame("night-qa-1955");
                 var nightGround=NightStats(night,ground);var nightSky=NightStats(night,skyPixels);
                 Debug.Log(NightProof+"19:55 first="+firstNight+" settled="+nightGround+" sky="+nightSky);
                 bool sunGone=sun.intensity<.01f&&sun.transform.forward.y>0;
@@ -198,11 +210,17 @@ namespace Sector17
                 // Additional illustrative elevated lookout without a tree blocking the actual
                 // moon disk. The quantitative meadow comparison above keeps its original camera.
                 Teleport(feet+Vector3.up*25f,moonYaw);pitch=4f;eye.transform.localRotation=Quaternion.Euler(4f,0,0);
-                SetClock((19*60+55)/1440f);yield return Draw(32);ReadFrame("night-qa-moon-lookout");
+                SetClock((19*60+55)/1440f);yield return Draw(32);yield return RestoreClearPhysicalSky();
+                Check(s17Lighting.PhysicalNightSkyActive&&!s17Lighting.DarkNightFallbackActive,
+                    NightProof+"clear lunar lookout uses actual physical celestial sky after time seek");
+                ReadFrame("night-qa-moon-lookout");
                 // A second frame looks straight up at the zenith, proving the moon disc
                 // exists directly overhead rather than merely in a rotation variable.
                 SetClock(0);pitch=-90f;eye.transform.localRotation=Quaternion.Euler(-90f,0f,0);
-                yield return Draw(24);ReadFrame("night-qa-zenith-0000");
+                yield return Draw(24);yield return RestoreClearPhysicalSky();
+                Check(s17Lighting.PhysicalNightSkyActive&&!s17Lighting.DarkNightFallbackActive,
+                    NightProof+"clear zenith moon capture uses actual physical celestial sky after time seek");
+                ReadFrame("night-qa-zenith-0000");
                 Teleport(feet,moonYaw);SetClock(0);
                 // Real enclosed room, not a second fake QA light setup.
                 MoveTo(Location.Maze,"test/night-light");SetClock(0);

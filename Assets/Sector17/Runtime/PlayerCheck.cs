@@ -93,7 +93,7 @@ namespace Sector17
                 Debug.Log("SCP roster 0.49 checks complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
-            if(Array.IndexOf(args,"-sector17-vfx-only")>=0){
+            if(Array.IndexOf(args,"-sector17-vfx-only")>=0||Array.IndexOf(args,"-sector17-fire-refinement-only")>=0){
                 yield return VerifyRustVfx();
                 Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("Rust VFX checks complete. Errors: "+checkErrors);

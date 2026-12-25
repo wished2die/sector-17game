@@ -43,17 +43,28 @@ namespace Sector17
         internal float CurrentFogMeanFreePath=>fog!=null?fog.meanFreePath.value:float.NaN;
         internal float CurrentUnsealedFogMeanFreePath {get;private set;}
         internal float CurrentFogTintMax=>fog!=null?fog.tint.value.maxColorComponent:float.NaN;
+        internal float CurrentFogAmbientProbeDimmer=>fog!=null?fog.globalLightProbeDimmer.value:float.NaN;
+        internal bool HasVolumetricFog=>fog!=null&&fog.enabled.value&&fog.enableVolumetricFog.value;
+        internal bool DarkNightFallbackActive=>nightSkyFallback&&env!=null&&env.skyType.value==SkySettings.GetUniqueID(typeof(HDRISky))&&
+            !clouds.enable.value&&!sky.atmosphericScattering.value;
+        internal bool PhysicalNightSkyActive=>env!=null&&env.skyType.value==SkySettings.GetUniqueID(typeof(PhysicallyBasedSky))&&
+            sky.atmosphericScattering.value&&clouds.enable.value;
+        internal bool HasNativeNightTraceVolumes=>nativeNightVolume&&nativeNightVolume.weight>.99f&&
+            nightGI.enable.value&&nightGI.tracing.value==RayCastingMode.RayTracing&&
+            nightReflection.enabled.value&&nightReflection.tracing.value==RayCastingMode.RayTracing;
         HDAdditionalLightData hdSun,hdMoon;
         GlobalIllumination nightGI;
         ScreenSpaceReflection nightReflection;
         Bloom nightBloom;
-        float dayBloom=.15f, skyReadyAt, previousTime=-1f;
+        float dayBloom=.15f, skyReadyAt, skyReflectionReadyAt, previousTime=-1f;
         bool hadNightRays;
         /// <summary>Keeps the player-operated torch usable under outdoor dark adaptation.</summary>
         internal float OutdoorBeamScale {get; private set;}=1f;
         VisualEnvironment env;
         PhysicallyBasedSky sky;
         Cubemap nightBackdrop;
+        HDRISky darkOvercastSky;
+        bool nightSkyFallback, wasOrdinaryDarkNight;
         GradientSky roomAmbient;
         GlobalIllumination gi;
         ScreenSpaceReflection ssr;
@@ -182,6 +193,15 @@ namespace Sector17
             nightBackdrop.Apply(false,true);sky.spaceEmissionTexture.Override(nightBackdrop);
             sky.spaceEmissionMultiplier.Override(0f);
             sky.skyIntensityMode.Override(SkyIntensityMode.Exposure);sky.exposure.Override(0f);
+            // Real HDR radiance sky for the overcast midnight fallback on either API.
+            // Reuse the authored night zenith/horizon cubemap (no screen-space tint).
+            // A fully overcast sky has no visible moon disc through its cloud cover;
+            // clear nights retain the real orbit and celestial body of PhysicalSky.
+            darkOvercastSky=p.Add<HDRISky>();
+            darkOvercastSky.hdriSky.Override(nightBackdrop);
+            darkOvercastSky.skyIntensityMode.Override(SkyIntensityMode.Exposure);
+            darkOvercastSky.exposure.Override(-1f);
+            darkOvercastSky.updateMode.Override(EnvironmentUpdateMode.OnChanged);
             // A dim diffuse hemisphere, not a visible exterior sky: the interior camera still clears to Color.
             roomAmbient=p.Add<GradientSky>();roomAmbient.updateMode.Override(EnvironmentUpdateMode.OnChanged);
             roomAmbient.top.Override(new Color(.48f,.52f,.56f));roomAmbient.middle.Override(new Color(.28f,.30f,.32f));
@@ -303,7 +323,7 @@ namespace Sector17
             if(seek && field)skyReadyAt=Time.unscaledTime+2.5f;
             if(nightRays)
             {
-                bool settled=Time.unscaledTime>=skyReadyAt && darkness>.94f && CurrentCoveredMetroWeight<=0f;
+                bool settled=Time.unscaledTime>=Mathf.Max(skyReadyAt,skyReflectionReadyAt) && darkness>.94f && CurrentCoveredMetroWeight<=0f;
                 // The physically shaded hits (moon, lamp and their bounces) still illuminate
                 // real surfaces. Never multiply a cached solar cubemap into nighttime GI.
                 var giMiss=RayMarchingFallbackHierarchy.None;
@@ -336,7 +356,33 @@ namespace Sector17
             view.clearColorMode=field&&!sealedSky?HDAdditionalCameraData.ClearColorMode.Sky:HDAdditionalCameraData.ClearColorMode.Color;
             view.backgroundColorHDR=field?Color.black:new Color(.018f,.023f,.031f);
             bool workingRoom=!field&&!powerless&&!storeNight;
-            env.skyType.Override(field&&!sealedSky?SkySettings.GetUniqueID(typeof(PhysicallyBasedSky)):SkySettings.GetUniqueID(typeof(GradientSky)));
+            // PhysicalSky aerial perspective is independent of volumetric/analytic
+            // fog. On both render paths, a heavily overcast night can scatter old
+            // daylight immediately after a clock/weather seek. Temporarily represent
+            // the fully dark transition with authored dark HDR radiance while the
+            // sky cache settles, or continuously during heavy overcast. Clear weather
+            // restores the actual PBR lunar disc after the one transition deadline.
+            // Neither dusk/day, covered optics nor native ray hits are replaced.
+            bool ordinaryDarkNight=field&&!indoor&&fullVaultShadow<=0f&&darkness>.94f;
+            if(ordinaryDarkNight&&!wasOrdinaryDarkNight)skyReadyAt=Time.unscaledTime+2.5f;
+            wasOrdinaryDarkNight=ordinaryDarkNight;
+            bool useNightSkyFallback=ordinaryDarkNight&&(clearMoon<.55f||Time.unscaledTime<skyReadyAt);
+            bool nightSkyChanged=nightSkyFallback!=useNightSkyFallback;
+            nightSkyFallback=useNightSkyFallback;
+            if(nightSkyChanged){
+                // Separate reflected-sky deadline: changing back to PBR must NEVER
+                // restart the optical transition, or the real clear moon would vanish
+                // indefinitely. Fresh actual ray hits/GI remain active throughout.
+                skyReflectionReadyAt=Time.unscaledTime+2.5f;
+                if(nightRays){
+                    nightReflection.rayMiss.Override(RayTracingFallbackHierachy.None);
+                    nightReflection.lastBounceFallbackHierarchy.Override(RayTracingFallbackHierachy.None);
+                }
+            }
+            sky.atmosphericScattering.Override(!nightSkyFallback);
+            env.skyType.Override(field&&!sealedSky?
+                SkySettings.GetUniqueID(nightSkyFallback?typeof(HDRISky):typeof(PhysicallyBasedSky)):
+                SkySettings.GetUniqueID(typeof(GradientSky)));
             roomAmbient.exposure.Override(sealedSky?-12f:workingRoom?4.7f:-5f);
             if(!field){
                 roomBounce.enabled=workingRoom;
@@ -347,7 +393,8 @@ namespace Sector17
             gi.enable.Override(field);ssr.enabled.Override(field);ssr.enabledTransparent.Override(field);
             ao.intensity.overrideState=!field; ao.temporalAccumulation.Override(field);
 
-            clouds.enable.Override(field&&!sealedSky);
+            // The fallback radiance represents full dark overcast; physical fog and direct moon/torch scattering remain.
+            clouds.enable.Override(field&&!sealedSky&&!nightSkyFallback);
             clouds.densityMultiplier.Override(Mathf.Lerp(.72f,.24f,cloudClear));
             clouds.shapeFactor.Override(Mathf.Lerp(.84f,.90f,cloudClear));
             // Night clouds reflect restrained moonlight rather than a noon-white billow.
@@ -441,6 +488,14 @@ namespace Sector17
             // Sky-coloured fog also samples a filtered environment. Preserve direct moon scattering,
             // not the old sunlit cubemap's orange glow on a distant hillside.
             fog.tint.Override(field?Color.Lerp(fieldFogTint,MoonColor,darkness)*indirectSafe*vaultOpticalGain:Color.white);
+            // HDRP's volumetric SH probe is separate from sky-tinted analytic fog, cloud
+            // ambient and surface indirect multipliers above. Cached sunlit/overcast
+            // radiance can light every fog voxel through the eye's dark adaptation.
+            // Dim only this indirect term in the non-DXR night and both-API dark
+            // overcast case, preserving direct lunar/punctual scattering and true
+            // native surface RTGI/RTR. Sealed-room/cargo/rail adaptation is unchanged.
+            float outdoorFogProtection=field&&!indoor&&(!nightRays||nightSkyFallback)?darkness*(1f-fullVaultShadow):0f;
+            fog.globalLightProbeDimmer.Override(Mathf.Lerp(1f,indirectSafe,outdoorFogProtection));
             // Camera-only adaptation in the actual sealed V7 vault, independent
             // of power. The local optical seal above never changes outdoor lights.
             if(field&&vaultExposureWeight>0)ev=Mathf.Lerp(ev,ReclamationVaultEV,Mathf.Clamp01(vaultExposureWeight));
@@ -468,7 +523,7 @@ namespace Sector17
             heldFill.color=Color.Lerp(HandColor,MoonColor,darkness);
             var pos=view.transform.position;
             int x=Mathf.FloorToInt(pos.x/56), z=Mathf.FloorToInt(pos.z/56), lightPhase=field?(darkness>.9f?0:darkness>.02f?1:2):3;
-            bool lightChanged=inField!=field||phase!=lightPhase||seek||undergroundSkyChanged;
+            bool lightChanged=inField!=field||phase!=lightPhase||seek||undergroundSkyChanged||nightSkyChanged;
             if(lightChanged && RenderPipelineManager.currentPipeline is HDRenderPipeline pipeline) pipeline.RequestSkyEnvironmentUpdate();
             if(lightChanged||x!=cellX||z!=cellZ)
             {

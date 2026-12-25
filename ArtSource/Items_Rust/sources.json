@@ -1,0 +1,244 @@
+[
+  {
+    "asset": "metal_plate_02",
+    "page": "https://polyhaven.com/a/metal_plate_02",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "metal_plate_02_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg",
+        "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581"
+      },
+      "nor_gl": {
+        "file": "metal_plate_02_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+        "sha256": "1da6ddb0f455d53636754b3b629942e6aec2f77fafaf6a53cee102ec107854c1"
+      },
+      "arm": {
+        "file": "metal_plate_02_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_arm_2k.jpg",
+        "sha256": "7224eb8f7563ba0822fc882dff8d287049929a5cb17299f08004b1a3c3fe9e55"
+      }
+    }
+  },
+  {
+    "asset": "rusty_metal_02",
+    "page": "https://polyhaven.com/a/rusty_metal_02",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "rusty_metal_02_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_diff_2k.jpg",
+        "sha256": "4c887dd400ed8a5964377c65e20654262307d6888443eae85feb80cc6e72287a"
+      },
+      "nor_gl": {
+        "file": "rusty_metal_02_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg",
+        "sha256": "a7aa9c3e4b6859c723c8e9dc5b96d7ed6eed863271358a91641c727555da75ce"
+      },
+      "arm": {
+        "file": "rusty_metal_02_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_arm_2k.jpg",
+        "sha256": "500189e41e84d017937608171370b18e862d2c6d808c2b98963b8e23642b1cd4"
+      }
+    }
+  },
+  {
+    "asset": "rough_wood",
+    "page": "https://polyhaven.com/a/rough_wood",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "rough_wood_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_diff_2k.jpg",
+        "sha256": "0bd2b3195db9b54d55aa0f842801220ec5e1d389f5fc1e670b378bdaca3f8e7b"
+      },
+      "nor_gl": {
+        "file": "rough_wood_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_nor_gl_2k.jpg",
+        "sha256": "b75cb1e989407e442c3255f3e05ea8c40162c0e5dc2efc9ef2515fce61319194"
+      },
+      "arm": {
+        "file": "rough_wood_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_arm_2k.jpg",
+        "sha256": "bd7597ff0d2d6682e6990a0204b67260c001cdffe01acf95e8f8b43881edb4af"
+      }
+    }
+  },
+  {
+    "asset": "bark_brown_02",
+    "page": "https://polyhaven.com/a/bark_brown_02",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "bark_brown_02_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_diff_2k.jpg",
+        "sha256": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e"
+      },
+      "nor_gl": {
+        "file": "bark_brown_02_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_nor_gl_2k.jpg",
+        "sha256": "aaba4529c3167a7811b4dbf5b4327d054a166c2fc8ea08ebd249a2692adace41"
+      },
+      "arm": {
+        "file": "bark_brown_02_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_arm_2k.jpg",
+        "sha256": "d04abcb75755426cb9ae4f3190d5149f631ac35d100b921caeb565e44cd7365a"
+      }
+    }
+  },
+  {
+    "asset": "rough_linen",
+    "page": "https://polyhaven.com/a/rough_linen",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "rough_linen_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_diff_2k.jpg",
+        "sha256": "e71016e08dfebea1dd4e8a2a675e3b617a889a782af782f1abb795906f4db1b4"
+      },
+      "nor_gl": {
+        "file": "rough_linen_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_nor_gl_2k.jpg",
+        "sha256": "c5733ad50cfe0f90c546f3d4076590c1c78a4fd1a83c967cc9c92dc8175b99e6"
+      },
+      "arm": {
+        "file": "rough_linen_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_arm_2k.jpg",
+        "sha256": "c5f29705fc1843c15f48ca187bec1d8b61bccb5859cbbf9a8b793eb172f0593b"
+      }
+    }
+  },
+  {
+    "asset": "brown_leather",
+    "page": "https://polyhaven.com/a/brown_leather",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "brown_leather_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_albedo_2k.jpg",
+        "sha256": "b0de2403a31efa31e501b0028c0bd8e504d5bd6318f4a5ce90c550c3067f96d8"
+      },
+      "nor_gl": {
+        "file": "brown_leather_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_nor_gl_2k.jpg",
+        "sha256": "3386277290af50b4d464dc9a9f195bbf8dd6f137b9ae0274552397d2f0135c98"
+      },
+      "arm": {
+        "file": "brown_leather_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_arm_2k.jpg",
+        "sha256": "3c043ed2e4595e735c1cd013dacbcdfbaf8b2e5975b868d1dc188ecfe463f66d"
+      }
+    }
+  },
+  {
+    "asset": "rock_face_03",
+    "page": "https://polyhaven.com/a/rock_face_03",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "rock_face_03_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_diff_2k.jpg",
+        "sha256": "644ee79df7ffbf5f6afc330b64dd3f33794bab8820915fe61ffe0c88ecfd7ece"
+      },
+      "nor_gl": {
+        "file": "rock_face_03_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_nor_gl_2k.jpg",
+        "sha256": "a498cef4ba6191f6959b6d03fb835263c77271948264a289af24497ab7111dec"
+      },
+      "arm": {
+        "file": "rock_face_03_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_arm_2k.jpg",
+        "sha256": "1921303981d12bccf72dd29d8a8daf823f1d9bb60400b447c64757203c1e2dad"
+      }
+    }
+  },
+  {
+    "asset": "fine_grained_wood",
+    "page": "https://polyhaven.com/a/fine_grained_wood",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "fine_grained_wood_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_col_2k.jpg",
+        "sha256": "d97b1ab2c5206ac43bc0c42f21878da14f4d02497fd21396399406c03f3755a9"
+      },
+      "nor_gl": {
+        "file": "fine_grained_wood_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_nor_gl_2k.jpg",
+        "sha256": "c76fcd29434978227db5a35b5b0238da1bee0fb5fa8cdfc6819a76c7ef723f3c"
+      },
+      "arm": {
+        "file": "fine_grained_wood_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_arm_2k.jpg",
+        "sha256": "69fa4899a24fe3383bd8573c3068b107b387a576ab44adcc6b3bda2bac1dd43f"
+      }
+    }
+  },
+  {
+    "asset": "cotton_jersey",
+    "page": "https://polyhaven.com/a/cotton_jersey",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "cotton_jersey_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cotton_jersey/cotton_jersey_diff_2k.jpg",
+        "sha256": "ddaedb1e9d7d903eac532f7f8722fbb397a9efb0da82801b97002bada416d2d0"
+      },
+      "nor_gl": {
+        "file": "cotton_jersey_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cotton_jersey/cotton_jersey_nor_gl_2k.jpg",
+        "sha256": "ce2ff297a75638492fb46dae98e628e41e08f604634d04301184751695843b71"
+      },
+      "arm": {
+        "file": "cotton_jersey_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cotton_jersey/cotton_jersey_arm_2k.jpg",
+        "sha256": "27aa148d26c30789148c8e977a0b711da8a591e1915b38ebcb8e549e26b3fa18"
+      }
+    }
+  },
+  {
+    "asset": "dark_rock",
+    "page": "https://polyhaven.com/a/dark_rock",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "dark_rock_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_rock/dark_rock_diff_2k.jpg",
+        "sha256": "0f01bfec36ec4546e23576a10c52ef073f9eb815826c5fce2a1cdb08cd8188b8"
+      },
+      "nor_gl": {
+        "file": "dark_rock_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_rock/dark_rock_nor_gl_2k.jpg",
+        "sha256": "abb3c5f1f932693537333a6d467c3e79bb810afa84416d0deaa10ead9fb4f628"
+      },
+      "arm": {
+        "file": "dark_rock_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_rock/dark_rock_arm_2k.jpg",
+        "sha256": "d3a26098ea5329f78a42e223e57c10f00af2a72854982197cc37cc151aa2fd5f"
+      }
+    }
+  },
+  {
+    "asset": "rusty_painted_metal",
+    "page": "https://polyhaven.com/a/rusty_painted_metal",
+    "license": "CC0-1.0",
+    "source": {
+      "Diffuse": {
+        "file": "rusty_painted_metal_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_diff_2k.jpg",
+        "sha256": "883118fafabb56304f9e33ea2da3c183379b1c1b1c5a4702fdc335b0cf84614f"
+      },
+      "nor_gl": {
+        "file": "rusty_painted_metal_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_nor_gl_2k.jpg",
+        "sha256": "2289c10422d5082aea3cf37661008b281c4aec20f6d0b574df6d7887573eb70c"
+      },
+      "arm": {
+        "file": "rusty_painted_metal_arm.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_arm_2k.jpg",
+        "sha256": "56f5428c8417f75cd0826fb8aa555d3f2e9cae872640912f32376b6357fac8d7"
+      }
+    }
+  }
+]

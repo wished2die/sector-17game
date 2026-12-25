@@ -68,6 +68,8 @@ namespace Sector17
             ready=true;previousHot=!IsLit;SyncHot();
         }
 
+        void OnDestroy()=>RealEnvironmentAudio.DetachFire(crackle);
+
         public void SetLit(bool lit)
         {
             if(!hotRoot)return;

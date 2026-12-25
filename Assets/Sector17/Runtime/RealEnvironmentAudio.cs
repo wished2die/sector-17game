@@ -11,6 +11,16 @@ namespace Sector17
             for(int i=fires.Count-1;i>=0;i--){if(!fires[i])fires.RemoveAt(i);else fires[i].volume=.35f*gain;}
         }
         public const float FireNearDistance = 2f, FireFarDistance = 15f;
+        internal static bool FireSourceRegistered(AudioSource source)
+        {
+            foreach(var registered in fires)if(object.ReferenceEquals(registered,source))return true;
+            return false;
+        }
+        internal static void DetachFire(AudioSource source)
+        {
+            for(int i=fires.Count-1;i>=0;i--)
+                if(!fires[i]||object.ReferenceEquals(fires[i],source))fires.RemoveAt(i);
+        }
 
         public static AudioSource AttachFire(Transform flame)
         {

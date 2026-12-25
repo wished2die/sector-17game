@@ -1,0 +1,887 @@
+{
+  "items": [
+    {
+      "index": 0,
+      "key": "kit",
+      "name": "Аптечка",
+      "model": "Item_LargeMedkit"
+    },
+    {
+      "index": 1,
+      "key": "cell",
+      "name": "Батарея",
+      "model": "Item_Battery"
+    },
+    {
+      "index": 2,
+      "key": "bandage",
+      "name": "Бинт",
+      "model": "Item_Bandage"
+    },
+    {
+      "index": 3,
+      "key": "serum",
+      "name": "Сыворотка",
+      "model": "Item_Serum"
+    },
+    {
+      "index": 4,
+      "key": "adrenaline",
+      "name": "Адреналин",
+      "model": "Item_MedicalSyringe"
+    },
+    {
+      "index": 5,
+      "key": "food",
+      "name": "Рацион",
+      "model": "Item_FoodCan"
+    },
+    {
+      "index": 6,
+      "key": "scrap",
+      "name": "Детали",
+      "model": "Item_Scrap"
+    },
+    {
+      "index": 7,
+      "key": "sample",
+      "name": "Образец",
+      "model": "Item_Sample"
+    },
+    {
+      "index": 8,
+      "key": "soul",
+      "name": "Душа",
+      "model": "Item_Soul"
+    },
+    {
+      "index": 9,
+      "key": "glue",
+      "name": "Молекулярный клей",
+      "model": "Item_Glue"
+    },
+    {
+      "index": 10,
+      "key": "cap",
+      "name": "Кепка SCP-268",
+      "model": "Item_Cap268"
+    },
+    {
+      "index": 11,
+      "key": "multitool",
+      "name": "Мультитул",
+      "model": "Item_Multitool"
+    },
+    {
+      "index": 12,
+      "key": "flashlight",
+      "name": "Полевой фонарь",
+      "model": "Item_Flashlight"
+    },
+    {
+      "index": 13,
+      "key": "stone",
+      "name": "Камень",
+      "model": "Item_Stone"
+    },
+    {
+      "index": 14,
+      "key": "stick",
+      "name": "Палка",
+      "model": "Item_Stick"
+    },
+    {
+      "index": 15,
+      "key": "hatchet",
+      "name": "Каменный топор",
+      "model": "Item_Hatchet"
+    },
+    {
+      "index": 16,
+      "key": "wood",
+      "name": "Древесина",
+      "model": "Item_Wood"
+    },
+    {
+      "index": 17,
+      "key": "workbench1",
+      "name": "Верстак I уровня",
+      "model": "Item_Workbench"
+    },
+    {
+      "index": 18,
+      "key": "ammo_light",
+      "name": "Лёгкие патроны",
+      "model": "Item_Ammo_9mm"
+    },
+    {
+      "index": 19,
+      "key": "ammo_heavy",
+      "name": "Тяжёлые патроны",
+      "model": "Item_Ammo_Heavy"
+    },
+    {
+      "index": 20,
+      "key": "ammo_shell",
+      "name": "Картечь",
+      "model": "Item_Ammo_12Gauge"
+    },
+    {
+      "index": 21,
+      "key": "ammo_carbine",
+      "name": "Карабинный боезапас",
+      "model": "Item_Ammo_556"
+    },
+    {
+      "index": 22,
+      "key": "ammo_precision",
+      "name": "Точный боезапас",
+      "model": "Item_Ammo_Precision"
+    },
+    {
+      "index": 23,
+      "key": "ammo_arrow",
+      "name": "Стрелы",
+      "model": "Item_Ammo_Arrows"
+    },
+    {
+      "index": 24,
+      "key": "ammo_nail",
+      "name": "Гвозди",
+      "model": "Item_Ammo_Nails"
+    },
+    {
+      "index": 25,
+      "key": "ammo_harpoon",
+      "name": "Гарпуны",
+      "model": "Item_Ammo_Harpoons"
+    },
+    {
+      "index": 26,
+      "key": "ammo_dart",
+      "name": "Дротики",
+      "model": "Item_Ammo_Darts"
+    },
+    {
+      "index": 27,
+      "key": "ammo_charge",
+      "name": "Тяжёлые заряды",
+      "model": "Item_Ammo_Charge"
+    },
+    {
+      "index": 28,
+      "key": "ammo_fuel",
+      "name": "Топливные ячейки",
+      "model": "Item_Ammo_Fuel"
+    },
+    {
+      "index": 29,
+      "key": "pistol_scrap",
+      "name": "Шомпол · самопал",
+      "model": "Item_PistolScrap",
+      "family": "Pistol",
+      "style": 0,
+      "ammo": "Light"
+    },
+    {
+      "index": 30,
+      "key": "pistol_service",
+      "name": "Дозор · служебный",
+      "model": "Item_PistolService",
+      "family": "Pistol",
+      "style": 1,
+      "ammo": "Light"
+    },
+    {
+      "index": 31,
+      "key": "pistol_precision",
+      "name": "Осколок · полуавтомат",
+      "model": "Item_PistolPrecision",
+      "family": "Pistol",
+      "style": 2,
+      "ammo": "Light"
+    },
+    {
+      "index": 32,
+      "key": "pistol_burst",
+      "name": "Вспышка · серийный",
+      "model": "Item_PistolBurst",
+      "family": "Pistol",
+      "style": 3,
+      "ammo": "Light"
+    },
+    {
+      "index": 33,
+      "key": "revolver_field",
+      "name": "Круг · полевой",
+      "model": "Item_RevolverField",
+      "family": "Revolver",
+      "style": 0,
+      "ammo": "Heavy"
+    },
+    {
+      "index": 34,
+      "key": "revolver_power",
+      "name": "Кремень · усиленный",
+      "model": "Item_RevolverPower",
+      "family": "Revolver",
+      "style": 1,
+      "ammo": "Heavy"
+    },
+    {
+      "index": 35,
+      "key": "revolver_heavy",
+      "name": "Обвал · тяжёлый",
+      "model": "Item_RevolverHeavy",
+      "family": "Revolver",
+      "style": 2,
+      "ammo": "Heavy"
+    },
+    {
+      "index": 36,
+      "key": "smg_salvage",
+      "name": "Шлак · кустарный ПП",
+      "model": "Item_SmgSalvage",
+      "family": "Smg",
+      "style": 0,
+      "ammo": "Light"
+    },
+    {
+      "index": 37,
+      "key": "smg_compact",
+      "name": "Клёпка · компактный ПП",
+      "model": "Item_SmgCompact",
+      "family": "Smg",
+      "style": 1,
+      "ammo": "Light"
+    },
+    {
+      "index": 38,
+      "key": "smg_classic",
+      "name": "Сменщик · классический ПП",
+      "model": "Item_SmgClassic",
+      "family": "Smg",
+      "style": 2,
+      "ammo": "Light"
+    },
+    {
+      "index": 39,
+      "key": "smg_modern",
+      "name": "Тень · служебный ПП",
+      "model": "Item_SmgModern",
+      "family": "Smg",
+      "style": 3,
+      "ammo": "Light"
+    },
+    {
+      "index": 40,
+      "key": "shotgun_pipe",
+      "name": "Труба · кустарный",
+      "model": "Item_ShotgunPipe",
+      "family": "Shotgun",
+      "style": 0,
+      "ammo": "Shell"
+    },
+    {
+      "index": 41,
+      "key": "shotgun_double",
+      "name": "Клещи · двустволка",
+      "model": "Item_ShotgunDouble",
+      "family": "Shotgun",
+      "style": 1,
+      "ammo": "Shell"
+    },
+    {
+      "index": 42,
+      "key": "shotgun_pump",
+      "name": "Затвор · помповый",
+      "model": "Item_ShotgunPump",
+      "family": "Shotgun",
+      "style": 2,
+      "ammo": "Shell"
+    },
+    {
+      "index": 43,
+      "key": "shotgun_tactical",
+      "name": "Караул · тактический",
+      "model": "Item_ShotgunTactical",
+      "family": "Shotgun",
+      "style": 3,
+      "ammo": "Shell"
+    },
+    {
+      "index": 44,
+      "key": "shotgun_assault",
+      "name": "Вьюга · автоматика",
+      "model": "Item_ShotgunAssault",
+      "family": "Shotgun",
+      "style": 4,
+      "ammo": "Shell"
+    },
+    {
+      "index": 45,
+      "key": "rifle_semi",
+      "name": "Просека · полуавтомат",
+      "model": "Item_RifleSemi",
+      "family": "Rifle",
+      "style": 0,
+      "ammo": "Carbine"
+    },
+    {
+      "index": 46,
+      "key": "rifle_surplus",
+      "name": "Вахта · карабин",
+      "model": "Item_RifleSurplus",
+      "family": "Rifle",
+      "style": 1,
+      "ammo": "Carbine"
+    },
+    {
+      "index": 47,
+      "key": "rifle_marksman",
+      "name": "Веха · дальняя",
+      "model": "Item_RifleMarksman",
+      "family": "Rifle",
+      "style": 2,
+      "ammo": "Carbine"
+    },
+    {
+      "index": 48,
+      "key": "rifle_salvage",
+      "name": "Пласт · штурмовая",
+      "model": "Item_RifleSalvage",
+      "family": "Rifle",
+      "style": 3,
+      "ammo": "Carbine"
+    },
+    {
+      "index": 49,
+      "key": "rifle_issued",
+      "name": "Контур · штурмовая",
+      "model": "Item_RifleIssued",
+      "family": "Rifle",
+      "style": 4,
+      "ammo": "Carbine"
+    },
+    {
+      "index": 50,
+      "key": "sniper_field",
+      "name": "Даль · дозорная",
+      "model": "Item_SniperField",
+      "family": "Sniper",
+      "style": 0,
+      "ammo": "Precision"
+    },
+    {
+      "index": 51,
+      "key": "sniper_heavy",
+      "name": "Камертон · тяжёлая",
+      "model": "Item_SniperHeavy",
+      "family": "Sniper",
+      "style": 1,
+      "ammo": "Precision"
+    },
+    {
+      "index": 52,
+      "key": "mg_salvage",
+      "name": "Зола · пулемёт",
+      "model": "Item_MgSalvage",
+      "family": "MachineGun",
+      "style": 0,
+      "ammo": "Carbine"
+    },
+    {
+      "index": 53,
+      "key": "mg_heavy",
+      "name": "Гранит · пулемёт",
+      "model": "Item_MgHeavy",
+      "family": "MachineGun",
+      "style": 1,
+      "ammo": "Carbine"
+    },
+    {
+      "index": 54,
+      "key": "mg_rotor",
+      "name": "Метель · роторный",
+      "model": "Item_MgRotor",
+      "family": "MachineGun",
+      "style": 2,
+      "ammo": "Carbine"
+    },
+    {
+      "index": 55,
+      "key": "bow_hunt",
+      "name": "Лещина · охотничий лук",
+      "model": "Item_BowHunt",
+      "family": "Bow",
+      "style": 0,
+      "ammo": "Arrow"
+    },
+    {
+      "index": 56,
+      "key": "bow_compound",
+      "name": "Сучок · блочный лук",
+      "model": "Item_BowCompound",
+      "family": "Bow",
+      "style": 1,
+      "ammo": "Arrow"
+    },
+    {
+      "index": 57,
+      "key": "crossbow_field",
+      "name": "Упор · арбалет",
+      "model": "Item_CrossbowField",
+      "family": "Crossbow",
+      "style": 0,
+      "ammo": "Arrow"
+    },
+    {
+      "index": 58,
+      "key": "crossbow_mini",
+      "name": "Щепка · мини-арбалет",
+      "model": "Item_CrossbowMini",
+      "family": "Crossbow",
+      "style": 1,
+      "ammo": "Arrow"
+    },
+    {
+      "index": 59,
+      "key": "nail_driver",
+      "name": "Гвоздь · гвоздомёт",
+      "model": "Item_NailDriver",
+      "family": "Nail",
+      "style": 0,
+      "ammo": "Nail"
+    },
+    {
+      "index": 60,
+      "key": "harpoon_line",
+      "name": "Якорь · гарпун",
+      "model": "Item_HarpoonLine",
+      "family": "Harpoon",
+      "style": 0,
+      "ammo": "Harpoon"
+    },
+    {
+      "index": 61,
+      "key": "blowpipe_reed",
+      "name": "Камыш · духовая трубка",
+      "model": "Item_BlowpipeReed",
+      "family": "Blowpipe",
+      "style": 0,
+      "ammo": "Dart"
+    },
+    {
+      "index": 62,
+      "key": "launcher_thumper",
+      "name": "Колокол · тяжёлая установка",
+      "model": "Item_LauncherThumper",
+      "family": "Launcher",
+      "style": 0,
+      "ammo": "Charge"
+    },
+    {
+      "index": 63,
+      "key": "launcher_rocket",
+      "name": "Заря · тяжёлая установка",
+      "model": "Item_LauncherRocket",
+      "family": "Launcher",
+      "style": 1,
+      "ammo": "Charge"
+    },
+    {
+      "index": 64,
+      "key": "launcher_guided",
+      "name": "Звезда · сигнальная установка",
+      "model": "Item_LauncherGuided",
+      "family": "Launcher",
+      "style": 2,
+      "ammo": "Charge"
+    },
+    {
+      "index": 65,
+      "key": "fire_projector",
+      "name": "Горн · огнемёт",
+      "model": "Item_FireProjector",
+      "family": "FireProjector",
+      "style": 0,
+      "ammo": "Fuel"
+    },
+    {
+      "index": 66,
+      "key": "leather",
+      "name": "Кожа",
+      "model": "Item_Leather"
+    },
+    {
+      "index": 67,
+      "key": "bone",
+      "name": "Кость",
+      "model": "Item_Bone"
+    },
+    {
+      "index": 68,
+      "key": "raw_meat",
+      "name": "Сырое мясо",
+      "model": "Item_RawMeat"
+    },
+    {
+      "index": 69,
+      "key": "cooked_meat",
+      "name": "Жареное мясо",
+      "model": "Item_CookedMeat"
+    },
+    {
+      "index": 70,
+      "key": "trophy_head",
+      "name": "Трофейная голова",
+      "model": "Item_TrophyHead"
+    },
+    {
+      "index": 71,
+      "key": "berries",
+      "name": "Ягоды",
+      "model": "Item_Berries"
+    },
+    {
+      "index": 72,
+      "key": "bone_knife",
+      "name": "Костяной нож",
+      "model": "Item_BoneKnife"
+    },
+    {
+      "index": 73,
+      "key": "stove",
+      "name": "Полевая печка",
+      "model": "Item_Stove"
+    },
+    {
+      "index": 74,
+      "key": "backpack",
+      "name": "Простой рюкзак",
+      "model": "Item_Backpack"
+    },
+    {
+      "index": 75,
+      "key": "stone_knife",
+      "name": "Каменный нож",
+      "model": "Item_StoneKnife"
+    },
+    {
+      "index": 76,
+      "key": "campfire",
+      "name": "Костёр",
+      "model": "Item_Campfire"
+    },
+    {
+      "index": 77,
+      "key": "roast",
+      "name": "Мясо на углях",
+      "model": "Item_Roast"
+    },
+    {
+      "index": 78,
+      "key": "field_mask",
+      "name": "Полевая маска",
+      "model": "Item_FieldMask"
+    },
+    {
+      "index": 79,
+      "key": "respirator",
+      "name": "Усиленный респиратор",
+      "model": "Item_Respirator"
+    },
+    {
+      "index": 80,
+      "key": "glass_flask",
+      "name": "Стеклянная колба",
+      "model": "Item_GlassFlask"
+    },
+    {
+      "index": 81,
+      "key": "scp714",
+      "name": "SCP-714 · Нефритовое кольцо",
+      "model": "Item_SCP714"
+    },
+    {
+      "index": -1,
+      "key": "SCP500",
+      "name": "Панацея",
+      "model": "Item_SCP500",
+      "where": "SCPInteractive/500"
+    },
+    {
+      "index": -1,
+      "key": "SCP500_Open",
+      "name": "Открытая банка панацеи",
+      "model": "Item_SCP500_Open",
+      "where": "SCPInteractive/500_BottleOpen"
+    },
+    {
+      "index": -1,
+      "key": "SCP500_Medicine",
+      "name": "Флакон лекарства",
+      "model": "Item_SCP500_Medicine",
+      "where": "SCPInteractive/500_Medicine"
+    },
+    {
+      "index": -1,
+      "key": "SCP500_Pill",
+      "name": "Капсула",
+      "model": "Item_SCP500_Pill",
+      "where": "SCPInteractive/500_Pill"
+    },
+    {
+      "index": -1,
+      "key": "FuelJerrycan",
+      "name": "Стальная канистра 20 л",
+      "model": "Item_FuelJerrycan",
+      "where": "FreightTerminalMonument"
+    },
+    {
+      "index": -1,
+      "key": "ElectricFuse",
+      "name": "Стеклянный предохранитель",
+      "model": "Item_ElectricFuse",
+      "where": "ReclamationMonument, StorageDepotMonument"
+    },
+    {
+      "index": -1,
+      "key": "Keycard_Green",
+      "name": "Зелёная карта",
+      "model": "Item_Keycard_Green",
+      "where": "ReclamationMonument"
+    },
+    {
+      "index": -1,
+      "key": "Keycard_Blue",
+      "name": "Синяя карта",
+      "model": "Item_Keycard_Blue",
+      "where": "StorageDepotMonument"
+    },
+    {
+      "index": -1,
+      "key": "Keycard_SCP1",
+      "name": "Допуск 01",
+      "model": "Item_Keycard_SCP1",
+      "where": "ExpandedScpComplex, LCZ"
+    },
+    {
+      "index": -1,
+      "key": "Keycard_SCP2",
+      "name": "Допуск 02",
+      "model": "Item_Keycard_SCP2",
+      "where": "ExpandedScpComplex, HCZ"
+    },
+    {
+      "index": -1,
+      "key": "Arrow",
+      "name": "Застрявшая стрела",
+      "model": "Item_Arrow",
+      "where": "RecoverableArrows"
+    },
+    {
+      "index": -1,
+      "key": "Bolt",
+      "name": "Арбалетный болт",
+      "model": "Item_Bolt",
+      "where": "RecoverableArrows"
+    },
+    {
+      "index": -1,
+      "key": "WorkbenchPlan",
+      "name": "Чертёж верстака",
+      "model": "Item_WorkbenchPlan",
+      "where": "HotbarView"
+    },
+    {
+      "index": -1,
+      "key": "StovePlan",
+      "name": "Чертёж печки",
+      "model": "Item_StovePlan",
+      "where": "HotbarView"
+    },
+    {
+      "index": -1,
+      "key": "SCP035",
+      "name": "Фарфоровая маска",
+      "model": "Item_SCP035",
+      "where": "SCPInteractive/035, 035_Wearable"
+    },
+    {
+      "index": -1,
+      "key": "SCP178",
+      "name": "Стереоочки",
+      "model": "Item_SCP178",
+      "where": "SCPInteractive/178"
+    },
+    {
+      "index": -1,
+      "key": "SCP1499",
+      "name": "Противогаз",
+      "model": "Item_SCP1499",
+      "where": "SCPInteractive/1499"
+    },
+    {
+      "index": -1,
+      "key": "SCP662",
+      "name": "Ручной колокольчик",
+      "model": "Item_SCP662",
+      "where": "SCPInteractive/662"
+    },
+    {
+      "index": -1,
+      "key": "SCP458",
+      "name": "Коробка с пиццей",
+      "model": "Item_SCP458",
+      "where": "SCPInteractive/458"
+    },
+    {
+      "index": -1,
+      "key": "SCP458_Slice",
+      "name": "Кусок пиццы",
+      "model": "Item_SCP458_Slice",
+      "where": "SCPInteractive/458_Slice"
+    },
+    {
+      "index": -1,
+      "key": "SCP409",
+      "name": "Кристалл",
+      "model": "Item_SCP409",
+      "where": "SCPInteractive/409"
+    },
+    {
+      "index": -1,
+      "key": "SCP409_Colored",
+      "name": "Поражённый кристалл",
+      "model": "Item_SCP409_Colored",
+      "where": "SCPInteractive/409_Colored"
+    },
+    {
+      "index": -1,
+      "key": "SCP012",
+      "name": "Лист пергамента",
+      "model": "Item_SCP012",
+      "where": "SCPInteractive/012"
+    },
+    {
+      "index": -1,
+      "key": "RadPills",
+      "name": "Противорадиационные таблетки",
+      "model": "Item_RadPills",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "LowGradeFuel",
+      "name": "Самодельная бутыль топлива",
+      "model": "Item_LowGradeFuel",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "MetalOre",
+      "name": "Металлическая руда",
+      "model": "Item_MetalOre",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "MetalFragments",
+      "name": "Фрагменты металла",
+      "model": "Item_MetalFragments",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "HQM",
+      "name": "Слиток МВК",
+      "model": "Item_HQM",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "Gears",
+      "name": "Шестерни",
+      "model": "Item_Gears",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "Spring",
+      "name": "Пружина",
+      "model": "Item_Spring",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "Pipe",
+      "name": "Труба",
+      "model": "Item_Pipe",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "CircuitBoard",
+      "name": "Плата с микросхемами",
+      "model": "Item_CircuitBoard",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "BuildingHammer",
+      "name": "Строительная киянка",
+      "model": "Item_BuildingHammer",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "Pickaxe",
+      "name": "Кирка",
+      "model": "Item_Pickaxe",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "Keycard_Red",
+      "name": "Красная карта",
+      "model": "Item_Keycard_Red",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "Keycard_SCP3",
+      "name": "Допуск 03",
+      "model": "Item_Keycard_SCP3",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "Keycard_SCP4",
+      "name": "Допуск 04",
+      "model": "Item_Keycard_SCP4",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "Keycard_SCP5",
+      "name": "Допуск 05",
+      "model": "Item_Keycard_SCP5",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "CodeLock",
+      "name": "Кодовый замок",
+      "model": "Item_CodeLock",
+      "where": "доп."
+    },
+    {
+      "index": -1,
+      "key": "WaterBottle",
+      "name": "Вода",
+      "model": "Item_WaterBottle",
+      "where": "доп."
+    }
+  ]
+}

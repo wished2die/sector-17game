@@ -9,6 +9,8 @@ namespace Sector17
         IEnumerator VerifyRustVfx()
         {
             const string tag="Rust VFX: ";
+            bool fireOnly=Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-fire-refinement-only")>=0;
+            bool fireCapture=fireOnly||Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-fire-refinement-visual")>=0;
             var bank=RustVfxBank.Current;
             Check(bank&&bank.Ready&&bank.campfire,tag+"one real referenced materials/prefab bank, no generated image or sound fallback");
             if(!bank||!bank.Ready)yield break;
@@ -23,9 +25,11 @@ namespace Sector17
             Check(real,tag+"seven actual imported RGBA sources, HDRP ForwardOnly shader and real scene-depth fade");
             verifySketchWorld=true;verifyTerrainVersion=4;verifyShopVersion=verifyBridgeStyleVersion=1;
             verifyUrbanStyleVersion=4;verifyWorldLayoutVersion=SketchRegion.CurrentLayout;
+            if(fireOnly)verifyNoStarterBase=true;
             Begin(874321,AntiMemory,newWorld:true,respawn:true);
             SubmitSummonCheck("creative on");SubmitSummonCheck("time 12:00");SubmitSummonCheck("creative off");
             yield return null;
+            if(!fireOnly){
             var car=Array.Find(generated.GetComponentsInChildren<SketchDriveCar>(true),v=>v.Id==ZoneWorld.PickupId);
             Check(car&&car.Pickup,tag+"real Expedition physical pickup exists");
             if(!car||!car.Pickup)yield break;
@@ -94,7 +98,20 @@ namespace Sector17
             Destroy(barrier);body.linearVelocity=body.angularVelocity=Vector3.zero;
             if(driving)ExitVehicle(true);
             TransportAt(world.Base);
-            var dev=new FieldDevice{campfire=true,position=PlayerPosition+Vector3.right*1.9f};
+            }
+            Vector3 fireAt=PlayerPosition+Vector3.right*1.9f;
+            if(fireOnly){
+                Check(state.noStarterBase&&!world.HasStarterBase,tag+"real no-starter-base world for revised fire");
+                bool found=false;
+                for(int i=0;i<12;i++){
+                    var at=PlayerPosition+Quaternion.Euler(0,30*i,0)*Vector3.forward*2.35f;
+                    if(!NoclipGroundAt(at,out var clear))continue;
+                    fireAt=clear-Vector3.up*.075f;found=true;break;
+                }
+                Check(found,tag+"actual supporting terrain for field campfire");
+                if(!found)yield break;
+            }
+            var dev=new FieldDevice{campfire=true,position=fireAt};
             state.devices.Add(dev);world.Register(dev);yield return null;
             var stove=Array.Find(generated.GetComponentsInChildren<FieldStove>(),s=>s.Device==dev);
             var fire=stove&&stove.Fire?stove.Fire.GetComponentInParent<RustCampfire>(true):null;
@@ -110,8 +127,10 @@ namespace Sector17
                 audio[0].spatialBlend>.99f&&Mathf.Abs(audio[0].maxDistance-15)<.01f,tag+"one unchanged recorded 3D crackle source, real audio loop");
             Check(lighting.Length==1&&fire.Glow.enabled&&fire.Glow.range>=11.9f&&fire.Glow.intensity>=850&&fire.Glow.intensity<=1000&&fire.GlowData&&Mathf.Abs(fire.GlowData.lightDimmer-.28f)<.01f,
                 tag+"one physical 930-lumen orange source with explicit shielded 28% light dimmer and 12m range");
+            if(fireCapture)yield return VerifyFireRefinement(dev,fire);
             dev.lit=false;yield return null;yield return null;
             Check(!fire.IsLit&&!fire.HotRoot.activeInHierarchy&&!fire.Crackle.isPlaying&&!fire.Glow.enabled,tag+"real extinguishing stops every effect and light/source");
+            if(fireOnly)yield return VerifyRefinedFireStreamCleanup(dev,fire);
         }
     }
 }
