@@ -56,7 +56,7 @@ namespace Sector17
         }
 
         // Extra fern/bramble patches are appended after the old vegetation is complete.
-        // They share its single mesh and have no individual objects, colliders or LODs.
+        // Their placements share the same streaming exclusions; the visual models are instanced by species/LOD.
         void AddMainlandUnderstory(Thicket batch, Vector3 origin, Vector2Int tile, List<Vector2> pickups)
         {
             const int side = 6, limit = 20;
@@ -103,13 +103,17 @@ namespace Sector17
         {
             // One mesh and one material per tile. No GameObject, collider, shadow map or DXR
             // instance for individual blades, stones, seed heads, flowers or fallen branches.
-            if(coverMaterial==null) coverMaterial=new Material(Resources.Load<Shader>("Sector17/Heath"));
+            if(coverMaterial==null) {
+                coverMaterial=new Material(Resources.Load<Shader>("Sector17/Heath"));
+                coverMaterial.SetTexture("_BladeTuft",Resources.Load<Texture2D>("Sector17/MeadowTufts"));
+            }
             var batch=thicket;
             var fieldScan=new FieldSurveyPatch(WorldLayout.Hash(seed,tile.x,tile.y,74017));
             var surface=chunks[tile].Surface;
             var details=surface?new FieldDetails():null;
             if(surface)BeginFocusSource(tile);
             batch.Reset(WorldLayout.Hash(seed,tile.x,tile.y,50713),groundSamples);
+            bool authoredGrass=Fix14VegetationLibrary.Ready!=null;
             bool home=tile==Vector2Int.zero;
             bool lab=site&&ResearchParcel(tile),entrance=ResearchParcel(tile+Vector2Int.up);
             // Reserve just the station pavilion; distant tiles do not pay a per-blade metro lookup.
@@ -121,6 +125,21 @@ namespace Sector17
                     if(Mathf.Abs(d.x)<Size*.5f+16 && Mathf.Abs(d.y)<Size*.5f+16){nearMetro=true;break;}}
             }
             bool marker=false;
+            bool AllowsAuthoredGrass(float x,float z){
+                if(x<.16f||z<.16f||x>Size-.16f||z>Size-.16f)return false;
+                float dx=Mathf.Abs(x-24),dz=Mathf.Abs(z-24);
+                if(site&&((dx<11&&dz<9.5f)||(dx<3.4f&&z<24)))return false;
+                if(!IsSketch)return true;
+                var q=new Vector2(origin.x+x,origin.z+z);
+                Sketch.Sample(q,out float water,out float road,out float track);
+                return water<=-.22f&&road<=-.48f&&track<=-2f&&(!home||!(dx<1.6f&&z<17f));
+            }
+            int AuthoredGrassType(Vector4 w,uint bits){
+                float meadow=.45f+.7f*w.w,forest=.15f+.8f*w.x;
+                float sedge=.18f+.65f*w.y+.25f*w.z,moss=.10f+.37f*w.x+.27f*w.y;
+                float value=(bits&0x00ffffffu)/16777216f*(meadow+forest+sedge+moss);
+                return value<meadow?0:value<meadow+forest?1:value<meadow+forest+sedge?2:3;
+            }
             const int count=38;
             for(int j=0;j<count;j++)for(int i=0;i<count;i++)
             {
@@ -136,6 +155,10 @@ namespace Sector17
                 int ix=(int)(x/1.5f),iz=(int)(z/1.5f),k=ix+iz*(Grid+1);
                 float slope=(Mathf.Abs(groundSamples[k+1].y-groundSamples[k].y)+Mathf.Abs(groundSamples[k+Grid+1].y-groundSamples[k].y))*.67f;
                 bool verge=false; float shoreWet=0;
+                // Keep actual occupied pads clear. Fade only the outside margin instead of a hard full-density band.
+                float grassDensity=1f;
+                if(site){float edge=Mathf.Min(Mathf.Max(dx-11,dz-9.5f),Mathf.Max(dx-3.4f,z-24));
+                    grassDensity=Mathf.SmoothStep(.15f,1f,Mathf.InverseLerp(0,1.6f,edge));}
                 if(IsSketch)
                 {
                     var q=new Vector2(px,pz);
@@ -145,6 +168,7 @@ namespace Sector17
                         (TerrainVersion>=3 && SketchUrbanObstacle(q,.46f)) || RadtownReserved(q,.25f) || LoadedWildernessReserved(q,-.75f)) continue;
                     verge=road>-1.9f || track>-3.3f || water>-1.1f;
                     shoreWet=Mathf.InverseLerp(-5f,-.2f,water);
+                    if(verge)grassDensity*=Mathf.Lerp(.30f,1f,Mathf.Min(Mathf.InverseLerp(.48f,1.7f,-road),Mathf.InverseLerp(2f,3.3f,-track)));
                 }
                 float y=Ground(px,pz);
                 if(IsSketch && y<SketchRegion.WaterLevel+.045f)continue;
@@ -189,11 +213,13 @@ namespace Sector17
                 }
                 if(w.z>.53f && fleck<.44f)continue;
                 bool focusAnchor=!verge && vigor>.56f && roll<.42f && details!=null;
-                if(focusAnchor)details.Offer(foot,false);
+                if(focusAnchor&&!authoredGrass)details.Offer(foot,false);
                 fieldScan.Offer(i+count*j,foot,size,vigor,w.x,Mathf.Max(shoreWet,w.y*.89f),verge);
                 leaf=Color.Lerp(leaf,MeadowLeaf*(.91f+.19f*fleck),FreshAt(x,z));
-                if(focusAnchor)OfferFocusSource(tile,foot,leaf);
-                batch.Clump(foot,size*(1+.28f*w.y-.18f*w.z),leaf,verge);
+                if(focusAnchor&&!authoredGrass)OfferFocusSource(tile,foot,leaf);
+                uint grassHash=WorldLayout.Hash(seed,Mathf.FloorToInt(px*2f),Mathf.FloorToInt(pz*2f),92761);
+                batch.Clump(foot,size*(1+.28f*w.y-.18f*w.z),leaf,verge,
+                    authoredGrass?AuthoredGrassType(w,grassHash):-1,grassDensity,grassHash,AllowsAuthoredGrass);
                 if(roll>.836f && vigor>.34f)
                     batch.Blooms(foot,size,Noise(px,pz,.075f,734),w.y>.54f);
             }
@@ -211,7 +237,8 @@ namespace Sector17
                 if(i%12==0)batch.Scree(p,.22f,Thicket.Grass);
                 else if(i%7==0)batch.Blooms(p,.85f,.63f,false);
                 else if(i%13==0 && Mathf.Abs(x-24)>3.25f)batch.Shrub(p,.68f,.18f,.61f);
-                else batch.Clump(p,.48f+.46f*batch.N(),Color.Lerp(i%3==0?Thicket.Straw:Thicket.Grass,MeadowLeaf,FreshAt(x,z)),true);
+                else batch.Clump(p,.48f+.46f*batch.N(),Color.Lerp(i%3==0?Thicket.Straw:Thicket.Grass,MeadowLeaf,FreshAt(x,z)),true,
+                    authoredGrass?i%4:-1,.7f,WorldLayout.Hash(seed,s,i,92871),AllowsAuthoredGrass);
             }
             var detail=batch.Upload();
             var plants=IndustrialArt.Group(holder,"Ярус трав и подлеска",Vector3.zero).gameObject;
@@ -221,6 +248,8 @@ namespace Sector17
             renderer.sharedMaterial=coverMaterial;
             renderer.shadowCastingMode=ShadowCastingMode.Off;
             renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
+            BakeUnderstory(plants.transform,batch.Woodland);
+            BakeFix14Vegetation(plants.transform,batch.AuthoredGrass);
             fieldScan.Bake(plants.transform);
             if(surface)details.Apply(surface.terrainData);
             return detail;
@@ -233,14 +262,17 @@ namespace Sector17
             static readonly Vector3 U=Vector3.up;
             Vector3[] pos=new Vector3[112000];
             Color32[] color=new Color32[112000];
+            Vector2[] cardUV=new Vector2[112000];
             int[] indices=new int[218000];
             int vertices,ix;
             Vector3[] heights;
+            internal readonly List<UnderstoryDraw.Plant> Woodland = new List<UnderstoryDraw.Plant>(192);
+            internal readonly List<Fix14VegetationDraw.Plant> AuthoredGrass = new List<Fix14VegetationDraw.Plant>(4096);
             static Color Rgb(int rgb)=>new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
             uint state;
             internal void Reset(uint seed,Vector3[] samples)
             {
-                state=seed|1;heights=samples;
+                state=seed|1;heights=samples;Woodland.Clear();AuthoredGrass.Clear();
                 vertices=ix=0;
             }
             void Reserve(int v,int n)
@@ -249,6 +281,7 @@ namespace Sector17
                 {
                     System.Array.Resize(ref pos,pos.Length*2);
                     System.Array.Resize(ref color,pos.Length);
+                    System.Array.Resize(ref cardUV,pos.Length);
                 }
                 if(ix+n>indices.Length)System.Array.Resize(ref indices,indices.Length*2);
             }
@@ -260,6 +293,7 @@ namespace Sector17
                 int k=vertices;
                 indices[ix++]=k;indices[ix++]=k+1;indices[ix++]=k+2;
                 pos[k]=a;pos[k+1]=b;pos[k+2]=c;
+                cardUV[k]=cardUV[k+1]=cardUV[k+2]=Vector2.zero;
                 low.a=0;high.a=wind;
                 Color32 shade=low;
                 color[k]=shade;color[k+1]=shade;color[k+2]=high;
@@ -310,44 +344,74 @@ namespace Sector17
                 }
             }
 
-            internal void Clump(Vector3 p,float h,Color tint,bool edge=false)
+            internal void Clump(Vector3 p,float h,Color tint,bool edge=false,int authored=-1,float density=1f,uint placement=0,System.Func<float,float,bool> allowed=null)
             {
-                int start=(int)(N()*128)*FansPerPatch,tufts=edge?4:FansPerPatch;
-                float height=.146f+h*.485f;
-                Color32 shade=tint*.21f;shade.a=0;
+                // Each terrain-rooted tuft contains two differently angled, curved ribbons.
+                // Four original alpha-tested illustrations show individual blades, folded midribs
+                // and a seed-bearing variant. 12 vertices / 8 triangles vs. 25 / 15 per tuft.
+                int start=(int)(N()*128)*FansPerPatch,tufts=edge?3:6;
+                float height=.11f+h*.35f;
+                if(authored>=0){
+                    var lib=Fix14VegetationLibrary.Ready;
+                    if(lib){
+                        string species=Fix14VegetationLibrary.Grass[authored];
+                        int id=lib.Id(species);
+                        if(id>=0){
+                            float modelHeight=Mathf.Max(.08f,lib.records[id].levels[0].height);
+                            // The old random stream already consumed exactly the one N() above. New choices use only stable hash bits.
+                            for(int j=start;j<start+tufts;j++){
+                                uint bits=WorldLayout.Hash(unchecked((int)placement),j,authored,94317);
+                                float chance=(bits&65535u)/65535f;
+                                if(chance>density)continue;
+                                var center=p+fans[j].center*(edge?.44f:1f);
+                                if(center.x<.18f||center.z<.18f||center.x>Size-.18f||center.z>Size-.18f||
+                                   (allowed!=null&&!allowed(center.x,center.z)))continue;
+                                float dx=Mathf.Abs(RootHeight(center.x+.06f,center.z)-RootHeight(center.x-.06f,center.z))/.12f;
+                                float dz=Mathf.Abs(RootHeight(center.x,center.z+.06f)-RootHeight(center.x,center.z-.06f))/.12f;
+                                if(Mathf.Sqrt(dx*dx+dz*dz)>1f)continue; // >45 deg, no floating blades on cliffs
+                                center.y=RootHeight(center.x,center.z)+.012f;
+                                float scale=height/modelHeight*Mathf.Lerp(.58f,1.13f,((bits>>16)&255u)/255f);
+                                AuthoredGrass.Add(new Fix14VegetationDraw.Plant{Species=species,Root=center,Scale=scale,Yaw=((bits>>24)&255u)*(360f/256f)});
+                            }
+                            return; // imported Blender blades replace the old card geometry at the same eligible anchors
+                        }
+                    }
+                }
+                Color32 shade=tint*.58f;shade.a=0;
                 Color32 green=tint;
-                Reserve(9*tufts,21*tufts);
+                Reserve(12*tufts,24*tufts);
                 for(int j=start;j<start+tufts;j++)
                 {
-                    var root=p+fans[j].center*(edge?.44f:1);
-                    if(root.x<0||root.z<0||root.x>=Size||root.z>=Size)continue;
-                    root.y=RootHeight(root.x,root.z);
-                    int k=vertices;
-                    pos[k]=root-fans[j].side;pos[k+1]=root+fans[j].side;
-                    color[k]=color[k+1]=shade;
-                    for(int i=0;i<5;i++)
-                    {
-                        var tip=blades[5*j+i];
-                        int v=k+i+2;
-                        var d=tip.offset;
-                        pos[v]=new Vector3(root.x+d.x*height,root.y+d.y*height,root.z+d.z*height);
-                        color[v]=new Color32((byte)Mathf.Min(255,green.r*tip.tone),
-                            (byte)Mathf.Min(255,green.g*tip.tone),(byte)Mathf.Min(255,green.b*tip.tone),
-                            (byte)Mathf.Min(255,d.y*height*315));
-                        if(i==2 && (j&1)==0){
-                            // Bend a taller blade through a knee. Its lit edge follows the
-                            // same wind field as the tip, with smaller travel at the joint.
-                            var half=fans[j].side*.61f;
-                            var knee=Vector3.Lerp(root,pos[v],.52f)+U*(height*.14f);
-                            pos[k+7]=knee-half;pos[k+8]=knee+half;
-                            color[k+7]=Color32.Lerp(shade,color[v],.58f);
-                            color[k+8]=Color32.Lerp(shade,color[v],.81f);
-                            indices[ix++]=k;indices[ix++]=k+1;indices[ix++]=k+8;
-                            indices[ix++]=k;indices[ix++]=k+8;indices[ix++]=k+7;
-                            indices[ix++]=k+7;indices[ix++]=k+8;indices[ix++]=v;
-                        }else{indices[ix++]=k;indices[ix++]=k+1;indices[ix++]=v;}
+                    var center=p+fans[j].center*(edge?.44f:1);
+                    if(center.x<.08f||center.z<.08f||center.x>=Size-.08f||center.z>=Size-.08f)continue;
+                    var tangent=fans[j].side.normalized;var across=Vector3.Cross(U,tangent);
+                    for(int i=0;i<2;i++){
+                        var blade=blades[5*j+(i==0?1:3)];var d=blade.offset;
+                        var side=i==0?tangent:tangent*.29f+across*.957f;
+                        var root=center+side*((i==0?-.016f:.018f));root.y=RootHeight(root.x,root.z);
+                        float rise=height*Mathf.Clamp(d.y,.66f,1.34f);
+                        float w=rise*(.42f+.08f*blade.tone);
+                        var bend=new Vector3(d.x,0,d.z)*height*.52f;
+                        var middle=root+U*(.56f*rise)+bend*.24f;var top=root+U*rise+bend;
+                        int k=vertices;
+                        pos[k]=root-side*w*.65f;pos[k+1]=root+side*w*.65f;
+                        pos[k+2]=middle-side*w;pos[k+3]=middle+side*w;
+                        pos[k+4]=top-side*w*.82f;pos[k+5]=top+side*w*.82f;
+                        int tile=((j*7+i*13)^(j>>2))&3;
+                        float u=1f+(tile&1)*.5f,v=(tile>>1)*.5f;
+                        cardUV[k]=new Vector2(u+.11f,v+.007f);cardUV[k+1]=new Vector2(u+.39f,v+.007f);
+                        cardUV[k+2]=new Vector2(u+.012f,v+.265f);cardUV[k+3]=new Vector2(u+.488f,v+.265f);
+                        cardUV[k+4]=new Vector2(u+.05f,v+.497f);cardUV[k+5]=new Vector2(u+.45f,v+.497f);
+                        color[k]=color[k+1]=shade;
+                        var leaf=new Color32((byte)Mathf.Min(255,green.r*blade.tone),
+                            (byte)Mathf.Min(255,green.g*blade.tone),(byte)Mathf.Min(255,green.b*blade.tone),
+                            (byte)Mathf.Min(255,rise*315));
+                        color[k+2]=color[k+3]=Color32.Lerp(shade,leaf,.67f);color[k+4]=color[k+5]=leaf;
+                        for(int row=0;row<2;row++){int b=k+row*2;
+                            indices[ix++]=b;indices[ix++]=b+1;indices[ix++]=b+3;
+                            indices[ix++]=b;indices[ix++]=b+3;indices[ix++]=b+2;}
+                        vertices+=6;
                     }
-                    vertices+=(j&1)==0?9:7;
                 }
                 if(!edge && start%70==0)SeedSpray(p,height,tint,start);
             }
@@ -397,83 +461,26 @@ namespace Sector17
                 }
                 Bend(first,p.y,242);
             }
-            // Low heather, columnar juniper, rusty bramble, redcurrant and hazel.
+            // The fix12 BerryBush prefab belongs to interactive foraging. These seven decorative
+            // species instead used to stamp solid triangular cones into the grass mesh; they now
+            // borrow an original Blender mesh per species and draw only the visible distance tier.
             internal void Shrub(Vector3 p,float h,float woodland,float patch)
             {
-                int first=vertices;
-                float roll=N(),phase=6.28f*N();
+                float roll=N(), yaw=360f*N();
                 bool heath=roll<.17f;
-                bool juniper=!heath && roll<.30f+woodland*.19f;
-                bool thorn=!juniper && roll<.59f;
-                bool berry=roll>=.59f && roll<.79f;
-                Color leaf=heath?Rgb(0x728337):juniper?Rgb(0x416956):thorn?Rgb(0xB45423):
-                           berry?Rgb(0x618633):patch<.42f?Rgb(0xA97C2D):Rgb(0x779742);
-                Color bark=Rgb(0x563623);
-                for(int j=0;j<(heath?9:6);j++)
-                {
-                    Vector3 f=Axis(phase+2.39996f*j),side=Vector3.Cross(f,U);
-                    float spread=j==0?0:juniper?.28f:.53f;
-                    float rise=heath?.33f:juniper?.91f:thorn?.65f:.58f;
-                    var center=p+(f*spread*(.64f+.37f*N())+U*rise*(.59f+.46f*N()+(j==0?.33f:0)))*h;
-                    Stick(p,center,.037f*h,bark);
-                    float width=(heath?.15f:juniper?.205f:thorn?.227f:.335f)*h;
-                    float length=width*(juniper?2.45f:heath?1.31f:.84f);
-                    var tip=center+U*length+f*width*.17f;
-                    var low=Vector3.Lerp(p,center,.38f);
-                    var tint=leaf*(.8f+.31f*N());
-                    var a=f;
-                    for(int i=0;i<5;i++)
-                    {
-                        var b=new Vector3(.309017f*a.x-.951057f*a.z,0,.951057f*a.x+.309017f*a.z);
-                        var l=center+a*width;var r=center+b*width;
-                        var tone=tint*(.79f+.37f*N());
-                        Tri(l,r,tip,tone*.78f,tone*1.21f);
-                        Tri(l,r,low,tone*.78f,tone*.24f);
-                        var spear=l+(a*(.36f+N()*.44f)+U*(.2f+1.25f*N()))*width;
-                        Tri(Vector3.Lerp(tip,l,.48f),Vector3.Lerp(l,r,.43f),spear,tone*.74f,tone*1.31f);
-                        a=b;
-                    }
-                    if(heath || thorn)
-                    {
-                        var end=tip+(f*.16f+U*(.13f+.21f*N()))*h;
-                        Stick(center,end,.022f*h,heath?leaf:bark);
-                        if(heath)Stick(end-U*.13f*h,end+U*.064f*h,.048f*h,Rgb(0xBF789A));
-                        else Tri(end,tip,tip+side*.22f*h,bark,Rgb(0xD3AC6A));
-                    }
-                    if(berry)
-                    {
-                        var stem=center+(f*1.19f+U*.41f)*width;
-                        Stick(center,stem,.024f*h,bark);
-                        for(int i=-1;i<=1;i++)
-                        {
-                            var fruit=stem+(side*i-U*(i==0?1:0))*.052f*h;
-                            var cross=side*.044f*h;
-                            Tri(fruit-cross,fruit+cross,fruit+U*.058f*h,Rgb(0xB42016),Rgb(0xFF9353));
-                            Tri(fruit-cross,fruit+cross,fruit-U*.045f*h,Rgb(0xCE3021),Rgb(0x5C1514));
-                        }
-                    }
-                }
-                Bend(first,p.y,166);
+                bool juniper=!heath&&roll<.30f+woodland*.19f;
+                bool thorn=!juniper&&roll<.59f;
+                int species=heath?0:juniper?1:thorn?2:roll<.79f?3:patch<.42f?5:4;
+                Woodland.Add(new UnderstoryDraw.Plant{Species=species,Root=p,Scale=h,Yaw=yaw});
+                // Keep the rest of an existing saved world's deterministic field exactly in
+                // place. The former six/nine crowns drew 18 values each plus one per flowering tip.
+                int samples=(heath?9:6)*(18+(heath||thorn?1:0));
+                for(int i=0;i<samples;i++)N();
             }
             internal void Fern(Vector3 p,float h)
             {
-                int first=vertices;
-                float a=N()*6.28f;
-                for(int i=0;i<7;i++)
-                {
-                    var f=Axis(a+i*.8976f);
-                    var side=Vector3.Cross(f,U);
-                    var tip=p+(f*.61f+U*(.27f+.25f*N()))*h;
-                    for(int j=1;j<=4;j++)
-                    {
-                        float t=j*.25f;
-                        var root=Vector3.Lerp(p,tip,t-.25f)+U*(t-.25f)*(1.25f-t)*h*.58f;
-                        var point=Vector3.Lerp(p,tip,t)+U*t*(1-t)*h*.58f;
-                        for(int s=-1;s<=1;s+=2)
-                            Tri(root,point,point+(f*.108f+s*side*(.21f-.13f*t))*h,Needles*.76f,Reeds*1.27f,.32f);
-                    }
-                }
-                Bend(first,p.y,217);
+                Woodland.Add(new UnderstoryDraw.Plant{Species=6,Root=p,Scale=h,Yaw=360f*N()});
+                for(int i=0;i<7;i++)N(); // seven heights formerly drawn by its fronds
             }
             internal void Scree(Vector3 p,float r,Color moss)
             {
@@ -575,7 +582,7 @@ namespace Sector17
             {
                 var m=new Mesh{name="Подлесок · разнотравье, валежник и осыпь"};
                 if(vertices>65535)m.indexFormat=IndexFormat.UInt32;
-                m.SetVertices(pos,0,vertices);m.SetColors(color,0,vertices);m.SetTriangles(indices,0,ix,0);
+                m.SetVertices(pos,0,vertices);m.SetColors(color,0,vertices);m.SetUVs(0,cardUV,0,vertices);m.SetTriangles(indices,0,ix,0);
                 var bounds=m.bounds;bounds.Expand(new Vector3(.5f,.14f,.5f));m.bounds=bounds;
                 heights=null;
                 m.UploadMeshData(true);

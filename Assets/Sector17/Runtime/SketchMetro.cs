@@ -228,6 +228,63 @@ namespace Sector17
             return wait>.01f?"До посадки: "+Mathf.CeilToInt(wait)+" с · "+MetroTitle(metroDestination):
                 "В вагон до станции «"+MetroTitle(metroDestination)+$"» [{GameKeys.Label(KeyCode.F)}]";
         }
+        Transform metroBoardingRamp;
+        Interaction metroSeatControl;
+        // The metro dispatcher (not the visual prefab or an LOD) owns the moving
+        // collision actor. Only the leading body mesh and moving door leaves are needed.
+        void MountMetroCollision()
+        {
+            var body=metroCoach.gameObject.AddComponent<Rigidbody>();
+            body.isKinematic=true;body.useGravity=false;
+            if(!activeMetroArt){
+                var legacy=metroCoach.GetComponentInChildren<MeshFilter>();
+                if(legacy&&legacy.sharedMesh){
+                    legacy.gameObject.layer=8;
+                    legacy.gameObject.AddComponent<MeshCollider>().sharedMesh=legacy.sharedMesh;
+                }
+                return;
+            }
+            foreach(var r in activeMetroArt.GetComponent<LODGroup>().GetLODs()[0].renderers){
+                if(!r||!r.TryGetComponent<MeshFilter>(out var filter)||!filter.sharedMesh)continue;
+                if(r.name=="body"){
+                    // A convex hull (or one bounding box) would seal the doors and interior.
+                    r.gameObject.layer=8;
+                    r.gameObject.AddComponent<MeshCollider>().sharedMesh=filter.sharedMesh;
+                }else if(r.name.StartsWith("door_",StringComparison.Ordinal)&&r.name.EndsWith("_mesh",StringComparison.Ordinal)){
+                    var bounds=filter.sharedMesh.bounds;
+                    r.gameObject.layer=8;
+                    var leaf=r.gameObject.AddComponent<BoxCollider>();leaf.center=bounds.center;leaf.size=bounds.size;
+                }
+            }
+        }
+
+        // Reuse the station's own slab mesh/material/collider, not a new authored asset.
+        // This is a fixed platform ramp while docked; it never stretches from a moving
+        // train to the previous station. Its upper face meets the real doorway threshold.
+        void SetMetroGangway(int station,bool deployed)
+        {
+            if(!deployed||!activeMetroArt){if(metroBoardingRamp)metroBoardingRamp.gameObject.SetActive(false);return;}
+            if(metroBoardingRamp&&metroBoardingRamp.gameObject.activeSelf)return;
+            var platform=world.MetroPlatformSlab(station);
+            if(!platform)return;
+            int side=MetroDoorSide(station);
+            var artRoot=activeMetroArt.transform;
+            var sill=activeMetroArt.DoorPoint(side);
+            sill.x-=side*.18f;sill.y=1.105f; // actual Subway aisle survey (ArtSource/Rail/INTERIOR_QA.json)
+            var high=artRoot.TransformPoint(sill);
+            var outward=Vector3.ProjectOnPlane(metroCoach.right*side,Vector3.up).normalized;
+            var low=high+outward*2.7f;
+            low.y=platform.TransformPoint(Vector3.up*.5f).y-.025f;
+            if(!metroBoardingRamp){
+                metroBoardingRamp=Instantiate(platform.gameObject,metroScene).transform;
+                metroBoardingRamp.name="Metro boarding ramp";
+            }
+            var run=high-low;
+            var rot=Quaternion.LookRotation(run,Vector3.up);
+            metroBoardingRamp.SetPositionAndRotation((low+high)*.5f-rot*Vector3.up*.055f,rot);
+            metroBoardingRamp.localScale=new Vector3(1.05f,.11f,run.magnitude+.025f);
+            metroBoardingRamp.gameObject.SetActive(true);
+        }
         void CreateMetroCoach()
         {
             metroScene=IndustrialArt.Group(generated,"Состав на подземной линии",Vector3.zero);
@@ -236,6 +293,14 @@ namespace Sector17
             if(MetroAuthoredRouteFits())activeMetroArt=AuthoredRailVisual.Mount(AuthoredRailVisual.Load("Subway"),metroCoach,1.14f);
             if(!activeMetroArt)MetroArt.BuildCoach(art,metroCoach);
             else{var ambient=art.Lamp(metroCoach,new Vector3(0,3.2f,.75f),new Color(.83f,.90f,.83f),5.65f,.73f);ambient.shadows=LightShadows.None;}
+            MountMetroCollision();
+            // The real seat is also a boarding control for pedestrians who enter the car;
+            // this is a trigger only, not a second model or an invisible solid.
+            if(activeMetroArt){
+                var seat=activeMetroArt.SeatEye-Vector3.up*.62f;
+                metroSeatControl=Attach(activeMetroArt.transform,seat,"Занять место в поезде",ActionKind.MetroBoard,
+                    SketchMetro.Prefix+metroAt,variant:metroAt);
+            }
         }
         void PositionMetroCoach(int from,float metres,int direction)
         {
@@ -262,10 +327,21 @@ namespace Sector17
                 float phase=Mathf.Clamp01(1-(metroBoardAt-Time.time)/3.25f);
                 PositionMetroCoach(metroAt,-22*(1-phase)*(1-phase),metroDirection);
                 if(activeMetroArt)activeMetroArt.Doors(phase>=1?MetroDoorSide(metroAt):0);
+                SetMetroGangway(metroAt,phase>=1);
             }else if(metroPulloutAt>0){
+                // After a ride, keep a stopped coach available while someone walks
+                // back into its doorway or is standing on the passenger floor/ramp.
+                if(metroBoardingRamp&&metroBoardingRamp.gameObject.activeSelf){
+                    var local=activeMetroArt.transform.InverseTransformPoint(pawn.position);
+                    var ramp=metroBoardingRamp.InverseTransformPoint(pawn.position);
+                    if((Mathf.Abs(local.x)<1.70f&&Mathf.Abs(local.z)<9.7f&&local.y>.70f&&local.y<3f)||
+                        (Mathf.Abs(ramp.x)<.80f&&Mathf.Abs(ramp.z)<.65f&&ramp.y>-.6f&&ramp.y<4f))
+                        metroPulloutAt=Mathf.Max(metroPulloutAt,Time.time+.75f);
+                }
                 float phase=Mathf.Clamp01((Time.time-metroPulloutAt)/3.4f);
                 PositionMetroCoach(metroAt,32*phase*phase,metroDirection);
                 if(activeMetroArt)activeMetroArt.Doors(phase>0?0:MetroDoorSide(metroAt));
+                SetMetroGangway(metroAt,phase<=0);
                 if(phase>=1){ReleaseMetroCoach();metroPulloutAt=0;}
             }
         }
@@ -277,7 +353,9 @@ namespace Sector17
             if(metroAt!=action.Variant || metroDestination<0){OpenMetroKiosk(action);return;}
             if(Time.time<metroBoardAt){Notice("Дождитесь остановки поезда");return;}
             if(metroCoach==null)return;
-            metroDoor=action;
+            if(metroSeatControl)metroSeatControl.gameObject.SetActive(false);
+            if(action!=metroSeatControl)metroDoor=action;
+            SetMetroGangway(metroAt,false);
             metroDuration=MetroNetwork.Seconds(metroDistance);metroElapsed=metroTrackTravel=metroLook=0;
             metroStopped=false;metroRiding=true;if(activeMetroArt)activeMetroArt.Doors(0);
             ResetSprintCamera();ClearMetroHands();
@@ -342,7 +420,7 @@ namespace Sector17
             }
             if(progress>=1){
                 metroStopped=true;if(activeMetroArt)activeMetroArt.Doors(MetroDoorSide(metroDestination));if(metroSound)metroSound.Stop();metroAudioPaused=false;world.LoadAround(world.MetroPlatformSpawn(metroDestination),true);
-                world.RefreshMetroTube(metroCoach.position);Physics.SyncTransforms();
+                world.RefreshMetroTube(metroCoach.position);SetMetroGangway(metroDestination,true);Physics.SyncTransforms();
                 Notice("«"+MetroTitle(metroDestination)+$"». Поезд остановился. [{GameKeys.Label(KeyCode.F)}] Выйти на платформу.");metroLabelAt=Time.time+4;
             }
         }
@@ -378,7 +456,7 @@ namespace Sector17
         {
             if(metroSound!=null)metroSound.Stop();
             if(metroScene!=null){metroScene.gameObject.SetActive(false);Destroy(metroScene.gameObject);}
-            metroScene=metroCoach=null;activeMetroArt=null;metroSound=null;metroAudioPaused=false;
+            metroSeatControl=null;metroScene=metroCoach=metroBoardingRamp=null;activeMetroArt=null;metroSound=null;metroAudioPaused=false;
         }
         void ResetMetroSession()
         {

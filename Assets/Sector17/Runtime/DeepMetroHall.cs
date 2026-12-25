@@ -68,6 +68,9 @@ namespace Sector17
             }
         }
 
+        internal Transform MetroPlatformSlab(int id)=>
+            activeMetroHalls.TryGetValue(id,out var hall)&&hall ? hall.Find("Платформа") : null;
+
         Transform BuildContinuousEntrance(Transform holder,Vector3 origin,MetroSurface s)
         {
             string label=MetroStopName(s.Id);
@@ -93,13 +96,16 @@ namespace Sector17
                 o.transform.localRotation=rot;
             }
 
+            // Match the retaining walls to the bottom slab beside the lift grille.
+            // Ending them at the concourse left daylight between the walls and the pit.
+            float pitTop=bot-.86f, wallFoot=pitTop-.10f;
             // Surface pavilion: real cut in terrain, a sheltered street entrance and a clearly visible lift landing.
             Rect("Вестибюль • уровень улицы",-5.35f,5.35f,-5.45f,3.04f,top,floor);
             Rect("Мостик к лифту",-2.82f,2.82f,2.92f,4.43f,top,floor);
-            Wall("Ограждение котлована • запад",-5.51f,-5.22f,-4.95f,11.50f,bot-.25f,top+3.47f,stone);
+            Wall("Ограждение котлована • запад",-5.51f,-5.22f,-4.95f,11.50f,wallFoot,top+3.47f,stone);
             Wall("Ограждение котлована • восток",5.23f,5.52f,-4.95f,11.50f,bot+3.81f,top+3.47f,stone);
-            Wall("Нижняя стенка у маршей",5.23f,5.52f,3.8f,11.50f,bot-.25f,bot+3.88f,stone);
-            Wall("Задняя стенка шахты",-5.4f,5.4f,11.35f,11.65f,bot-.25f,top+3.47f,stone);
+            Wall("Нижняя стенка у маршей",5.23f,5.52f,3.8f,11.50f,wallFoot,bot+3.88f,stone);
+            Wall("Задняя стенка шахты",-5.4f,5.4f,11.35f,11.65f,wallFoot,top+3.47f,stone);
             Wall("Торец подпорной стены",-5.4f,5.4f,-4.98f,-4.67f,bot-.26f,top-.24f,stone);
             Wall("Боковая створка входа",-5.25f,-2.31f,-4.98f,-4.66f,top,top+3.4f,enamel);
             Wall("Боковая створка входа",2.31f,5.25f,-4.98f,-4.66f,top,top+3.4f,enamel);
@@ -147,7 +153,7 @@ namespace Sector17
             Rect("Нижний кассовый зал",-5.38f,14.4f,-4.77f,3.83f,bot,floor);
             Rect("Лифтовая площадка",-2.82f,2.82f,3.7f,4.43f,bot,floor);
             Rect("Переход к платформе",5.30f,14.42f,3.70f,7.40f,bot,floor);
-            Rect("Плита под шахтой",-5.32f,5.32f,2.9f,11.44f,bot-.86f,stone,.42f);
+            Rect("Плита под шахтой",-5.32f,5.32f,2.9f,11.44f,pitTop,stone,.42f);
             Rect("Свод кассового зала",-5.37f,5.29f,-4.92f,.65f,bot+4.05f,stone,.23f);
             Rect("Свод перехода",5.30f,14.45f,-4.86f,4.81f,bot+4.05f,stone,.23f);
             Wall("Путевая стенка вестибюля",14.29f,14.55f,-4.93f,4.68f,bot-.16f,bot+4.1f,limestone);

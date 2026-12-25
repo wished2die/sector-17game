@@ -1,0 +1,3176 @@
+{
+  "families": [
+    {
+      "species": "SpruceA",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.25,
+          "dims": [
+            4.11122,
+            6.41109,
+            4.21507
+          ],
+          "level": 0,
+          "triangles": 29548,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Models/SpruceA_LOD0.fbx",
+          "nodes": [
+            {
+              "name": "S17_SpruceA_Bark_LOD0",
+              "slots": [
+                {
+                  "name": "SpruceA_BarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 7572
+                }
+              ],
+              "triangles": 7572
+            },
+            {
+              "name": "S17_SpruceA_NeedlesShadow_LOD0",
+              "slots": [
+                {
+                  "name": "SpruceA_NeedlesPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 5478
+                }
+              ],
+              "triangles": 5478
+            },
+            {
+              "name": "S17_SpruceA_NeedlesMid_LOD0",
+              "slots": [
+                {
+                  "name": "SpruceA_NeedlesPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 9538
+                }
+              ],
+              "triangles": 9538
+            },
+            {
+              "name": "S17_SpruceA_NeedlesTips_LOD0",
+              "slots": [
+                {
+                  "name": "SpruceA_NeedlesPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2336
+                }
+              ],
+              "triangles": 2336
+            },
+            {
+              "name": "S17_SpruceA_Sprays_LOD0",
+              "slots": [
+                {
+                  "name": "SpruceSprigA_Cutout",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 4624
+                }
+              ],
+              "triangles": 4624
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_albedo.png",
+              "name": "SpruceA_BarkPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_normal.png",
+              "twoSided": false,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "SpruceA_BarkPBR_LOD0",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_NeedlesTile_albedo.png",
+              "name": "SpruceA_NeedlesPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_NeedlesTile_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_NeedlesTile_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "SpruceA_NeedlesPBR_LOD0",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceSprigA_Albedo.png",
+              "name": "SpruceSprigA_Cutout",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.36000001430511475,
+              "alphaMode": "MASK",
+              "materialAssetName": "SpruceSprigA_Cutout_LOD0",
+              "roughness": 0.7599999904632568,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            2.09552001953125,
+            6.39886999130249,
+            2.124730110168457
+          ],
+          "min": [
+            -2.015700101852417,
+            -0.01221999991685152,
+            -2.0903398990631104
+          ]
+        },
+        {
+          "threshold": 0.1,
+          "dims": [
+            4.14816,
+            6.33257,
+            4.26942
+          ],
+          "level": 1,
+          "triangles": 4708,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Models/SpruceA_LOD1.fbx",
+          "nodes": [
+            {
+              "name": "S17_SpruceA_Bark_LOD1",
+              "slots": [
+                {
+                  "name": "SpruceA_BarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2800
+                }
+              ],
+              "triangles": 2800
+            },
+            {
+              "name": "S17_SpruceA_Sprays_LOD1",
+              "slots": [
+                {
+                  "name": "SpruceSprigA_Cutout",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 1894
+                }
+              ],
+              "triangles": 1894
+            },
+            {
+              "name": "S17_SpruceA_Leader_LOD1",
+              "slots": [
+                {
+                  "name": "SpruceSprigA_Cutout",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 14
+                }
+              ],
+              "triangles": 14
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_albedo.png",
+              "name": "SpruceA_BarkPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_normal.png",
+              "twoSided": false,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "SpruceA_BarkPBR_LOD1",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceSprigA_Albedo.png",
+              "name": "SpruceSprigA_Cutout",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.36000001430511475,
+              "alphaMode": "MASK",
+              "materialAssetName": "SpruceSprigA_Cutout_LOD1",
+              "roughness": 0.7599999904632568,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            2.1163599491119385,
+            6.320346355438232,
+            2.153899908065796
+          ],
+          "min": [
+            -2.0318000316619873,
+            -0.01221999991685152,
+            -2.1155200004577637
+          ]
+        },
+        {
+          "threshold": 0.025,
+          "dims": [
+            4.20415,
+            6.33238,
+            4.35235
+          ],
+          "level": 2,
+          "triangles": 1567,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Models/SpruceA_LOD2.fbx",
+          "nodes": [
+            {
+              "name": "S17_SpruceA_Bark_LOD2Volume",
+              "slots": [
+                {
+                  "name": "SpruceA_BarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 643
+                }
+              ],
+              "triangles": 643
+            },
+            {
+              "name": "S17_SpruceA_Sprays_LOD2Volume",
+              "slots": [
+                {
+                  "name": "SpruceSprigA_Cutout",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 924
+                }
+              ],
+              "triangles": 924
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_albedo_d50d8753fa.png",
+              "name": "SpruceA_BarkPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_mask_d83fe14ee6.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_normal_af9f6c8e62.png",
+              "twoSided": false,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "SpruceA_BarkPBR_LOD2",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceSprigA_Albedo.png",
+              "name": "SpruceSprigA_Cutout",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.36000001430511475,
+              "alphaMode": "MASK",
+              "materialAssetName": "SpruceSprigA_Cutout_LOD2",
+              "roughness": 0.7599999904632568,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            2.1441500186920166,
+            6.320323944091797,
+            2.2032699584960938
+          ],
+          "min": [
+            -2.059999942779541,
+            -0.012059926986694336,
+            -2.1490800380706787
+          ]
+        },
+        {
+          "threshold": 0.002,
+          "dims": [
+            4.11122,
+            6.41109,
+            4.21507
+          ],
+          "level": 3,
+          "triangles": 4,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Models/SpruceA_LOD3.fbx",
+          "nodes": [
+            {
+              "name": "S17_SpruceA_Impostor_front_LOD2",
+              "slots": [
+                {
+                  "name": "SpruceA_Far_front",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2
+                }
+              ],
+              "triangles": 2
+            },
+            {
+              "name": "S17_SpruceA_Impostor_right_LOD2",
+              "slots": [
+                {
+                  "name": "SpruceA_Far_right",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2
+                }
+              ],
+              "triangles": 2
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_Impostor_front_Albedo.png",
+              "name": "SpruceA_Far_front",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.36000001430511475,
+              "alphaMode": "MASK",
+              "materialAssetName": "SpruceA_Far_front_LOD3",
+              "roughness": 0.800000011920929,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_Impostor_right_Albedo.png",
+              "name": "SpruceA_Far_right",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.36000001430511475,
+              "alphaMode": "MASK",
+              "materialAssetName": "SpruceA_Far_right_LOD3",
+              "roughness": 0.800000011920929,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            2.09552001953125,
+            6.39886999130249,
+            2.124730110168457
+          ],
+          "min": [
+            -2.015700101852417,
+            -0.01221999991685152,
+            -2.0903398990631104
+          ]
+        }
+      ]
+    },
+    {
+      "species": "PineB",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.35,
+          "dims": [
+            7.34185,
+            10.70633,
+            7.67268
+          ],
+          "level": 0,
+          "triangles": 29502,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Models/PineB_LOD0.fbx",
+          "nodes": [
+            {
+              "name": "S17_PineB_LowerBark_LOD0",
+              "slots": [
+                {
+                  "name": "PineB_LowerBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 950
+                }
+              ],
+              "triangles": 950
+            },
+            {
+              "name": "S17_PineB_UpperBark_LOD0",
+              "slots": [
+                {
+                  "name": "PineB_UpperBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 9706
+                }
+              ],
+              "triangles": 9706
+            },
+            {
+              "name": "S17_PineB_NeedlesA_LOD0",
+              "slots": [
+                {
+                  "name": "PineB_NeedlePBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 6292
+                }
+              ],
+              "triangles": 6292
+            },
+            {
+              "name": "S17_PineB_NeedlesB_LOD0",
+              "slots": [
+                {
+                  "name": "PineB_NeedlePBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 6178
+                }
+              ],
+              "triangles": 6178
+            },
+            {
+              "name": "S17_PineB_Sprays_LOD0",
+              "slots": [
+                {
+                  "name": "PineSprigB_Cutout",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 6088
+                }
+              ],
+              "triangles": 6088
+            },
+            {
+              "name": "S17_PineB_TransitionGray_LOD0",
+              "slots": [
+                {
+                  "name": "PineB_LowerBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 144
+                }
+              ],
+              "triangles": 144
+            },
+            {
+              "name": "S17_PineB_TransitionCopper_LOD0",
+              "slots": [
+                {
+                  "name": "PineB_UpperBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 144
+                }
+              ],
+              "triangles": 144
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_albedo.png",
+              "name": "PineB_LowerBarkPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_normal.png",
+              "twoSided": false,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "PineB_LowerBarkPBR_LOD0",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_albedo.png",
+              "name": "PineB_UpperBarkPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_normal.png",
+              "twoSided": false,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "PineB_UpperBarkPBR_LOD0",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_NeedleTile_albedo.png",
+              "name": "PineB_NeedlePBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_NeedleTile_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_NeedleTile_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "PineB_NeedlePBR_LOD0",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineSprigB_Albedo.png",
+              "name": "PineSprigB_Cutout",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.3499999940395355,
+              "alphaMode": "MASK",
+              "materialAssetName": "PineSprigB_Cutout_LOD0",
+              "roughness": 0.7400000095367432,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            3.6936399936676025,
+            10.686249732971191,
+            3.7249300479888916
+          ],
+          "min": [
+            -3.648210048675537,
+            -0.020080000162124634,
+            -3.9477500915527344
+          ]
+        },
+        {
+          "threshold": 0.12,
+          "dims": [
+            7.36739,
+            10.72063,
+            7.70975
+          ],
+          "level": 1,
+          "triangles": 6022,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Models/PineB_LOD1.fbx",
+          "nodes": [
+            {
+              "name": "S17_PineB_LowerBark_LOD1",
+              "slots": [
+                {
+                  "name": "PineB_LowerBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 589
+                }
+              ],
+              "triangles": 589
+            },
+            {
+              "name": "S17_PineB_UpperBark_LOD1",
+              "slots": [
+                {
+                  "name": "PineB_UpperBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2717
+                }
+              ],
+              "triangles": 2717
+            },
+            {
+              "name": "S17_PineB_Sprays_LOD1",
+              "slots": [
+                {
+                  "name": "PineSprigB_Cutout",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2524
+                }
+              ],
+              "triangles": 2524
+            },
+            {
+              "name": "S17_PineB_TransitionGray_LOD1",
+              "slots": [
+                {
+                  "name": "PineB_LowerBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 96
+                }
+              ],
+              "triangles": 96
+            },
+            {
+              "name": "S17_PineB_TransitionCopper_LOD1",
+              "slots": [
+                {
+                  "name": "PineB_UpperBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 96
+                }
+              ],
+              "triangles": 96
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_albedo_c92e7b30c1.png",
+              "name": "PineB_LowerBarkPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_mask_fcd069374d.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_normal_0459e8fafc.png",
+              "twoSided": false,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "PineB_LowerBarkPBR_LOD1",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_albedo.png",
+              "name": "PineB_UpperBarkPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_normal.png",
+              "twoSided": false,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "PineB_UpperBarkPBR_LOD1",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineSprigB_Albedo.png",
+              "name": "PineSprigB_Cutout",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.3499999940395355,
+              "alphaMode": "MASK",
+              "materialAssetName": "PineSprigB_Cutout_LOD1",
+              "roughness": 0.7400000095367432,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            3.7036800384521484,
+            10.700550079345703,
+            3.744339942932129
+          ],
+          "min": [
+            -3.663710117340088,
+            -0.020080000162124634,
+            -3.965409994125366
+          ]
+        },
+        {
+          "threshold": 0.025,
+          "dims": [
+            7.34967,
+            10.71878,
+            7.22345
+          ],
+          "level": 2,
+          "triangles": 3723,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Models/PineB_LOD2.fbx",
+          "nodes": [
+            {
+              "name": "S17_PineB_LowerBark_LOD2",
+              "slots": [
+                {
+                  "name": "PineB_LowerBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 180
+                }
+              ],
+              "triangles": 180
+            },
+            {
+              "name": "S17_PineB_UpperBark_LOD2",
+              "slots": [
+                {
+                  "name": "PineB_UpperBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 727
+                }
+              ],
+              "triangles": 727
+            },
+            {
+              "name": "S17_PineB_Sprays_LOD2",
+              "slots": [
+                {
+                  "name": "PineSprigB_Cutout",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 1192
+                }
+              ],
+              "triangles": 1192
+            },
+            {
+              "name": "S17_PineB_TransitionGray_LOD2",
+              "slots": [
+                {
+                  "name": "PineB_LowerBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 32
+                }
+              ],
+              "triangles": 32
+            },
+            {
+              "name": "S17_PineB_TransitionCopper_LOD2",
+              "slots": [
+                {
+                  "name": "PineB_UpperBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 32
+                }
+              ],
+              "triangles": 32
+            },
+            {
+              "name": "S17_PineB_TwigSupports_LOD2",
+              "slots": [
+                {
+                  "name": "PineB_UpperBarkPBR",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 1560
+                }
+              ],
+              "triangles": 1560
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_albedo_e26ff75ce0.png",
+              "name": "PineB_LowerBarkPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_mask_4498f4f16c.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_normal_adc0ee9b6d.png",
+              "twoSided": false,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "PineB_LowerBarkPBR_LOD2",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_albedo_3bf9bbc0a2.png",
+              "name": "PineB_UpperBarkPBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_mask_6c521cb3f3.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_normal_4165d235e8.png",
+              "twoSided": false,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "PineB_UpperBarkPBR_LOD2",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineSprigB_Albedo.png",
+              "name": "PineSprigB_Cutout",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.3499999940395355,
+              "alphaMode": "MASK",
+              "materialAssetName": "PineSprigB_Cutout_LOD2",
+              "roughness": 0.7400000095367432,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            3.722990036010742,
+            10.698390007019043,
+            3.5692899227142334
+          ],
+          "min": [
+            -3.6266798973083496,
+            -0.020392388105392456,
+            -3.6541600227355957
+          ]
+        },
+        {
+          "threshold": 0.002,
+          "dims": [
+            7.34185,
+            10.70633,
+            7.67268
+          ],
+          "level": 3,
+          "triangles": 4,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Models/PineB_LOD3.fbx",
+          "nodes": [
+            {
+              "name": "S17_PineB_Impostor_front_LOD3",
+              "slots": [
+                {
+                  "name": "PineB_Far_front",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2
+                }
+              ],
+              "triangles": 2
+            },
+            {
+              "name": "S17_PineB_Impostor_right_LOD3",
+              "slots": [
+                {
+                  "name": "PineB_Far_right",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2
+                }
+              ],
+              "triangles": 2
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_Impostor_front_Albedo.png",
+              "name": "PineB_Far_front",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.3499999940395355,
+              "alphaMode": "MASK",
+              "materialAssetName": "PineB_Far_front_LOD3",
+              "roughness": 0.7799999713897705,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_Impostor_right_Albedo.png",
+              "name": "PineB_Far_right",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.3499999940395355,
+              "alphaMode": "MASK",
+              "materialAssetName": "PineB_Far_right_LOD3",
+              "roughness": 0.7799999713897705,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            3.6936399936676025,
+            10.686249732971191,
+            3.7249300479888916
+          ],
+          "min": [
+            -3.648210048675537,
+            -0.020080000162124634,
+            -3.9477500915527344
+          ]
+        }
+      ]
+    },
+    {
+      "species": "Birch",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.34,
+          "dims": [
+            6.04254,
+            10.39531,
+            5.9848
+          ],
+          "level": 0,
+          "triangles": 35940,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Models/SM_Birch_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Birch_Wood_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Birch_Atlas_V2",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 9732
+                }
+              ],
+              "triangles": 9732
+            },
+            {
+              "name": "SM_Birch_FoliageA_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Birch_Atlas_V2",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 13104
+                }
+              ],
+              "triangles": 13104
+            },
+            {
+              "name": "SM_Birch_FoliageB_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Birch_Atlas_V2",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 13104
+                }
+              ],
+              "triangles": 13104
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_albedo.png",
+              "name": "MAT_Birch_Atlas_V2",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Birch_Atlas_V2",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            3.1274900436401367,
+            10.389083862304688,
+            3.117136001586914
+          ],
+          "min": [
+            -2.9150500297546387,
+            -0.006227000150829554,
+            -2.8676600456237793
+          ]
+        },
+        {
+          "threshold": 0.14,
+          "dims": [
+            6.04183,
+            10.39259,
+            5.97957
+          ],
+          "level": 1,
+          "triangles": 19314,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Models/SM_Birch_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Birch_Wood_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_Birch_Atlas_V2",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 6210
+                }
+              ],
+              "triangles": 6210
+            },
+            {
+              "name": "SM_Birch_Foliage_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_Birch_Atlas_V2",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 13104
+                }
+              ],
+              "triangles": 13104
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_albedo.png",
+              "name": "MAT_Birch_Atlas_V2",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Birch_Atlas_V2",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            3.1274900436401367,
+            10.386261940002441,
+            3.111907958984375
+          ],
+          "min": [
+            -2.914336919784546,
+            -0.006333000026643276,
+            -2.8676600456237793
+          ]
+        },
+        {
+          "threshold": 0.035,
+          "dims": [
+            6.36146,
+            10.61727,
+            6.23004
+          ],
+          "level": 2,
+          "triangles": 3446,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Models/SM_Birch_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Birch_Wood_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_Birch_Atlas_V2",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2510
+                }
+              ],
+              "triangles": 2510
+            },
+            {
+              "name": "SM_Birch_Foliage_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_Birch_Cutout",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 936
+                }
+              ],
+              "triangles": 936
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_albedo.png",
+              "name": "MAT_Birch_Atlas_V2",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Birch_Atlas_V2",
+              "roughness": 1,
+              "metallic": 0
+            },
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Sprig_Cutout.png",
+              "name": "MAT_Birch_Cutout",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": 0.41999998688697815,
+              "alphaMode": "MASK",
+              "materialAssetName": "MAT_Birch_Cutout",
+              "roughness": 0.699999988079071,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            3.2756989002227783,
+            10.610601425170898,
+            3.2937490940093994
+          ],
+          "min": [
+            -3.0857620239257812,
+            -0.0066650002263486385,
+            -2.9362950325012207
+          ]
+        }
+      ]
+    },
+    {
+      "species": "Raspberry",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.3,
+          "dims": [
+            1.22618,
+            1.13977,
+            1.48606
+          ],
+          "level": 0,
+          "triangles": 14744,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Models/SM_Raspberry_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Raspberry_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Raspberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 14744
+                }
+              ],
+              "triangles": 14744
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_albedo.png",
+              "name": "MAT_Raspberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Raspberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.5937730073928833,
+            1.1422220468521118,
+            0.7604590058326721
+          ],
+          "min": [
+            -0.6324099898338318,
+            0.002449000021442771,
+            -0.725596010684967
+          ]
+        },
+        {
+          "threshold": 0.13,
+          "dims": [
+            1.22618,
+            1.14026,
+            1.48606
+          ],
+          "level": 1,
+          "triangles": 6168,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Models/SM_Raspberry_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Raspberry_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_Raspberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 6168
+                }
+              ],
+              "triangles": 6168
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_albedo.png",
+              "name": "MAT_Raspberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Raspberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.5937730073928833,
+            1.1422220468521118,
+            0.7604590058326721
+          ],
+          "min": [
+            -0.6324099898338318,
+            0.001961000030860305,
+            -0.725596010684967
+          ]
+        },
+        {
+          "threshold": 0.035,
+          "dims": [
+            1.22618,
+            1.13918,
+            1.48606
+          ],
+          "level": 2,
+          "triangles": 3472,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Models/SM_Raspberry_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Raspberry_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_Raspberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 3472
+                }
+              ],
+              "triangles": 3472
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_albedo.png",
+              "name": "MAT_Raspberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Raspberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.5937730073928833,
+            1.1408209800720215,
+            0.7604590058326721
+          ],
+          "min": [
+            -0.6324099898338318,
+            0.0016370000084862113,
+            -0.725596010684967
+          ]
+        }
+      ]
+    },
+    {
+      "species": "Raspberry",
+      "variant": "harvest",
+      "levels": [
+        {
+          "threshold": 0.3,
+          "dims": [
+            1.22618,
+            1.13977,
+            1.48606
+          ],
+          "level": 0,
+          "triangles": 14744,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Models/SM_Raspberry_Harvestable_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Raspberry_Body_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Raspberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 13520
+                }
+              ],
+              "triangles": 13520
+            },
+            {
+              "name": "SM_Raspberry_Fruit_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Raspberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 1224
+                }
+              ],
+              "triangles": 1224
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_albedo.png",
+              "name": "MAT_Raspberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Raspberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.5937730073928833,
+            1.1422220468521118,
+            0.7604590058326721
+          ],
+          "min": [
+            -0.6324099898338318,
+            0.002449000021442771,
+            -0.725596010684967
+          ]
+        },
+        {
+          "threshold": 0.13,
+          "dims": [
+            1.22618,
+            1.14026,
+            1.48606
+          ],
+          "level": 1,
+          "triangles": 6168,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Models/SM_Raspberry_Harvestable_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Raspberry_Body_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_Raspberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 5608
+                }
+              ],
+              "triangles": 5608
+            },
+            {
+              "name": "SM_Raspberry_Fruit_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_Raspberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 560
+                }
+              ],
+              "triangles": 560
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_albedo.png",
+              "name": "MAT_Raspberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Raspberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.5937730073928833,
+            1.1422220468521118,
+            0.7604590058326721
+          ],
+          "min": [
+            -0.6324099898338318,
+            0.001961000030860305,
+            -0.725596010684967
+          ]
+        },
+        {
+          "threshold": 0.035,
+          "dims": [
+            1.22618,
+            1.13918,
+            1.48606
+          ],
+          "level": 2,
+          "triangles": 3472,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Models/SM_Raspberry_Harvestable_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Raspberry_Body_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_Raspberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 3360
+                }
+              ],
+              "triangles": 3360
+            },
+            {
+              "name": "SM_Raspberry_Fruit_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_Raspberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 112
+                }
+              ],
+              "triangles": 112
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_albedo.png",
+              "name": "MAT_Raspberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Raspberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.5937730073928833,
+            1.1408209800720215,
+            0.7604590058326721
+          ],
+          "min": [
+            -0.6324099898338318,
+            0.0016370000084862113,
+            -0.725596010684967
+          ]
+        }
+      ]
+    },
+    {
+      "species": "Blackberry",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.3,
+          "dims": [
+            1.7357,
+            0.8501,
+            1.81429
+          ],
+          "level": 0,
+          "triangles": 16516,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Models/SM_Blackberry_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Blackberry_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Blackberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 16516
+                }
+              ],
+              "triangles": 16516
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_albedo.png",
+              "name": "MAT_Blackberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Blackberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.7948399782180786,
+            0.8543279767036438,
+            0.8291620016098022
+          ],
+          "min": [
+            -0.9408569931983948,
+            0.004226000048220158,
+            -0.9851319789886475
+          ]
+        },
+        {
+          "threshold": 0.13,
+          "dims": [
+            1.7357,
+            0.85059,
+            1.81429
+          ],
+          "level": 1,
+          "triangles": 7124,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Models/SM_Blackberry_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Blackberry_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_Blackberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 7124
+                }
+              ],
+              "triangles": 7124
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_albedo.png",
+              "name": "MAT_Blackberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Blackberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.7948399782180786,
+            0.8543279767036438,
+            0.8291620016098022
+          ],
+          "min": [
+            -0.9408569931983948,
+            0.003734000027179718,
+            -0.9851319789886475
+          ]
+        },
+        {
+          "threshold": 0.035,
+          "dims": [
+            1.7357,
+            0.84955,
+            1.81429
+          ],
+          "level": 2,
+          "triangles": 3308,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Models/SM_Blackberry_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Blackberry_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_Blackberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 3308
+                }
+              ],
+              "triangles": 3308
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_albedo.png",
+              "name": "MAT_Blackberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Blackberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.7948399782180786,
+            0.8528950214385986,
+            0.8291620016098022
+          ],
+          "min": [
+            -0.9408569931983948,
+            0.0033450000919401646,
+            -0.9851319789886475
+          ]
+        }
+      ]
+    },
+    {
+      "species": "Blackberry",
+      "variant": "harvest",
+      "levels": [
+        {
+          "threshold": 0.3,
+          "dims": [
+            1.7357,
+            0.8501,
+            1.81429
+          ],
+          "level": 0,
+          "triangles": 16516,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Models/SM_Blackberry_Harvestable_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Blackberry_Body_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Blackberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 13456
+                }
+              ],
+              "triangles": 13456
+            },
+            {
+              "name": "SM_Blackberry_Fruit_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Blackberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 3060
+                }
+              ],
+              "triangles": 3060
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_albedo.png",
+              "name": "MAT_Blackberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Blackberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.7948399782180786,
+            0.8543279767036438,
+            0.8291620016098022
+          ],
+          "min": [
+            -0.9408569931983948,
+            0.004226000048220158,
+            -0.9851319789886475
+          ]
+        },
+        {
+          "threshold": 0.13,
+          "dims": [
+            1.7357,
+            0.85059,
+            1.81429
+          ],
+          "level": 1,
+          "triangles": 7124,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Models/SM_Blackberry_Harvestable_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Blackberry_Body_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_Blackberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 5724
+                }
+              ],
+              "triangles": 5724
+            },
+            {
+              "name": "SM_Blackberry_Fruit_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_Blackberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 1400
+                }
+              ],
+              "triangles": 1400
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_albedo.png",
+              "name": "MAT_Blackberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Blackberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.7948399782180786,
+            0.8543279767036438,
+            0.8291620016098022
+          ],
+          "min": [
+            -0.9408569931983948,
+            0.003734000027179718,
+            -0.9851319789886475
+          ]
+        },
+        {
+          "threshold": 0.035,
+          "dims": [
+            1.7357,
+            0.84955,
+            1.81429
+          ],
+          "level": 2,
+          "triangles": 3308,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Models/SM_Blackberry_Harvestable_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Blackberry_Body_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_Blackberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 3168
+                }
+              ],
+              "triangles": 3168
+            },
+            {
+              "name": "SM_Blackberry_Fruit_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_Blackberry_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 140
+                }
+              ],
+              "triangles": 140
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_albedo.png",
+              "name": "MAT_Blackberry_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Blackberry_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.7948399782180786,
+            0.8528950214385986,
+            0.8291620016098022
+          ],
+          "min": [
+            -0.9408569931983948,
+            0.0033450000919401646,
+            -0.9851319789886475
+          ]
+        }
+      ]
+    },
+    {
+      "species": "Fern",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.3,
+          "dims": [
+            1.14387,
+            0.63326,
+            1.05146
+          ],
+          "level": 0,
+          "triangles": 9672,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Fern/Models/SM_Fern_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Fern_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_Fern_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 9672
+                }
+              ],
+              "triangles": 9672
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_albedo.png",
+              "name": "MAT_Fern_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Fern_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.6334319710731506,
+            0.6423230171203613,
+            0.44879698753356934
+          ],
+          "min": [
+            -0.5104429721832275,
+            0.009062999859452248,
+            -0.6026610136032104
+          ]
+        },
+        {
+          "threshold": 0.13,
+          "dims": [
+            1.14387,
+            0.63348,
+            1.05146
+          ],
+          "level": 1,
+          "triangles": 5520,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Fern/Models/SM_Fern_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Fern_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_Fern_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 5520
+                }
+              ],
+              "triangles": 5520
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_albedo.png",
+              "name": "MAT_Fern_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Fern_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.6334319710731506,
+            0.642412006855011,
+            0.44879698753356934
+          ],
+          "min": [
+            -0.5104429721832275,
+            0.008933000266551971,
+            -0.6026610136032104
+          ]
+        },
+        {
+          "threshold": 0.035,
+          "dims": [
+            1.14387,
+            0.63257,
+            1.05146
+          ],
+          "level": 2,
+          "triangles": 2784,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/Fern/Models/SM_Fern_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_Fern_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_Fern_Atlas",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 2784
+                }
+              ],
+              "triangles": 2784
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_albedo.png",
+              "name": "MAT_Fern_Atlas",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_Fern_Atlas",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.6334319710731506,
+            0.6419060230255127,
+            0.44879698753356934
+          ],
+          "min": [
+            -0.5104429721832275,
+            0.009332999587059021,
+            -0.6026610136032104
+          ]
+        }
+      ]
+    },
+    {
+      "species": "MeadowFine_A",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.046296296296296294,
+          "dims": [
+            0.37925,
+            0.29725,
+            0.33095
+          ],
+          "level": 0,
+          "triangles": 594,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Models/SM_MeadowFine_A_LOD0.fbx",
+          "nodes": [
+            {
+              "name": "SM_MeadowFine_A_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_MeadowFine_A",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 594
+                }
+              ],
+              "triangles": 594
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Textures/T_MeadowFine_A_L0_BaseColor.png",
+              "name": "MAT_MeadowFine_A",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_MeadowFine_A_LOD0",
+              "roughness": 0.8299999833106995,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.19481529295444489,
+            0.2967202961444855,
+            0.16753970086574554
+          ],
+          "min": [
+            -0.18443040549755096,
+            -0.0005326999817043543,
+            -0.16340990364551544
+          ]
+        },
+        {
+          "threshold": 0.013888888888888888,
+          "dims": [
+            0.37925,
+            0.29672,
+            0.33095
+          ],
+          "level": 1,
+          "triangles": 224,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Models/SM_MeadowFine_A_LOD1.fbx",
+          "nodes": [
+            {
+              "name": "SM_MeadowFine_A_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_MeadowFine_A",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 224
+                }
+              ],
+              "triangles": 224
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Textures/T_MeadowFine_A_L1_BaseColor.png",
+              "name": "MAT_MeadowFine_A",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_MeadowFine_A_LOD1",
+              "roughness": 0.8299999833106995,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.19481529295444489,
+            0.2967202961444855,
+            0.16753970086574554
+          ],
+          "min": [
+            -0.18443040549755096,
+            0,
+            -0.16340990364551544
+          ]
+        },
+        {
+          "threshold": 0.003703703703703704,
+          "dims": [
+            0.37925,
+            0.29672,
+            0.33095
+          ],
+          "level": 2,
+          "triangles": 84,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Models/SM_MeadowFine_A_LOD2.fbx",
+          "nodes": [
+            {
+              "name": "SM_MeadowFine_A_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_MeadowFine_A",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 84
+                }
+              ],
+              "triangles": 84
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Textures/T_MeadowFine_A_L2_BaseColor.png",
+              "name": "MAT_MeadowFine_A",
+              "mask": null,
+              "normal": null,
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_MeadowFine_A_LOD2",
+              "roughness": 0.8299999833106995,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.19481529295444489,
+            0.2967202961444855,
+            0.16753970086574554
+          ],
+          "min": [
+            -0.18443040549755096,
+            0,
+            -0.16340990364551544
+          ]
+        }
+      ]
+    },
+    {
+      "species": "ForestRibbon_B",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.046296296296296294,
+          "dims": [
+            0.3786,
+            0.17661,
+            0.41121
+          ],
+          "level": 0,
+          "triangles": 748,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Models/SM_ForestRibbon_B_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_ForestRibbon_B_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_ForestRibbon_B_PBR",
+                  "uv0": true,
+                  "uv1": true,
+                  "normals": true,
+                  "triangles": 748
+                }
+              ],
+              "triangles": 748
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_albedo.png",
+              "name": "MAT_ForestRibbon_B_PBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_ForestRibbon_B_PBR",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.20048919320106506,
+            0.17592449486255646,
+            0.19796429574489594
+          ],
+          "min": [
+            -0.17810669541358948,
+            -0.0006902000168338418,
+            -0.2132447063922882
+          ]
+        },
+        {
+          "threshold": 0.013888888888888888,
+          "dims": [
+            0.3786,
+            0.17666,
+            0.41121
+          ],
+          "level": 1,
+          "triangles": 294,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Models/SM_ForestRibbon_B_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_ForestRibbon_B_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_ForestRibbon_B_PBR",
+                  "uv0": true,
+                  "uv1": true,
+                  "normals": true,
+                  "triangles": 294
+                }
+              ],
+              "triangles": 294
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_albedo.png",
+              "name": "MAT_ForestRibbon_B_PBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_ForestRibbon_B_PBR",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.20048919320106506,
+            0.17592449486255646,
+            0.19796429574489594
+          ],
+          "min": [
+            -0.17810669541358948,
+            -0.0007315999828279018,
+            -0.2132447063922882
+          ]
+        },
+        {
+          "threshold": 0.003703703703703704,
+          "dims": [
+            0.3786,
+            0.17671,
+            0.41121
+          ],
+          "level": 2,
+          "triangles": 105,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Models/SM_ForestRibbon_B_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_ForestRibbon_B_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_ForestRibbon_B_PBR",
+                  "uv0": true,
+                  "uv1": true,
+                  "normals": true,
+                  "triangles": 105
+                }
+              ],
+              "triangles": 105
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_albedo.png",
+              "name": "MAT_ForestRibbon_B_PBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_ForestRibbon_B_PBR",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.20048919320106506,
+            0.17592449486255646,
+            0.19796429574489594
+          ],
+          "min": [
+            -0.17810669541358948,
+            -0.0007867999956943095,
+            -0.2132447063922882
+          ]
+        }
+      ]
+    },
+    {
+      "species": "GoldenSedge_C",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.046296296296296294,
+          "dims": [
+            0.22147,
+            0.39512,
+            0.23905
+          ],
+          "level": 0,
+          "triangles": 528,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Models/SM_GoldenSedge_C_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_GoldenSedge_C_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_GoldenSedge_C_PBR",
+                  "uv0": true,
+                  "uv1": true,
+                  "normals": true,
+                  "triangles": 528
+                }
+              ],
+              "triangles": 528
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_albedo.png",
+              "name": "MAT_GoldenSedge_C_PBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_GoldenSedge_C_PBR",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.1198853999376297,
+            0.3948475122451782,
+            0.1267067939043045
+          ],
+          "min": [
+            -0.10158470273017883,
+            -0.0002699999895412475,
+            -0.11234790086746216
+          ]
+        },
+        {
+          "threshold": 0.013888888888888888,
+          "dims": [
+            0.22147,
+            0.39513,
+            0.23905
+          ],
+          "level": 1,
+          "triangles": 210,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Models/SM_GoldenSedge_C_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_GoldenSedge_C_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_GoldenSedge_C_PBR",
+                  "uv0": true,
+                  "uv1": true,
+                  "normals": true,
+                  "triangles": 210
+                }
+              ],
+              "triangles": 210
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_albedo.png",
+              "name": "MAT_GoldenSedge_C_PBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_GoldenSedge_C_PBR",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.1198853999376297,
+            0.3948475122451782,
+            0.1267067939043045
+          ],
+          "min": [
+            -0.10158470273017883,
+            -0.00028619999648071826,
+            -0.11234790086746216
+          ]
+        },
+        {
+          "threshold": 0.003703703703703704,
+          "dims": [
+            0.22147,
+            0.39515,
+            0.23905
+          ],
+          "level": 2,
+          "triangles": 70,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Models/SM_GoldenSedge_C_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_GoldenSedge_C_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_GoldenSedge_C_PBR",
+                  "uv0": true,
+                  "uv1": true,
+                  "normals": true,
+                  "triangles": 70
+                }
+              ],
+              "triangles": 70
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_albedo.png",
+              "name": "MAT_GoldenSedge_C_PBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_GoldenSedge_C_PBR",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.1198853999376297,
+            0.3948475122451782,
+            0.1267067939043045
+          ],
+          "min": [
+            -0.10158470273017883,
+            -0.0002982000005431473,
+            -0.11234790086746216
+          ]
+        }
+      ]
+    },
+    {
+      "species": "CarpetMoss_D",
+      "variant": "base",
+      "levels": [
+        {
+          "threshold": 0.046296296296296294,
+          "dims": [
+            0.35475,
+            0.12236,
+            0.31716
+          ],
+          "level": 0,
+          "triangles": 576,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Models/SM_CarpetMoss_D_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_CarpetMoss_D_LOD0",
+              "slots": [
+                {
+                  "name": "MAT_CarpetMoss_D_PBR",
+                  "uv0": true,
+                  "uv1": true,
+                  "normals": true,
+                  "triangles": 576
+                }
+              ],
+              "triangles": 576
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_albedo.png",
+              "name": "MAT_CarpetMoss_D_PBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_CarpetMoss_D_PBR",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.15555809438228607,
+            0.12235970050096512,
+            0.15761789679527283
+          ],
+          "min": [
+            -0.19919340312480927,
+            0,
+            -0.15953749418258667
+          ]
+        },
+        {
+          "threshold": 0.013888888888888888,
+          "dims": [
+            0.35475,
+            0.12236,
+            0.31716
+          ],
+          "level": 1,
+          "triangles": 180,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Models/SM_CarpetMoss_D_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_CarpetMoss_D_LOD1",
+              "slots": [
+                {
+                  "name": "MAT_CarpetMoss_D_PBR",
+                  "uv0": true,
+                  "uv1": true,
+                  "normals": true,
+                  "triangles": 180
+                }
+              ],
+              "triangles": 180
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_albedo.png",
+              "name": "MAT_CarpetMoss_D_PBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_CarpetMoss_D_PBR",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.15555809438228607,
+            0.12235970050096512,
+            0.15761789679527283
+          ],
+          "min": [
+            -0.19919340312480927,
+            0,
+            -0.15953749418258667
+          ]
+        },
+        {
+          "threshold": 0.003703703703703704,
+          "dims": [
+            0.35475,
+            0.12236,
+            0.31716
+          ],
+          "level": 2,
+          "triangles": 60,
+          "path": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Models/SM_CarpetMoss_D_LODGroup.fbx",
+          "nodes": [
+            {
+              "name": "SM_CarpetMoss_D_LOD2",
+              "slots": [
+                {
+                  "name": "MAT_CarpetMoss_D_PBR",
+                  "uv0": true,
+                  "uv1": true,
+                  "normals": true,
+                  "triangles": 60
+                }
+              ],
+              "triangles": 60
+            }
+          ],
+          "materials": [
+            {
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_albedo.png",
+              "name": "MAT_CarpetMoss_D_PBR",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_mask.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_normal.png",
+              "twoSided": true,
+              "cutoff": null,
+              "alphaMode": "OPAQUE",
+              "materialAssetName": "MAT_CarpetMoss_D_PBR",
+              "roughness": 1,
+              "metallic": 0
+            }
+          ],
+          "max": [
+            0.15555809438228607,
+            0.12235970050096512,
+            0.15761789679527283
+          ],
+          "min": [
+            -0.19919340312480927,
+            0,
+            -0.15953749418258667
+          ]
+        }
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Models/SpruceA_LOD0.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_NeedlesTile_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_NeedlesTile_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_NeedlesTile_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_NeedlesTile_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceSprigA_Albedo.png",
+      "hasCutout": true,
+      "cutoff": 0.36000001430511475
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Models/SpruceA_LOD1.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Models/SpruceA_LOD2.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_albedo_d50d8753fa.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_normal_af9f6c8e62.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_mask_d83fe14ee6.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_BarkTile_roughness_c51ca4419c.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Models/SpruceA_LOD3.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_Impostor_front_Albedo.png",
+      "hasCutout": true,
+      "cutoff": 0.36000001430511475
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/SpruceA/Textures/SpruceA_Impostor_right_Albedo.png",
+      "hasCutout": true,
+      "cutoff": 0.36000001430511475
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Models/PineB_LOD0.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_NeedleTile_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_NeedleTile_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_NeedleTile_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_NeedleTile_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineSprigB_Albedo.png",
+      "hasCutout": true,
+      "cutoff": 0.3499999940395355
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Models/PineB_LOD1.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_albedo_c92e7b30c1.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_normal_0459e8fafc.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_mask_fcd069374d.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_roughness_4fe452419d.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Models/PineB_LOD2.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_albedo_e26ff75ce0.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_normal_adc0ee9b6d.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_mask_4498f4f16c.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_LowerBarkTile_roughness_90375b89b8.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_albedo_3bf9bbc0a2.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_normal_4165d235e8.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_mask_6c521cb3f3.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_UpperBarkTile_roughness_4437168121.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Models/PineB_LOD3.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_Impostor_front_Albedo.png",
+      "hasCutout": true,
+      "cutoff": 0.3499999940395355
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/PineB/Textures/PineB_Impostor_right_Albedo.png",
+      "hasCutout": true,
+      "cutoff": 0.3499999940395355
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Models/SM_Birch_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "ao",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Atlas_V2_ao.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Sprig_Cutout.png",
+      "hasCutout": true,
+      "cutoff": 0.41999998688697815
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Models/SM_Raspberry_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "ao",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Textures/Raspberry_Atlas_ao.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Models/SM_Blackberry_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "ao",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Textures/Blackberry_Atlas_ao.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Fern/Models/SM_Fern_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "ao",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Fern/Textures/Fern_Atlas_ao.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Models/SM_MeadowFine_A_LOD0.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Textures/T_MeadowFine_A_L0_BaseColor.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Models/SM_MeadowFine_A_LOD1.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Textures/T_MeadowFine_A_L1_BaseColor.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Models/SM_MeadowFine_A_LOD2.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/MeadowFine_A/Textures/T_MeadowFine_A_L2_BaseColor.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Models/SM_ForestRibbon_B_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/ForestRibbon_B/Textures/T_ForestRibbon_B_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Models/SM_GoldenSedge_C_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/GoldenSedge_C/Textures/T_GoldenSedge_C_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Models/SM_CarpetMoss_D_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "albedo",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_albedo.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "normal",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_normal.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "mask",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_mask.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "roughness",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/CarpetMoss_D/Textures/T_CarpetMoss_D_roughness.png",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Raspberry/Models/SM_Raspberry_Harvestable_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "role": "model",
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Models/SM_Blackberry_Harvestable_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    }
+  ]
+}

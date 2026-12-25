@@ -38,6 +38,7 @@ namespace Sector17
                 ResetSprintCamera();StepNoclip(new Vector3(x,y,z),dt,GameKeys.Held(KeyCode.LeftShift));
                 ReadHotbarInput(false);
                 UpdateHeldAction(dt,GameKeys.Down(KeyCode.R),false);
+                UpdateExpeditionLocomotion(0,true,false,false,dt);
                 PoseHeldHand(HandMotion(dt,false,0));
                 return;
             }
@@ -48,15 +49,19 @@ namespace Sector17
             bool altR=Input.GetKey(KeyCode.LeftAlt)||Input.GetKey(KeyCode.RightAlt);
             Vector3 direction = Vector3.ClampMagnitude(pawn.right * x + pawn.forward * z, 1);
             bool wantsCrouch = GameKeys.Held(KeyCode.LeftControl) || GameKeys.Held(KeyCode.C);
-            Vector3 clearance = pawn.position + Vector3.up * 1.53f;
-            crouched = wantsCrouch || (crouched && Physics.CheckSphere(clearance, .32f, 1 << 8, QueryTriggerInteraction.Ignore));
-            controller.height = crouched ? 1.14f : 1.76f;
-            controller.center = Vector3.up * (controller.height * .5f);
-            bool grounded = controller.isGrounded;
+            bool duck=wantsCrouch||(crouched&&!CanStandHere());
+            if(duck!=crouched||controller.height!=(duck?1.14f:1.76f)){
+                crouched=duck;
+                controller.height=crouched?1.14f:1.76f;
+                controller.center=Vector3.up*(controller.height*.5f);
+            }
+            bool grounded=SampleFootSupport();
             bool wantsSprint = !crouched && grounded && direction.sqrMagnitude > .2f && GameKeys.Held(KeyCode.LeftShift)
                 && !(armed && Input.GetMouseButton(1));
             float regen=Mathf.Max(1,(7+Stat(1))*(1-trauma[1]*.59f))*Sleep966Recovery;
+            float previousStamina=stamina;
             bool sprinting=StepSprintStamina(wantsSprint,dt,MaxStamina,regen,ref stamina,ref sprintRecovering);
+            float recovered=Mathf.Max(0,stamina-previousStamina);
             Running=sprinting;
             float speed=FootMoveSpeed(sprinting)*InteractiveMoveMultiplier()*Ring714MoveFactor;
             if (GameKeys.Down(KeyCode.B)) Blink();
@@ -111,27 +116,21 @@ namespace Sector17
                 else Notice("Импульс требует 25 энергии");
             }
 
-            bool takeoff=false;
-            if (grounded)
-            {
-                vertical = -2.3f;
-                if (!crouched && GameKeys.Down(KeyCode.Space) && stamina > 7)
-                {
-                    vertical = 4.7f;
-                    stamina -= 7;
-                    takeoff=true;
-                }
-            }
-            vertical = Mathf.Max(-27, vertical - 15.5f * dt);
+            bool takeoff=grounded&&!crouched&&GameKeys.Down(KeyCode.Space)&&stamina>7;
+            if(takeoff)stamina-=7;
             var velocity=FootVelocity(direction,speed,grounded,takeoff,sprinting,dt);
             if(Ring714Active)velocity=Vector3.ClampMagnitude(velocity,speed);
-            float strideDistance=ApplyFootTranslation(velocity,1,dt);
+            var strideStart=pawn.position;
+            float strideDistance=MoveOnFoot(velocity,grounded,takeoff,sprinting,dt,recovered);
+            var localTravel=pawn.InverseTransformDirection(pawn.position-strideStart);
+            UpdateExpeditionLocomotion(new Vector2(localTravel.x,localTravel.z)/Mathf.Max(.001f,dt),
+                controller.isGrounded&&!steepFoot,takeoff,crouched,dt);
             if (pawn.position.y < (Indoor ? -124 : -40) && !(world!=null && world.InMetroBore(pawn.position)))
             {
                 Teleport(Indoor ? interior.Entrance : world.Base, yaw);
                 strideDistance=0;
             }
-            bool moving = direction.sqrMagnitude > .12f && grounded;
+            bool moving = direction.sqrMagnitude > .12f && grounded && strideDistance>.015f*dt;
             if (moving)
             {
                 stepClock += dt * (sprinting ? 14 : crouched ? 6 : 9);
@@ -750,9 +749,9 @@ namespace Sector17
                     if(collected.Contains(action.Key)){Notice("Здесь уже пусто");break;}
                     if(ClaimExhibitSupply(action.Key,action.Item,action.Item=="scrap"||action.Item=="berries"?3:1))
                     {
-                        if(action.Item=="berries")action.gameObject.SetActive(false);
-                        else Discover(action.Code);
-                        Sound("page");
+                        if(action.Item=="berries"){
+                            action.gameObject.SetActive(false);Sound("forage_berries",.65f);
+                        }else {Discover(action.Code);Sound("page");}
                     }
                     break;
                 case ActionKind.ArchiveRecord:

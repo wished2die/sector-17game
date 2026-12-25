@@ -101,7 +101,7 @@ namespace Sector17
                     slotFills[i]=Box("Slot"+(i+1),belt,C,x,0,75,72,Graphite);
                     var cell=slotFills[i].transform;slotState[i]=Box("Selected",cell,C,0,-34,75,4,Rust);
                     var key=Text("Key",cell,C,-23,23,20,19,14,TextAlignmentOptions.Center,true);key.text=(i+1).ToString();
-                    slotIcon[i]=BoxRect("Item",cell,C,2,-1,49,49).gameObject.AddComponent<RawImage>();slotIcon[i].raycastTarget=false;
+                    slotIcon[i]=BoxRect("Item",cell,C,2,3,53,53).gameObject.AddComponent<RawImage>();slotIcon[i].raycastTarget=false;
                     slotFallback[i]=Text("ItemName",cell,C,0,0,69,32,12,TextAlignmentOptions.Center);slotFallback[i].textWrappingMode=TextWrappingModes.Normal;
                     slotQty[i]=Text("Quantity",cell,C,7,-23,54,20,13,TextAlignmentOptions.MidlineRight,true);
                 }

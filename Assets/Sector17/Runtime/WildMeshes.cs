@@ -204,13 +204,21 @@ namespace Sector17
 
         internal static int ParkSpecies(int kind)=>kind==0?Oak:kind==1?Poplar:Birch;
 
+        internal float Fix14LegacyTreeHeight(int variant)
+        {
+            if(trees[variant]==null)trees[variant]=MakeTree(variant,out barkCollisions[variant],out barkAxes[variant]);
+            return trees[variant].bounds.size.y;
+        }
+
         internal GameObject Woodland(Transform parent,Vector3 p,float size,float yaw,int variant,bool solid)
         {
             if(trees[variant]==null) trees[variant]=MakeTree(variant,out barkCollisions[variant],out barkAxes[variant]);
             var tree=Facet(parent,trees[variant].name,p,Vector3.one*size,Boughs,false,trees[variant]);
             tree.transform.localRotation=Quaternion.Euler(0,yaw,0);
             if(solid) tree.layer=8; // Near-field renderers share the original camera layer.
-            if(SurveyKind(variant)) CanopyDistance(tree,variant);
+            // Authored trees inherit the existing deterministic trunk, scale and harvest contract.
+            bool authored=Fix14VegetationLibrary.AttachTree(tree,variant,trees[variant].bounds.size.y);
+            if(!authored&&SurveyKind(variant)) CanopyDistance(tree,variant);
             if(!solid) return tree;
             tree.layer=8;
             var trunk=tree.AddComponent<MeshCollider>();

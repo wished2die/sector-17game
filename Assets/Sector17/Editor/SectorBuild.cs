@@ -8,15 +8,39 @@ using UnityEngine;
 
 namespace Sector17
 {
+    // Keep the number with the player, including QA builds and later repackaging.
+    internal sealed class WindowsBuildStamp : IPostprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+
+        public void OnPostprocessBuild(BuildReport report)
+        {
+            var summary = report.summary;
+            if (summary.platform != BuildTarget.StandaloneWindows64 && summary.platform != BuildTarget.StandaloneWindows)
+                return;
+
+            // Unity 6000.0.85f2 returns UTC ticks with DateTimeKind.Unspecified.
+            string number = DateTime.SpecifyKind(summary.buildStartedAt, DateTimeKind.Utc).ToString("yyyyMMddHHmmss", System.Globalization.CultureInfo.InvariantCulture);
+            string exe = summary.outputPath;
+            string data = Path.Combine(Path.GetDirectoryName(exe), Path.GetFileNameWithoutExtension(exe) + "_Data");
+            File.WriteAllLines(Path.Combine(data, "sector17-build.txt"), new[] { number, summary.guid.ToString() });
+            Debug.Log($"SECTOR17_BUILD number={number} guid={summary.guid} version={PlayerSettings.bundleVersion}");
+        }
+    }
+
     internal static class SectorBuild
     {
         [MenuItem("Sector 17/Build Windows")]
         public static void Windows()
         {
             string output = Environment.GetEnvironmentVariable("SECTOR17_BUILD_OUTPUT") ?? "Build/Latest"; Directory.CreateDirectory(output);
-            PlayerSettings.companyName = "Sector17";
+            bool isolated = Environment.GetEnvironmentVariable("SECTOR17_ISOLATED_CHECKS") == "1";
+            string previousCompany=PlayerSettings.companyName;
+            PlayerSettings.enableFrameTimingStats = true;
             PlayerSettings.productName = "Sector 17";
-            PlayerSettings.bundleVersion = "0.3.0";
+            // The product version lives in Player Settings, independently of patch notes.
+            if(string.IsNullOrWhiteSpace(PlayerSettings.bundleVersion))
+                throw new BuildFailedException("Missing Sector 17 product version");
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64,false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64,new[] {
                 UnityEngine.Rendering.GraphicsDeviceType.Direct3D12,
@@ -29,12 +53,43 @@ namespace Sector17
             PlayerSettings.defaultScreenHeight = 900;
             PlayerSettings.runInBackground = false;
             PortBuild.ValidateProductionSettings();
+            // The player creates glass instances on demand. A serialized material
+            // keeps the transparent Forward variant during HDRP shader stripping.
+            const string glassPath="Assets/Resources/Sector17/ResearchGlassSurface.mat";
+            var surface=AssetDatabase.LoadAssetAtPath<Material>(glassPath);
+            if(!surface)throw new BuildFailedException("Missing research glass material");
+            // Use the native HDRP Lit transparent surface instead of relying on a
+            // Shader Graph pass that was stripped or misconfigured in the player.
+            var lit = Shader.Find("HDRP/Lit");
+            if(!lit || !lit.isSupported)throw new BuildFailedException("HDRP/Lit unavailable for research glass");
+            if(surface.shader!=lit)surface.shader=lit;
+            surface.SetFloat("_SurfaceType",1f);
+            surface.SetFloat("_BlendMode",0f);
+            surface.SetFloat("_DoubleSidedEnable",1f);
+            surface.SetFloat("_TransparentZWrite",0f);
+            surface.SetFloat("_ReceivesSSRTransparent",0f);
+            surface.SetFloat("_Smoothness",.45f);
+            surface.SetFloat("_Metallic",0f);
+            surface.SetColor("_BaseColor",new Color(.22f,.9f,.52f,.35f));
+            UnityEngine.Rendering.HighDefinition.HDMaterial.SetEmissiveColor(surface,new Color(.03f,.13f,.045f));
+            if(!UnityEngine.Rendering.HighDefinition.HDMaterial.ValidateMaterial(surface))
+                throw new BuildFailedException("HDRP could not validate native research glass");
+            EditorUtility.SetDirty(surface);
+            Debug.Log($"RESEARCH_GLASS shader={surface.shader.name} queue={surface.renderQueue} transparent={surface.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT")} Forward={surface.FindPass("Forward")}");
+            if(!surface.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT") || surface.renderQueue < (int)UnityEngine.Rendering.RenderQueue.Transparent)
+                throw new BuildFailedException("Native research glass failed transparent material validation");
             AssetDatabase.SaveAssets();
-            var report = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Expedition.unity", "Assets/Scenes/RustEnvironmentQA.unity" },
-                Path.Combine(output,"Sector17.exe"), BuildTarget.StandaloneWindows64, BuildOptions.None);
+            BuildReport report;
+            try {
+                if(isolated)PlayerSettings.companyName="Sector17QA";
+                report = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Expedition.unity", "Assets/Scenes/RustEnvironmentQA.unity" },
+                    Path.Combine(output,"Sector17.exe"), BuildTarget.StandaloneWindows64, BuildOptions.None);
+            }finally{
+                if(isolated){PlayerSettings.companyName=previousCompany;AssetDatabase.SaveAssets();}
+            }
             Debug.Log("SECTOR17_RELEASE_BUILD "+report.summary.result+" errors="+report.summary.totalErrors+" bytes="+report.summary.totalSize);
             if (report.summary.result != BuildResult.Succeeded || report.summary.totalErrors != 0)
-                throw new InvalidOperationException("Windows build: " + report.summary.result);
+                throw new InvalidOperationException($"Windows build {report.summary.result}, errors={report.summary.totalErrors}");
             File.Copy("CREDITS.md",Path.Combine(output,"CREDITS.md"),true);
             File.Copy("README.md",Path.Combine(output,"README.md"),true);
             File.Copy("Tools/Sector17-DX11.cmd",Path.Combine(output,"Sector17-DX11.cmd"),true);

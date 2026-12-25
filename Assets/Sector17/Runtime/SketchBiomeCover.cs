@@ -141,6 +141,7 @@ namespace Sector17
                     art.Paint(i%2==0?"#716B62":"#8B8479",.68f,0,Stock.Masonry),true);
                 rock.transform.localRotation=Quaternion.Euler(23+(bits%18),bits%360,11);
                 IndustrialArt.MountSurveyStone(rock);
+                SeatSlopeRock(rock,origin,bits);
                 forageObstacles.Add(new Vector2(x,z));
             }
         }
@@ -173,20 +174,32 @@ namespace Sector17
                 }
                 var plan=CanopyPlan(key,key==Vector2Int.zero||SketchSite(key.x,key.y)!=SiteKind.None);
                 if(plan.Count==0){distantCanopy.Add(key,null);return;}
-                var silhouettes=new DetailMesh();
+                DetailMesh silhouettes=null;
+                var authored=new List<Fix14VegetationDraw.Plant>();
+                var vegetation=Fix14VegetationLibrary.Ready;
                 foreach(var tree in plan)
                 {
                     if(game.Harvested(tree.Key))continue;
                     var p=new Vector3(tree.Position.x,Ground(tree.Position.x,tree.Position.y)-.08f,tree.Position.y);
+                    string species=Fix14VegetationLibrary.TreeName(tree.Variant);
+                    // Birch has no authored impostor; retain its existing cheap panorama beyond exact trunks.
+                    if(vegetation&&species!=null&&species!="Birch"){
+                        int id=vegetation.Id(species);
+                        if(id>=0){var rec=vegetation.records[id];
+                            float scale=tree.Size*art.Fix14LegacyTreeHeight(tree.Variant)/Mathf.Max(.1f,rec.levels[0].height);
+                            authored.Add(new Fix14VegetationDraw.Plant{Species=species,Key=tree.Key,Root=p+Vector3.up*.025f,Scale=scale,Yaw=tree.Yaw,FarTree=true});continue;}
+                    }
+                    if(silhouettes==null)silhouettes=new DetailMesh();
                     IndustrialArt.AddCanopySilhouette(silhouettes,p,tree.Size,tree.Yaw,tree.Variant);
                 }
                 var node=IndustrialArt.Group(root,"Лес · дальние кроны",Vector3.zero).gameObject;
                 var mesh=node.AddComponent<MeshFilter>();
-                mesh.sharedMesh=silhouettes.Finish("Лес · общий силуэт");
+                if(silhouettes!=null)mesh.sharedMesh=silhouettes.Finish("Лес · общий силуэт");
                 var renderer=node.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial=art.VistaBoughs;renderer.receiveShadows=false;
                 renderer.shadowCastingMode=ShadowCastingMode.Off;
                 renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
+                BakeFix14Vegetation(node.transform,authored);
                 distantCanopy.Add(key,mesh);
                 return;
             }
@@ -345,7 +358,7 @@ namespace Sector17
         readonly Mesh[] canopyProxies=new Mesh[TreeVariants];
         // Six/eight-sided crown proxies hold silhouette at distance without paying for each needle spray.
         internal void CanopyDistance(GameObject stem,int variant){
-            if(stem.GetComponent<LODGroup>()!=null)return;
+            if(stem.GetComponentInChildren<LODGroup>(true)!=null)return;
             if(canopyProxies[variant]==null)
             {
                 var m=new DetailMesh();

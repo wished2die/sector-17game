@@ -27,6 +27,7 @@ namespace Sector17
                 if(!headlessNotice){headlessNotice=true;Debug.Log("Continuous LAN QA: Null device; only graphical inventory/intake photographs omitted.");}
                 return null;
             }
+            var captureTime=SaveDisk.TestMode?System.Diagnostics.Stopwatch.StartNew():null;
             Texture2D operative=null;
             var booth=IndustrialArt.Group(null,"Inventory photo booth",new Vector3(1800,720,1800));
             bool fog=RenderSettings.fog;
@@ -50,6 +51,9 @@ namespace Sector17
                 subject.transform.localRotation=Quaternion.Euler(0,-12,0);
                 operative=Shoot(cam,subject.transform,384,720,new Vector3(.045f,.029f,1),1.055f);
                 subject.SetActive(false);
+                // The portrait has its own lighting. Fill the unlit undersides on item
+                // photos only, below the camera and outside the object's silhouette.
+                if(items!=null)Key(new Vector3(1,-2.1f,2.7f),new Color(.84f,.90f,1f),1.85f);
                 for(int id=0;items!=null && id<items.Length;id++)
                 {
                     var prop=IndustrialArt.Group(booth,Supplies.Id[id],Vector3.zero);
@@ -57,11 +61,14 @@ namespace Sector17
                     prop.localRotation=Quaternion.Euler(-3,6, id==1 || id==3 || id==4 || id==9 ? -33 : -9);
                     if(id==Supplies.Workbench) prop.localRotation=Quaternion.Euler(0,164,0);
                     if(id==Supplies.Hatchet) prop.localRotation=Quaternion.Euler(0,-38,-27);
+                    if(id==Supplies.Backpack||id==Supplies.Stove||NoiseProps.Kind(id)!=0)
+                        prop.localRotation=Quaternion.Euler(0,177,-8);
+                    if(id==Supplies.Flashlight||Supplies.Knife(id))prop.localRotation=Quaternion.Euler(0,-46,27);
                     bool longItem=RangedCatalog.IsWeapon(id);
                     if(longItem)prop.localRotation=Quaternion.Euler(0,-29,-24);
                     Vector3 angle=longItem?new Vector3(.91f,.33f,.34f):
                         id==Supplies.Hatchet?new Vector3(.88f,.30f,.38f):new Vector3(.65f,.53f,1);
-                    items[id]=Shoot(cam,prop,112,112,angle,longItem?1.09f:1.14f);
+                    items[id]=Shoot(cam,prop,112,112,angle,longItem?1.09f:1.12f,true);
                     prop.gameObject.SetActive(false);
                 }
             }
@@ -71,41 +78,88 @@ namespace Sector17
                 RenderTexture.active=oldRT; RenderSettings.fog=fog;
                 booth.gameObject.SetActive(false); Object.Destroy(booth.gameObject);
             }
+            if(captureTime!=null)
+                Debug.Log($"Sector17 studio: portrait + {items?.Length??0} items, synchronous total {captureTime.Elapsed.TotalMilliseconds:F1} ms");
             return operative;
         }
 
-        static Texture2D Shoot(Camera cam,Transform subject,int width,int height,Vector3 facing,float margin)
+        // Studio cameras have no sky or reflection probe. Give polished surfaces a
+        // diffuse response here, retaining the actual albedo, mask, detail and normals.
+        internal static void PrepareItem(Renderer[] renderers)
+        {
+            var block=new MaterialPropertyBlock();
+            foreach(var r in renderers){
+                r.renderingLayerMask=SectorCapture.StudioLayer;
+                var materials=r.sharedMaterials;
+                for(int slot=0;slot<materials.Length;slot++){
+                    var mat=materials[slot];
+                    if(!mat||!mat.HasProperty("_Metallic"))continue;
+                    r.GetPropertyBlock(block,slot);
+                    if(block.isEmpty)r.GetPropertyBlock(block);
+                    block.SetFloat("_Metallic",Mathf.Min(.32f,mat.GetFloat("_Metallic")));
+                    if(mat.HasProperty("_MetallicRemapMax")){
+                        block.SetFloat("_MetallicRemapMax",Mathf.Min(.32f,mat.GetFloat("_MetallicRemapMax")));
+                        if(mat.HasProperty("_MetallicRemapMin"))
+                            block.SetFloat("_MetallicRemapMin",Mathf.Min(.32f,mat.GetFloat("_MetallicRemapMin")));
+                    }
+                    r.SetPropertyBlock(block,slot);
+                }
+            }
+        }
+
+        internal static Renderer[] VisibleSurfaces(Transform subject)
+        {
+            return System.Array.FindAll(subject.GetComponentsInChildren<Renderer>(false),r=>
+                r.enabled&&!r.forceRenderingOff&&r.gameObject.activeInHierarchy&&
+                (r is SkinnedMeshRenderer skin&&skin.sharedMesh||
+                 r is MeshRenderer&&r.TryGetComponent<MeshFilter>(out var f)&&f.sharedMesh)&&
+                r.localBounds.size.sqrMagnitude>1e-12f);
+        }
+
+        static Texture2D Shoot(Camera cam,Transform subject,int width,int height,Vector3 facing,float margin,bool item=false)
         {
             foreach(var tr in subject.GetComponentsInChildren<Transform>()) tr.gameObject.layer=Layer;
-            var renderers=System.Array.FindAll(subject.GetComponentsInChildren<Renderer>(),r=>r.enabled);foreach(var renderer in renderers)renderer.renderingLayerMask=SectorCapture.StudioLayer;
+            var renderers=VisibleSurfaces(subject);
+            if(renderers.Length==0){
+                // Both inventory UIs already accept null artwork. Keep the correct
+                // slot and label, and report a missing asset rather than substituting another ID.
+                Debug.LogWarning("Sector17 studio: no active mesh for "+subject.name);
+                return null;
+            }
+            if(item)PrepareItem(renderers);
+            else foreach(var renderer in renderers)renderer.renderingLayerMask=SectorCapture.StudioLayer;
             var boxes=new Bounds[renderers.Length];
             for(int i=0;i<renderers.Length;i++)boxes[i]=ExpeditionSurvivorVisual.PortraitBounds(renderers[i]);
-            if(ExpeditionSurvivorVisual.TryPortraitEnvelope(subject,out var envelope)){
+            if(!item&&ExpeditionSurvivorVisual.TryPortraitEnvelope(subject,out var envelope)){
                 System.Array.Resize(ref boxes,boxes.Length+1);boxes[boxes.Length-1]=envelope;
             }
             var b=boxes[0];for(int i=1;i<boxes.Length;i++)b.Encapsulate(boxes[i]);
             cam.transform.position=b.center+facing.normalized*4;
             cam.transform.rotation=Quaternion.LookRotation(-facing.normalized,Vector3.up);
-            var ext=Vector2.zero;
-            // Fit individual bounds (not the combined AABB) for a tight, stable thumbnail.
-            foreach(var rb in boxes)
-            {
-                for(int n=0;n<8;n++)
-                {
-                    var v=rb.center+Vector3.Scale(rb.extents,new Vector3((n&1)==0?-1:1,(n&2)==0?-1:1,(n&4)==0?-1:1))-b.center;
-                    ext.x=Mathf.Max(ext.x,Mathf.Abs(Vector3.Dot(cam.transform.right,v)));
-                    ext.y=Mathf.Max(ext.y,Mathf.Abs(Vector3.Dot(cam.transform.up,v)));
+            // Project local mesh bounds directly. A second world AABB rotation used to
+            // leave large empty margins on long or diagonal items.
+            Vector2 lo=Vector2.positiveInfinity,hi=Vector2.negativeInfinity;
+            for(int i=0;i<boxes.Length;i++){
+                var rb=item?renderers[i].localBounds:boxes[i];
+                for(int n=0;n<8;n++){
+                    var v=rb.center+Vector3.Scale(rb.extents,new Vector3((n&1)==0?-1:1,(n&2)==0?-1:1,(n&4)==0?-1:1));
+                    if(item)v=renderers[i].transform.TransformPoint(v);
+                    Vector2 q=cam.transform.InverseTransformPoint(v);
+                    lo=Vector2.Min(lo,q);hi=Vector2.Max(hi,q);
                 }
             }
+            Vector2 ext=(hi-lo)*.5f;
+            if(item)cam.transform.position+=cam.transform.TransformVector((Vector3)((lo+hi)*.5f));
+            else ext=Vector2.Max(-lo,hi);
             cam.aspect=(float)width/height;
             cam.orthographicSize=Mathf.Max(ext.y,ext.x/cam.aspect)*margin;
-            var rt=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,1);
+            var rt=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,1);
             var previous=RenderTexture.active;
             try
             {
                 SectorCapture.Render(cam,rt); RenderTexture.active=rt;
-                var tex=new Texture2D(width,height,TextureFormat.RGBA32,false) { name=subject.name, filterMode=FilterMode.Bilinear, hideFlags=HideFlags.HideAndDontSave };
-                try {tex.ReadPixels(new Rect(0,0,width,height),0,0); tex.Apply(false,true); return tex;}
+                var tex=new Texture2D(width,height,TextureFormat.RGBA32,item) { name=subject.name, wrapMode=TextureWrapMode.Clamp, filterMode=item?FilterMode.Trilinear:FilterMode.Bilinear, hideFlags=HideFlags.HideAndDontSave };
+                try {tex.ReadPixels(new Rect(0,0,width,height),0,0); tex.Apply(item,true); return tex;}
                 catch {Object.Destroy(tex);throw;}
             }
             finally {cam.targetTexture=null; RenderTexture.active=previous; RenderTexture.ReleaseTemporary(rt);}

@@ -20,6 +20,20 @@ namespace Sector17
         bool WorkbenchSite(out Vector3 place,out Quaternion facing)
             =>PlacementSite(PlacementKit,out place,out facing);
 
+        bool HearthOnRoad(int kit,Vector3 position)
+        {
+            if((kit!=Supplies.Campfire&&kit!=Supplies.Stove)||world?.Sketch==null)return false;
+            var point=new Vector2(position.x,position.z);
+            // Signed distances are positive on the carriageway. Account for the
+            // entire ring / rotated stove, without excluding whole urban plazas.
+            float radius=kit==Supplies.Campfire?.55f:Mathf.Sqrt(2)*.36f;
+            if(world.Sketch.Road(point)>=-radius)return true;
+            var plan=world.UrbanPlan;
+            if(plan==null)return false;
+            plan.Paving(point,out float asphalt,out _);
+            return asphalt>=-radius;
+        }
+
         bool PlacementSite(int kit,out Vector3 place,out Quaternion facing)
         {
             bool instrument=kit==-2;
@@ -39,6 +53,7 @@ namespace Sector17
             facing=Quaternion.Euler(0,pawn.eulerAngles.y+(instrument?0:90*benchTurns),0);
             if(Indoor || !Physics.Raycast(place+Vector3.up*1.6f,Vector3.down,out var center,3.4f,BenchMask,QueryTriggerInteraction.Ignore))return false;
             place=center.point;
+            if(HearthOnRoad(kit,place))return false;
             if(world.Sketch!=null && world.Sketch.Water(new Vector2(place.x,place.z))>-.45f)return false;
             if(center.normal.y<.955f || !Support(center.collider)) return false;
             // Each foot must meet the real mesh; reject ledges and differential height, not just steep normals.

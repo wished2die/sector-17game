@@ -67,6 +67,7 @@ namespace Sector17
 
         void LateUpdate()
         {
+            UpdateDropFocus();
             bool menu=panel==Panel.Main || panel==Panel.Intake;
             if(art==null || SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null || (!menu && panel!=Panel.Inventory) || (panel==Panel.Inventory && state==null)){
                 if(previewBooth && previewBooth.gameObject.activeSelf)previewBooth.gameObject.SetActive(false);

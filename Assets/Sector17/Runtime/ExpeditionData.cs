@@ -60,6 +60,8 @@ namespace Sector17
         public int department;
         public bool workbench;
         public bool stove, campfire, lit;
+        // Non-empty only for a seeded wilderness hearth. Older saves default to null.
+        public string wildernessKey;
         public long cookReadyAt;
         public float yaw;
     }
@@ -119,6 +121,24 @@ namespace Sector17
         public List<long> doses = new List<long>();
         public string lastArchive = "";
         public List<FieldDevice> devices = new List<FieldDevice>();
+        // Mutated natural sites only. Never register these as placed devices: their chunk owns the single visual.
+        public List<FieldDevice> wildernessHearths;
+        internal FieldDevice FindNaturalHearth(string key,Vector3 position,float yaw)
+        {
+            if(wildernessHearths!=null)foreach(var old in wildernessHearths)
+                if(old!=null && old.wildernessKey==key)return old;
+            // Do not save an entry for every unvisited/unmodified cold ring streamed near the player.
+            return new FieldDevice{wildernessKey=key,position=position,yaw=yaw,campfire=true};
+        }
+        internal void SaveHearthState(FieldDevice d)
+        {
+            if(string.IsNullOrEmpty(d.wildernessKey))return; // Player-placed devices are already in state.devices.
+            var list=wildernessHearths;
+            if(!d.lit && d.cookReadyAt==0){if(list!=null)list.RemoveAll(x=>x!=null&&x.wildernessKey==d.wildernessKey);return;}
+            if(list==null)wildernessHearths=list=new System.Collections.Generic.List<FieldDevice>();
+            int i=list.FindIndex(x=>x!=null&&x.wildernessKey==d.wildernessKey);
+            if(i<0)list.Add(d);else list[i]=d;
+        }
         public List<HouseCrateRecord> houseCrates = new List<HouseCrateRecord>();
         public List<string> openBranchDoors; // V6 only; stable signed door addresses.
         public List<DroppedItemRecord> droppedItems = new List<DroppedItemRecord>();

@@ -168,7 +168,8 @@ namespace Sector17
                 return Ground(pos.x+q.x,pos.z+q.z)-pos.y;
             }
             var marker=g.gameObject.AddComponent<WildernessRuinMarker>();marker.Site=s;
-            WildernessArt.Build(marker,art.Soil,Floor);
+            if(s.Kind==WildernessKind.Firepit)BuildNaturalHearth(g,cell,s);
+            else WildernessArt.Build(marker,art.Soil,Floor);
             chunks[cell].Wilderness=s;
         }
     }

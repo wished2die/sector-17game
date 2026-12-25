@@ -89,6 +89,10 @@ namespace Sector17
             float breath=Mathf.Sin(Time.time*1.94f+(left?.57f:0));
             float side=left?-1:1;
             var rest=left ? Hv(.206f,-.126f,.359f) : Hv(.210f,-.138f,.332f);
+            // Relax outwards when inspecting the ground. Keep the centre line
+            // open for boots and knees. Return to the strike target during drive.
+            float down=HandEase(.70f,.97f,-eye.transform.forward.y)*(1-drive);
+            rest+=Hv(.058f,.025f,.034f)*down;
             var wrist=rest+Hv(sway*.42f*side+.002f*breath,.005f*breath+sway*.61f*side,-.55f*sway*side);
             var angles=left ? Hv(-40,-29,-77) : Hv(-43,-32,-79);
             var shoulder=Hv(.225f,-.217f,-.053f);

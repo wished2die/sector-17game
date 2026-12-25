@@ -74,9 +74,9 @@ namespace Sector17
             {
                 // Place the centre of the wrap between the two middle fingers. Roll around
                 // the shaft so the knuckles face left and the thumb closes over the index.
-                pose=Handle(Hv(.189f,-.139f,.445f),Hv(-60,-36,3),.84f,Hv(0,0,.013f),
-                    .036f*.84f*.5f,Vector3.forward,Hv(-1,-.24f,-.09f));
-                pose.contact+=Hv(.002f,0,.007f);
+                pose=Handle(Hv(.205f,-.147f,.425f),Hv(-51,-28,8),1f,Hv(0,0,.003f),
+                    .018f,Vector3.forward,Hv(-1,-.24f,-.09f));
+                pose.contact+=Hv(.002f,-.003f,.009f);
                 pose.knifeGrip=true;
             }
             else if(item==Supplies.Scp714)pose=Pair(Hv(.025f,-.155f,.435f),Hv(8,15,-14),.24f,Vector3.zero,.044f,.018f,0);
@@ -84,7 +84,13 @@ namespace Sector17
             else if(item==Supplies.Campfire)pose=Pair(Hv(.005f,-.156f,.451f),Hv(9,-6,-2),.405f,Hv(0,.074f,0),.208f,.04f,0);
             else if(item==Supplies.CookedMeat || item==Supplies.Roast || item==Supplies.RawMeat)
                 pose=Pair(Hv(0,-.129f,.419f),Hv(6,-7,-3),1.12f,Vector3.zero,.078f,.04f,0);
-            else if(item==Supplies.Stove || item==Supplies.Backpack)pose=Carry[Supplies.Workbench];
+            else if(item==Supplies.Stove)pose=Carry[Supplies.Workbench];
+            else if(item==Supplies.Backpack)pose=Pair(Hv(.015f,-.165f,.46f),Hv(-9,8,2),.74f,Hv(0,.034f,0),.126f,.060f,0);
+            else if(item==Supplies.Leather)pose=Pair(Hv(0,-.135f,.42f),Hv(-14,6,-3),1f,Vector3.zero,.113f,.045f,0);
+            else if(item==Supplies.TrophyHead)pose=Pair(Hv(.01f,-.15f,.41f),Hv(4,8,-2),1f,Vector3.zero,.068f,.048f,0);
+            else if(item==Supplies.Bone)pose=Handle(Hv(.207f,-.14f,.39f),Hv(0,-8,63),1.1f,Hv(0,.005f,0),.011f,Vector3.right,ForwardGrip);
+            else if(item==Supplies.GlassFlask)pose=Handle(Hv(.214f,-.143f,.403f),Hv(4,155,8),.64f,Hv(0,.08f,0),.034f,Upright,ForwardGrip);
+            else if(NoiseProps.Wearable(item))pose=Pair(Hv(0,-.15f,.43f),Hv(-6,4,-3),.92f,Hv(0,.08f,0),.097f,.045f,0);
             else if(item<Carry.Length)pose=Carry[item];
             else if(RangedCatalog.IsAmmo(item))pose=Carry[5];
             else pose=Carry[1];
@@ -95,30 +101,112 @@ namespace Sector17
         Vector3 jointOnArm;
         Transform boundSocket,forearm,sleeveMesh,armSpace;
 
-        // Uniform scale about the camera preserves the projected pose when a wall is near.
-        void KeepArmsInView()
+        readonly GripSurface[] gripSurfaces=new GripSurface[Supplies.Id.Length];
+        readonly Renderer[][] heldSurfaces=new Renderer[Supplies.Id.Length][];
+        float wallScale=1;
+        int wallItem=int.MinValue;
+
+        // Pose all sockets at unit scale first. Every clearance and reach constraint
+        // is then a bound on the SAME optical scale, with no offset pivot.
+        void BeginHandFrame(int id)
         {
-            float scale=1;
-            if(Physics.SphereCast(eye.transform.position,.18f,eye.transform.forward,out var hit,.93f,
-                1<<8,QueryTriggerInteraction.Ignore))
-                scale=Mathf.Clamp((hit.distance+.072f)/.99f,.21f,1);
-            armSpace.localScale=Vector3.one*scale;
+            if(id!=wallItem){wallItem=id;wallScale=1;}
+            armSpace.localPosition=Vector3.zero;
+            armSpace.localScale=Vector3.one;
         }
 
-        // The normal forward probe may miss a side wall or the end of a longer imported barrel.
-        // Compress about the optical centre, so the two hand contacts and ADS projection agree.
-        void KeepMuzzleInView(Transform muzzle)
+        // Include active moving parts, exclude dormant variants and VFX. Convert each
+        // local box once into the prop's oriented frame, including negative scales.
+        static bool VisualEnvelope(Transform frame,Renderer[] surfaces,out Bounds box)
         {
-            var ray=muzzle.position-eye.transform.position;
-            float distance=ray.magnitude;
-            if(distance<.001f)return;
-            if(Physics.SphereCast(eye.transform.position,.045f,ray/distance,out var hit,distance,
-                1<<8,QueryTriggerInteraction.Ignore))
-                armSpace.localScale*=Mathf.Clamp((hit.distance-.01f)/distance,.08f,1f);
+            box=default;
+            if(surfaces==null)return false;
+            var inverse=frame.worldToLocalMatrix;
+            bool found=false;
+            foreach(var r in surfaces){
+                if(!r||!r.enabled||r.forceRenderingOff||!r.gameObject.activeInHierarchy||
+                    !(r is MeshRenderer||r is SkinnedMeshRenderer||r is LineRenderer))continue;
+                var matrix=inverse*r.localToWorldMatrix;
+                var b=r.localBounds;
+                var x=matrix.MultiplyVector(Vector3.right*b.extents.x);
+                var y=matrix.MultiplyVector(Vector3.up*b.extents.y);
+                var z=matrix.MultiplyVector(Vector3.forward*b.extents.z);
+                var ext=Vector3.Max(x,-x)+Vector3.Max(y,-y)+Vector3.Max(z,-z);
+                var bounds=new Bounds(matrix.MultiplyPoint3x4(b.center),2*ext);
+                if(found)box.Encapsulate(bounds);else{box=bounds;found=true;}
+            }
+            return found;
         }
-        
-        
-        
+
+        // An optical contraction sweeps a cone, including the back of a long prop.
+        // At each candidate the full-size box swept from the eye contains the entire
+        // smaller path. Explicit overlaps cover initial overlap and endpoint grazing.
+        internal static float ClearVolume(Vector3 origin,Vector3 center,Vector3 extent,Quaternion rotation,float limit)
+        {
+            var ray=center-origin;
+            float distance=ray.magnitude;
+            const int mask=1<<8;
+            bool Blocked(float k){
+                var half=extent*k+Vector3.one*.012f;
+                return Physics.CheckBox(origin,half,rotation,mask,QueryTriggerInteraction.Ignore)||
+                    Physics.CheckBox(origin+ray*k,half,rotation,mask,QueryTriggerInteraction.Ignore)||
+                    (distance>.0001f&&Physics.BoxCast(origin,half,ray/distance,rotation,distance*k,mask,QueryTriggerInteraction.Ignore));
+            }
+            if(!Blocked(limit))return limit;
+            float lo=0,hi=limit;
+            for(int j=0;j<10;j++){
+                float mid=(lo+hi)*.5f;
+                if(Blocked(mid))hi=mid;else lo=mid;
+            }
+            return lo;
+        }
+
+        void FinishHandFrame(int id)
+        {
+            Vector3 origin=eye.transform.position;
+            float limit=1;
+            GripSurface surface=null;
+            // Keep the guard's forward clearance margin even for a fully extended
+            // cross. A side contact can only tighten the bound, never cancel it.
+            if((id<0||RangedCatalog.IsWeapon(id))&&Physics.SphereCast(origin,.18f,eye.transform.forward,
+                out var hit,.93f,1<<8,QueryTriggerInteraction.Ignore))
+                limit=Mathf.Clamp01((hit.distance+.072f)/.99f);
+            if(id>=0&&id<heldObjects.Length&&heldObjects[id]&&heldObjects[id].activeInHierarchy){
+                var model=heldObjects[id].transform;
+                if(freePalm&&leadPalm){
+                    // Sample the equipped, visible shape only on first seating. Contacts
+                    // are stored relative to the owning part, not to the world or wrist.
+                    if(gripSurfaces[id]==null)
+                        gripSurfaces[id]=new GripSurface(heldSurfaces[id],freePalm,tipPoint,leadPalm,leadTips);
+                    surface=gripSurfaces[id];
+                }
+                if(VisualEnvelope(model,heldSurfaces[id],out var box)){
+                    var half=Vector3.Scale(box.extents,model.lossyScale);
+                    limit=ClearVolume(origin,model.TransformPoint(box.center),Vector3.Max(half,-half),model.rotation,limit);
+                }
+            }
+            void BoundHand(Transform wrist,Transform[] bases,Transform[] tips){
+                if(!wrist||!wrist.gameObject.activeInHierarchy)return;
+                var b=new Bounds(wrist.position,Vector3.zero);
+                for(int d=0;d<5;d++){
+                    b.Encapsulate(bases[d].position);
+                    b.Encapsulate(tips[d].position);
+                }
+                limit=ClearVolume(origin,b.center,b.extents+Vector3.one*.042f,Quaternion.identity,limit);
+            }
+            BoundHand(freePalm,flexBase,tipPoint);
+            BoundHand(leadPalm,leadMcp,leadTips);
+            // Contract immediately. Ease out only inside the freshly verified volume.
+            wallScale=Mathf.Min(limit,Mathf.Lerp(wallScale,1,1-Mathf.Exp(-19*Time.deltaTime)));
+            armSpace.localScale=Vector3.one*Mathf.Max(.001f,wallScale);
+            if(expeditionRetarget&&expeditionRetarget.isActiveAndEnabled){
+                bool guard=id<0&&(swingLength<=0||animatedItem<0)&&leadRoot;
+                float freeGuard=guard?Mathf.SmoothStep(0,1,Mathf.InverseLerp(.6f,1,wallScale)):0;
+                expeditionRetarget.SetGrip(surface,freeGuard);
+                expeditionRetarget.RefreshPose();
+            }
+        }
+
         int appliedGrip=int.MinValue;
 
         void SeatHeldProp(Transform prop,int id)
@@ -127,6 +215,8 @@ namespace Sector17
             prop.localScale=Vector3.one*g.scale;
             prop.localRotation=Quaternion.Inverse(g.wrist)*g.item;
             prop.localPosition=g.contact-prop.localRotation*(g.anchor*g.scale);
+            gripSurfaces[id]=null;
+            heldSurfaces[id]=prop.GetComponentsInChildren<Renderer>(true);
         }
         void FitGlove(int id)
         {
@@ -238,8 +328,15 @@ namespace Sector17
         void PoseHeldHand(float sway)
         {
             if(viewArms==null || heldSocket==null)return;
-            KeepArmsInView();
-            int id=HeldSupply;FitGlove(id);
+            int id=HeldSupply;
+            BeginHandFrame(id);
+            PoseHandTargets(id,sway);
+            FinishHandFrame(id);
+        }
+        void PoseHandTargets(int id,float sway)
+        {
+            FitGlove(id);
+            if(secondStone&&id!=Supplies.Stone)secondStone.gameObject.SetActive(false);
             if(swingLength>0 && Time.time-swingBegan>=swingLength) swingLength=0;
             if(RangedCatalog.TryGet(id,out var ranged)&&PoseRangedItem(id,ranged,sway))return;
             if(id<0 && (swingLength<=0 || animatedItem<0) && leadRoot!=null)
@@ -259,8 +356,11 @@ namespace Sector17
                     combatPhase=phase;
                     float wind=HandEase(0,.23f,phase)*(1-HandEase(.23f,HeldImpactPhase,phase));
                     float jab=HandEase(.23f,HeldImpactPhase,phase)*(1-HandEase(.61f,1,phase));
-                    offset=Hv(.035f,-.02f,-.092f)*wind+Hv(-.168f,.113f,.258f)*jab;
-                    turns=Hv(-7,6,6)*wind+Hv(42,21,-4)*jab;
+                    // Presentation only; impact phase and gameplay stay unchanged.
+                    // Overshooting the visible hand pulled the sleeve across the screen
+                    // and forced the mirrored IK shoulder to float.
+                    offset=Hv(.035f,-.02f,-.082f)*wind+Hv(-.112f,.070f,.115f)*jab;
+                    turns=Hv(-9,6,6)*wind+Hv(30,14,-4)*jab;
                 }
                 else if(animatedItem==Supplies.Hatchet){
                     combatPhase=phase;SwingFrame(phase,out offset,out turns);
@@ -303,6 +403,16 @@ namespace Sector17
                 leadRoot.localPosition-=offset*.82f;
             }
             if(secondStone)secondStone.gameObject.SetActive(lighting);
+        }
+
+        void KeepMuzzleInView(Transform muzzle)
+        {
+            var ray=muzzle.position-eye.transform.position;
+            float distance=ray.magnitude;
+            if(distance<.001f)return;
+            if(Physics.SphereCast(eye.transform.position,.045f,ray/distance,out var hit,distance,
+                1<<8,QueryTriggerInteraction.Ignore))
+                armSpace.localScale*=Mathf.Clamp((hit.distance-.01f)/distance,.08f,1f);
         }
     }
 }

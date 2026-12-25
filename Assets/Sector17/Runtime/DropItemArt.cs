@@ -80,7 +80,7 @@ namespace Sector17
             return Quaternion.Euler(0,14+(id%5)*12,2+id%3);
         }
 
-        static bool LocalBounds(Transform shape,Transform frame,out Bounds bounds)
+        internal static bool LocalBounds(Transform shape,Transform frame,out Bounds bounds)
         {
             bounds=default;bool seen=false;
             var data=new List<Vector3>(256);var baseInverse=frame.worldToLocalMatrix;

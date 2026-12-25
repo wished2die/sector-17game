@@ -110,9 +110,35 @@ namespace Sector17
             else if(e.type==EventType.MouseUp&&e.button==0&&rustPressed>=0){int i=rustPressed;rustPressed=-1;e.Use();if(i==hover&&rustHits[i].click!=null){if(!verifying&&!Application.isBatchMode)RustUITheme.PlayFeedback(rustClick,false);rustHits[i].click();}}
             return true;
         }
+        static string ReadWindowsBuildNumber()
+        {
+            try
+            {
+                var stamp=System.IO.File.ReadAllLines(System.IO.Path.Combine(Application.dataPath,"sector17-build.txt"));
+                // A stale stamp from a different player must never identify this build.
+                if(stamp.Length==2 && string.Equals(stamp[1],Application.buildGUID,StringComparison.OrdinalIgnoreCase) &&
+                   DateTime.TryParseExact(stamp[0],"yyyyMMddHHmmss",System.Globalization.CultureInfo.InvariantCulture,
+                       System.Globalization.DateTimeStyles.None,out _))
+                    return stamp[0];
+            }
+            catch(System.IO.IOException e){Debug.LogWarning(e.Message);}
+            catch(UnauthorizedAccessException e){Debug.LogWarning(e.Message);}
+            return "н/д";
+        }
+        static string pauseBuildInfo;
         void RustPause()
         {
             RustFoundation("Pause","Пауза","ЭКСПЕДИЦИЯ   /   СИСТЕМНОЕ МЕНЮ","settings");
+            var api=SystemInfo.graphicsDeviceType;
+            string backend=api==UnityEngine.Rendering.GraphicsDeviceType.Direct3D12?"DirectX 12":
+                api==UnityEngine.Rendering.GraphicsDeviceType.Direct3D11?"DirectX 11":api.ToString();
+            if(pauseBuildInfo==null)
+            {
+                string build=Application.isEditor?"Editor":"Сборка "+ReadWindowsBuildNumber();
+                pauseBuildInfo=$"v{Application.version}   /   {build}   /   {backend}";
+                Debug.Log($"SECTOR17_PAUSE {pauseBuildInfo} guid={Application.buildGUID} api={api}");
+            }
+            RustWord("BuildInfo",new Rect(480,596,673,32),pauseBuildInfo,16,RustPale).alignment=TextAlignmentOptions.MidlineRight;
             RustWord("Session",new Rect(132,208,774,42),LanActive?"Сетевая сессия продолжается":"Экспедиция приостановлена",25,RustPale,true);
             RustWord("Checkpoint",new Rect(132,258,950,44),"Мир автоматически сохраняется каждую минуту.",18,RustAsh);
             if(rustConfirm)
@@ -127,7 +153,7 @@ namespace Sector17
             RustButton(new Rect(132,471,402,52),"Respawn","Возродиться",()=>{rustConfirmMode=1;rustConfirm=true;rustRebuild=true;},false,started&&state!=null);
             RustButton(new Rect(571,331,402,60),"Exit","В главное меню",()=>{rustConfirmMode=0;rustConfirm=true;rustRebuild=true;});
             RustButton(new Rect(571,404,402,52),"QuitApp","Выход из игры",()=>{rustConfirmMode=2;rustConfirm=true;rustRebuild=true;});
-            RustWord("Hint",new Rect(132,600,700,25),"ESC    Вернуться в игру",14,RustAsh);
+            RustWord("Hint",new Rect(132,600,335,25),"ESC    Вернуться в игру",14,RustAsh);
         }
         static readonly string[] RustSections={"Графика","Звук","Управление","Связь"};
         void RustSettings()

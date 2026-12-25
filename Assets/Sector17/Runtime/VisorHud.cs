@@ -222,9 +222,11 @@ namespace Sector17
             if(metroRiding) ReadoutStrip(640,top+63,"МЕТРО · "+MetroTitle(metroDestination)+" · "+Mathf.Max(0,Mathf.CeilToInt(metroDuration-metroElapsed))+" с",Signal);
             if(noclipActive) ReadoutStrip(640,top+(creativeMode?91:63),$"NOCLIP · [{GameKeys.Label(KeyCode.Space)}] ВВЕРХ  [{GameKeys.Label(KeyCode.LeftControl)}] ВНИЗ  [{GameKeys.Label(KeyCode.LeftShift)}] УСКОРЕНИЕ",Signal);
 
+            bool pickup=target&&target.Kind==ActionKind.DroppedItem;
+            bool showTarget=target&&(!pickup||focusedDrop==target);
             if(!DrawRangedCrosshair())
             {
-                Color reticle = target != null ? Signal : new Color(.72f,.81f,.71f,.68f);
+                Color reticle=showTarget?(pickup&&!pickupFits?new Color(1f,.63f,.28f):Signal):new Color(.72f,.81f,.71f,.68f);
                 if(CompactHudEnabled && eye)RustHudAimPoint(reticle);else DrawSight(reticle,0);
             }
             string status = RoleStatus();
@@ -232,13 +234,14 @@ namespace Sector17
             Label(1008-left,top+4,270,24,status,visorText,Signal);
             if (invisible > 0 || protection > 0 || nightVision > 0 || adrenaline>0 || Sleep966Fatigue>.02f)
                 Label(1008-left,top+28,255,140,ActiveEffects(),small,Moss);
-            if(CompactHudEnabled && rustHud && target==null)rustHud.PromptLine("");
-            if (target != null)
+            if(CompactHudEnabled && rustHud && !showTarget)rustHud.PromptLine("");
+            if (showTarget)
             {
                 string verb=target.Kind==ActionKind.DroppedItem?$"[{GameKeys.Label(KeyCode.F)}]  ·  ":target.Hold>0?$"[{GameKeys.Label(KeyCode.F)}/{GameKeys.Label(KeyCode.G)}] удерживать  ·  ":$"[{GameKeys.Label(KeyCode.F)}]  ·  ";
                 if(target.Kind==ActionKind.Stove && target.TryGetComponent<FieldStove>(out var hearth) &&
                     hearth.Device.campfire && !hearth.Device.lit)verb="";
-                if(CompactHudEnabled && rustHud)rustHud.PromptLine(verb+target.Label);else ReadoutStrip(640,389,verb + target.Label,Parchment);
+                string message=pickup?(pickupFits?verb:"")+pickupPrompt:verb+target.Label;
+                if(CompactHudEnabled && rustHud)rustHud.PromptLine(message);else ReadoutStrip(640,389,message,Parchment);
                 if (holding != null) Meter(496,429,288,4,interactionTime/holding.Hold,Signal);
             }
             else if(!Indoor && !driving && !noclipActive && MeleeTrace(out var h) &&

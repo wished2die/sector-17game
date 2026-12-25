@@ -122,9 +122,9 @@ namespace Sector17
             for(int i=0;i<RecipeItems.Length;i++){
                 var r=RecipeRect(i);bool over=r.Contains(mouse);if(over)focus=i;
                 bool ready=i<QuickRecipes.Length && CanQuickCraft(QuickRecipes[i]);string k=RecipeNames[i];
-                v.Box(k,r,over?InvHot:InvTile);v.Tex(k+"Art",Inset(r,3),packIcons[RecipeItems[i]],ready?Color.white:new Color(.65f,.66f,.66f,1));
+                v.Box(k,r,over?InvHot:InvTile);v.Tex(k+"Art",Inset(r,3),packIcons[RecipeItems[i]],Color.white);
                 if(ready)v.Box(k+"Ready",IR(r.x,r.yMax-3,r.width,3),InvGreen);
-                if(i>=QuickRecipes.Length)v.Sprite(k+"Bench",IR(r.xMax-13,r.yMax-13,11,11),RustUITheme.Icon("lock"),InvGold);
+                if(!ready)v.Sprite(k+"Bench",IR(r.xMax-13,r.yMax-13,11,11),RustUITheme.Icon("lock"),InvGold);
             }
             v.Text("RecipeLabel",IR(RecipesX+5,565,343,29),focus>=0?Supplies.Name[RecipeItems[focus]]:"Выберите рецепт",18,InvLight,true);
             v.Text("RecipeNotes",IR(RecipesX+5,596,343,33),focus>=0?(creativeMode && focus<QuickRecipes.Length?"Материалы не нужны":RecipeNotes[focus]):"Зелёная полоса: можно изготовить",13,InvMuted,false,TextAlignmentOptions.MidlineLeft,true);
@@ -151,7 +151,11 @@ namespace Sector17
             rustPack.Box(k,r,r.Contains(mouse)?InvHot:belt?new Color32(52,55,57,255):InvTile);
             if(id>=0 && id<packIcons.Length && !(isDragging && !dragCrate && dragBelt==belt && dragCell==index)){
                 rustPack.Tex(k+"Art",Inset(r,2),packIcons[id],Color.white);
-                if(CanStackOnGround(id))rustPack.Text(k+"Count",IR(r.x+3,r.yMax-18,r.width-6,16),"×"+state.pack[id],12,InvLight,true,TextAlignmentOptions.MidlineRight);
+                if(CanStackOnGround(id)){
+                    float badge=Mathf.Min(r.width-4,12+8*state.pack[id].ToString().Length);
+                    rustPack.Box(k+"QtyShade",IR(r.xMax-badge-2,r.yMax-19,badge,16),InvInk);
+                    rustPack.Text(k+"Count",IR(r.x+3,r.yMax-19,r.width-6,16),"×"+state.pack[id],12,InvLight,true,TextAlignmentOptions.MidlineRight);
+                }
             }
             if(belt)rustPack.Text(k+"Key",IR(r.x+3,r.y,16,16),(index+1).ToString(),12,InvMuted,true);
             if((belt && state.activeBeltSlot==index) || (id>=0 && detailId==id))
@@ -178,8 +182,9 @@ namespace Sector17
             foreach(var recipe in ArmsRecipes){
                 if(!recipe.Field)continue;
                 var r=IR(RecipesX+i*58,346,56,52);var k=FieldNames[i++];bool ready=CanCraftRanged(recipe);bool over=r.Contains(mouse);
-                v.Box(k,r,over?InvHot:InvTile);v.Tex(k+"Art",Inset(r,3),packIcons[recipe.Result],ready?Color.white:new Color(.63f,.64f,.65f,1));
+                v.Box(k,r,over?InvHot:InvTile);v.Tex(k+"Art",Inset(r,3),packIcons[recipe.Result],Color.white);
                 if(ready)v.Box(k+"Ready",IR(r.x,r.yMax-3,r.width,3),InvGreen);
+                else v.Sprite(k+"Lock",IR(r.xMax-14,r.yMax-14,12,12),RustUITheme.Icon("lock"),InvGold);
                 if(over)v.Text("FieldHelp",IR(RecipesX+5,266,344,41),Supplies.Name[recipe.Result]+"   /   "+(creativeMode?"Без затрат":"Детали "+recipe.Scrap+" · Древесина "+recipe.Wood),13,InvLight,false,TextAlignmentOptions.MidlineLeft,true);
             }
         }

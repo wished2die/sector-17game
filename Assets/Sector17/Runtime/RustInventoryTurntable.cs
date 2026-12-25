@@ -30,6 +30,7 @@ namespace Sector17
                 target.Create();lens.targetTexture=target;
                 SectorCapture.StudioLamp(art.Lamp(stand,new Vector3(-2,3,2),new Color(1,.93f,.82f),10,3.2f),3.2f).cullingMask=1<<30;
                 SectorCapture.StudioLamp(art.Lamp(stand,new Vector3(2,1,-1),new Color(.75f,.86f,1),10,2.4f),2.4f).cullingMask=1<<30;
+                SectorCapture.StudioLamp(art.Lamp(stand,new Vector3(1,-2.1f,2.7f),new Color(.84f,.9f,1),10,1.85f),1.85f).cullingMask=1<<30;
                 RenderPipelineManager.endCameraRendering+=OnRendered;
             }
             if(!stand.gameObject.activeSelf)stand.gameObject.SetActive(true);
@@ -39,13 +40,21 @@ namespace Sector17
                 item=IndustrialArt.Group(stand,"Inspected "+Supplies.Id[id],Vector3.zero).gameObject;
                 var mesh=IndustrialArt.Group(item.transform,"Model",Vector3.zero);InventoryStudio.CreateItem(art,mesh,id);
                 foreach(var tr in item.GetComponentsInChildren<Transform>(true))tr.gameObject.layer=30;
-                var all=mesh.GetComponentsInChildren<Renderer>(true);if(all.Length==0){Park();return null;}
+                var all=InventoryStudio.VisibleSurfaces(mesh);
+                if(all.Length==0){
+                    Debug.LogWarning("Sector17 turntable: no active mesh for "+Supplies.Id[id]);
+                    item.SetActive(false);Park();return null;
+                }
                 var bounds=all[0].bounds;
-                foreach(var renderer in all){renderer.renderingLayerMask=SectorCapture.StudioLayer;bounds.Encapsulate(renderer.bounds);}
+                InventoryStudio.PrepareItem(all);
+                foreach(var renderer in all)bounds.Encapsulate(renderer.bounds);
                 mesh.position-=bounds.center-item.transform.position;
                 float scale=1f/Mathf.Max(.005f,bounds.extents.magnitude);item.transform.localScale=Vector3.one*scale;
                 Turn(0);
             }
+            // Missing model for this selection: keep the inventory's photographed
+            // icon fallback until a different selection is made.
+            if(!item||!item.activeSelf){Park();return null;}
             lens.enabled=true;
             return ready && target.IsCreated()?target:null;
         }

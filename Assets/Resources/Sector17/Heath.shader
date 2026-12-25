@@ -2,6 +2,7 @@ Shader "Sector17/Heath"
 {
     Properties
     {
+        _BladeTuft("Authored grass blade cluster",2D)="white" {}
         _NaturalTerrain("Terrain colour profile",Float)=0
         _Earth("Soil macro",2D)="gray" {}
         _Slope("Slope",2D)="gray" {}

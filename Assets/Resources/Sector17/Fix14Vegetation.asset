@@ -1,0 +1,1765 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78ecacdd96b9fbb45b7acd9167d3f72c, type: 3}
+  m_Name: Fix14Vegetation
+  m_EditorClassIdentifier: 
+  records:
+  - species: SpruceA
+    variant: base
+    prefab: {fileID: 5909571668789428931, guid: 678289bf70b56194ab2628aa317a4420, type: 3}
+    levels:
+    - threshold: 0.25
+      groundY: -0.012219906
+      height: 6.4110894
+      triangles: 29548
+      parts:
+      - name: S17_SpruceA_Bark_LOD0
+        mesh: {fileID: -3110282373303162974, guid: 1427b99893c26a045a07037eea61246d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: d65bbaec537c3034a8f9c1de4838bfa2, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_SpruceA_NeedlesShadow_LOD0
+        mesh: {fileID: 5110523384624194810, guid: 1427b99893c26a045a07037eea61246d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: c3c14b6dbd7626543949dbba73f004fd, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_SpruceA_NeedlesMid_LOD0
+        mesh: {fileID: 7195625433999710886, guid: 1427b99893c26a045a07037eea61246d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: c3c14b6dbd7626543949dbba73f004fd, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_SpruceA_NeedlesTips_LOD0
+        mesh: {fileID: -9124485771197899181, guid: 1427b99893c26a045a07037eea61246d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: c3c14b6dbd7626543949dbba73f004fd, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_SpruceA_Sprays_LOD0
+        mesh: {fileID: 8313246089203791519, guid: 1427b99893c26a045a07037eea61246d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: e0624fdd4a60af240bb42dc54caf10ad, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.1
+      groundY: -0.012219906
+      height: 6.332566
+      triangles: 4708
+      parts:
+      - name: S17_SpruceA_Bark_LOD1
+        mesh: {fileID: -808903297365330836, guid: 09508dbaeb02f4743b2cddf75691b23d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: ac22dfd2e34195645bebeaa588f96b91, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_SpruceA_Sprays_LOD1
+        mesh: {fileID: -4455542511149649915, guid: 09508dbaeb02f4743b2cddf75691b23d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 878020174a2b41546b3ad2dbd6e41652, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_SpruceA_Leader_LOD1
+        mesh: {fileID: -699722705707789545, guid: 09508dbaeb02f4743b2cddf75691b23d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 878020174a2b41546b3ad2dbd6e41652, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.025
+      groundY: -0.012060642
+      height: 6.332384
+      triangles: 1567
+      parts:
+      - name: S17_SpruceA_Bark_LOD2Volume
+        mesh: {fileID: -7209131230720262611, guid: b7b6260cd614f524f9cd8e92b334069c, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 542183ef588f7ed4cb6ea36913bc3034, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_SpruceA_Sprays_LOD2Volume
+        mesh: {fileID: 5350686135193869724, guid: b7b6260cd614f524f9cd8e92b334069c, type: 3}
+        materials:
+        - {fileID: 2100000, guid: a5703fe7b78408a4d80d12cfecb7e91b, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.002
+      groundY: -0.012219906
+      height: 6.41109
+      triangles: 4
+      parts:
+      - name: S17_SpruceA_Impostor_front_LOD2
+        mesh: {fileID: -2484268290025206213, guid: 94aa40410c56c0c4f90e941687ea9a19, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 83f8d844667764047bc9f1d4fe4385db, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_SpruceA_Impostor_right_LOD2
+        mesh: {fileID: 2881258661584592882, guid: 94aa40410c56c0c4f90e941687ea9a19, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 42571050fa3416b45b57a87a4e4c99af, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: PineB
+    variant: base
+    prefab: {fileID: 1295995155147963155, guid: 43fca7b32ae484a4d83e48e16c3ebf57, type: 3}
+    levels:
+    - threshold: 0.35
+      groundY: -0.02008009
+      height: 10.706329
+      triangles: 29502
+      parts:
+      - name: S17_PineB_LowerBark_LOD0
+        mesh: {fileID: -8849309883135857138, guid: 4c00e1c4a4b5360419666cf80d3eca0c, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 696b5b36b72b0d04db3f3ed45a21f5d9, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_UpperBark_LOD0
+        mesh: {fileID: 6876736230161704243, guid: 4c00e1c4a4b5360419666cf80d3eca0c, type: 3}
+        materials:
+        - {fileID: 2100000, guid: d806780439729734480aa155bd021aff, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_NeedlesA_LOD0
+        mesh: {fileID: 5334826153452624060, guid: 4c00e1c4a4b5360419666cf80d3eca0c, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 7e5ce67ef00bda14f86dd076481b25a2, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_NeedlesB_LOD0
+        mesh: {fileID: 1029187056684142834, guid: 4c00e1c4a4b5360419666cf80d3eca0c, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 7e5ce67ef00bda14f86dd076481b25a2, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_Sprays_LOD0
+        mesh: {fileID: 8121014787935214, guid: 4c00e1c4a4b5360419666cf80d3eca0c, type: 3}
+        materials:
+        - {fileID: 2100000, guid: b559ece2c24f0664fb9d69af5ca9d2f6, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_TransitionGray_LOD0
+        mesh: {fileID: -691276697725630376, guid: 4c00e1c4a4b5360419666cf80d3eca0c, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 696b5b36b72b0d04db3f3ed45a21f5d9, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_TransitionCopper_LOD0
+        mesh: {fileID: 2644042215906882114, guid: 4c00e1c4a4b5360419666cf80d3eca0c, type: 3}
+        materials:
+        - {fileID: 2100000, guid: d806780439729734480aa155bd021aff, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.12
+      groundY: -0.02008009
+      height: 10.720631
+      triangles: 6022
+      parts:
+      - name: S17_PineB_LowerBark_LOD1
+        mesh: {fileID: -4643103950942215591, guid: bcd1affe82267a5439c0239623413bf1, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 09ca087d12d66b54d96dbe0d1dfa714a, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_UpperBark_LOD1
+        mesh: {fileID: 2493109202849426309, guid: bcd1affe82267a5439c0239623413bf1, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 4792a547e27c81c4fa7f82b626f94c7e, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_Sprays_LOD1
+        mesh: {fileID: -1479663726597567497, guid: bcd1affe82267a5439c0239623413bf1, type: 3}
+        materials:
+        - {fileID: 2100000, guid: fec1458eaf58c794ea7818617325448b, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_TransitionGray_LOD1
+        mesh: {fileID: 2069027061827488492, guid: bcd1affe82267a5439c0239623413bf1, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 09ca087d12d66b54d96dbe0d1dfa714a, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_TransitionCopper_LOD1
+        mesh: {fileID: -6860881493651782293, guid: bcd1affe82267a5439c0239623413bf1, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 4792a547e27c81c4fa7f82b626f94c7e, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.025
+      groundY: -0.020392418
+      height: 10.718782
+      triangles: 3723
+      parts:
+      - name: S17_PineB_LowerBark_LOD2
+        mesh: {fileID: 1075300755317865548, guid: 159eb64bb4e58e54d9d99296bc1f507e, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 76a9fbfed5369ef4d98e254fe8fccf19, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_UpperBark_LOD2
+        mesh: {fileID: -628587953117209467, guid: 159eb64bb4e58e54d9d99296bc1f507e, type: 3}
+        materials:
+        - {fileID: 2100000, guid: ffedd75f87fbe0c419946ebc9634dbcd, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_Sprays_LOD2
+        mesh: {fileID: 4426386831585704369, guid: 159eb64bb4e58e54d9d99296bc1f507e, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 2fa25f388821fda48b95245305ebfd1a, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_TransitionGray_LOD2
+        mesh: {fileID: 613841511307258081, guid: 159eb64bb4e58e54d9d99296bc1f507e, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 76a9fbfed5369ef4d98e254fe8fccf19, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_TransitionCopper_LOD2
+        mesh: {fileID: 7198836240451383278, guid: 159eb64bb4e58e54d9d99296bc1f507e, type: 3}
+        materials:
+        - {fileID: 2100000, guid: ffedd75f87fbe0c419946ebc9634dbcd, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_TwigSupports_LOD2
+        mesh: {fileID: 1645998572781302467, guid: 159eb64bb4e58e54d9d99296bc1f507e, type: 3}
+        materials:
+        - {fileID: 2100000, guid: ffedd75f87fbe0c419946ebc9634dbcd, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.002
+      groundY: -0.020080566
+      height: 10.706329
+      triangles: 4
+      parts:
+      - name: S17_PineB_Impostor_front_LOD3
+        mesh: {fileID: 2368837766584607082, guid: 3f804a1818374f84d8d76d497445166f, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 77b632e9aa789e94fab5acb7c5198078, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: S17_PineB_Impostor_right_LOD3
+        mesh: {fileID: 2696081136262077669, guid: 3f804a1818374f84d8d76d497445166f, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 67e8af83aeb8543488742034a60deac3, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: Birch
+    variant: base
+    prefab: {fileID: 1096605245316032879, guid: d05bd62a4b7cfb24fabc461daf5bdc64, type: 3}
+    levels:
+    - threshold: 0.34
+      groundY: -0.00622797
+      height: 10.395309
+      triangles: 35940
+      parts:
+      - name: SM_Birch_Wood_LOD0
+        mesh: {fileID: 6207508186518852617, guid: 1a8d5ee038c62a94d94cf73152024691, type: 3}
+        materials:
+        - {fileID: 2100000, guid: d8e843be1ac25ba49803f3a9b9349366, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Birch_FoliageA_LOD0
+        mesh: {fileID: 2418502921482554318, guid: 1a8d5ee038c62a94d94cf73152024691, type: 3}
+        materials:
+        - {fileID: 2100000, guid: d8e843be1ac25ba49803f3a9b9349366, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Birch_FoliageB_LOD0
+        mesh: {fileID: -6012033283620254423, guid: 1a8d5ee038c62a94d94cf73152024691, type: 3}
+        materials:
+        - {fileID: 2100000, guid: d8e843be1ac25ba49803f3a9b9349366, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.14
+      groundY: -0.006333351
+      height: 10.392594
+      triangles: 19314
+      parts:
+      - name: SM_Birch_Wood_LOD1
+        mesh: {fileID: 5846418482349483571, guid: 1a8d5ee038c62a94d94cf73152024691, type: 3}
+        materials:
+        - {fileID: 2100000, guid: fc8ad3536239b60459f7788e5b938639, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Birch_Foliage_LOD1
+        mesh: {fileID: -9102261251929941450, guid: 1a8d5ee038c62a94d94cf73152024691, type: 3}
+        materials:
+        - {fileID: 2100000, guid: fc8ad3536239b60459f7788e5b938639, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.035
+      groundY: -0.0066657066
+      height: 10.617266
+      triangles: 3446
+      parts:
+      - name: SM_Birch_Wood_LOD2
+        mesh: {fileID: 1369426761940874336, guid: 1a8d5ee038c62a94d94cf73152024691, type: 3}
+        materials:
+        - {fileID: 2100000, guid: b32d52ec95d691041a85fa8d7f264b40, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Birch_Foliage_LOD2
+        mesh: {fileID: -4017944106935227949, guid: 1a8d5ee038c62a94d94cf73152024691, type: 3}
+        materials:
+        - {fileID: 2100000, guid: e85159ad182508e478ca4c6fc995fb19, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: Raspberry
+    variant: base
+    prefab: {fileID: 0}
+    levels:
+    - threshold: 0.3
+      groundY: 0.0024489164
+      height: 1.1397731
+      triangles: 14744
+      parts:
+      - name: SM_Raspberry_LOD0
+        mesh: {fileID: 5848547387535438504, guid: 7c0473e0b1da20649b69a93ba31b7606, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 8f048a1baa235914d806197d0cf73c46, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.13
+      groundY: 0.0019609332
+      height: 1.140261
+      triangles: 6168
+      parts:
+      - name: SM_Raspberry_LOD1
+        mesh: {fileID: 6212737919887145394, guid: 7c0473e0b1da20649b69a93ba31b7606, type: 3}
+        materials:
+        - {fileID: 2100000, guid: e8a6b51165d667848ad40f069486ccea, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.035
+      groundY: 0.0016369224
+      height: 1.139184
+      triangles: 3472
+      parts:
+      - name: SM_Raspberry_LOD2
+        mesh: {fileID: -7027472359931842394, guid: 7c0473e0b1da20649b69a93ba31b7606, type: 3}
+        materials:
+        - {fileID: 2100000, guid: ed2fb49e9a31c2a4b882e56198a00110, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: Raspberry
+    variant: harvest
+    prefab: {fileID: 8798994802543601971, guid: cdc34e166ec9fa64caccc6fa1dc95277, type: 3}
+    levels:
+    - threshold: 0.3
+      groundY: 0.0024489164
+      height: 1.1397731
+      triangles: 14744
+      parts:
+      - name: SM_Raspberry_Body_LOD0
+        mesh: {fileID: 8015122613065166126, guid: 617d5fb77bc838a4186e676eafcb2138, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 31fb77d39c0ae1743994845bd47b66cf, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Raspberry_Fruit_LOD0
+        mesh: {fileID: -1628799728322740990, guid: 617d5fb77bc838a4186e676eafcb2138, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 31fb77d39c0ae1743994845bd47b66cf, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.13
+      groundY: 0.0019609332
+      height: 1.1402609
+      triangles: 6168
+      parts:
+      - name: SM_Raspberry_Body_LOD1
+        mesh: {fileID: -9174152273735419238, guid: 617d5fb77bc838a4186e676eafcb2138, type: 3}
+        materials:
+        - {fileID: 2100000, guid: aa20737acf929c64796e6339442305b9, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Raspberry_Fruit_LOD1
+        mesh: {fileID: 7070535604565249596, guid: 617d5fb77bc838a4186e676eafcb2138, type: 3}
+        materials:
+        - {fileID: 2100000, guid: aa20737acf929c64796e6339442305b9, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.035
+      groundY: 0.0016369224
+      height: 1.139184
+      triangles: 3472
+      parts:
+      - name: SM_Raspberry_Body_LOD2
+        mesh: {fileID: 6842720639823637121, guid: 617d5fb77bc838a4186e676eafcb2138, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 7db46b1a78795704380e182740c67341, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Raspberry_Fruit_LOD2
+        mesh: {fileID: -3673271199383827424, guid: 617d5fb77bc838a4186e676eafcb2138, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 7db46b1a78795704380e182740c67341, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: Blackberry
+    variant: base
+    prefab: {fileID: 0}
+    levels:
+    - threshold: 0.3
+      groundY: 0.00422585
+      height: 0.8501022
+      triangles: 16516
+      parts:
+      - name: SM_Blackberry_LOD0
+        mesh: {fileID: 8152592061688326599, guid: ce0db72076a23ea4295779a0b606eda3, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 063cb72c1ef2cc24c95aa4e7c2e22b76, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.13
+      groundY: 0.003733933
+      height: 0.8505941
+      triangles: 7124
+      parts:
+      - name: SM_Blackberry_LOD1
+        mesh: {fileID: -8346783521182196924, guid: ce0db72076a23ea4295779a0b606eda3, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 1ebc4f34d46fb514ab2b73141a139032, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.035
+      groundY: 0.0033448935
+      height: 0.8495501
+      triangles: 3308
+      parts:
+      - name: SM_Blackberry_LOD2
+        mesh: {fileID: -4333708365952129933, guid: ce0db72076a23ea4295779a0b606eda3, type: 3}
+        materials:
+        - {fileID: 2100000, guid: ee4d6dd42ede76d4283fa30581b7c982, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: Blackberry
+    variant: harvest
+    prefab: {fileID: 7101452548643161272, guid: 75c19a4fdc7e38147a2b9764469c5a08, type: 3}
+    levels:
+    - threshold: 0.3
+      groundY: 0.00422585
+      height: 0.8501022
+      triangles: 16516
+      parts:
+      - name: SM_Blackberry_Body_LOD0
+        mesh: {fileID: 2983241319292083288, guid: eb7944c45bd9b8d43b42e3a01d021d4d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 0a32a29ed9dfc0244b2ffb05e6a63832, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Blackberry_Fruit_LOD0
+        mesh: {fileID: -3583710783227877286, guid: eb7944c45bd9b8d43b42e3a01d021d4d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 0a32a29ed9dfc0244b2ffb05e6a63832, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.13
+      groundY: 0.003733933
+      height: 0.8505941
+      triangles: 7124
+      parts:
+      - name: SM_Blackberry_Body_LOD1
+        mesh: {fileID: 9103803611766059396, guid: eb7944c45bd9b8d43b42e3a01d021d4d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 50f97526e9d77834ea3731ae54cb1518, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Blackberry_Fruit_LOD1
+        mesh: {fileID: -8839942632502762540, guid: eb7944c45bd9b8d43b42e3a01d021d4d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 50f97526e9d77834ea3731ae54cb1518, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.035
+      groundY: 0.0033448935
+      height: 0.8495501
+      triangles: 3308
+      parts:
+      - name: SM_Blackberry_Body_LOD2
+        mesh: {fileID: 3061703543744339904, guid: eb7944c45bd9b8d43b42e3a01d021d4d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: b5e7d90bd6ad90e438b90d0dc5b9b287, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+      - name: SM_Blackberry_Fruit_LOD2
+        mesh: {fileID: 6572272027061707948, guid: eb7944c45bd9b8d43b42e3a01d021d4d, type: 3}
+        materials:
+        - {fileID: 2100000, guid: b5e7d90bd6ad90e438b90d0dc5b9b287, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: Fern
+    variant: base
+    prefab: {fileID: 0}
+    levels:
+    - threshold: 0.3
+      groundY: 0.009062916
+      height: 0.6332601
+      triangles: 9672
+      parts:
+      - name: SM_Fern_LOD0
+        mesh: {fileID: 6823339195357407870, guid: d16a63d00868d804da5cb76eb0e97ea6, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 5842ec089df23194cbe2dfccfaf0fe22, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.13
+      groundY: 0.008932978
+      height: 0.633479
+      triangles: 5520
+      parts:
+      - name: SM_Fern_LOD1
+        mesh: {fileID: 6585787580224636098, guid: d16a63d00868d804da5cb76eb0e97ea6, type: 3}
+        materials:
+        - {fileID: 2100000, guid: cf30c3b4cb0cbcc48a5d521d1e43796b, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.035
+      groundY: 0.009332955
+      height: 0.63257307
+      triangles: 2784
+      parts:
+      - name: SM_Fern_LOD2
+        mesh: {fileID: 9084041325481920529, guid: d16a63d00868d804da5cb76eb0e97ea6, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 76cba47f9fe8f6d408edb113e66cc0af, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: MeadowFine_A
+    variant: base
+    prefab: {fileID: 0}
+    levels:
+    - threshold: 0.046296295
+      groundY: -0.0005327165
+      height: 0.29725298
+      triangles: 594
+      parts:
+      - name: SM_MeadowFine_A_LOD0
+        mesh: {fileID: 6211798242039116570, guid: d2fa7b92ac878134bbe5cf893d8897cf, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 77889a9e456ac9a48a07d59e4cefec35, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.013888889
+      groundY: -0.000000014901161
+      height: 0.2967203
+      triangles: 224
+      parts:
+      - name: SM_MeadowFine_A_LOD1
+        mesh: {fileID: 2416017493713069590, guid: 861b136498c43a04d856d0b754059d7b, type: 3}
+        materials:
+        - {fileID: 2100000, guid: bcda5f0380a7350409889b3aeb607455, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.0037037036
+      groundY: -0.000000014901161
+      height: 0.2967203
+      triangles: 84
+      parts:
+      - name: SM_MeadowFine_A_LOD2
+        mesh: {fileID: -3972045990072956548, guid: 3102310966f5f86408d0a1f7fccd6ffb, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 6b753142b7a2ead4b9ceb99f73059f88, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: ForestRibbon_B
+    variant: base
+    prefab: {fileID: 0}
+    levels:
+    - threshold: 0.046296295
+      groundY: -0.00069022924
+      height: 0.17661473
+      triangles: 748
+      parts:
+      - name: SM_ForestRibbon_B_LOD0
+        mesh: {fileID: 5982237935709958678, guid: e20d2217718601a4c9e4b0a9d04d0442, type: 3}
+        materials:
+        - {fileID: 2100000, guid: b8c680f92cac01142ae68efd5aa8a2e5, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.013888889
+      groundY: -0.00073162466
+      height: 0.17665613
+      triangles: 294
+      parts:
+      - name: SM_ForestRibbon_B_LOD1
+        mesh: {fileID: -3171652600824743376, guid: e20d2217718601a4c9e4b0a9d04d0442, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 54ef11d41fd263b48b1be7d4febe7a2b, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.0037037036
+      groundY: -0.000786826
+      height: 0.17671134
+      triangles: 105
+      parts:
+      - name: SM_ForestRibbon_B_LOD2
+        mesh: {fileID: 8797874349707993418, guid: e20d2217718601a4c9e4b0a9d04d0442, type: 3}
+        materials:
+        - {fileID: 2100000, guid: a58d5ba75c7a38843b39225f47f1d01d, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: GoldenSedge_C
+    variant: base
+    prefab: {fileID: 0}
+    levels:
+    - threshold: 0.046296295
+      groundY: -0.00027000904
+      height: 0.39511752
+      triangles: 528
+      parts:
+      - name: SM_GoldenSedge_C_LOD0
+        mesh: {fileID: -1707955613801123492, guid: c1d5606df95579d48a75d8baa431b4aa, type: 3}
+        materials:
+        - {fileID: 2100000, guid: daa888b75e47987439f752317796db62, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.013888889
+      groundY: -0.0002862066
+      height: 0.3951337
+      triangles: 210
+      parts:
+      - name: SM_GoldenSedge_C_LOD1
+        mesh: {fileID: -7074008349267831184, guid: c1d5606df95579d48a75d8baa431b4aa, type: 3}
+        materials:
+        - {fileID: 2100000, guid: f945173c6a820f846851beada06fc196, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.0037037036
+      groundY: -0.00029823184
+      height: 0.39514574
+      triangles: 70
+      parts:
+      - name: SM_GoldenSedge_C_LOD2
+        mesh: {fileID: 3120481680766775894, guid: c1d5606df95579d48a75d8baa431b4aa, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 0770d6a913feb5945bceb9b46c001c7a, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+  - species: CarpetMoss_D
+    variant: base
+    prefab: {fileID: 0}
+    levels:
+    - threshold: 0.046296295
+      groundY: -0.000000018626451
+      height: 0.12235972
+      triangles: 576
+      parts:
+      - name: SM_CarpetMoss_D_LOD0
+        mesh: {fileID: -5005527043215595253, guid: 3533841e5df401c4aaa38c8b089e771f, type: 3}
+        materials:
+        - {fileID: 2100000, guid: 5c92bae56c6bff649ab311d72e28130b, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.013888889
+      groundY: -0.000000018626451
+      height: 0.12235972
+      triangles: 180
+      parts:
+      - name: SM_CarpetMoss_D_LOD1
+        mesh: {fileID: 4560080432816597252, guid: 3533841e5df401c4aaa38c8b089e771f, type: 3}
+        materials:
+        - {fileID: 2100000, guid: c0baefd5691c83f45b6d81219b0a36c1, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1
+    - threshold: 0.0037037036
+      groundY: -0.000000018626451
+      height: 0.12235972
+      triangles: 60
+      parts:
+      - name: SM_CarpetMoss_D_LOD2
+        mesh: {fileID: 261563114785019797, guid: 3533841e5df401c4aaa38c8b089e771f, type: 3}
+        materials:
+        - {fileID: 2100000, guid: f386f68740203304a95a777df77461b3, type: 2}
+        local:
+          e00: 100
+          e01: 0
+          e02: 0
+          e03: 0
+          e10: 0
+          e11: -0.000011920929
+          e12: 99.99999
+          e13: 0
+          e20: 0
+          e21: -99.99999
+          e22: -0.000011920929
+          e23: 0
+          e30: 0
+          e31: 0
+          e32: 0
+          e33: 1

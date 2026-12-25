@@ -7,58 +7,118 @@ namespace Sector17
     {
         void LaunchDrop(DroppedItemRecord drop,bool merge)
         {
-            if(!dropViews.TryGetValue(drop.id,out var use) || !use)return;
-            var floor=use.transform.parent;
-            var body=merge?DropItemArt.Build(art,floor,drop.item):floor.GetChild(0);
-            if(!body)return;
-            // Keep the save position and pickup attached to the validated floor.
-            // A merging stack gets its own short-lived visual, never extra stock.
-            var visual=body.GetChild(0);
-            if(merge)foreach(var c in body.GetComponentsInChildren<Collider>())c.enabled=false;
-            foreach(var r in visual.GetComponentsInChildren<Renderer>()){
+            if(!dropViews.TryGetValue(drop.id,out var use)||!use)return;
+            var root=use.transform.parent;
+            if(merge){
+                // The existing stack already owns both the stock and the pickup trigger.
+                Spatial("thud",root.position,.2f,7);
+                return;
+            }
+            var box=root.GetChild(0).GetComponent<BoxCollider>();
+            if(!box)return;
+            foreach(var r in box.GetComponentsInChildren<Renderer>()){
                 r.shadowCastingMode=ShadowCastingMode.On;r.receiveShadows=true;
             }
-            var origin=eye.transform.position+pawn.forward*.35f+pawn.right*.115f-Vector3.up*.27f;
-            if(Physics.Linecast(origin,drop.position+Vector3.up*.13f,1<<8,QueryTriggerInteraction.Ignore))
-                origin=Vector3.Lerp(eye.transform.position,drop.position,.25f);
-            var flight=body.gameObject.AddComponent<DropFlight>();
-            flight.Throw(this,visual,origin,merge);
+            var origin=eye.transform.position+pawn.forward*.61f+pawn.right*.09f-Vector3.up*.35f;
+            // Do not spawn a wide prop through the pawn, a wall or a low ceiling.
+            var half=box.size*.5f;
+            var center=root.rotation*box.center;
+            if(Physics.CheckBox(origin+center,half,root.rotation,DropFloorMask,QueryTriggerInteraction.Ignore)||
+               Physics.Linecast(eye.transform.position,origin,1<<8,QueryTriggerInteraction.Ignore)){
+                origin=drop.position+Vector3.up*.42f;
+                if(Physics.CheckBox(origin+center,half,root.rotation,DropFloorMask,QueryTriggerInteraction.Ignore))
+                    origin=drop.position;
+            }
+            root.gameObject.AddComponent<DropFlight>().Throw(this,drop,origin,box);
         }
     }
 
+    // One compound body carries both the pickup trigger and the item's existing solid.
+    // The last supported location remains safe to save even if streaming interrupts flight.
     internal sealed class DropFlight : MonoBehaviour
     {
-        Transform shape;
+        static PhysicsMaterial grip;
+        Rigidbody body;
         SectorGame game;
-        Vector3 start,rest;
-        Quaternion orientation;
-        float age,duration;
-        bool merged,landed;
-        internal void Throw(SectorGame owner,Transform model,Vector3 origin,bool stack)
+        DroppedItemRecord record;
+        bool sounded;
+        float unsupported;
+
+        internal static Quaternion FloorPose(DroppedItemRecord item)
         {
-            game=owner;shape=model;merged=stack;
-            start=origin;rest=shape.position;orientation=shape.rotation;
-            float height=Mathf.Max(.08f,start.y-rest.y);
-            duration=(.75f+Mathf.Sqrt(.5625f+19.62f*height))/9.81f;
-            Move(0);
+            var yaw=Quaternion.Euler(0,item.yaw,0);
+            if(Physics.Raycast(item.position+Vector3.up*.09f,Vector3.down,out var hit,.19f,
+                (1<<0)|(1<<8),QueryTriggerInteraction.Ignore)&&hit.normal.y>=.81f&&
+                !(hit.collider is CharacterController)&&!hit.rigidbody)
+                return Quaternion.FromToRotation(Vector3.up,hit.normal)*yaw;
+            return yaw;
         }
-        void Move(float u)
+
+        internal void Throw(SectorGame owner,DroppedItemRecord item,Vector3 start,BoxCollider solid)
         {
-            var p=Vector3.Lerp(start,rest,u)+Vector3.up*(4.905f*duration*duration*u*(1-u));
-            var spin=Quaternion.AngleAxis((u-1)*242,new Vector3(.74f,.26f,.39f).normalized);
-            shape.SetPositionAndRotation(p,spin*orientation);
+            game=owner;record=item;
+            if(!grip)grip=new PhysicsMaterial("Sector 17 • floor items"){
+                dynamicFriction=.72f,staticFriction=.88f,bounciness=.025f,
+                frictionCombine=PhysicsMaterialCombine.Maximum,hideFlags=HideFlags.HideAndDontSave};
+            solid.sharedMaterial=grip;
+            transform.position=start;
+            body=gameObject.AddComponent<Rigidbody>();
+            SyncStackMass();
+            body.constraints=RigidbodyConstraints.FreezeRotation;
+            body.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
+            body.interpolation=RigidbodyInterpolation.Interpolate;
+            body.linearDamping=.16f;
+            body.useGravity=true;
+            var delta=item.position-start;
+            float lift=delta.y<-.1f?.46f:0;
+            float duration=(lift+Mathf.Sqrt(lift*lift+2*Mathf.Abs(Physics.gravity.y)*Mathf.Max(.01f,-delta.y)))/
+                Mathf.Max(.01f,Mathf.Abs(Physics.gravity.y));
+            body.linearVelocity=Vector3.ProjectOnPlane(delta,Vector3.up)/duration+Vector3.up*lift;
         }
-        void Update()
+
+        internal void SyncStackMass()
         {
-            // The backpack freezes simulation. Animate with the render clock.
-            age+=Time.unscaledDeltaTime;
-            if(age<duration){Move(age/duration);return;}
-            if(!landed){game.Spatial("thud",rest,.27f,7);landed=true;}
-            float t=Mathf.Clamp01((age-duration)/.145f);
-            float bounce=4*t*(1-t);
-            shape.SetPositionAndRotation(rest+Vector3.up*(.026f*bounce),Quaternion.Euler(5*bounce,0,0)*orientation);
-            if(t<1)return;
-            if(merged)Destroy(gameObject);else Destroy(this);
+            if(!body||record==null||record.count<=0)return;
+            float size=DropItemArt.TargetExtent(record.item);
+            float unit=record.item==Supplies.Stone?1.1f:record.item==Supplies.Wood?.85f:
+                record.item==Supplies.Hatchet?1.3f:Mathf.Clamp(4*size*size,.09f,2.4f);
+            float mass=Mathf.Min(6f,unit*Mathf.Sqrt(record.count));
+            if(Mathf.Approximately(body.mass,mass))return;
+            bool resting=body.IsSleeping();
+            body.mass=mass;
+            if(resting)body.Sleep();
+        }
+
+        void OnCollisionEnter(Collision hit)=>Support(hit);
+        void OnCollisionStay(Collision hit)=>Support(hit);
+        void Support(Collision hit)
+        {
+            if(hit.rigidbody||hit.collider is CharacterController)return;
+            for(int i=0;i<hit.contactCount;i++){
+                var normal=hit.GetContact(i).normal;
+                if(normal.y<.81f)continue;
+                unsupported=0;
+                if(!sounded){
+                    sounded=true;
+                    game.Spatial("thud",body.position,Mathf.Lerp(.16f,.38f,Mathf.Clamp01(body.mass/3f)),7);
+                    body.linearDamping=3.5f;
+                    // Keep CCD through subsequent contacts, including a bounce off an edge.
+                }
+                record.position=body.position;
+                if(body.linearVelocity.sqrMagnitude<.0016f&&hit.relativeVelocity.sqrMagnitude<.01f)body.Sleep();
+                return;
+            }
+        }
+
+        void FixedUpdate()
+        {
+            if(body.IsSleeping())return;
+            unsupported+=Time.fixedDeltaTime;
+            if(unsupported<2.5f&&body.position.y>record.position.y-3f)return;
+            // Missing streamed floor or a fall out of the playable area.
+            body.linearVelocity=Vector3.zero;
+            body.position=record.position;
+            body.Sleep();
         }
     }
 }

@@ -188,6 +188,9 @@ namespace Sector17
             if(v[3]=="start"&&x==0&&z==0&&n<4){
                 float[] xs={23.2f,24.76f,23.15f,25.22f},zs={13.55f,13.86f,15.46f,15.64f};
                 dx=xs[n];dz=zs[n];item=n==0||n==3?Supplies.Stone:Supplies.Stick;
+            }else if(v[3]=="camp"){
+                if(!world.NaturalStockPoint(new Vector2Int(x,z),n,out var natural,out item))return -1;
+                return (natural-peer.Position).sqrMagnitude<6*6?item:-1;
             }else if(v[3]=="wild"){
                 var r=new System.Random((int)WorldLayout.Hash(state.seed,x,z,2441));for(int i=0;i<=n;i++){dx=2+(float)r.NextDouble()*44;dz=2+(float)r.NextDouble()*44;r.Next(360);}
                 item=(n%2)==0?Supplies.Stone:Supplies.Stick;

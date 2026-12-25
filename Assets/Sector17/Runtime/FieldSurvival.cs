@@ -60,7 +60,7 @@ namespace Sector17
             if(hot!=burning){hot=burning;Fire.SetActive(hot);}
             if(Device.campfire){
                 prompt.Label=!burning?"Костёр · камень в руке, зажмите ЛКМ или ПКМ":
-                    cooking?"Костёр · мясо готовится":Device.cookReadyAt>0?"Костёр · забрать мясо":"Костёр · жарить мясо";
+                    cooking?"Костёр · мясо готовится":Device.cookReadyAt>0?"Костёр · забрать мясо":"Костёр · жарить мясо; бег + взаимодействие: потушить";
                 return;
             }
             string label=cooking?"Печка · мясо готовится":Device.cookReadyAt>0?"Печка · забрать мясо":"Печка · мясо и 2 древесины";
@@ -112,8 +112,9 @@ namespace Sector17
 
         void PlaceHearth(int kit)
         {
-            if(!WorkbenchSite(out var position,out var rotation)){
-                Notice("Нужна ровная свободная площадка снаружи");return;
+            if(!PlacementSite(kit,out var position,out var rotation)){
+                Notice(!Indoor&&HearthOnRoad(kit,position)?"Отойдите от дороги, чтобы поставить костёр или печку":
+                    "Нужна ровная свободная площадка снаружи");return;
             }
             bool camp=kit==Supplies.Campfire;
             var stove=new FieldDevice{stove=!camp,campfire=camp,position=position,yaw=rotation.eulerAngles.y};
@@ -127,6 +128,7 @@ namespace Sector17
         void UseStove(Interaction action)
         {
             var stove=action.GetComponent<FieldStove>().Device;
+            if(stove.campfire && stove.lit && GameKeys.Held(KeyCode.LeftShift)){ExtinguishHearth(stove);return;}
             if(stove.campfire && !stove.lit){Notice("Камень в руке · удерживайте ЛКМ или ПКМ");return;}
             long now=DateTime.UtcNow.Ticks;
             if(stove.cookReadyAt>now)
@@ -137,7 +139,7 @@ namespace Sector17
             }
             if(stove.cookReadyAt>0)
             {
-                if(Receive(stove.campfire?"roast":"cooked_meat")>0)stove.cookReadyAt=0;
+                if(Receive(stove.campfire?"roast":"cooked_meat")>0){stove.cookReadyAt=0;SaveHearthState(stove);}
                 return;
             }
             if(state.pack[Supplies.RawMeat]<1 || !stove.campfire && state.pack[Supplies.Wood]<2)
@@ -168,6 +170,7 @@ namespace Sector17
             stove.Device=device;stove.Fire=fire.gameObject;
         }
 
+        GameObject berryPrefab;
         void BuildBerryBushes(Transform holder,Vector3 origin,Vector2Int cell)
         {
             for(int i=0;i<5;i++)
@@ -181,23 +184,18 @@ namespace Sector17
                 bush.localRotation=Quaternion.Euler(0,roll%360,0);
                 bush.localScale=Vector3.one*(.77f+((roll>>20)&63)/135f);
                 bool full=!game.Harvested(key);
-                for(int j=0;j<5;j++)
-                {
-                    float a=j*2.39996f;
-                    var pos=new Vector3(Mathf.Cos(a)*.30f,.39f+(j%3)*.10f,Mathf.Sin(a)*.30f);
-                    art.Facet(bush,"Листья",pos,new Vector3(.58f,.57f,.55f),art.Paint(j%2==0?"#495C30":"#354C2D",.54f));
-                }
-                if(full)
-                {
-                    var use=game.Attach(bush,new Vector3(0,.6f,0),"Ягоды · собрать",ActionKind.Supply,key,"","berries");
-                    var fruit=IndustrialArt.Group(use.transform,"Грозди",Vector3.zero);
-                    for(int j=0;j<9;j++)
-                    {
-                        float a=j*2.39996f;
-                        art.Facet(fruit,"Ягода",new Vector3(Mathf.Cos(a)*.48f,(j%3)*.06f-.02f,Mathf.Sin(a)*.47f),
-                            Vector3.one*.079f,art.Paint("#8E3948",.39f));
-                    }
-                }
+                // Stable high bits select the two separate Blender harvestable varieties; no RNG draw changes.
+                var selected=Fix14VegetationLibrary.BerryPrefab(roll);
+                if(!selected){if(!berryPrefab)berryPrefab=Resources.Load<GameObject>("Sector17/BerryBush");selected=berryPrefab;}
+                if(!selected)throw new InvalidOperationException("Missing imported berry bush prefab");
+                var model=UnityEngine.Object.Instantiate(selected,bush,false);
+                var fruit=model.transform.Find("Fruit");
+                if(!fruit)throw new InvalidOperationException("Berry prefab has no separate fruit mesh");
+                if(full){
+                    var use=game.Attach(model.transform,new Vector3(0,.47f,0),"Ягоды · собрать",ActionKind.Supply,key,"","berries");
+                    fruit.SetParent(use.transform,true);
+                }else fruit.gameObject.SetActive(false);
+
             }
         }
     }
