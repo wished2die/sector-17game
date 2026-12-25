@@ -118,7 +118,7 @@ namespace Sector17
                 location == Location.Maze ? "SCP-167 · лабиринт" : location == Location.Pocket ? "SCP-106 · карман" :
                 location == Location.Wing ? (ExpandedScpWorld?ExpandedScpZoneLabel():"B2 · Сектор содержания") : location == Location.Vault ? (ExpandedScpWorld?ExpandedScpZoneLabel():"B3 · Грузовой шлюз") :
                 location == Location.Factory ? "Химический цех" : location == Location.Retail ? "Городской магазин" :
-                location == Location.Dungeon ? "Подземные отсеки" : location==Location.Metro?"Метро · "+MetroTitle(metroAt):
+                location == Location.Dungeon ? (StorageDepotActive?"Склад и сервисные тоннели":"Подземные отсеки") : location==Location.Metro?"Метро · "+MetroTitle(metroAt):
                 OnResearchFloor?"B1 · Этаж 0"+(interior.Storey(PlayerPosition)+1):"B1 · Подземный комплекс";
             if(CompactHudEnabled)
             {

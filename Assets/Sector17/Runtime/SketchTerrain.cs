@@ -10,7 +10,7 @@ namespace Sector17
         bool ExcludeSketch(float x,float z,float margin)
         {
             var p=new Vector2(x,z); Sketch.Sample(p,out float w,out float r,out float t);
-            return ReclamationReserved(p,margin) || FreightReserved(p,margin) || RadtownReserved(p,margin) || FactionGroundReserved(x,z,margin) || LoadedWildernessReserved(p,margin) || w > -margin || r > -margin || t > -(margin+1.4f) || SketchOccupied(p) || (TerrainVersion>=3 && SketchUrbanObstacle(p,margin)) || RoadWreckReserved(p,margin) || (MetroAvailable && MetroEntranceReserved(p,margin));
+            return ReclamationReserved(p,margin) || FreightReserved(p,margin) || StorageDepotReserved(p,margin) || RadtownReserved(p,margin) || FactionGroundReserved(x,z,margin) || LoadedWildernessReserved(p,margin) || w > -margin || r > -margin || t > -(margin+1.4f) || SketchOccupied(p) || (TerrainVersion>=3 && SketchUrbanObstacle(p,margin)) || RoadWreckReserved(p,margin) || (MetroAvailable && MetroEntranceReserved(p,margin));
         }
         Color SketchTint(Vector2 p,Color soil)=>SketchTint(p,soil,out _);
         Color SketchTint(Vector2 p,Color soil,out float bare)

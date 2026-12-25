@@ -654,6 +654,8 @@ namespace Sector17
                     break;
                 case ActionKind.FactionContact:
                     ActivateFactionContact(action);break;
+                case ActionKind.StorageDepotAccess:
+                    ActivateStorageDepot(action);break;
                 case ActionKind.DroppedItem:
                     TryPickDropped(action);
                     break;

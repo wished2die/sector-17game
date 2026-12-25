@@ -60,7 +60,7 @@ namespace Sector17
             else if (kind == Location.Vault) BuildVault();
             else if (kind == Location.Wing){ BuildContainmentHub(); Stream(Entrance,true); }
             else if (kind == Location.Retail) BuildRetailInterior();
-            else if (kind == Location.Dungeon) BuildDungeon(variant);
+            else if (kind == Location.Dungeon){if(IsStorageDepotTunnels)BuildStorageDepotTunnels();else BuildDungeon(variant);}
             else if (kind == Location.Metro) BuildMetroStation(variant);
             else if (kind == Location.Anomaly1499) Build1499Dimension();
             else Stream(Entrance, true);

@@ -291,6 +291,7 @@ namespace Sector17
             if(world.HasStarterBase)AddSurveyPlace("home", "Сторожевой пост", world.Post, Moss, MapMarkerType.Base);
             if(world.TryReclamationSite(out var reclaim,out _))AddSurveyPlace("rt_reclamation","Комплекс переработки",reclaim,new Color(.85f,.68f,.42f));
             if(world.TryFreightTerminal(out var freight,out _))AddSurveyPlace("rt_freight_port","Грузовой терминал",freight,new Color(.68f,.78f,.87f));
+            if(world.TryStorageDepot(out var depot,out _))AddSurveyPlace("rt_storage_depot","Складской комплекс",depot,new Color(.68f,.84f,.72f));
         }
 
         void AddSurveyPlace(string id, string name, Vector3 p, Color color, MapMarkerType type = MapMarkerType.POI)

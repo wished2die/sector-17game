@@ -150,6 +150,7 @@ namespace Sector17
                 AddAdditionalRt(c);
                 AddRadtownAnnexDestinations(c);
                 AddFreightTerminal(c);
+                AddStorageDepot(c);
                 AddReclamationDestination(c);
                 rtStatic=c;
             }

@@ -1,0 +1,770 @@
+{
+  "schema": 1,
+  "patch": "0.083",
+  "compatibility_suite": "V8 from 0.081",
+  "actual_player_build": "Latest-083-20261225-0759-reviewed",
+  "wire_revision": 15,
+  "world_layout": 8,
+  "seed": 781433,
+  "scope": "Two separate actual Unity players via localhost Null renderer; real gameplay, physics/F dispatcher, socket, checkpoints, death/rejoin. No GPU visual, screenshot or external network claim. Explicit isolated QA visual-only guard.",
+  "source_logs": {
+    "host": {
+      "path": "Logs/Depot083/reviewed-v8-lan-host-null.log",
+      "sha256": "AEB8127D90FAB131F0DE06E3D0D993D928A4CA2B0D587861B52608DDC94D6FD9"
+    },
+    "guest": {
+      "path": "Logs/Depot083/reviewed-v8-lan-guest-null.log",
+      "sha256": "42D6A71118B3E4BF2E53AB57E6EC2D69A710CD5B0766B87E25D9D0F1B131027C"
+    }
+  },
+  "unity_pair": {
+    "host": {
+      "passed": 25,
+      "total": 25,
+      "errors": 0,
+      "checks": [
+        "real V8 host no-base slot",
+        "host lab exterior safe footing",
+        "real loopback host started",
+        "actual peer roster",
+        "host sees actual approved exterior TP",
+        "host real entrance/standing F aim at B1 lower panel",
+        "host real B2 initially closed",
+        "strict canonical guest B1 pre-lift accepted",
+        "actual canonical guest B2 socket accepted with matching room and outside anchor",
+        "guest real F/direct RT do not mutate host gates or flags",
+        "actual untrusted guest wire pose beyond locked HCZ was received and rejected by unmodified host validator",
+        "host actual card/reader commit LCZ and exact wire mask",
+        "guest acknowledged synchronized LCZ and host independently sees fresh actual guest beyond LCZ, before HCZ",
+        "host actual second card/reader commit HCZ and exact wire mask",
+        "host independently accepts canonical guest HCZ freight pose",
+        "host enters original actual B3 freight/actors",
+        "host receives real guest B3 transition and same room ancestry",
+        "guest death returns real exterior without host progression mutation",
+        "same guest canonical B1 panel after death",
+        "reentered canonical original B2 after death",
+        "clean disconnect keeps host and flags",
+        "rejoin retains actual peer identity and origin",
+        "rejoined actual canonical panel",
+        "rejoined original B2 room hash and host flags",
+        "host actual checkpoint includes all four flags"
+      ]
+    },
+    "guest": {
+      "passed": 30,
+      "total": 30,
+      "errors": 0,
+      "checks": [
+        "prior same-seed V7 save and real solo map journal",
+        "captures prior save SHAs",
+        "real V8 welcome",
+        "ordinary host-authorized real exterior TP",
+        "guest actual B1 panel standing aim",
+        "guest actual authored lower F after host pose ACK",
+        "guest initial real physical gates closed",
+        "guest actual F, physical walk and forged exact RT target cannot bypass closed LCZ/HCZ or manufacture authority",
+        "LCZ exact host wire mask3 and no guest tokens (wire 3, localEmpty True)",
+        "LCZ live card removed and gate physical open; HCZ remains solid (card True, LCZ True, HCZ True)",
+        "LCZ actual controller traversal (result True)",
+        "LCZ valid physical RT and HCZ still denied (LCZ True, HCZ closed True)",
+        "host LCZ state synchronizes actual guest collider/card, physical walking and RT",
+        "HCZ exact host wire mask15 and no guest tokens (wire 15, localEmpty True)",
+        "HCZ real card removed and gate open (card True, gate True)",
+        "HCZ actual controller traversal (result True)",
+        "HCZ real freight permission and safe RT (freight True, RT True)",
+        "host HCZ synchronizes actual guest collider/card and opens physical route",
+        "guest actual HCZ freight F aim",
+        "guest actual B3 freight after strict host ACK",
+        "host confirmed real guest B3 canonical pose",
+        "guest death retains exact bounded B2/B3 room instances",
+        "guest real B1 panel after death",
+        "same actual cached B2 after death, open gate persists",
+        "guest cannot write prior world/solo journal",
+        "clean leave preserves every prior save byte",
+        "actual clean rejoin retains peer identity",
+        "rejoined normal TP and actual B1 panel",
+        "fresh rejoin reconstructs both host open colliders without local save mutation",
+        "all prior solo/save bytes remain unchanged after rejoin"
+      ]
+    },
+    "total_passed": 55
+  },
+  "checkpoint_evidence": {
+    "planned_lab_site_xyz": [
+      -504.0,
+      11.22,
+      120.0
+    ],
+    "host_and_guest_handshakes": {
+      "host": {
+        "AT_LAB": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            -500.83,
+            11.07,
+            90.63
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "GUEST_PANEL": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "GUEST_WING": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -504.0,
+            -0.7,
+            115.0
+          ],
+          "outside_anchor_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ]
+        },
+        "DENIED": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -504.0,
+            -0.7,
+            115.0
+          ],
+          "outside_anchor_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ]
+        },
+        "LCZ_SEEN": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -504.0,
+            -0.7,
+            127.86
+          ],
+          "outside_anchor_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ]
+        },
+        "FREIGHT_NEAR": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -500.1,
+            -0.71,
+            157.98
+          ],
+          "outside_anchor_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ]
+        },
+        "GUEST_VAULT": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 7,
+          "room_space": "7:fe8f5c1c",
+          "world_position_xyz": [
+            -504.0,
+            -11.7,
+            108.0
+          ],
+          "outside_anchor_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ]
+        },
+        "DEATH_OUTSIDE": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            -507.42,
+            11.48,
+            116.74
+          ],
+          "outside_anchor_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ]
+        },
+        "RETURN_PANEL": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ],
+          "outside_anchor_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ]
+        },
+        "RETURN_WING": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -504.0,
+            -0.7,
+            115.0
+          ],
+          "outside_anchor_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ]
+        },
+        "REJOIN": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            90.75,
+            8.46,
+            66.71
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "REJOIN_PANEL": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "REJOIN_WING": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 2,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -504.0,
+            -0.7,
+            115.0
+          ],
+          "outside_anchor_xyz": [
+            -504.0,
+            24.08,
+            116.16
+          ]
+        }
+      },
+      "guest": {
+        "HOST_WING": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            -502.28,
+            11.08,
+            90.63
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "PANEL_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -504.0,
+            -0.7,
+            115.0
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "WING_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -504.0,
+            -0.7,
+            115.0
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "LCZ_DONE": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -500.32,
+            -0.7,
+            123.34
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "HCZ_DONE": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 6,
+          "room_space": "6:39a291e4",
+          "world_position_xyz": [
+            -500.32,
+            -0.71,
+            151.42
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "FREIGHT_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 7,
+          "room_space": "7:fe8f5c1c",
+          "world_position_xyz": [
+            -504.0,
+            -11.7,
+            108.0
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "VAULT_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 7,
+          "room_space": "7:fe8f5c1c",
+          "world_position_xyz": [
+            -504.0,
+            -11.7,
+            108.0
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "DEATH_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 7,
+          "room_space": "7:fe8f5c1c",
+          "world_position_xyz": [
+            -504.0,
+            -11.7,
+            108.0
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "RETURN_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 7,
+          "room_space": "7:fe8f5c1c",
+          "world_position_xyz": [
+            -504.0,
+            -11.7,
+            108.0
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "RETURN_WING_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 7,
+          "room_space": "7:fe8f5c1c",
+          "world_position_xyz": [
+            -504.0,
+            -11.7,
+            108.0
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "REJOIN_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            -502.28,
+            11.08,
+            90.63
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "REJOIN_PANEL_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            -502.28,
+            11.08,
+            90.63
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "REJOIN_WING_ACK": {
+          "chat_received": true,
+          "actual_condition_met": true,
+          "peer": 1,
+          "area": 0,
+          "room_space": "0",
+          "world_position_xyz": [
+            -502.28,
+            11.08,
+            90.63
+          ],
+          "outside_anchor_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "canonical_b2_space": "6:39a291e4",
+    "canonical_b3_space": "7:fe8f5c1c",
+    "actual_forged_pose_original_validator": {
+      "denied": 4,
+      "accepted": 0,
+      "host_accepted_remote_local_z": 0.0,
+      "wire_mask": 0
+    },
+    "guest_authoritative_masks": [
+      0,
+      3,
+      15
+    ],
+    "guest_no_local_tokens": true,
+    "physical_lcz_hcz_walk_and_rt_guards": true,
+    "canonical_real_b3_freight": true,
+    "death_reentry_and_reconnect_identity": true,
+    "independent_final_host_checkpoint": {
+      "path": "world-slots-v1/slot-01/checkpoint.json",
+      "sha256": "88EB4FD8744ABDFE5E451082DAF4065E3E7BD8E2F391F0CED7A95E1C2C83B7D9",
+      "seed": 781433,
+      "world_layout": 8,
+      "no_starter_base": true,
+      "progress_tokens": [
+        "scpcomplex/v8/zone/-11/2/lower/card-hcz",
+        "scpcomplex/v8/zone/-11/2/lower/card-lcz",
+        "scpcomplex/v8/zone/-11/2/lower/gate-hcz",
+        "scpcomplex/v8/zone/-11/2/lower/gate-lcz"
+      ]
+    }
+  },
+  "guest_save_audit": {
+    "prior_slot_world_layout": 7,
+    "explicit_guest_checkpoint_denied": true,
+    "baseline_file_sha256": {
+      "/expedition-781433.json": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+      "/field-maps/solo-781433.bin": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+      "/world-slots-v1/format": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+      "/world-slots-v1/slot-03/checkpoint.json": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+      "/world-slots-v1/slot-03/world-id": "18603FB856B90F154228BC301BA655600AB1F3A71E7873BFFD009E4416015DE2"
+    },
+    "phase_audits": {
+      "explicit denied": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "after_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "after_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "18603FB856B90F154228BC301BA655600AB1F3A71E7873BFFD009E4416015DE2",
+            "after_sha256": "18603FB856B90F154228BC301BA655600AB1F3A71E7873BFFD009E4416015DE2",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8c2ea637-781433.bin": {
+            "sha256": "76EBC617AE45A54285EBCFCB20A943C30415923301E5C91B6A10AEE495F3C5C4",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      },
+      "clean leave": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "after_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "after_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "18603FB856B90F154228BC301BA655600AB1F3A71E7873BFFD009E4416015DE2",
+            "after_sha256": "18603FB856B90F154228BC301BA655600AB1F3A71E7873BFFD009E4416015DE2",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8c2ea637-781433.bin": {
+            "sha256": "977D44D75907F04E3BAD28C7165D0A4D1E4B9067DB1262A2267B243A65105898",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          },
+          "/field-maps/guest-8c2ea637-781433.bin.bak": {
+            "sha256": "76EBC617AE45A54285EBCFCB20A943C30415923301E5C91B6A10AEE495F3C5C4",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      },
+      "final leave": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "after_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "after_sha256": "57940E57EE423A58507E5CAB3694B4B206C45B795EDAE497CC3A818470EFA79A",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "18603FB856B90F154228BC301BA655600AB1F3A71E7873BFFD009E4416015DE2",
+            "after_sha256": "18603FB856B90F154228BC301BA655600AB1F3A71E7873BFFD009E4416015DE2",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8c2ea637-781433.bin": {
+            "sha256": "977D44D75907F04E3BAD28C7165D0A4D1E4B9067DB1262A2267B243A65105898",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          },
+          "/field-maps/guest-8c2ea637-781433.bin.bak": {
+            "sha256": "76EBC617AE45A54285EBCFCB20A943C30415923301E5C91B6A10AEE495F3C5C4",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      }
+    },
+    "preexisting_comparisons_passed": 15,
+    "allowed_guest_journal_comparisons_passed": 5,
+    "final_independent_fixture_header_inspection": {
+      "/field-maps/guest-8c2ea637-781433.bin": {
+        "bytes": 262391,
+        "sha256": "977D44D75907F04E3BAD28C7165D0A4D1E4B9067DB1262A2267B243A65105898",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 207,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      },
+      "/field-maps/guest-8c2ea637-781433.bin.bak": {
+        "bytes": 262391,
+        "sha256": "76EBC617AE45A54285EBCFCB20A943C30415923301E5C91B6A10AEE495F3C5C4",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 207,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      },
+      "/field-maps/solo-781433.bin": {
+        "bytes": 262210,
+        "sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      }
+    },
+    "no_other_files": true
+  }
+}

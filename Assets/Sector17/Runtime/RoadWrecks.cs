@@ -95,7 +95,7 @@ namespace Sector17
             Sketch.Sample(p,out float water,out float road,out float rail);
             if(water>-6 || rail>-8 || road>-2.25f || road< -12 || SketchOccupied(p) ||
                 SketchUrbanObstacle(p,3.8f) || (MetroAvailable && MetroEntranceReserved(p,4)))return false;
-            if(Sites.Parcel(new Vector2Int(Mathf.FloorToInt(p.x/Size),Mathf.FloorToInt(p.y/Size)))>=0||ReclamationReserved(p,9.1f)||FreightReserved(p,9.1f))return false;
+            if(Sites.Parcel(new Vector2Int(Mathf.FloorToInt(p.x/Size),Mathf.FloorToInt(p.y/Size)))>=0||ReclamationReserved(p,9.1f)||FreightReserved(p,9.1f)||StorageDepotReserved(p,9.1f))return false;
             foreach(var c in Sketch.Crossings)if((c.p-p).sqrMagnitude<(c.length*.5f+22)*(c.length*.5f+22))return false;
             foreach(var old in roadWrecks){float dx=old.Position.x-p.x,dz=old.Position.z-p.y;if(dx*dx+dz*dz<85*85)return false;}
             const float length=1.28f,track=.91f;

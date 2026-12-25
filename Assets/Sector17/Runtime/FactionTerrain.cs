@@ -13,7 +13,7 @@ namespace Sector17
         {
             if(WorldBounds.Enabled(WorldLayoutVersion) && !WorldBounds.Contains(p,16f))return false;
             if((p-new Vector2(Base.x,Base.z)).sqrMagnitude<72*72)return false;
-            if(ReclamationReserved(p,150f)||ReclamationAvoidAnnex(p,150f)||FreightReserved(p,150f))return false;
+            if(ReclamationReserved(p,150f)||ReclamationAvoidAnnex(p,150f)||FreightReserved(p,150f)||StorageDepotReserved(p,150f))return false;
             if(IsSketch){
                 Sketch.Sample(p,out float water,out float road,out float rail);
                 if(water> -15||road> -16||rail> -16||SketchUrbanObstacle(p,14)||RoadWreckReserved(p,13)||
@@ -39,7 +39,7 @@ namespace Sector17
         internal bool FactionStepAllowed(Vector2 p)
         {
             if(WorldBounds.Enabled(WorldLayoutVersion) && !WorldBounds.Contains(p,3f))return false;
-            if(OutpostWallBlocks(p)||ReclamationReserved(p,2f)||FreightReserved(p,2f))return false;
+            if(OutpostWallBlocks(p)||ReclamationReserved(p,2f)||FreightReserved(p,2f)||StorageDepotReserved(p,2f))return false;
             if(!IsSketch)return true;
             if(UrbanPlan!=null&&UrbanPlan.Footprint(p,.4f))return false;
             if(Sketch.Water(p)<=-.35f)return true;
