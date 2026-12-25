@@ -66,6 +66,7 @@ namespace Sector17
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play Mode before regenerating the Rust player assets.");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            if (File.Exists(RustSurvivor077Setup.ModelPath)) { RustSurvivor077Setup.Configure(); return; }
             var manifest = LoadManifest();
             EnsureFolder("Assets/Prefabs/Player");
             EnsureFolder("Assets/Resources/Sector17");
@@ -106,7 +107,7 @@ namespace Sector17
             return m;
         }
 
-        static void EnsureFolder(string p)
+        internal static void EnsureFolder(string p)
         {
             if (AssetDatabase.IsValidFolder(p)) return;
             var parent = p.Substring(0, p.LastIndexOf('/'));
@@ -158,7 +159,7 @@ namespace Sector17
             return a;
         }
 
-        static int GetHeadLayer(bool create)
+        internal static int GetHeadLayer(bool create)
         {
             // The main Sector17 world reserves numeric layer 8 even before it has a label.
             // Layer 26 was audited against existing runtime layer constants, scenes and prefabs.
@@ -251,7 +252,7 @@ namespace Sector17
         }
 
 
-        static Dictionary<string,string> PlayerBones()
+        internal static Dictionary<string,string> PlayerBones()
         {
             return new Dictionary<string,string>(StringComparer.Ordinal)
             {
@@ -328,7 +329,7 @@ namespace Sector17
             return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault(a=>a.isHuman && a.isValid);
         }
 
-        static Avatar ConfigureAvatar(string path, Dictionary<string,string> mapping, Dictionary<string,Material> mats)
+        internal static Avatar ConfigureAvatar(string path, Dictionary<string,string> mapping, Dictionary<string,Material> mats)
         {
             var im = AssetImporter.GetAtPath(path) as ModelImporter;
             if (!im) throw new InvalidDataException("FBX ModelImporter not found: " + path);

@@ -10,6 +10,7 @@ namespace Sector17
         RustPlayerController player;
         RustCarController rangeCar;
         RustCarAudio occupiedMotor;
+        RustDriverHandIK hands;
         public RustCarController Occupied {get;private set;}
         public bool Driving=>Occupied!=null;
         public void Initialize(RustPlayerController controller,RustCarController car)
@@ -47,6 +48,8 @@ namespace Sector17
             if(occupiedMotor)occupiedMotor.SetMotor(true,car.ForwardSpeed,car.AudioThrottle);
             if(lamps&&!car.HeadlightsOn)car.ToggleHeadlights();
             player.SetDrivingPose(true,car.transform.eulerAngles.y);
+            var eye=car is RustVehiclePhysics rig ? rig.driverEye : new Vector3(-.3888f,.70f,-.25f);
+            hands=RustDriverHandIK.Bind(player.Animator,car.SteeringWheel,car.transform,car.transform.TransformPoint(eye));
             player.Footsteps.Sit();return true;
         }
         bool ClearExit(Vector3 candidate,out Vector3 feet)
@@ -88,6 +91,7 @@ namespace Sector17
             if(occupiedMotor)occupiedMotor.SetMotor(false,0);
             occupiedMotor=null;
             if(lamps&&!car.HeadlightsOn)car.ToggleHeadlights();
+            if(hands)hands.Disconnect();hands=null;
             Occupied=null;player.SetDrivingPose(false,car.transform.eulerAngles.y);
             player.Warp(landing,car.transform.eulerAngles.y);player.Footsteps.Stand();return true;
         }
@@ -99,6 +103,6 @@ namespace Sector17
             // Range seat is actual physical authority; update existing recorded motor rig, never create a second one.
             if(occupiedMotor)occupiedMotor.SetMotor(true,Occupied.ForwardSpeed,Occupied.AudioThrottle);
         }
-        void OnDisable(){if(occupiedMotor)occupiedMotor.SetMotor(false,0);occupiedMotor=null;}
+        void OnDisable(){if(hands)hands.Disconnect();hands=null;if(occupiedMotor)occupiedMotor.SetMotor(false,0);occupiedMotor=null;}
     }
 }

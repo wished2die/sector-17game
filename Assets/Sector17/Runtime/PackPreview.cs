@@ -102,19 +102,23 @@ namespace Sector17
             const int layer=30;
             previewBooth=IndustrialArt.Group(null,"Примерочная",new Vector3(1840,720,1800));
             UnpackLook(look,out var face,out var skin,out var hair);
-            previewBody=DClassArt.Build(art,previewBooth,face,skin,hair).transform;
+            previewBody=ExpeditionSurvivorVisual.Build(art,previewBooth,face,skin,hair).transform;
             previewBag=IndustrialArt.Group(previewBody,"Рюкзак на спине",new Vector3(0,1.20f,-.21f));
             previewBag.localRotation=Quaternion.Euler(0,180,0);
             SurvivalArt.Item(art,previewBag,Supplies.Backpack);
             foreach(var tr in previewBody.GetComponentsInChildren<Transform>())tr.gameObject.layer=layer;
             foreach(var renderer in previewBody.GetComponentsInChildren<Renderer>(true))renderer.renderingLayerMask=SectorCapture.StudioLayer;
-            var bounds=previewBody.GetComponent<Renderer>().bounds;
+            if(!ExpeditionSurvivorVisual.BoundsOf(previewBody,out var bounds))bounds=new Bounds(previewBody.position+Vector3.up*.90f,new Vector3(.65f,1.8f,.42f));
             previewCamera=IndustrialArt.Group(previewBooth,"Камера примерочной",Vector3.zero).gameObject.AddComponent<Camera>();
             previewCamera.transform.position=bounds.center+new Vector3(0,0,4);
             previewCamera.transform.rotation=Quaternion.LookRotation(Vector3.back);
             previewCamera.enabled=false;previewCamera.orthographic=true;previewCamera.aspect=336f/560f;
             previewCamera.useOcclusionCulling=false;previewCamera.depth=-100;
-            previewCamera.orthographicSize=bounds.extents.y*1.12f;
+            // Fit the whole turning model, not just its initial vertical silhouette.
+            float swingRadius=Mathf.Max(bounds.extents.x,bounds.extents.z);
+            if(ExpeditionSurvivorVisual.HasImportedHead(previewBody.gameObject))
+                swingRadius=Mathf.Sqrt(bounds.extents.x*bounds.extents.x+bounds.extents.z*bounds.extents.z);
+            previewCamera.orthographicSize=Mathf.Max(bounds.extents.y,swingRadius/previewCamera.aspect)*1.12f;
             previewCamera.cullingMask=1<<layer;previewCamera.clearFlags=CameraClearFlags.SolidColor;
             previewCamera.backgroundColor=Color.clear;previewCamera.nearClipPlane=.1f;previewCamera.farClipPlane=12;
             previewCamera.allowHDR=true;SectorCapture.SetupStudio(previewCamera);

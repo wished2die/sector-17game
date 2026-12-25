@@ -1,0 +1,347 @@
+{
+  "license": "CC0-1.0",
+  "licenseURL": "https://polyhaven.com/license",
+  "materials": [
+    {
+      "slot": "Canvas077",
+      "asset": "rough_linen",
+      "page": "https://polyhaven.com/a/rough_linen",
+      "license": "CC0-1.0",
+      "source": {
+        "Diffuse": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_diff_2k.jpg",
+          "size": 3607181,
+          "dimensions": [
+            2048,
+            2052
+          ],
+          "sha256": "e71016e08dfebea1dd4e8a2a675e3b617a889a782af782f1abb795906f4db1b4",
+          "md5": "1287d4d1183c511e4adc55b8d006d763"
+        },
+        "nor_gl": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_nor_gl_2k.jpg",
+          "size": 3849356,
+          "dimensions": [
+            2048,
+            2052
+          ],
+          "sha256": "c5733ad50cfe0f90c546f3d4076590c1c78a4fd1a83c967cc9c92dc8175b99e6",
+          "md5": "facad45539d3011e197bd87562ba1679"
+        },
+        "arm": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_arm_2k.jpg",
+          "size": 5194705,
+          "dimensions": [
+            2048,
+            2052
+          ],
+          "sha256": "c5f29705fc1843c15f48ca187bec1d8b61bccb5859cbbf9a8b793eb172f0593b",
+          "md5": "e78a9e39e81a973cba797adfd83f9d88"
+        }
+      },
+      "files": {
+        "Canvas077_BaseColor.jpg": {
+          "bytes": 1599841,
+          "sha256": "9b99b762a06d93a635139284f62387c095c3d476aaf4d148118bf0271ea9a4e8",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "channelRanges": [
+            [
+              42,
+              99
+            ],
+            [
+              47,
+              96
+            ],
+            [
+              30,
+              68
+            ]
+          ]
+        },
+        "Canvas077_NormalGL.jpg": {
+          "bytes": 2463836,
+          "sha256": "1522d802a440be357113934d79b6776652393bba6b86d262ca68a7fd41e87ace",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "channelRanges": [
+            [
+              82,
+              178
+            ],
+            [
+              75,
+              175
+            ],
+            [
+              223,
+              255
+            ]
+          ]
+        },
+        "Canvas077_MaskMap.png": {
+          "bytes": 8081631,
+          "sha256": "d8312b26ffb41ffcf15def688f21ef96177778cd0f73232dde36f30827e542f2",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "channelRanges": [
+            [
+              0,
+              0
+            ],
+            [
+              63,
+              255
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              186
+            ]
+          ]
+        }
+      },
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ]
+    },
+    {
+      "slot": "Leather077",
+      "asset": "brown_leather",
+      "page": "https://polyhaven.com/a/brown_leather",
+      "license": "CC0-1.0",
+      "source": {
+        "Diffuse": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_albedo_2k.jpg",
+          "size": 2137518,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sha256": "b0de2403a31efa31e501b0028c0bd8e504d5bd6318f4a5ce90c550c3067f96d8",
+          "md5": "1bd381c43817743a2affdd1ce2d193c7"
+        },
+        "nor_gl": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_nor_gl_2k.jpg",
+          "size": 3030702,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sha256": "3386277290af50b4d464dc9a9f195bbf8dd6f137b9ae0274552397d2f0135c98",
+          "md5": "6e86bbaf5e995c4154b76a1e4b0f4f1c"
+        },
+        "arm": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_arm_2k.jpg",
+          "size": 1870765,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sha256": "3c043ed2e4595e735c1cd013dacbcdfbaf8b2e5975b868d1dc188ecfe463f66d",
+          "md5": "bf428c77f7e4ef4a1707e1f4896c20a7"
+        }
+      },
+      "files": {
+        "Leather077_BaseColor.jpg": {
+          "bytes": 3075847,
+          "sha256": "d93018a313fa284298b169fbee258e756c605bc947c5f7c74682498ea58c5118",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "channelRanges": [
+            [
+              10,
+              234
+            ],
+            [
+              0,
+              255
+            ],
+            [
+              0,
+              255
+            ]
+          ]
+        },
+        "Leather077_NormalGL.jpg": {
+          "bytes": 3030702,
+          "sha256": "3386277290af50b4d464dc9a9f195bbf8dd6f137b9ae0274552397d2f0135c98",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "channelRanges": [
+            [
+              40,
+              205
+            ],
+            [
+              55,
+              194
+            ],
+            [
+              218,
+              255
+            ]
+          ]
+        },
+        "Leather077_MaskMap.png": {
+          "bytes": 7918884,
+          "sha256": "3db1a11497358e44261bf14a2b892a34cc5c5b786f0b3b9c8a709cca9b78f467",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "channelRanges": [
+            [
+              0,
+              0
+            ],
+            [
+              107,
+              255
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              244
+            ]
+          ]
+        }
+      },
+      "authors": [
+        "Rob Tuytel"
+      ]
+    },
+    {
+      "slot": "Hardware077",
+      "asset": "metal_plate_02",
+      "page": "https://polyhaven.com/a/metal_plate_02",
+      "license": "CC0-1.0",
+      "source": {
+        "Diffuse": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg",
+          "size": 2604239,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581",
+          "md5": "519b43cf88b4b6ea74bd259e976f2170"
+        },
+        "nor_gl": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+          "size": 565185,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sha256": "1da6ddb0f455d53636754b3b629942e6aec2f77fafaf6a53cee102ec107854c1",
+          "md5": "59a2c571e7dd601276f0efbd9c75bb3a"
+        },
+        "arm": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_arm_2k.jpg",
+          "size": 4445975,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "sha256": "7224eb8f7563ba0822fc882dff8d287049929a5cb17299f08004b1a3c3fe9e55",
+          "md5": "4034385b453f33877eb7619bb834a8ea"
+        }
+      },
+      "files": {
+        "Hardware077_BaseColor.jpg": {
+          "bytes": 1466489,
+          "sha256": "cfa5d5bac89a161280eb9c180a88f186b2d98feb5f9f3ceb298168d759a06b29",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "channelRanges": [
+            [
+              44,
+              164
+            ],
+            [
+              28,
+              154
+            ],
+            [
+              8,
+              139
+            ]
+          ]
+        },
+        "Hardware077_NormalGL.jpg": {
+          "bytes": 565185,
+          "sha256": "1da6ddb0f455d53636754b3b629942e6aec2f77fafaf6a53cee102ec107854c1",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "channelRanges": [
+            [
+              31,
+              217
+            ],
+            [
+              23,
+              201
+            ],
+            [
+              167,
+              255
+            ]
+          ]
+        },
+        "Hardware077_MaskMap.png": {
+          "bytes": 9781190,
+          "sha256": "1926e528ad839283bcdbd20cb6c5d8097af80b9babbd2a656a67322de5c8ce90",
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "channelRanges": [
+            [
+              40,
+              255
+            ],
+            [
+              54,
+              255
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              255
+            ]
+          ]
+        }
+      },
+      "authors": [
+        "Rob Tuytel"
+      ]
+    }
+  ],
+  "processing": "2K source images. Olive and brown dye multiplies diffuse channels; unaltered OpenGL normals. R metallic, G occlusion, B unused, A inverse roughness from source ARM. Tile UV0. Base face/skin and shoe outsole use original licensed character atlas."
+}

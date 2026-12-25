@@ -43,6 +43,13 @@ namespace Sector17
             File.Copy("Tools/Sector17-RustPlayer-DX12.cmd",Path.Combine(output,"Sector17-RustPlayer-DX12.cmd"),true);
             File.Copy("DiscordApplicationId.txt",Path.Combine(output,"DiscordApplicationId.txt"),true);
             BuildDx12Launcher(output);
+            // Explicit QA-only candidate path: the full default release still builds ZIP and setup.
+            // Package the exact same successfully tested player afterward via RepackageWindows.
+            if(string.Equals(Environment.GetEnvironmentVariable("SECTOR17_QA_PLAYER_ONLY"),"1",StringComparison.Ordinal))
+            {
+                Debug.Log("SECTOR17_QA_PLAYER_READY "+Path.GetFullPath(output));
+                return;
+            }
             PackageWindows(output);
             BuildSetup(output);
             Debug.Log("Sector 17: " + Path.Combine(output,"Sector17.exe"));

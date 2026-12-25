@@ -26,10 +26,30 @@ namespace Sector17
                 Open(Panel.Main);
                 yield return CheckHeroScreen(directory,"menu",new Rect(813,97,304,507),Panel.Main);
                 Begin(371924,AntiMemory,newWorld:true,respawn:true);
+                yield return null;yield return new WaitForEndOfFrame();
+                var local=dWorld?dWorld.GetComponent<ExpeditionArmRetarget>():null;
+                var skin=dWorld?dWorld.GetComponentsInChildren<SkinnedMeshRenderer>(true):Array.Empty<SkinnedMeshRenderer>();
+                if(local)Debug.Log($"077 Expedition rig measured grip={local.RightGripError:F4}m boneStretch={local.ArmStretchError:F4}m");
+                Check(local && local.ArmStretchError<.005f,"077 Expedition upper arm and forearm preserve anatomical segment lengths");
+                Check(local && local.ActiveHands && local.RightGripError<.012f && handSkin.surface.forceRenderingOff && leadHand.surface.forceRenderingOff,
+                    "077 main Expedition: actual gloved wrist follows existing grip within 12mm; no duplicate legacy hands");
+                var firstPerson=dWorld?dWorld.GetComponent<ExpeditionFirstPersonParts>():null;
+                Check(firstPerson&&firstPerson.Ready&&firstPerson.LocalPartsVisible&&firstPerson.FullPartsHiddenForEye&&
+                      (eye.cullingMask&(1<<firstPerson.Legs.gameObject.layer))!=0&&
+                      (eye.cullingMask&(1<<firstPerson.Arms.gameObject.layer))!=0&&
+                      (eye.cullingMask&(1<<ActorLayer))==0&&ExpeditionSurvivorVisual.HasImportedHead(dWorld),
+                    "077 main Expedition: camera sees real derived skinned legs and forearms, not full torso/head");
                 state.dFace=1;state.dSkin=2;state.dHair=1;
                 state.pack[Supplies.Backpack]=1;state.backpackEquipped=true;
                 Open(Panel.Inventory);
+                Check(local&&local.InventoryHidden&&skin.All(r=>r.forceRenderingOff),
+                    "077 local world actor is hidden during frozen inventory without touching the separate portrait");
                 yield return CheckHeroScreen(directory,"inventory",new Rect(86,78,284,470),Panel.Inventory);
+                Open(null);
+                if(firstPerson)firstPerson.RefreshVisibility();
+                Check(local&&!local.InventoryHidden&&firstPerson&&firstPerson.LocalPartsVisible&&
+                      !firstPerson.Legs.forceRenderingOff&&!firstPerson.Arms.forceRenderingOff,
+                    "077 actual local skinned legs and arms resume when inventory closes");
             }finally{SaveDisk.SlotTestDirectory=prior;testDefaultLook=savedLook;}
         }
 
@@ -71,6 +91,10 @@ namespace Sector17
             if(panel!=page || !previewTexture || !previewTexture.IsCreated() || !previewBody)yield break;
             int w=previewTexture.width,h=previewTexture.height;
             var activeParts=previewBody.GetComponentsInChildren<Renderer>(true).Where(r=>r.enabled).ToArray();
+            Check(activeParts.OfType<SkinnedMeshRenderer>().Any(r=>r.name=="Body_Mesh")&&
+                  activeParts.OfType<SkinnedMeshRenderer>().Any(r=>r.name=="Arms_Mesh")&&
+                  ExpeditionSurvivorVisual.HasImportedHead(previewBody.gameObject),
+                  tag+"customized saved indices retain the imported detailed head, body and arms (no legacy head)");
             Texture2D full=null,model=null,emptyA=null,emptyB=null;
             try{
                 full=HeroReadScreen();model=HeroReadPortrait(previewTexture);

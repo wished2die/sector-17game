@@ -28,7 +28,7 @@ namespace Sector17
                 Key(new Vector3(-2,3.8f,3.1f),new Color(1,.92f,.77f),3.2f);
                 Key(new Vector3(3.4f,1.9f,2),new Color(.72f,.85f,1),2.4f);
                 Key(new Vector3(.3f,3,-2),new Color(.95f,.95f,.75f),2.8f);
-                var subject=DClassArt.Build(a,booth,face,skin,hair);
+                var subject=ExpeditionSurvivorVisual.Build(a,booth,face,skin,hair);
                 subject.transform.localRotation=Quaternion.Euler(0,-12,0);
                 operative=Shoot(cam,subject.transform,384,720,new Vector3(.045f,.029f,1),1.055f);
                 subject.SetActive(false);
@@ -59,16 +59,19 @@ namespace Sector17
         static Texture2D Shoot(Camera cam,Transform subject,int width,int height,Vector3 facing,float margin)
         {
             foreach(var tr in subject.GetComponentsInChildren<Transform>()) tr.gameObject.layer=Layer;
-            var renderers=subject.GetComponentsInChildren<Renderer>();foreach(var renderer in renderers)renderer.renderingLayerMask=SectorCapture.StudioLayer;
-            var b=renderers[0].bounds;
-            for(int i=1;i<renderers.Length;i++) b.Encapsulate(renderers[i].bounds);
+            var renderers=System.Array.FindAll(subject.GetComponentsInChildren<Renderer>(),r=>r.enabled);foreach(var renderer in renderers)renderer.renderingLayerMask=SectorCapture.StudioLayer;
+            var boxes=new Bounds[renderers.Length];
+            for(int i=0;i<renderers.Length;i++)boxes[i]=ExpeditionSurvivorVisual.PortraitBounds(renderers[i]);
+            if(ExpeditionSurvivorVisual.TryPortraitEnvelope(subject,out var envelope)){
+                System.Array.Resize(ref boxes,boxes.Length+1);boxes[boxes.Length-1]=envelope;
+            }
+            var b=boxes[0];for(int i=1;i<boxes.Length;i++)b.Encapsulate(boxes[i]);
             cam.transform.position=b.center+facing.normalized*4;
             cam.transform.rotation=Quaternion.LookRotation(-facing.normalized,Vector3.up);
             var ext=Vector2.zero;
             // Fit individual bounds (not the combined AABB) for a tight, stable thumbnail.
-            foreach(var rend in renderers)
+            foreach(var rb in boxes)
             {
-                var rb=rend.bounds;
                 for(int n=0;n<8;n++)
                 {
                     var v=rb.center+Vector3.Scale(rb.extents,new Vector3((n&1)==0?-1:1,(n&2)==0?-1:1,(n&4)==0?-1:1))-b.center;

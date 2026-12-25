@@ -77,18 +77,18 @@ namespace Sector17
                     if(!selected||panel!=Panel.Intake){Check(false,tag+"empty slot opens intake");yield break;}
                     ChangeIntake(0,1);
                     MakePackPreview(previewLook);
-                    Check(intakeFace==adam&&intakePhoto&&previewLook==key&&AdamShape(AdamMesh(previewBody.gameObject)),
-                        tag+"selecting fourth option updates both the real portrait and the rotation preview");
+                    Check(intakeFace==adam&&intakePhoto&&previewLook==key&&ExpeditionSurvivorVisual.HasImportedHead(previewBody.gameObject),
+                        tag+"selecting fourth option preserves its ID and both previews keep the authored head");
                     Check(CaptureAdamPortrait(dir),tag+"offscreen GPU portrait has a visible shaded head, not an empty render");
                     ChangeIntake(0,1);bool wrapped=intakeFace==0;ChangeIntake(0,-1);
                     Check(wrapped&&intakeFace==adam,tag+"selector cycles between the first and new last face in both directions");
                     AcceptIntake();
                     var disk=SaveDisk.ReadSlot(1);
                     Check(started&&DefaultLook==key&&disk.State?.dFace==adam&&disk.State.dSkin==skin&&disk.State.dHair==hair&&
-                        worldLook==key&&AdamShape(AdamMesh(dWorld)),tag+"accepting intake writes the appearance and dresses the local actor with the same mesh");
+                        worldLook==key&&ExpeditionSurvivorVisual.HasImportedHead(dWorld),tag+"accepting intake writes the appearance IDs without substituting a legacy head");
                     if(started)BackToTitle();
                     intakeFace=0;bool loaded=SelectWorldSlot(1);
-                    Check(loaded&&state?.dFace==adam&&AdamShape(AdamMesh(dWorld)),tag+"reopening a slot restores the actual new face despite a different draft");
+                    Check(loaded&&state?.dFace==adam&&ExpeditionSurvivorVisual.HasImportedHead(dWorld),tag+"reopening a slot restores the saved appearance ID despite a different draft");
                     if(started)BackToTitle();
                 }else{
                     var s=SlotFixtureSave(80453,2);s.dFace=adam;s.dSkin=skin;s.dHair=hair;
@@ -120,9 +120,9 @@ namespace Sector17
                 if(!delivered)yield break;
                 // Seat lookup and avatar path run synchronously, with no Update while we borrow the isolated session.
                 lan=observer;UpdateLanBodies();
-                Check(lanBodies.TryGetValue(adam.Self,out var body)&&AdamShape(AdamMesh(body))&&
-                    lanBodies.TryGetValue(host.Self,out var other)&&!AdamShape(AdamMesh(other)),
-                    tag+"the third player's actual remote avatar mesh matches the announced face, not the old host mesh");
+                Check(lanBodies.TryGetValue(adam.Self,out var body)&&ExpeditionSurvivorVisual.HasImportedHead(body)&&
+                    lanBodies.TryGetValue(host.Self,out var other)&&ExpeditionSurvivorVisual.HasImportedHead(other),
+                    tag+"the third player sees detailed imported heads for both announced appearance IDs");
                 lan=adam;var personal=GuestWorldState(data.Seed,5);
                 Check(personal.dFace==3&&personal.dSkin==2&&personal.dHair==1,tag+"guest world construction preserves its own announced face, not the host or draft");
             }finally{

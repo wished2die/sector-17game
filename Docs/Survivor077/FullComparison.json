@@ -1,0 +1,24 @@
+{
+  "baselineCommit": "aecb1580850458c05654e931bcd79e5bf2d8f298",
+  "api": "Direct3D11",
+  "baselineOk": 826,
+  "baselineFailed": 12,
+  "candidate": "Latest-077-20261225-0526-verified",
+  "candidateOk": 826,
+  "candidateFailed": 12,
+  "identicalFailureMultiset": true,
+  "failedAssertions": [
+    "Sector 17 FAILED: bridge style: a real car approaches but cannot pass the fractured gap",
+    "Sector 17 FAILED: car: handbrake reduces speed",
+    "Sector 17 FAILED: car: high-speed driving streams collidable ground through multiple chunks",
+    "Sector 17 FAILED: car: input steers the moving body and rotates the visible steering wheel",
+    "Sector 17 FAILED: car: rendered steering wheel hub and rim are visible with the driver's view centered",
+    "Sector 17 FAILED: car: reverse drives the rendered vehicle backwards",
+    "Sector 17 FAILED: car: throttle accelerates the real vehicle and the seated camera follows",
+    "Sector 17 FAILED: procedural layout: a second full atlas is visibly different and follows its actual new roads, water and landmarks",
+    "Sector 17 FAILED: survey points near spawn",
+    "Sector 17 FAILED: terrain V2: starter vehicle drives down the actual yard lane and exits safely",
+    "Sector 17 FAILED: world V3: a real vehicle drives over the wide water on the streamed bridge deck",
+    "Sector 17 FAILED: world V3: a real vehicle drives over the wide water on the streamed bridge deck"
+  ]
+}

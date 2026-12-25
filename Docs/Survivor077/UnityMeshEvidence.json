@@ -1,0 +1,20 @@
+{
+    "source": "Assets/Models/Player/RustSurvivor.fbx",
+    "sourceSha256": "42bff2ecb014fc050c679062bf6c098d3cc08496b0dcc6f5fdb0db1fe0d9b3fb",
+    "legsPath": "Assets/Resources/Sector17/Player/RustSurvivorFPLegs.asset",
+    "armsPath": "Assets/Resources/Sector17/Player/RustSurvivorFPArms.asset",
+    "groundY": -0.0000807344913482666,
+    "sourceHeight": 1.800123691558838,
+    "legsMaxBindY": 0.919958233833313,
+    "armsMaxBindY": 1.1291956901550294,
+    "legsTriangles": 9816,
+    "armsTriangles": 24186,
+    "sourceBodyTriangles": 24705,
+    "sourceArmTriangles": 26783,
+    "legsVertices": 21446,
+    "armsVertices": 18359,
+    "sourceBones": 59,
+    "armSubmeshes": 2,
+    "legSubmeshes": 4,
+    "importerReadabilityRestored": true
+}

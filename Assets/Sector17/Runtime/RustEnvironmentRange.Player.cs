@@ -114,6 +114,7 @@ namespace Sector17
             }
             yield return SettlePose(1.45f);yield return new WaitForEndOfFrame();
             CheckStandingPose("initial");
+            if(RustEnvironmentLaunch.HasFlag("-sector17-survivor077"))AuditSurvivor077(p,Check);
             Check(c.enabled&&Mathf.Abs(c.height-1.8f)<.01f&&Mathf.Abs(c.radius-.35f)<.01f&&
                 Mathf.Abs(c.stepOffset-.35f)<.01f&&Mathf.Abs(c.slopeLimit-45)<.01f,"CharacterController full calibrated dimensions");
             Check(p.Animator&&p.Animator.avatar&&p.Animator.avatar.isValid&&p.Animator.avatar.isHuman&&
@@ -233,6 +234,7 @@ namespace Sector17
             Check(!p.FlashlightOn,"entering car disables physical handheld flashlight");
             if(p.Vehicle.Driving)
             {
+                if(RustEnvironmentLaunch.HasFlag("-sector17-survivor077"))yield return CaptureSurvivor077(p,true,Check);
                 yield return Advance(1.1f,new RustPlayerInput{Move=Vector2.up});
                 Check(pickup.SpeedKmh>5,"occupied real WheelCollider truck moves under WASD");
                 if(RustEnvironmentLaunch.HasFlag("-sector17-rust-audio-range-check"))
@@ -305,6 +307,7 @@ namespace Sector17
                 Check(!fireRig.IsLit&&!fireRig.Crackle.isPlaying&&!fireRig.Glow.enabled&&!p.NearFire,"E extinguishes exactly one flame/audio/light rig and warmth");
                 p.Step(new RustPlayerInput{Interact=true},.025f);yield return Advance(.15f,default);
                 Check(fireRig.IsLit&&fireRig.Crackle.isPlaying&&fireRig.Glow.enabled&&p.NearFire,"E relights the whole real rig, without a second source");
+                if(RustEnvironmentLaunch.HasFlag("-sector17-survivor077"))yield return CaptureSurvivor077(p,false,Check);
             }
             // Restore the exact previous camera pitch/position before the .50 grounded pose assertions.
             float nowPitch=Mathf.DeltaAngle(0,p.View.transform.eulerAngles.x);
@@ -333,7 +336,8 @@ namespace Sector17
             yield return SettlePose(2.05f);yield return new WaitForEndOfFrame();
             CheckStandingPose("after car, warp and campfire");
             // Real normal look input, then wait for LateUpdate to place the live camera and pose.
-            p.Step(new RustPlayerInput{Look=new Vector2(0,-76f)},.025f);yield return new WaitForEndOfFrame();
+            float priorBodyPitch=Mathf.DeltaAngle(0,p.View.transform.eulerAngles.x); // Apply a normal look delta to the same absolute target after previous interaction.
+            p.Step(new RustPlayerInput{Look=new Vector2(0,priorBodyPitch-76f)},.025f);yield return new WaitForEndOfFrame();
             bool bodyVisible=false;
             foreach(var renderer in p.Visual.GetComponentsInChildren<SkinnedMeshRenderer>())
                 if(renderer!=p.Head&&renderer.enabled&&!renderer.forceRenderingOff&&(p.View.cullingMask&(1<<renderer.gameObject.layer))!=0)bodyVisible=true;

@@ -287,7 +287,7 @@ namespace Sector17
                 float heading=car.eulerAngles.y+seatYaw;
                 var rotation=Quaternion.Euler(pitch,heading,0);
                 Vector3 seat=car.TransformPoint(vehicle.Occupied is RustVehiclePhysics fleet ? fleet.driverEye : new Vector3(-.3888f,.70f,-.25f));
-                transform.SetPositionAndRotation(seat-Vector3.up*1.05f,Quaternion.Euler(0,car.eulerAngles.y,0));
+                transform.SetPositionAndRotation(seat-car.up*1.05f,car.rotation);
                 view.transform.SetPositionAndRotation(thirdPerson?SafeCamera(seat,seat-rotation*Vector3.forward*5.2f+Vector3.up*1.4f,car):seat,rotation);
                 if(thirdPerson)view.transform.LookAt(car.position+Vector3.up*.3f);
             }

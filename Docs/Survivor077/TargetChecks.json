@@ -1,0 +1,86 @@
+[
+  {
+    "test": "verified-d3d11-car",
+    "ok": 40,
+    "failed": 0,
+    "completion": "Expedition pickup checks complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d11-driver",
+    "ok": 13,
+    "failed": 0,
+    "completion": "Expedition pickup checks complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d11-face",
+    "ok": 14,
+    "failed": 0,
+    "completion": "Sector 17 True Adam check complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d11-hero",
+    "ok": 15,
+    "failed": 0,
+    "completion": "Hero display: targeted checks complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d11-lan",
+    "ok": 23,
+    "failed": 0,
+    "completion": "Sector 17 LAN check complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d11-range",
+    "ok": 65,
+    "failed": 0,
+    "completion": "RUST_PLAYER CHECK Errors: 0"
+  },
+  {
+    "test": "verified-d3d11-viewmodels",
+    "ok": 30,
+    "failed": 0,
+    "completion": "FPS viewmodels complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d12-car",
+    "ok": 40,
+    "failed": 0,
+    "completion": "Expedition pickup checks complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d12-driver",
+    "ok": 13,
+    "failed": 0,
+    "completion": "Expedition pickup checks complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d12-face",
+    "ok": 14,
+    "failed": 0,
+    "completion": "Sector 17 True Adam check complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d12-hero",
+    "ok": 15,
+    "failed": 0,
+    "completion": "Hero display: targeted checks complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d12-lan",
+    "ok": 23,
+    "failed": 0,
+    "completion": "Sector 17 LAN check complete. Errors: 0"
+  },
+  {
+    "test": "verified-d3d12-range",
+    "ok": 67,
+    "failed": 0,
+    "completion": "RUST_PLAYER CHECK Errors: 0"
+  },
+  {
+    "test": "verified-d3d12-viewmodels",
+    "ok": 30,
+    "failed": 0,
+    "completion": "FPS viewmodels complete. Errors: 0"
+  }
+]

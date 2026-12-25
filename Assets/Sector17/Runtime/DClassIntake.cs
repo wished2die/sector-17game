@@ -60,13 +60,14 @@ namespace Sector17
             if(dWorld==null || worldLook!=key)
             {
                 if(dWorld!=null){dWorld.SetActive(false);Destroy(dWorld);}
-                dWorld=DClassArt.Build(art,pawn,state.dFace,state.dSkin,state.dHair);
-                foreach(var t in dWorld.GetComponentsInChildren<Transform>(true))t.gameObject.layer=ActorLayer;
+                dWorld=ExpeditionSurvivorVisual.Build(art,pawn,state.dFace,state.dSkin,state.dHair);
+                ExpeditionSurvivorVisual.SetLocalLayers(dWorld,ActorLayer);
                 eye.cullingMask &= ~(1<<ActorLayer);
                 worldLook=key;
             }
             dWorld.SetActive(true);
             DressViewArm(state.dSkin);
+            BindExpeditionSurvivor();
         }
         static readonly string[] FaceNames={"Овальное","Угловатое","Вытянутое","True Adam"};
         internal static string IntakeFaceName(int face)=>FaceNames[Mathf.Clamp(face,0,FaceNames.Length-1)];
@@ -88,7 +89,7 @@ namespace Sector17
             DrawPackPreview(new Rect(148,173,323,445),true);
             Label(106,601,410,27,"УЧЁТНАЯ СЪЁМКА    •    ОТДЕЛ КОНТРОЛЯ",small,muted);
             Label(589,156,614,41,"Внешность",header);
-            Label(590,205,600,28,"Настройки внешности не меняют способности.",small,muted);
+            Label(590,205,600,28,"Выбор сохранится. Новые варианты внешности в разработке.",small,muted);
             void Row(int index,float y,string label,string current)
             {
                 Fill(new Rect(590,y,624,1),line);

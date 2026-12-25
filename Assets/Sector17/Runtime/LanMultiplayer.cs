@@ -137,7 +137,10 @@ namespace Sector17
                 if(b&&(!lanBodyLooks.TryGetValue(p.Id,out int oldLook)||oldLook!=look)){b.SetActive(false);Destroy(b);b=null;}
                 if(!b){
                     if(!visible)continue;
-                    b=DClassArt.Build(art,transform,p.Face,p.Skin,p.Hair);b.name="LAN · "+p.Label+" · SCP-"+RoleName(p.Origin);
+                    b=ExpeditionSurvivorVisual.Build(art,transform,p.Face,p.Skin,p.Hair);
+                    if(b.GetComponentInChildren<Animator>(true))b.AddComponent<ExpeditionRemoteGait>();
+                    foreach(var r in b.GetComponentsInChildren<Renderer>(true))r.gameObject.layer=0;
+                    b.name="LAN · "+p.Label+" · SCP-"+RoleName(p.Origin);
                     b.transform.SetPositionAndRotation(p.Position,Quaternion.Euler(0,p.Yaw,0));lanBodies[p.Id]=b;lanBodyLooks[p.Id]=look;
                 }
                 if(b.activeSelf!=visible)b.SetActive(visible);if(!visible)continue;

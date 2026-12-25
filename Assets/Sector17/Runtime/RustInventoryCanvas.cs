@@ -17,7 +17,7 @@ namespace Sector17
         readonly Dictionary<string,Node> nodes=new Dictionary<string,Node>(260);
         RectTransform board;
         Canvas canvas;
-        CanvasGroup fade;float opened;
+        CanvasGroup fade;
         SectorGame owner;
         int stamp, order;
         internal static RustInventoryCanvas Attach(SectorGame owner)
@@ -26,7 +26,7 @@ namespace Sector17
             obj.transform.SetParent(owner.transform,false);
             var view=obj.GetComponent<RustInventoryCanvas>();
             view.owner=owner; view.canvas=obj.GetComponent<Canvas>();view.canvas.renderMode=RenderMode.ScreenSpaceOverlay;
-            view.canvas.sortingOrder=180;view.fade=obj.AddComponent<CanvasGroup>();view.fade.blocksRaycasts=false;view.fade.interactable=false;view.opened=Time.unscaledTime;view.fade.alpha=0;
+            view.canvas.sortingOrder=180;view.fade=obj.AddComponent<CanvasGroup>();view.fade.blocksRaycasts=false;view.fade.interactable=false;view.fade.alpha=1;
             view.board=new GameObject("InventoryBoard",typeof(RectTransform)).GetComponent<RectTransform>();
             view.board.SetParent(obj.transform,false);view.board.anchorMin=view.board.anchorMax=view.board.pivot=new Vector2(.5f,.5f);
             view.board.sizeDelta=new Vector2(1280,720);
@@ -36,8 +36,10 @@ namespace Sector17
         internal void Hide(){if(canvas)canvas.enabled=false;}
         internal void Begin(float scale)
         {
-            if(!canvas.enabled){canvas.enabled=true;opened=Time.unscaledTime;}
-            float t=Mathf.Clamp01((Time.unscaledTime-opened)/.16f);fade.alpha=t*t*(3-2*t);
+            // The inventory is already interactive on its first repaint. Its backdrop
+            // has intentional transparency; do not also fade the entire readable UI.
+            if(!canvas.enabled)canvas.enabled=true;
+            fade.alpha=1;
             if(!Mathf.Approximately(canvas.scaleFactor,scale))canvas.scaleFactor=scale;
             stamp++;order=0;
         }

@@ -208,6 +208,7 @@ namespace Sector17
             if(lastSoundCar && lastSoundCar!=car && lastSoundCar.AudioRig)lastSoundCar.AudioRig.PowerOff();
             drivenCar=lastSoundCar=car;driverLook=0;pitch=0;car.AudioThrottle=0;
             CarSpeaker(car).SetMotor(true,car.Speed);
+            outsideDriverView=false;previousHeadMask=(eye.cullingMask & (1<<ActorLayer))!=0;
             ResetFootMotion();
             controller.enabled=false;
             if(car.Pickup)car.Pickup.SetDriver(true);
@@ -217,6 +218,7 @@ namespace Sector17
             ClearTreeMark();HideWorkbenchPreview();ResetStrike();viewArms.gameObject.SetActive(false);
             RememberVehicle(car);
             SeatDriver(car);
+            BeginDriverVisual(car);
             CarOneShot(car,1,.42f);
         }
 
@@ -237,6 +239,59 @@ namespace Sector17
             car.Saved.radio=car.Radio;
         }
 
+
+        // Only the rendered survivor is attached to the seat; the player's controller and networking stay on pawn.
+        GameObject seatedModel;
+        Animator seatedAnimator;
+        RustDriverHandIK seatedHands;
+        Vector3 seatedRestPosition;
+        Quaternion seatedRestRotation;
+        bool outsideDriverView, previousHeadMask;
+        static readonly int DriverPoseKey=Animator.StringToHash("Driving");
+
+        void BeginDriverVisual(SketchDriveCar car)
+        {
+            if(!dWorld || !car.Seat || !car.SteeringWheel)return;
+            var rig=dWorld.GetComponentInChildren<Animator>(true);
+            if(!rig || !rig.avatar || !rig.avatar.isValid || !rig.isHuman || !rig.runtimeAnimatorController)return;
+            var parameters=rig.parameters;bool hasDriving=false;
+            for(int i=0;i<parameters.Length;i++)
+                if(parameters[i].nameHash==DriverPoseKey && parameters[i].type==AnimatorControllerParameterType.Bool){hasDriving=true;break;}
+            if(!hasDriving)return;
+            seatedModel=dWorld;seatedAnimator=rig;
+            seatedRestPosition=dWorld.transform.localPosition;seatedRestRotation=dWorld.transform.localRotation;
+            dWorld.transform.SetPositionAndRotation(car.Seat.position-car.transform.up*1.05f,car.transform.rotation);
+            rig.SetBool(DriverPoseKey,true);seatedHands=RustDriverHandIK.Bind(rig,car.SteeringWheel,car.transform,car.Seat.position);
+        }
+
+        void EndDriverVisual()
+        {
+            if(seatedHands)seatedHands.Disconnect();
+            if(seatedAnimator)seatedAnimator.SetBool(DriverPoseKey,false);
+            if(seatedModel)seatedModel.transform.SetLocalPositionAndRotation(seatedRestPosition,seatedRestRotation);
+            seatedModel=null;seatedAnimator=null;seatedHands=null;
+        }
+
+        void PositionDriverView(SketchDriveCar car,Vector3 seat)
+        {
+            if(seatedModel)
+                seatedModel.transform.SetPositionAndRotation(seat-car.transform.up*1.05f,car.transform.rotation);
+            if(!outsideDriverView)return;
+            var centre=seat+car.transform.forward*.12f;
+            var orbit=Quaternion.Euler(Mathf.Clamp(12-pitch,-12,44),car.Yaw+driverLook+24f,0);
+            Vector3 offset=orbit*new Vector3(0,0,-5.4f);
+            float max=offset.magnitude;
+            int n=Physics.SphereCastNonAlloc(centre,.14f,offset/max,carHits,max,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            if(n>=carHits.Length)max=.26f;
+            for(int i=0;i<n;i++)
+            {
+                var h=carHits[i];if(!h.collider||h.collider.transform.IsChildOf(car.transform)||h.collider.transform.IsChildOf(pawn))continue;
+                max=Mathf.Min(max,Mathf.Max(.26f,h.distance-.09f));
+            }
+            eye.transform.position=centre+offset.normalized*max;
+            eye.transform.LookAt(centre,Vector3.up);
+        }
+
         void SeatDriver(SketchDriveCar car)
         {
             var seat=car.Seat!=null ? car.Seat.position : car.transform.TransformPoint(new Vector3(-.44f,1.4f,-.21f));
@@ -247,6 +302,7 @@ namespace Sector17
             float grade=Mathf.Clamp(Mathf.DeltaAngle(0,car.transform.eulerAngles.x),-28,28);
             eye.transform.localRotation=Quaternion.Euler(pitch+grade+car.SeatJolt*5,0,
                 Mathf.Clamp(Mathf.DeltaAngle(0,car.transform.eulerAngles.z),-13,13));
+            PositionDriverView(car,seat);
         }
 
         void ResetDriving()=>ReleaseSeat(false);
@@ -256,6 +312,9 @@ namespace Sector17
                 if(lastSoundCar.AudioRig)lastSoundCar.AudioRig.PowerOff();
                 lastSoundCar=null;
             }
+            EndDriverVisual();
+            if(outsideDriverView && eye){eye.transform.localPosition=Vector3.up*1.58f;eye.transform.localRotation=Quaternion.identity;if(previousHeadMask)eye.cullingMask|=1<<ActorLayer;else eye.cullingMask&=~(1<<ActorLayer);}
+            outsideDriverView=false;
             if(!driving)return;
             var car=drivenCar;
             CancelRadioMenu();
@@ -305,9 +364,17 @@ namespace Sector17
             CarOneShot(car,1,.33f);return true;
         }
 
+        void ToggleDriverView()
+        {
+            outsideDriverView=!outsideDriverView;
+            if(outsideDriverView)eye.cullingMask|=1<<ActorLayer;
+            else if(!previousHeadMask)eye.cullingMask&=~(1<<ActorLayer);
+        }
+
         void DriveMovement(float dt)
         {
             bool fleet=drivenCar.Pickup is RustVehiclePhysics;
+            if(GameKeys.Down(KeyCode.C))ToggleDriverView();
             if((!fleet && GameKeys.Down(KeyCode.F)) || GameKeys.Down(KeyCode.G)){if(ExitVehicle())return;}
             if(!verifying){
                 driverLook=Mathf.Clamp(driverLook+Input.GetAxisRaw("Mouse X")*sensitivity,-92,92);

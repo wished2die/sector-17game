@@ -199,3 +199,8 @@ SCP-2295: Brown Teddy Bear by Mint, CC0, modified from the existing CC0 source-d
 
 ## SCP-939 / Anomaly gameplay contribution
 SCP-derived text and concepts: [SCP-939](https://scp-wiki.wikidot.com/scp-939) (Adam Smascher, EchoFourDelta), [SCP-1499](https://scpwiki.com/scp-1499) (Trasknari), [SCP-714](https://scpwiki.com/scp-714) (Arcalane), [SCP-914](https://scpwiki.com/scp-914) (Dr Gears), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). New gameplay and procedural props are Sector 17 adaptations. Four original D939 speech/static clips were created for the project in Sound and originate in the initial SCP-939 contribution, with no third-party music or live player recordings included. Feature, privacy and testing notes: [Docs/Sector17_Anomaly05.md](Docs/Sector17_Anomaly05.md).
+
+
+## Tactical survivor 0.077
+- Grab3D Hiker, CC0 1.0, publisher discloses a Meshy-assisted base reworked in Blender; Sector17 fitted and re-rigged the source for tactical equipment and 30 anatomical finger joints. Editable source and exact links: ArtSource/Player/README.md and Assets/Models/Player/RustSurvivorManifest.json.
+- Poly Haven CC0 materials for textile, weathered leather and metal are credited with original URLs, authors and checksums in Assets/Textures/Player/Raw/Tactical077/SOURCES.json. Existing licensed KinemIQ humanoid clips and recorded sounds retained.

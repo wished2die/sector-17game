@@ -78,6 +78,11 @@ namespace Sector17
             if (monitor != null) monitor.PackFocus = choice == Panel.Inventory;
             if (choice == Panel.Inventory) { PrepPack(); if (viewArms != null) viewArms.gameObject.SetActive(false); }
             else if (wasInventory && viewArms != null) viewArms.gameObject.SetActive(started && !driving && !passengerRiding);
+            // Legacy view arms and the new local skinned actor are different renderers.
+            // Inventory pauses the Animator at its last grip pose, so hide that local
+            // actor too. The disjoint preview and all remote/driver state keep their rigs.
+            if(dWorld && dWorld.TryGetComponent<ExpeditionArmRetarget>(out var retarget))
+                retarget.SetInventoryHidden(choice==Panel.Inventory);
             if (started && !choice.HasValue) RefreshHeldItem();
             if (choice == Panel.Map){factionBoard=false;labPlan=location==Location.Laboratory;}
             SyncSurveyWindow(choice);

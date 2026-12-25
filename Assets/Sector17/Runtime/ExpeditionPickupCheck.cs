@@ -198,6 +198,26 @@ namespace Sector17
                 "pickup: realistic elevated driver eye matches the full-size seat");
             DrivePickup(Vector2.zero,false,true,false);
             Check(car.Pickup.HeadlightsOn,"pickup: headlights toggle independently of exit");
+            if(!Application.isBatchMode&&Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-driver-visual077")>=0)
+            {
+                // Explicit standalone visual fixture: use the same validated real entry above,
+                // and do not advance the old physics regression after waiting for animation.
+                // The actual main-world seated avatar, its animator and rim-bound hand IK must run on
+                // rendered frames. Use the same switch as the physical C binding and return to driving.
+                float until=Time.realtimeSinceStartup+2.0f;
+                while(Time.realtimeSinceStartup<until){DrivePickup(Vector2.zero,true,false,false);yield return null;}
+                Check(seatedAnimator&&seatedAnimator.isHuman&&seatedHands&&seatedHands.IsBound&&seatedHands.AppliedFrames>0&&seatedHands.Weight>.8f,
+                    "077 main-world seated humanoid/real steering-wheel IK is evaluated");
+                float priorLook=driverLook;driverLook=85f;
+                ToggleDriverView();SeatDriver(car);yield return null;
+                var head=seatedModel?Array.Find(seatedModel.GetComponentsInChildren<SkinnedMeshRenderer>(true),r=>r.name=="Head_Mesh"):null;
+                Check(outsideDriverView&&head&&head.enabled&&(eye.cullingMask&(1<<head.gameObject.layer))!=0&&Vector3.Distance(eye.transform.position,car.Seat.position)>.35f,
+                    "077 main-world external driving camera renders the seated detailed head");
+                yield return CaptureFrame("077-expedition-seated-driver");
+                ToggleDriverView();driverLook=priorLook;SeatDriver(car);
+                Check(ExitVehicle()&&!driving&&controller.enabled,"077 independent safe exit restores the player controller");
+                yield break;
+            }
             float start=Time.time;
             while(Time.time-start<1.6f){
                 DrivePickup(Vector2.up,false,false,false);
