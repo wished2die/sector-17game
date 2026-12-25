@@ -93,6 +93,10 @@ namespace Sector17
         bool TryRegisterWreck(int route,int index,Vector2 p,Vector2 direction,uint patina,ExpeditionSave save)
         {
             Sketch.Sample(p,out float water,out float road,out float rail);
+            // Camps are planned before vehicles. Keep wrecks and their repair
+            // space off the reserved apron, including the approaches to gates.
+            if(WorldLayoutVersion>=RailConsistGeometry.Layout &&
+               (FactionGroundReserved(p.x,p.y,5.1f) || ReservedByLargeOutpost(p,30f)))return false;
             if(water>-6 || rail>-8 || road>-2.25f || road< -12 || SketchOccupied(p) ||
                 SketchUrbanObstacle(p,3.8f) || (MetroAvailable && MetroEntranceReserved(p,4)))return false;
             if(Sites.Parcel(new Vector2Int(Mathf.FloorToInt(p.x/Size),Mathf.FloorToInt(p.y/Size)))>=0||ReclamationReserved(p,9.1f)||FreightReserved(p,9.1f)||StorageDepotReserved(p,9.1f))return false;

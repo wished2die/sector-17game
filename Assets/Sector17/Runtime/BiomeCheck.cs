@@ -148,7 +148,7 @@ namespace Sector17
             Teleport(world.Base,0);
             world.LoadAround(world.Base,true);Physics.SyncTransforms();
             yield return null; // Runtime refresh activates a starter that was culled during the forest survey.
-            var starter=world.VehicleNear(world.Base,18);
+            var starter=StarterJeepForCheck();
             var entrance=starter==null?null:Array.Find(starter.GetComponentsInChildren<Interaction>(),i=>i.Kind==ActionKind.Vehicle);
             if(entrance!=null)
             {

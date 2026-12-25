@@ -26,6 +26,12 @@ namespace Sector17
         }
         internal float RailHead(Vector2 p)
         {
+            if(railGrade!=null&&railGrade.TryAt(p,out _,out float installed,out _))return installed;
+            return LegacyRailHead(p);
+        }
+        internal float RailHeadAtChainage(float arc,Vector2 p)=>railGrade!=null?railGrade.Head(arc):LegacyRailHead(p);
+        float LegacyRailHead(Vector2 p)
+        {
             float natural=Ground(p.x,p.y)+.24f;
             if(TerrainVersion>=3)return MaybeWideRail(p,natural);
             foreach(var c in Sketch.Crossings)
@@ -42,7 +48,7 @@ namespace Sector17
         {
             chunk.Water=BuildWater(holder,terrain);
             chunk.Track=DrawRails(cell,origin,holder);
-            if(TerrainVersion>=3){BuildWideBridges(cell,origin,holder);return;}
+            if(TerrainVersion>=3){BuildWideBridges(cell,origin,holder);BuildRailViaductV11(cell,origin,holder);return;}
             foreach(var c in Sketch.Crossings){
                 if(Coordinate(new Vector3(c.p.x,0,c.p.y))!=cell)continue;
                 var deck=IndustrialArt.Group(holder,c.broken?"Разрушенный мост":c.rail?"Железнодорожный мост":"Мост",new Vector3(c.p.x-origin.x,SketchRegion.WaterLevel+1.55f,c.p.y-origin.z));

@@ -129,7 +129,9 @@ namespace Sector17
                 Check(wing.order!=FactionOrder.PursuePlayer,FactionProof+"the same patrol cannot pursue a player now in a different space");
             }
             {
-                var w=FixtureWar();var hand=w.squads.First(t=>t.side==FactionId.SerpentsHand);
+                var w=FixtureWar();// The first squad leaves on a hunt at tick 1. Test the patrol
+                // still on guard, since an active mission retains its own orders.
+                var hand=w.squads.First(t=>t.side==FactionId.SerpentsHand && t.nextOrder>2);
                 var player=hand.position+Vector2.right*6;FactionWar.Tick(w,1,player,true);
                 bool peaceful=hand.order!=FactionOrder.PursuePlayer;
                 FactionWar.HitSquad(w,hand.id,4);FactionWar.Tick(w,1,player,true);
@@ -172,7 +174,7 @@ namespace Sector17
             int steps=0,moved=0;bool raid=false,unsafeStep=false;float firstCapture=-1;
             var advanced=new HashSet<int>();var phases=new HashSet<FactionObjectStatus>();
             for(;steps<3600;steps++){
-                FactionWar.Tick(w,1,start,false,world.FactionStepAllowed,bridges:world.TryFactionCrossing);
+                FactionWar.Tick(w,1,start,false,world.FactionStepAllowed,bridges:world.TryFactionGateOrCrossing);
                 foreach(var unit in w.squads){
                     if(Vector2.Distance(unit.position,w.bases[(int)unit.side].position)>25)advanced.Add(unit.id);
                     raid|=unit.order==FactionOrder.Raid;
@@ -237,7 +239,10 @@ namespace Sector17
             bool baseArt=true,soldiers=true,animated=true,pads=true,terminals=true;FactionNpcRig last=null;
             foreach(var b in w.bases){
                 Vector2 p=b.position;float y=world.Height(p.x,p.y);
-                pads&=world.CanPlaceFactionBase(p)&&Mathf.Abs(y-world.Height(p.x+5,p.y-4))<.1f;
+                bool validSite=world.CanPlaceFactionBase(p);
+                float rise=Mathf.Abs(y-world.Height(p.x+5,p.y-4));
+                if(!validSite||rise>=.1f)Debug.Log($"Faction pad {b.id} at {p}: placement={validSite}, level delta={rise}, object={world.CanPlaceFactionObject(p)}, outpost={world.HasOutpost(b.id)}");
+                pads&=validSite&&rise<.1f;
                 Teleport(new Vector3(p.x,y+.3f,p.y),0);RefreshFactionViews(true,.1f);
                 var view=factionBases[b.id];
                 baseArt&=view&&view.gameObject.activeInHierarchy&&view.GetComponentsInChildren<Renderer>().Length>0&&

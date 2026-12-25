@@ -81,6 +81,7 @@ namespace Sector17
         public int urbanStyleVersion; // Zero preserves the original lot addresses and chest keys.
         public int bridgeStyleVersion; // New ruined spans are generated only for newly started worlds.
         public int terrainVersion; // Missing/0 retains the exact earlier sketch terrain.
+        public int railArtVersion; // Layout11 only. Earlier saves use exact legacy stock.
         public int mapVersion; // Absence in saves predating the regional generator means legacy terrain.
         public int seed;
         public int role;

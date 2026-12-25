@@ -21,6 +21,13 @@ namespace Sector17
         const float MoonMaxLux=1.2f;
         internal const float ReclamationVaultEV=6.25f;
         internal const float FreightCargoEV=6.5f;
+        internal const float PassengerRailEV=5.1f;
+        internal float CurrentRailWeight {get;private set;}
+        internal float CurrentCoveredMetroWeight {get;private set;}
+        internal float CurrentSunRenderDimmer=>hdSun?hdSun.lightDimmer:float.NaN;
+        internal float CurrentMoonRenderDimmer=>hdMoon?hdMoon.lightDimmer:float.NaN;
+        float outdoorSunDimmer=1f,outdoorSunVolumetric=1f,outdoorMoonDimmer=1f,outdoorMoonVolumetric=.45f;
+        bool undergroundRailSky;
         internal float CurrentCargoExposureWeight {get;private set;}
         internal float CurrentUnadaptedCargoEV {get;private set;}=float.NaN;
         internal float CurrentExposureEV=>exposure!=null?exposure.fixedExposure.value:float.NaN;
@@ -122,6 +129,8 @@ namespace Sector17
             hdMoon.shadowUpdateMode=ShadowUpdateMode.EveryFrame;hdMoon.SetShadowDimmer(.93f,.93f);
             hdMoon.SetShadowResolutionOverride(false);hdMoon.SetShadowResolutionLevel(2);hdMoon.volumetricDimmer=.45f;
             UpdateTracedShadows(hdMoon,false);
+            outdoorSunDimmer=hdSun.lightDimmer;outdoorSunVolumetric=hdSun.volumetricDimmer;
+            outdoorMoonDimmer=hdMoon.lightDimmer;outdoorMoonVolumetric=hdMoon.volumetricDimmer;
             // Low diffuse-only ceiling/wall bounce for procedural, unbaked powered interiors.
             // No cast shadows, specular hot spot, fog illumination or second solar disc.
             var bounceObject = new GameObject("Indirect local fixture bounce");
@@ -258,7 +267,7 @@ namespace Sector17
 
         internal void Title() => Apply(false,true,false,false,false,false,0,0,0,0,92);
         internal void Apply(bool field,bool indoor,bool isStore,bool powerless,bool nightVision,bool storeNight,
-            float t,float day,float dusk,float clear,float far,float nightWeather=-1f,float vaultExposureWeight=0f,float expandedB2ExposureEV=float.NaN,float cargoExposureWeight=0f,float depotExposureEV=float.NaN)
+            float t,float day,float dusk,float clear,float far,float nightWeather=-1f,float vaultExposureWeight=0f,float expandedB2ExposureEV=float.NaN,float cargoExposureWeight=0f,float depotExposureEV=float.NaN,float railWeight=0f,float coveredMetro=0f)
         {
             // Preview only changes the local lighting evaluation, never the game/save/network clock.
             if(field && RustMorningLight.Preview){t=RustMorningLight.DayFraction;day=1f;dusk=0f;clear=1f;}
@@ -276,6 +285,12 @@ namespace Sector17
             t=Mathf.Repeat(t,1f);
             bool seek=previousTime>=0f && Mathf.Abs(Mathf.Repeat(t-previousTime+.5f,1f)-.5f)>.04f;
             previousTime=field?t:-1f;
+            CurrentCargoExposureWeight=field&&!indoor?Mathf.Clamp01(cargoExposureWeight):0f;
+            CurrentRailWeight=field&&!indoor&&vaultExposureWeight<=0f&&CurrentCargoExposureWeight<=0f&&float.IsNaN(expandedB2ExposureEV)&&float.IsNaN(depotExposureEV)?Mathf.Clamp01(railWeight):0f;
+            CurrentCoveredMetroWeight=Mathf.Min(CurrentRailWeight,Mathf.Clamp01(coveredMetro));
+            bool sealedSky=CurrentCoveredMetroWeight>.5f, undergroundSkyChanged=undergroundRailSky!=sealedSky;
+            undergroundRailSky=sealedSky;
+            if(undergroundSkyChanged)skyReadyAt=Time.unscaledTime+2.5f;
             bool nightRays=field && darkness>.15f && HdrpNativeRayTracing.Enabled;
             if(nightRays!=hadNightRays)
             {
@@ -288,7 +303,7 @@ namespace Sector17
             if(seek && field)skyReadyAt=Time.unscaledTime+2.5f;
             if(nightRays)
             {
-                bool settled=Time.unscaledTime>=skyReadyAt && darkness>.94f;
+                bool settled=Time.unscaledTime>=skyReadyAt && darkness>.94f && CurrentCoveredMetroWeight<=0f;
                 // The physically shaded hits (moon, lamp and their bounces) still illuminate
                 // real surfaces. Never multiply a cached solar cubemap into nighttime GI.
                 var giMiss=RayMarchingFallbackHierarchy.None;
@@ -305,19 +320,24 @@ namespace Sector17
             // That leaks thousands of lux through a closed metal roof at interior
             // adaptation. Respect full physical occlusion in this actual vault;
             // reset the exact ordinary shadow settings outside (direct sun stays).
-            CurrentCargoExposureWeight=field&&!indoor?Mathf.Clamp01(cargoExposureWeight):0f;
-            // Roof/side steel is also physically opaque in the V9 cargo cavity.
-            // Full shadows inside retain any actual direct sun through the real open door.
-            float fullVaultShadow=field?Mathf.Max(Mathf.Clamp01(vaultExposureWeight),CurrentCargoExposureWeight):0f;
+            // The real deep railway has metres of terrain overhead. A shadow map alone
+            // cannot represent that cover (culled terrain, one-sided tube mesh, cascades).
+            // Preserve the actual orbital rotations/lux for time and weather; only the
+            // world camera's rendered celestial contribution follows the physical seal.
+            // This also restores the exact authored dimmers on every ordinary evaluation.
+            float skyTransmission=1f-CurrentCoveredMetroWeight;
+            hdSun.SetLightDimmer(outdoorSunDimmer*skyTransmission,outdoorSunVolumetric*skyTransmission);
+            hdMoon.SetLightDimmer(outdoorMoonDimmer*skyTransmission,outdoorMoonVolumetric*skyTransmission);
+            float fullVaultShadow=field?Mathf.Max(Mathf.Max(Mathf.Clamp01(vaultExposureWeight),CurrentCargoExposureWeight),CurrentRailWeight):0f;
             hdSun.SetShadowDimmer(Mathf.Lerp(.89f,1f,fullVaultShadow),Mathf.Lerp(.88f,1f,fullVaultShadow));
             hdMoon.SetShadowDimmer(Mathf.Lerp(.93f,1f,fullVaultShadow),Mathf.Lerp(.93f,1f,fullVaultShadow));
             key.enabled=field;
             if(!field){moon.intensity=0f;moon.enabled=false;}
-            view.clearColorMode=field?HDAdditionalCameraData.ClearColorMode.Sky:HDAdditionalCameraData.ClearColorMode.Color;
+            view.clearColorMode=field&&!sealedSky?HDAdditionalCameraData.ClearColorMode.Sky:HDAdditionalCameraData.ClearColorMode.Color;
             view.backgroundColorHDR=field?Color.black:new Color(.018f,.023f,.031f);
             bool workingRoom=!field&&!powerless&&!storeNight;
-            env.skyType.Override(field?SkySettings.GetUniqueID(typeof(PhysicallyBasedSky)):SkySettings.GetUniqueID(typeof(GradientSky)));
-            roomAmbient.exposure.Override(workingRoom?4.7f:-5f);
+            env.skyType.Override(field&&!sealedSky?SkySettings.GetUniqueID(typeof(PhysicallyBasedSky)):SkySettings.GetUniqueID(typeof(GradientSky)));
+            roomAmbient.exposure.Override(sealedSky?-12f:workingRoom?4.7f:-5f);
             if(!field){
                 roomBounce.enabled=workingRoom;
                 if(workingRoom){roomBounce.color=Color.white;roomBounce.colorTemperature=6500f;roomBounce.intensity=33f;}
@@ -327,7 +347,7 @@ namespace Sector17
             gi.enable.Override(field);ssr.enabled.Override(field);ssr.enabledTransparent.Override(field);
             ao.intensity.overrideState=!field; ao.temporalAccumulation.Override(field);
 
-            clouds.enable.Override(field);
+            clouds.enable.Override(field&&!sealedSky);
             clouds.densityMultiplier.Override(Mathf.Lerp(.72f,.24f,cloudClear));
             clouds.shapeFactor.Override(Mathf.Lerp(.84f,.90f,cloudClear));
             // Night clouds reflect restrained moonlight rather than a noon-white billow.
@@ -367,9 +387,9 @@ namespace Sector17
                 float nocturnalFill=darkness*(nightRays?Mathf.Lerp(.10f,.21f,clearMoon):Mathf.Lerp(.26f,.68f,clearMoon));
                 moon.intensity=moonVisibility*Mathf.Lerp(.26f,MoonMaxLux,clearMoon);
                 moon.enabled=moon.intensity>.0001f;
-                roomBounce.enabled=!indoor&&nocturnalFill>.0001f;
+                roomBounce.enabled=!indoor&&nocturnalFill*skyTransmission>.0001f;
                 if(roomBounce.enabled){
-                    roomBounce.intensity=nocturnalFill;roomBounce.color=MoonColor;roomBounce.colorTemperature=6500f;
+                    roomBounce.intensity=nocturnalFill*skyTransmission;roomBounce.color=MoonColor;roomBounce.colorTemperature=6500f;
                 }
                 float naturalKelvin=day<.035f?8500f:Mathf.Lerp(Mathf.Lerp(6500f,5850f,clear),4250f,Mathf.Clamp01(dusk));
                 key.colorTemperature=Mathf.Lerp(naturalKelvin,6570f,morning);
@@ -408,10 +428,15 @@ namespace Sector17
             // The open container receives real daylight through its door. Preserve
             // substantial indirect/probe light unlike a sealed vault; only limit the
             // sky probe leaking through its unbaked opaque walls.
-            float vaultOpticalGain=field?Mathf.Lerp(1f,.02f,Mathf.Clamp01(vaultExposureWeight))*Mathf.Lerp(1f,.50f,CurrentCargoExposureWeight):1f;
-            ambient.indirectDiffuseLightingMultiplier.Override(field?Mathf.Lerp(1.23f,RustMorningLight.Ambient,morning)*diffuseGain*vaultOpticalGain:.96f);
+            float vaultOpticalGain=field?Mathf.Lerp(1f,.02f,Mathf.Clamp01(vaultExposureWeight))*Mathf.Lerp(1f,.50f,CurrentCargoExposureWeight)*Mathf.Lerp(1f,.12f,CurrentRailWeight):1f;
+            // At rail EV an old solar cubemap would be amplified up to roughly a
+            // hundredfold. Suppress stale probe radiance during the transition;
+            // keep local lamps and actual screen-space reflection hits enabled.
+            float metroDiffuseGate=Mathf.Lerp(1f,.05f,CurrentCoveredMetroWeight);
+            float metroProbeGate=Mathf.Lerp(1f,.002f,CurrentCoveredMetroWeight);
+            ambient.indirectDiffuseLightingMultiplier.Override(field?Mathf.Lerp(1.23f,RustMorningLight.Ambient,morning)*diffuseGain*vaultOpticalGain*metroDiffuseGate:.96f);
             ambient.reflectionLightingMultiplier.Override(field?specularGain*vaultOpticalGain:1f);
-            ambient.reflectionProbeIntensityMultiplier.Override(field?indirectSafe*vaultOpticalGain:1f);
+            ambient.reflectionProbeIntensityMultiplier.Override(field?indirectSafe*vaultOpticalGain*metroProbeGate:1f);
             clouds.ambientLightProbeDimmer.Override(field?indirectSafe:1f);
             // Sky-coloured fog also samples a filtered environment. Preserve direct moon scattering,
             // not the old sunlit cubemap's orange glow on a distant hillside.
@@ -434,6 +459,8 @@ namespace Sector17
             // exterior and all prior dungeons on their existing independent values.
             CurrentDepotExposureEV=!field&&indoor&&float.IsNaN(CurrentExpandedB2ExposureEV)&&!float.IsNaN(depotExposureEV)?depotExposureEV:float.NaN;
             if(!float.IsNaN(CurrentDepotExposureEV))ev=CurrentDepotExposureEV;
+            // Adapt the actual local camera to coach/station lighting, not the world clock.
+            if(CurrentRailWeight>0f)ev=Mathf.Lerp(ev,PassengerRailEV,CurrentRailWeight);
             ev-=visionGain;
             exposure.fixedExposure.Override(ev);
             // Hands reflect the scene. No warm camera lamp painted on the player's fingers at night.
@@ -441,7 +468,7 @@ namespace Sector17
             heldFill.color=Color.Lerp(HandColor,MoonColor,darkness);
             var pos=view.transform.position;
             int x=Mathf.FloorToInt(pos.x/56), z=Mathf.FloorToInt(pos.z/56), lightPhase=field?(darkness>.9f?0:darkness>.02f?1:2):3;
-            bool lightChanged=inField!=field||phase!=lightPhase||seek;
+            bool lightChanged=inField!=field||phase!=lightPhase||seek||undergroundSkyChanged;
             if(lightChanged && RenderPipelineManager.currentPipeline is HDRenderPipeline pipeline) pipeline.RequestSkyEnvironmentUpdate();
             if(lightChanged||x!=cellX||z!=cellZ)
             {

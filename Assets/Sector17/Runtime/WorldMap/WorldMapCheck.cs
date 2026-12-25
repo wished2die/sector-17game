@@ -597,7 +597,7 @@ namespace Sector17
             var layers = surveyUI.Layers;
             Check(layers && surface.Count>0 && metro.Count>0 && AllIn(surface) && AllIn(metro) &&
                 layers.SurfaceRenderer.PathCount==surface.Count && layers.MetroRenderer.PathCount==metro.Count,
-                tag + "generated and bound surface/metro geometry is clipped to the actual V5 survey rectangle");
+                tag + "generated and bound surface/metro geometry is clipped to the actual bounded survey rectangle");
             Check(stations>0 && stationsCorrect && entrances>0 && entrancesCorrect &&
                 layers.MetroRenderer.NodeCount==stations, tag + "all real platforms and surface entrances have separate XZ-correct nodes");
             Check(checkedRoad>0 && checkedRiver>0 && isolatedRoad && trackChecks>0 && isolatedTube,
@@ -632,9 +632,9 @@ namespace Sector17
                 if (!OpenWildFixture(1, seed)) { Check(false,tag + "could not open production world"); yield break; }
                 Open(Panel.Map);
                 yield return null;
-                Check(world.WorldLayoutVersion == 5 && panel == Panel.Map && surveyUI && surveyUI.IsOpen &&
+                Check(world.WorldLayoutVersion == SketchRegion.CurrentLayout && WorldBounds.Enabled(world.WorldLayoutVersion) && panel == Panel.Map && surveyUI && surveyUI.IsOpen &&
                     surveyTexture && surveyConfig.WorldMin == WorldBounds.Min && surveyConfig.WorldMax == WorldBounds.Max,
-                    tag + "real Map panel opens with the full bounded V5 seed chart");
+                    tag + "real Map panel opens with the full bounded current-layout seed chart");
                 if (!surveyUI || !surveyFog || !surveyMarkers) yield break;
                 double timeout = Time.realtimeSinceStartupAsDouble + 100.0;
                 while (!surveyTerrainReady && Time.realtimeSinceStartupAsDouble < timeout) yield return null;

@@ -253,6 +253,16 @@ namespace Sector17.WorldMap
             if (config.ShowGrid) grid.Refresh(MapZoom,resized);
         }
 
+        internal void FocusExploredArea()
+        {
+            if(!IsOpen || !player || !config.Contains(player.position) || Content.sizeDelta.x<=0)return;
+            // Keep the first explored circle legible on kilometre-scale maps.
+            float radius=config.RevealRadius*Content.sizeDelta.x/config.WorldSize.x;
+            MapZoom=Mathf.Clamp(36f/Mathf.Max(radius,.01f),config.MinZoom,config.MaxZoom);
+            var offset=Vector2.Scale(config.WorldToUV(player.position)-Vector2.one*.5f,Content.sizeDelta);
+            ApplyTransform(-offset*MapZoom,true);
+        }
+
         void UpdatePlayer()
         {
             bool visible=player && config.Contains(player.position);

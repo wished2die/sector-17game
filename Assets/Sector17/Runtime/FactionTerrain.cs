@@ -102,7 +102,7 @@ namespace Sector17
                 if(d<5)return Mathf.Lerp(factionDecks[i],UnshapedFactionHeight(x,z),Mathf.SmoothStep(0,1,d/5f));
             }
             if(factionPadsSet&&CampusGround(x,z,out var campusY))return campusY;
-            return UnshapedFactionHeight(x,z);
+            return RailGradeTerrain(x,z,UnshapedFactionHeight(x,z));
         }
     }
 }

@@ -112,6 +112,22 @@ namespace Sector17
                 ReadoutStrip(640,top,interior.Alarm ? "ТРЕВОГА" : "Шлюз открыт   " + Mathf.CeilToInt(interior.DoorSeconds) + " с",Signal);
         }
 
+        // Preserve the safe right margin even with long Russian bindings.
+        void FieldHint(float right,float y,string message)
+        {
+            var content=new GUIContent(message);
+            int size=visorHint.fontSize;
+            float width=visorHint.CalcSize(content).x+4;
+            while(width>334 && visorHint.fontSize>10)
+            {
+                visorHint.fontSize--;
+                width=visorHint.CalcSize(content).x+4;
+            }
+            width=Mathf.Max(280,width);
+            Label(right-16-width,y,width,24,message,visorHint,Readout);
+            visorHint.fontSize=size;
+        }
+
         void FieldReadouts(float left, float right, float bottom)
         {
             string region = location == Location.Zone ? world.Biome(PlayerPosition) : location == Location.Store ? "SCP-3008 · магазин" :
@@ -141,7 +157,7 @@ namespace Sector17
                 if(driving || passengerRiding)return;
             }
             else GUI.DrawTextureWithTexCoords(new Rect(right-353,bottom-111,353,92),visorWing,new Rect(1,0,-1,1));
-            float x=right-287;
+            float x=right-296;
             int carried=HeldSupply;
             if(!driving && !passengerRiding && carried==Supplies.Flashlight)
             {
@@ -161,12 +177,12 @@ namespace Sector17
                 Label(x,bottom-103,272,24,Supplies.Name[weapon.Item],visorText,Parchment);
                 Label(x,bottom-78,272,24,RangedHudText(weapon),visorText,LoadedRanged(weapon.Item)>0?Signal:Critical);
                 string trigger=weapon.Mode==RangedMode.Charge?"[ЛКМ] Натянуть":"[ЛКМ] Огонь";
-                Label(x,bottom-53,280,24,trigger+$"  [ПКМ] Прицел  [{GameKeys.Label(KeyCode.R)}] Зарядить",visorHint,Readout);
+                FieldHint(right,bottom-53,trigger+$"  [ПКМ] Прицел  [{GameKeys.Label(KeyCode.R)}] Зарядить");
             }
             else
             {
                 if(!driving && !passengerRiding) Label(x,bottom-78,280,24,carried<0 ? "[ЛКМ] Удар кулаком" : (UsableInPack(carried) ? $"[{GameKeys.Label(KeyCode.X)}] " : "")+Supplies.Name[carried]+(CanStackOnGround(carried)?" ×"+state.pack[carried]:""),visorText,Parchment);
-                Label(x,bottom-53,280,24,$"[{GameKeys.Label(KeyCode.K)}] Планшет  [{GameKeys.Label(KeyCode.J)}] Навыки  [{GameKeys.Label(KeyCode.Tab)}] Рюкзак",visorHint,Readout);
+                FieldHint(right,bottom-53,$"[{GameKeys.Label(KeyCode.K)}] Планшет  [{GameKeys.Label(KeyCode.J)}] Навыки  [{GameKeys.Label(KeyCode.Tab)}] Рюкзак");
             }
         }
 

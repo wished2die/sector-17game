@@ -27,6 +27,8 @@ namespace Sector17
 
         void Windows()
         {
+            // Unattended checks drive panels explicitly. Live shortcuts can pause a scenario mid-frame.
+            if(standaloneCheck)return;
             if(metroRiding){
                 if(Input.GetKeyDown(KeyCode.Escape)){
                     if(panel==Panel.Settings)SaveSettings();else Open(panel.HasValue?(Panel?)null:Panel.Pause);
@@ -138,18 +140,23 @@ namespace Sector17
             titleShade.Apply();
         }
 
+        void UpdateUiScale()
+        {
+            uiScale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+            uiPadX = (Screen.width - 1280 * uiScale) * .5f;
+            uiPadY = (Screen.height - 720 * uiScale) * .5f;
+        }
+
         void OnGUI()
         {
             if(storePhotoMode && !storePhotoShowPrompt)return;
-            if(!LanTyping && !(panel==Panel.Settings && bindingMenu))RouteConsoleGuiEvent(Event.current, Application.isFocused, Time.frameCount);
+            if(!standaloneCheck && !LanTyping && !(panel==Panel.Settings && bindingMenu))RouteConsoleGuiEvent(Event.current, Application.isFocused, Time.frameCount);
             if(RustFrontConsumesGui()){HideRustSecondary();return;}
             Styles();
             GUISkin oldSkin=GUI.skin;
             GUI.skin=RustSkin();
             try{
-            uiScale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
-            uiPadX = (Screen.width - 1280 * uiScale) * .5f;
-            uiPadY = (Screen.height - 720 * uiScale) * .5f;
+            UpdateUiScale();
             GUI.matrix = Matrix4x4.TRS(new Vector3(uiPadX, uiPadY, 0), Quaternion.identity, new Vector3(uiScale, uiScale, 1));
             if(storePhotoMode)
             {

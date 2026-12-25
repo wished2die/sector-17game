@@ -28,6 +28,10 @@ namespace Sector17
         internal readonly int[] Stops;
         readonly float[] chain,list;
         readonly float length;
+        internal float Length=>length;
+        internal float NodeChainage(int index)=>chain[index];
+        internal readonly bool V11GeometryValid;
+        internal bool? V11AuthoredClearance;
         internal readonly int SpineFirst=-1,SpineLast=-1;
         internal bool HasSpine=>SpineFirst>=0 && SpineLast>SpineFirst;
         internal bool UsesSpine(int from,int to)=>HasSpine && SketchMetro.SpineIndex(from)>=0 && SketchMetro.SpineIndex(to)>=0;
@@ -37,13 +41,17 @@ namespace Sector17
             foreach(int id in SketchMetro.Route(w.WorldLayoutVersion))if(w.TryMetroEntry(id,out _))valid.Add(id);
             Stops=valid.ToArray();list=new float[Stops.Length];
             var pts=new List<Vector3>();var hall=new List<bool>();var stopIdx=new int[Stops.Length];
+            V11GeometryValid=w.WorldLayoutVersion>=RailConsistGeometry.Layout&&MetroRailGeometryV11.TryBuild(w,Stops,pts,hall,stopIdx);
+            // Old saved layout V0–10 is byte-for-byte its original construction.
+            // If V11 cannot survey a valid new route, retain the legacy world for
+            // access, but leave authored stock explicitly ineligible (QA must fail).
             Vector3 At(int n)=>w.MetroRailCentre(Stops[(n+Stops.Length)%Stops.Length]);
             Vector3 Dir(int n){
                 Vector3 t=-w.MetroEntryForward(Stops[n]);Vector3 aim=At(n+1)-At(n-1);
                 return Vector3.Dot(t,aim)>=0?t:-t;
             }
             void Add(Vector3 p,bool open){if(pts.Count>0 && (p-pts[pts.Count-1]).sqrMagnitude<.001f)return;pts.Add(p);hall.Add(open);}
-            for(int i=0;i<Stops.Length;i++){
+            if(!V11GeometryValid)for(int i=0;i<Stops.Length;i++){
                 int next=(i+1)%Stops.Length;var a=At(i);var b=At(next);var f=Dir(i);var g=Dir(next);
                 if(i==0)Add(a,true);stopIdx[i]=pts.Count-1;
                 Vector3 h=a+f*14,k=b-g*14;Add(h,true);
@@ -72,7 +80,7 @@ namespace Sector17
             }
             Nodes=pts.ToArray();OpenHall=hall.ToArray();Line=new Vector2[Nodes.Length];chain=new float[Nodes.Length];
             // OpenHall[i] describes the span i-1 -> i. Keep stations level; limit grades outside them.
-            for(int pass=0;pass<2;pass++)for(int k=0;k<Nodes.Length;k++){
+            if(!V11GeometryValid)for(int pass=0;pass<2;pass++)for(int k=0;k<Nodes.Length;k++){
                 int i=pass==0?k:Nodes.Length-1-k,n=pass==0?i-1:i+1;
                 if(n<0||n>=Nodes.Length||OpenHall[i]||(i+1<Nodes.Length&&OpenHall[i+1]))continue;
                 float run=Vector2.Distance(new Vector2(Nodes[n].x,Nodes[n].z),new Vector2(Nodes[i].x,Nodes[i].z));
@@ -80,7 +88,7 @@ namespace Sector17
             }
             // The densely sampled first curve cannot drop two metres in a single stride at a platform lip.
             // A station-fixed grade envelope prevents such intentional radius/spacing changes from becoming steps.
-            for(int n=0;n<Stops.Length;n++){
+            if(!V11GeometryValid)for(int n=0;n<Stops.Length;n++){
                 int a=stopIdx[n]+1,b=(n+1==Stops.Length?Nodes.Length-1:stopIdx[n+1])-1;
                 float run=0;for(int i=a+1;i<b;i++){
                     Vector3 d=Nodes[i]-Nodes[i-1];run+=new Vector2(d.x,d.z).magnitude;
@@ -224,7 +232,10 @@ namespace Sector17
         {
             metroScene=IndustrialArt.Group(generated,"Состав на подземной линии",Vector3.zero);
             metroCoach=IndustrialArt.Group(metroScene,"Электровагон",Vector3.zero);
-            MetroArt.BuildCoach(art,metroCoach);
+            activeMetroArt=null;
+            if(MetroAuthoredRouteFits())activeMetroArt=AuthoredRailVisual.Mount(AuthoredRailVisual.Load("Subway"),metroCoach,1.14f);
+            if(!activeMetroArt)MetroArt.BuildCoach(art,metroCoach);
+            else{var ambient=art.Lamp(metroCoach,new Vector3(0,3.2f,.75f),new Color(.83f,.90f,.83f),5.65f,.73f);ambient.shadows=LightShadows.None;}
         }
         void PositionMetroCoach(int from,float metres,int direction)
         {
@@ -232,7 +243,12 @@ namespace Sector17
             var at=line.Point3(from,metres,direction);
             var heading=line.Heading(from,metres,direction);
             if(heading.sqrMagnitude<.1f)heading=Vector3.forward;
-            metroCoach.SetPositionAndRotation(at+Vector3.up*.90f,Quaternion.LookRotation(heading,Vector3.up));
+            if(activeMetroArt)
+            {
+                var f=line.Point3(from,metres+6.25f,direction);var b=line.Point3(from,metres-6.25f,direction);
+                metroCoach.SetPositionAndRotation((f+b)*.5f+Vector3.up*.145f,Quaternion.LookRotation(f-b,Vector3.up));
+            }
+            else metroCoach.SetPositionAndRotation(at+Vector3.up*.90f,Quaternion.LookRotation(heading,Vector3.up));
         }
         void MetroPlatformTick()
         {
@@ -245,12 +261,16 @@ namespace Sector17
             if(metroDestination>=0){
                 float phase=Mathf.Clamp01(1-(metroBoardAt-Time.time)/3.25f);
                 PositionMetroCoach(metroAt,-22*(1-phase)*(1-phase),metroDirection);
+                if(activeMetroArt)activeMetroArt.Doors(phase>=1?MetroDoorSide(metroAt):0);
             }else if(metroPulloutAt>0){
                 float phase=Mathf.Clamp01((Time.time-metroPulloutAt)/3.4f);
                 PositionMetroCoach(metroAt,32*phase*phase,metroDirection);
+                if(activeMetroArt)activeMetroArt.Doors(phase>0?0:MetroDoorSide(metroAt));
                 if(phase>=1){ReleaseMetroCoach();metroPulloutAt=0;}
             }
         }
+        int MetroDoorSide(int stop)
+        {return Vector3.Dot(metroCoach.right,world.MetroPlatformSpawn(stop)-metroCoach.position)<0?-1:1;}
         void BoardMetro(Interaction action)
         {
             if(!MetroControlInReach(action))return;
@@ -259,7 +279,7 @@ namespace Sector17
             if(metroCoach==null)return;
             metroDoor=action;
             metroDuration=MetroNetwork.Seconds(metroDistance);metroElapsed=metroTrackTravel=metroLook=0;
-            metroStopped=false;metroRiding=true;
+            metroStopped=false;metroRiding=true;if(activeMetroArt)activeMetroArt.Doors(0);
             ResetSprintCamera();ClearMetroHands();
             controller.enabled=false;vertical=rollClock=dashClock=phaseDelay=0;
             metroAudioPaused=false;
@@ -280,7 +300,7 @@ namespace Sector17
         }
         void SeatInMetro(float sway)
         {
-            var seat=metroCoach.TransformPoint(MetroArt.SeatEye+Vector3.up*sway);
+            var seat=activeMetroArt?activeMetroArt.transform.TransformPoint(activeMetroArt.SeatEye+Vector3.up*sway):metroCoach.TransformPoint(MetroArt.SeatEye+Vector3.up*sway);
             pawn.position=seat-Vector3.up*1.58f;
             yaw=metroCoach.eulerAngles.y+17+metroLook;
             pawn.rotation=Quaternion.Euler(0,yaw,0);
@@ -321,7 +341,7 @@ namespace Sector17
                 metroSound.pitch=.76f+.36f*throttle;metroSound.volume=(.072f+.13f*throttle)*volume;
             }
             if(progress>=1){
-                metroStopped=true;if(metroSound)metroSound.Stop();metroAudioPaused=false;world.LoadAround(world.MetroPlatformSpawn(metroDestination),true);
+                metroStopped=true;if(activeMetroArt)activeMetroArt.Doors(MetroDoorSide(metroDestination));if(metroSound)metroSound.Stop();metroAudioPaused=false;world.LoadAround(world.MetroPlatformSpawn(metroDestination),true);
                 world.RefreshMetroTube(metroCoach.position);Physics.SyncTransforms();
                 Notice("«"+MetroTitle(metroDestination)+$"». Поезд остановился. [{GameKeys.Label(KeyCode.F)}] Выйти на платформу.");metroLabelAt=Time.time+4;
             }
@@ -358,7 +378,7 @@ namespace Sector17
         {
             if(metroSound!=null)metroSound.Stop();
             if(metroScene!=null){metroScene.gameObject.SetActive(false);Destroy(metroScene.gameObject);}
-            metroScene=metroCoach=null;metroSound=null;metroAudioPaused=false;
+            metroScene=metroCoach=null;activeMetroArt=null;metroSound=null;metroAudioPaused=false;
         }
         void ResetMetroSession()
         {

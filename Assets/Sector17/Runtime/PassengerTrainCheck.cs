@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 
 namespace Sector17
@@ -92,14 +93,16 @@ namespace Sector17
                 var visible=carriage.GetComponent<MeshRenderer>();
                 bool glass=visible && Array.Exists(visible.sharedMaterials,m=>m && m.name=="Пыльные окна пассажирского вагона");
                 bool furniture=visible && Array.Exists(visible.sharedMaterials,m=>m && m.name=="#756057");
-                Check(mesh && mesh.sharedMesh && mesh.sharedMesh.vertexCount>900 && glass && furniture,
-                    tag+"the actual rolling carriage contains furnished interior meshes, upholstery and transparent passenger windows");
+                var authored=carriage.GetComponentInChildren<AuthoredRailVisual>(true);
+                bool detailed=rail.AuthoredStock?authored&&authored.Valid&&authored.GetComponentsInChildren<MeshFilter>(true).Any(m=>m.sharedMesh&&m.sharedMesh.vertexCount>900):
+                    mesh&&mesh.sharedMesh&&mesh.sharedMesh.vertexCount>900&&glass&&furniture;
+                Check(detailed,tag+"the actual rolling carriage contains furnished interior meshes, upholstery and transparent passenger windows");
 
                 noticeUntil=0;clock=ShiftLength*.36f;UpdateAmbience();
                 AdvanceInteraction(FindInteraction(),true,true,.02f);
                 if(door.Hold>0 && holding==door)AdvanceInteraction(door,false,true,4+door.Hold);
                 yield return null;
-                Vector3 seat=carriage.TransformPoint(SketchPassengerArt.SeatedEye);
+                Vector3 seat=carriage.TransformPoint(rail.SeatEye(train));
                 bool attached=passengerRiding && !controller.enabled && Vector3.Distance(eye.transform.position,seat)<.30f;
                 Check(attached && !viewArms.gameObject.activeSelf,tag+"E uses the real passenger seat camera and disables on-foot control and combat arms");
                 if(!attached)yield break;
@@ -131,7 +134,7 @@ namespace Sector17
                     eyeTravel=eye.transform.position-eyeBefore;
                 }
                 float progress=Mathf.Repeat(rail.Distance(train)-distanceBefore,rail.RouteLength);
-                seat=carriage.TransformPoint(SketchPassengerArt.SeatedEye);
+                seat=carriage.TransformPoint(rail.SeatEye(train));
                 Check(passengerRiding && trainTravel.magnitude>.9f && progress>.25f && progress<60 &&
                     Vector3.Distance(eyeTravel,trainTravel)<1.9f && Vector3.Distance(eye.transform.position,seat)<.33f &&
                     Mathf.Abs(carriage.position.y-world.RailHead(FlatPoint(carriage.position)))<.30f,

@@ -43,6 +43,38 @@ namespace Sector17
             }
         }
 
+        // Keep B1 and the surface parcel fixed. The B2 roof is 3.35 m
+        // below this datum, clear of the tunnel slabs and shaft footings.
+        readonly Dictionary<Vector2Int,float> lowerResearchLevels=new Dictionary<Vector2Int,float>();
+        internal Vector3 ResearchLowerDatum(Vector3 parcel)
+        {
+            if(WorldLayoutVersion<RailConsistGeometry.Layout || Metro==null)return parcel;
+            var cell=Coordinate(parcel);
+            if(!lowerResearchLevels.TryGetValue(cell,out float lowest))
+            {
+                lowest=parcel.y;
+                // Campus and service rooms occupy x ±63, z -35..156.
+                // Include the complete span and room for the rotated station halls.
+                var nodes=Metro.Nodes;
+                for(int i=1;i<nodes.Length;i++)
+                {
+                    var a=nodes[i-1];var b=nodes[i];
+                    if(Mathf.Max(a.x,b.x)<parcel.x-68 || Mathf.Min(a.x,b.x)>parcel.x+68 ||
+                       Mathf.Max(a.z,b.z)<parcel.z-40 || Mathf.Min(a.z,b.z)>parcel.z+161)continue;
+                    lowest=Mathf.Min(lowest,Mathf.Min(a.y,b.y));
+                }
+                foreach(int stop in Metro.Stops)
+                {
+                    var rail=MetroRailCentre(stop);
+                    if(Mathf.Abs(rail.x-parcel.x)<=125 && rail.z>=parcel.z-97 && rail.z<=parcel.z+218)
+                        lowest=Mathf.Min(lowest,rail.y);
+                }
+                lowerResearchLevels[cell]=lowest;
+            }
+            parcel.y=lowest;
+            return parcel;
+        }
+
         void BuildResearchBunker(Transform site,string key,Vector2Int cell)
         {
             var lab=site.gameObject.AddComponent<ResearchBlock>();

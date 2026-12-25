@@ -6,6 +6,36 @@ namespace Sector17
 {
     internal sealed partial class ZoneWorld
     {
+        // V11's five real fluorescent diffusers have direct native HDRP illumination.
+        // Old station prefabs/lighting stay exactly as produced in older world layouts.
+        const string RailPlatformTubeLightPrefix="Rail platform ceiling diffuser ";
+        const float RailPlatformTubeLumens=1800f;
+        void FitRailPlatformTubeLight(Transform parent,int bay,Vector3 socket,Color tint)
+        {
+            if(WorldLayoutVersion<RailConsistGeometry.Layout)return;
+            var fitting=IndustrialArt.Group(parent,RailPlatformTubeLightPrefix+(bay+1),socket);
+            fitting.localRotation=Quaternion.Euler(90f,0f,0f);
+            var light=fitting.gameObject.AddComponent<Light>();
+            light.type=LightType.Spot;
+            var hd=HdrpWorldLighting.InitPunctual(light);
+            light.lightUnit=LightUnit.Lumen;light.intensity=RailPlatformTubeLumens;
+            light.useColorTemperature=false;light.color=tint;
+            light.range=8f;light.spotAngle=132f;light.innerSpotAngle=100f;
+            light.shadows=LightShadows.None;hd.shapeRadius=.20f;
+            hd.volumetricDimmer=.10f;hd.fadeDistance=38f;
+        }
+        // QA calls this only from the actual physical V11 platform. No per-frame
+        // hierarchy scans. The station owns and releases these along with its meshes.
+        internal int PhysicalRailPlatformTubeLights(int station)
+        {
+            if(!activeMetroHalls.TryGetValue(station,out var hall)||!hall)return 0;
+            int n=0;
+            foreach(var l in hall.GetComponentsInChildren<Light>())
+                if(l.isActiveAndEnabled&&l.name.StartsWith(RailPlatformTubeLightPrefix,StringComparison.Ordinal)&&
+                    l.type==LightType.Spot&&l.lightUnit==LightUnit.Lumen&&Mathf.Abs(l.intensity-RailPlatformTubeLumens)<.1f&&
+                    Mathf.Abs(l.range-8f)<.01f)n++;
+            return n;
+        }
         // The entire fit-out has two generated draw meshes per station. Walkway,
         // lift, stairs, railway and their collisions belong to the civil works.
         void DressDeepMetroHall(Transform h,int site,string label,float top,float floor)
@@ -101,6 +131,8 @@ namespace Sector17
                 B(13.45f,floor+5.12f,z,14.73f,.21f,.54f,cream);
                 B(10.65f,floor+4.68f,z,3.39f,.12f,.42f,iron);
                 E(10.65f,floor+4.60f,z,2.99f,.042f,.19f);
+                // Optical center is 5 cm below this real diffuser's lower face.
+                FitRailPlatformTubeLight(n,j,P(10.65f,floor+4.53f,z),lamp);
                 for(int s=-1;s<=1;s+=2)Rod(P(10.65f+s*1.29f,floor+4.69f,z),P(10.65f+s*1.29f,floor+5.11f,z),.034f,iron);
                 B(20.65f,floor+3.99f,z,.38f,.085f,.09f,iron);
             }

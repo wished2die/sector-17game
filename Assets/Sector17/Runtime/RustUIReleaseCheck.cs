@@ -220,8 +220,10 @@ namespace Sector17
                 Open(null);
                 Lose();yield return new WaitForSecondsRealtime(.4f);Assert(panel==Panel.Lost,"actual death handler opened Lost");
                 yield return Shot("08-death","Surface.Lost","Lost",2);
-                Begin(874321,AntiMemory,respawn:true);yield return null;
-                Assert(started && health>0 && panel!=Panel.Lost,"respawn restores a live character");
+                var liveWorld=world;
+                yield return Wait(()=>!ContinuousRespawnPending);
+                Assert(started && world==liveWorld && health>0 && panel!=Panel.Lost && !ContinuousRespawnPending,
+                    "automatic respawn restores a live character in the same world");
                 proof.complete=proof.frames.Count==11 && checkErrors==0;
             } finally {WriteReport();SaveDisk.SlotTestDirectory=prior;AudioListener.pause=paused;compactHudVerificationOverride=prevCompact;}
         }

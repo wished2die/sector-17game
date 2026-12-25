@@ -70,7 +70,7 @@ namespace Sector17
             offsetX = WorldLayout.Hash(seed, 0, 0, 20) % 30000 * .01f;
             offsetZ = WorldLayout.Hash(seed, 0, 0, 21) % 30000 * .01f;
             if(TerrainVersion>=2){PlanResearchSites();InitDetailedPads();}
-            if(IsSketch)InitializeSketchTrains();
+            if(IsSketch){PrepareRailGradeV11();InitializeSketchTrains();}
         }
 
         internal void Show(bool value) { root.gameObject.SetActive(value); }

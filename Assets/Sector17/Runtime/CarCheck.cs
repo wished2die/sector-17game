@@ -6,10 +6,16 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
+        // StepCar drives the original jeep. Nearby fleet vehicles use a
+        // separate WheelCollider controller with its own physical checks.
+        SketchDriveCar StarterJeepForCheck() =>
+            Array.Find(generated.GetComponentsInChildren<SketchDriveCar>(true),
+                car=>car.Id=="car/0" && !car.Pickup && (car.transform.position-world.Base).sqrMagnitude<=18f*18f);
+
         IEnumerator VerifyCars()
         {
             var initialCars=generated.GetComponentsInChildren<SketchDriveCar>(true);
-            var car=world.VehicleNear(world.Base,18);
+            var car=StarterJeepForCheck();
             Check(car!=null && initialCars.Length>=2 &&
                 Vector2.Distance(new Vector2(car.transform.position.x,car.transform.position.z),new Vector2(world.Base.x,world.Base.z))<18,
                 "car: working starter vehicle is nearby and the region has other vehicles");
@@ -38,7 +44,7 @@ namespace Sector17
             StandAndLook(parked + right*4.9f + forward*5.2f,parked+Vector3.up*.92f);
             yield return CaptureFrame("sketch-car-parked");
 
-            // Read the same ray and submit through the same interaction handler as a physical E.
+            // Read the same ray and submit through the same interaction handler as a physical F.
             Vector3 outward=Vector3.ProjectOnPlane(door.transform.position-car.transform.position,Vector3.up).normalized;
             if(outward.sqrMagnitude<.5f)outward=-right;
             StandAndLook(door.transform.position+outward*1.35f,door.transform.position);
@@ -46,7 +52,7 @@ namespace Sector17
             Check(aimed==door,"car: the actual interaction ray can target the driver door");
             AdvanceInteraction(aimed==door?aimed:door,true,true,.02f);
             Check(driving && drivenCar==car && !controller.enabled &&
-                Vector3.Distance(eye.transform.position,car.Seat.position)<1.2f,"car: E seats the player and disables the walking controller");
+                Vector3.Distance(eye.transform.position,car.Seat.position)<1.2f,"car: F seats the player and disables the walking controller");
             if(!driving) yield break;
 
             void Drive(float steer,float throttle,int steps,bool brake=false,float dt=.025f)

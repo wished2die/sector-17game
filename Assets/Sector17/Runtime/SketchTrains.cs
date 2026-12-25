@@ -30,7 +30,41 @@ namespace Sector17
         float[] cumulative;
         float length;
         Vector3 stockScale=Vector3.one;
-        internal float CarSpacing=>Spacing*stockScale.z;
+        internal float CarSpacing=>Spacing*stockScale.z; // legacy test/API only
+        internal bool AuthoredStock {get;private set;}
+        readonly AuthoredRailVisual[,] visuals=new AuthoredRailVisual[TrainCount,CarsPerTrain];
+        float PassengerOffset=>AuthoredStock?RailConsistGeometry.CoachOffset:PassengerCarIndex*CarSpacing;
+        internal float CarOffset(int train,int car)=>AuthoredStock?RailConsistGeometry.Offset(train,car):car*CarSpacing;
+        internal float CarHalfLength(int train,int car)=>AuthoredStock?RailConsistGeometry.HalfLength(train,car):4.175f*stockScale.z;
+        internal float CarBogieHalf(int train,int car)=>AuthoredStock?RailConsistGeometry.BogieHalf(train,car):2.6f*stockScale.z;
+        internal float HardLeadGap=>AuthoredStock?RailConsistGeometry.MinimumLeadGap:32*stockScale.z+CarSpacing;
+        internal float SoftLeadGap=>AuthoredStock?RailConsistGeometry.BrakeLeadGap:47*stockScale.z+CarSpacing;
+        internal Vector3 SeatEye(int train)=>AuthoredStock&&visuals[train,PassengerCarIndex]?PassengerCar(train).InverseTransformPoint(visuals[train,PassengerCarIndex].transform.TransformPoint(visuals[train,PassengerCarIndex].SeatEye)):SketchPassengerArt.SeatedEye;
+        internal Vector3 DoorPoint(int train,int side)
+        {
+            if(AuthoredStock&&visuals[train,PassengerCarIndex])return PassengerCar(train).InverseTransformPoint(visuals[train,PassengerCarIndex].transform.TransformPoint(visuals[train,PassengerCarIndex].DoorPoint(side)));
+            var p=SketchPassengerArt.DoorPoint;p.x*=side;return p;
+        }
+        bool SurfaceRouteFits()
+        {
+            // Long car chord follows measured bogie pivots, and the overhang must stay within the existing rail corridor.
+            // V11 must have a valid physically supported shared grade; never
+            // advertise authored rolling stock above an unengineered old route.
+            if(game.AuthoredRailRequested&&!world.RailGradeReady)return false;
+            if(length<TrainCount*RailConsistGeometry.MinimumLeadGap){Debug.LogWarning($"Rail stock clearance: loop {length:F2} below required {TrainCount*RailConsistGeometry.MinimumLeadGap:F2}");return false;}
+            for(float s=0;s<length;s+=4f)
+            {
+                var a=PositionAt(s-6.25f);var b=PositionAt(s+6.25f);var axis=(b-a).normalized;var mid=(a+b)*.5f;
+                if(axis.sqrMagnitude<.9f)return false;
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    Vector3 delta=PositionAt(s+10*sign)-(mid+axis*10*sign);
+                    float horizontal=Vector3.ProjectOnPlane(delta,Vector3.up).magnitude,vertical=Mathf.Abs(delta.y);
+                      if(horizontal>.90f||vertical>.35f){Debug.LogWarning($"Rail stock clearance rejected surface chainage {s:F2}, end {sign}: horizontal={horizontal:F3}m vertical={vertical:F3}m");return false;}
+                }
+            }
+            return true;
+        }
         struct Leg{public float pos,start,length,accelTime,cruiseTime,speed;public SketchStop stop;public bool hasStop;}
         struct StopEntry{public float engineArc;public SketchStop stop;public bool valid;}
         Leg[] legs;
@@ -46,6 +80,7 @@ namespace Sector17
         readonly SketchPassengerDoor[,] passengerDoors=new SketchPassengerDoor[TrainCount,2];
         readonly List<Mesh> owned=new List<Mesh>();
         internal Transform Engine(int i)=>bodies[i,0]!=null?bodies[i,0].transform:null;
+        internal Transform CarAt(int train,int car)=>bodies[train,car]?bodies[train,car].transform:null;
         internal float Distance(int i)=>ChainageAt(phases[i]);
         internal float StationPhase(int i)=>legs[i].start;
         internal SketchStop StationStop(int i)=>legs[i].stop;
@@ -67,7 +102,7 @@ namespace Sector17
             var leg=legs[PhaseLeg(t)];
             float age=t-leg.start;
             if(!leg.hasStop || age<.10f || age>Dwell-.35f)return false;
-            if(Vector2.Distance(XZ(Distance(train)-PassengerCarIndex*CarSpacing),leg.stop.Track)>1.9f)return false;
+            if(Vector2.Distance(XZ(Distance(train)-PassengerOffset),leg.stop.Track)>1.9f)return false;
             stop=leg.stop;return true;
         }
 
@@ -101,9 +136,13 @@ namespace Sector17
             cumulative=new float[path.Length];
             for(int i=1;i<path.Length;i++) cumulative[i]=cumulative[i-1]+Vector2.Distance(path[i-1],path[i]);
             length=cumulative[cumulative.Length-1];
+            var authored=game.AuthoredRailRequested?new[]{AuthoredRailVisual.Load("Diesel"),AuthoredRailVisual.Load("Workcart"),AuthoredRailVisual.Load("Flatbed"),AuthoredRailVisual.Load("Tanker"),AuthoredRailVisual.Load("Subway")}:null;
+            AuthoredStock=authored!=null&&Array.TrueForAll(authored,r=>r&&r.Valid)&&SurfaceRouteFits();
+            if(game.AuthoredRailRequested&&!AuthoredStock)Debug.LogWarning("Rail authored stock not enabled: entire asset bank or route clearance failed.");
+
             var distances=new List<StopEntry>();
             foreach(var station in w.Sites.Stops) distances.Add(new StopEntry{
-                engineArc=Mathf.Repeat(station.Along+PassengerCarIndex*CarSpacing,length),stop=station,valid=true});
+                engineArc=Mathf.Repeat(station.Along+PassengerOffset,length),stop=station,valid=true});
             distances.Sort((left,right)=>left.engineArc.CompareTo(right.engineArc));
             for(int i=distances.Count-1;i>0;i--)
                 if(distances[i].engineArc-distances[i-1].engineArc<3)distances.RemoveAt(i);
@@ -118,29 +157,34 @@ namespace Sector17
                 float ta=peak/Accel,tc=Mathf.Max(0,(d-peak*ta)/peak);
                 legs[i]=new Leg{pos=distances[i].engineArc,start=CycleSeconds,length=d,accelTime=ta,cruiseTime=tc,speed=peak,stop=distances[i].stop,hasStop=distances[i].valid};
                 CycleSeconds+=Dwell+2*ta+tc;
-                float dist=(XZ(distances[i].engineArc-PassengerCarIndex*CarSpacing)-new Vector2(spawn.x,spawn.z)).sqrMagnitude;
+                float dist=(XZ(distances[i].engineArc-PassengerOffset)-new Vector2(spawn.x,spawn.z)).sqrMagnitude;
                 if(dist<best){best=dist;nearest=i;}
             }
             phases[0]=StationPhase(nearest)+Dwell-.35f;
             for(int t=0;t<TrainCount;t++){phases[t]=Mathf.Repeat(phases[0]+CycleSeconds*t/TrainCount,CycleSeconds);motion[t]=1;lastFar[t]=-100;}
 
-            var loco=Stock(a,0); var loco2=Stock(a,3);var flat=Stock(a,1);var van=Stock(a,2);var coach=Stock(a,4);
+            // Do not generate any primitive legacy stock when all real assets and track clearance are present.
+            var loco=AuthoredStock?default:Stock(a,0);var loco2=AuthoredStock?default:Stock(a,3);var flat=AuthoredStock?default:Stock(a,1);var van=AuthoredStock?default:Stock(a,2);var coach=AuthoredStock?default:Stock(a,4);
             for(int train=0;train<TrainCount;train++)for(int car=0;car<CarsPerTrain;car++)
             {
                 var carRoot=IndustrialArt.Group(transform,car==0?"Тепловоз С17-"+(train+1).ToString("00"):car==1?"Платформа с грузом":car==2?"Крытый вагон":"Пассажирский вагон",Vector3.zero);
                 carRoot.gameObject.layer=8;
-                carRoot.localScale=stockScale;
+                carRoot.localScale=AuthoredStock?Vector3.one:stockScale;
                 var shape=car==0?((train&1)==0?loco:loco2):car==1?flat:car==2?van:coach;
-                var mf=carRoot.gameObject.AddComponent<MeshFilter>();mf.sharedMesh=shape.mesh;
-                var rend=carRoot.gameObject.AddComponent<MeshRenderer>();rend.sharedMaterials=shape.mats;renderers[train,car]=rend;
+                if(AuthoredStock)visuals[train,car]=AuthoredRailVisual.Mount(authored[car==0?((train&1)==0?0:1):car+1],carRoot,stockScale.x);
+                else{
+                    var mf=carRoot.gameObject.AddComponent<MeshFilter>();mf.sharedMesh=shape.mesh;
+                    var rend=carRoot.gameObject.AddComponent<MeshRenderer>();rend.sharedMaterials=shape.mats;renderers[train,car]=rend;
+                }
                 // One coarse collider per vehicle, not individual colliders on trim or wheels.
                 var box=carRoot.gameObject.AddComponent<BoxCollider>();box.center=new Vector3(0,car==1?1.18f:1.55f,0);box.size=new Vector3(2.15f,car==1?1.75f:2.55f,8.35f);
+                if(AuthoredStock){var b=visuals[train,car].BodyBounds;box.center=new Vector3(b.center.x*stockScale.x,b.center.y,b.center.z);box.size=new Vector3(b.size.x*stockScale.x,b.size.y,b.size.z);}
                 var rb=carRoot.gameObject.AddComponent<Rigidbody>();rb.isKinematic=true;rb.useGravity=false;rb.interpolation=RigidbodyInterpolation.Interpolate;rb.collisionDetectionMode=CollisionDetectionMode.ContinuousSpeculative;
                 bodies[train,car]=rb;
                 if(car==PassengerCarIndex)for(int side=-1;side<=1;side+=2)
                 {
-                    var p=SketchPassengerArt.DoorPoint;
-                    p.x=(p.x+.12f)*side;
+                    var p=DoorPoint(train,side);
+                    p.x+=.12f*side;
                     var enter=game.Attach(carRoot,p,"Войти в пассажирский вагон",ActionKind.TrainDoor,"rail/coach/"+train+"/"+side);
                     var boarding=enter.gameObject.AddComponent<SketchPassengerDoor>();
                     boarding.Traffic=this;boarding.Train=train;boarding.Side=side;
@@ -172,7 +216,7 @@ namespace Sector17
             while(hi-lo>1){int m=(lo+hi)>>1;if(cumulative[m]<=s)lo=m;else hi=m;}
             return Vector2.Lerp(path[lo],path[hi],(s-cumulative[lo])/Mathf.Max(.00001f,cumulative[hi]-cumulative[lo]));
         }
-        internal Vector3 PositionAt(float chainage){var v=XZ(chainage);return new Vector3(v.x,world.RailHead(v),v.y);}
+        internal Vector3 PositionAt(float chainage){var v=XZ(chainage);return new Vector3(v.x,world.RailHeadAtChainage(chainage,v),v.y);}
         void FixedUpdate()
         {
             if(legs==null || bodies[1,PassengerCarIndex]==null)return;
@@ -183,8 +227,8 @@ namespace Sector17
                 float d=Distance(i),aheadGap=length;
                 for(int j=0;j<TrainCount;j++) if(j!=i)aheadGap=Mathf.Min(aheadGap,Mathf.Repeat(Distance(j)-d,length));
                 // Brake for anyone standing in the swept envelope; no damage/crushing mechanic.
-                bool blocked=aheadGap<47*stockScale.z+CarSpacing;
-                bool hard=aheadGap<32*stockScale.z+CarSpacing;
+                bool blocked=aheadGap<SoftLeadGap;
+                bool hard=aheadGap<HardLeadGap;
                 if(local[i] && !game.passengerRiding && (p-engine).sqrMagnitude<45*45*stockScale.z*stockScale.z)
                 {
                     for(float ahead=4*stockScale.z;ahead<=30*stockScale.z;ahead+=2)
@@ -205,23 +249,26 @@ namespace Sector17
             for(int i=0;i<TrainCount;i++)
             {
                 float d=Distance(i);var loc=XZ(d);var player=game.PlayerPosition;
-                bool near=(loc-new Vector2(player.x,player.z)).sqrMagnitude<195*195;
+                var focus=new Vector2(player.x,player.z);
+                bool near=(loc-focus).sqrMagnitude<195*195;
+                if(AuthoredStock&&!near)near=(XZ(d-PassengerOffset)-focus).sqrMagnitude<195*195;
                 bool transition=!advance||near!=local[i];
                 // Five nearby chunks are the visible world. Remote timetables are exact;
                 // refresh dormant transforms at 1 Hz instead of simulating remote rolling stock.
                 if(!near && !transition && tick-lastFar[i]<50)continue;
                 if(!near) lastFar[i]=tick;
-                if(transition){local[i]=near;for(int k=0;k<CarsPerTrain;k++){bodies[i,k].detectCollisions=near;renderers[i,k].enabled=near;}}
+                if(transition){local[i]=near;for(int k=0;k<CarsPerTrain;k++){bodies[i,k].detectCollisions=near;if(AuthoredStock)visuals[i,k].Show(near);else renderers[i,k].enabled=near;}}
                 for(int car=0;car<CarsPerTrain;car++)
                 {
-                    float s=d-car*CarSpacing;var pos=PositionAt(s);
-                    var v=PositionAt(s+2.6f*stockScale.z)-PositionAt(s-2.6f*stockScale.z);
+                    float s=d-CarOffset(i,car);float bogie=CarBogieHalf(i,car);var front=PositionAt(s+bogie);var back=PositionAt(s-bogie);
+                    var pos=AuthoredStock?(front+back)*.5f:PositionAt(s);var v=front-back;
                     var q=v.sqrMagnitude>.00001f?Quaternion.LookRotation(v,Vector3.up):Quaternion.identity;
                     var rb=bodies[i,car];
                     if(advance&&near&&!transition){rb.MovePosition(pos);rb.MoveRotation(q);}else{rb.position=pos;rb.rotation=q;}
                 }
                 bool canBoard=near&&TryBoardingStop(i,out _);
                 int openSide=canBoard&&TryBoardingStop(i,out var stop)?PlatformDoorSide(i,stop):0;
+                if(AuthoredStock)visuals[i,PassengerCarIndex].Doors(openSide);
                 for(int dIndex=0;dIndex<2;dIndex++)
                 {
                     var door=passengerDoors[i,dIndex];

@@ -57,6 +57,9 @@ namespace Sector17
         bool StartWorldHost(int port,OnlineTransport via){
             if(location==Location.Anomaly1499){lanStatus="Снимите SCP-1499 перед открытием мира по сети";return false;}
             if(lan!=null || !started || world==null || state==null || !ValidRole(state.role)){lanStatus="Сначала откройте свой мир";return false;}
+            if(state.worldLayoutVersion>=RailConsistGeometry.Layout&&!AuthoredRailVisual.BankReady()){
+                lanStatus="Для сетевого мира V11 требуется полный набор моделей поездов.";return false;
+            }
             var d=new LanWorldData{Seed=state.seed,Map=state.mapVersion,Terrain=state.terrainVersion,Shop=state.shopVersion,
                 Bridge=state.bridgeStyleVersion,Urban=state.urbanStyleVersion,Layout=state.worldLayoutVersion,
                 Clock=clock,Shifts=state.shifts,ReclamationProgress=ReclamationMask(),Start=continuousHostStart,NoStarterBase=state.noStarterBase};
@@ -99,6 +102,9 @@ namespace Sector17
             if(!lan.Active)return;
             if(!lan.Hosting&&!lanGuestWorld){
                 var p=LanFind(lan.Self);if(p==null)return;
+                if(lan.World.Layout>=RailConsistGeometry.Layout&&!AuthoredRailVisual.BankReady()){
+                    EndLan("Для сетевого мира V11 требуется полный набор моделей поездов.");return;
+                }
                 lanGuestWorld=true;joinTicket=lan.Ticket;activeWorldSlot=pendingWorldSlot=0;activeWorldKey=null;
                 if(!Begin(lan.World.Seed,p.Origin,true,true)){EndLan("Не удалось открыть гостевой мир");return;}
                 // Begin already picked and validated the guest position with loaded cars.
@@ -126,7 +132,7 @@ namespace Sector17
         LanPeer LanFind(int id){foreach(var p in LanRoster)if(p.Id==id)return p;return null;}
         ExpeditionSave GuestWorldState(int seed,int role){
             var n=lan.World;return new ExpeditionSave{seed=seed,role=role,dFace=lan.Face,dSkin=lan.Skin,dHair=lan.Hair,mapVersion=n.Map,terrainVersion=n.Terrain,shopVersion=n.Shop,
-                bridgeStyleVersion=n.Bridge,urbanStyleVersion=n.Urban,worldLayoutVersion=n.Layout,noStarterBase=n.NoStarterBase,skills=new bool[Skills.Length],
+                bridgeStyleVersion=n.Bridge,urbanStyleVersion=n.Urban,worldLayoutVersion=n.Layout,railArtVersion=n.Layout>=RailConsistGeometry.Layout?1:0,noStarterBase=n.NoStarterBase,skills=new bool[Skills.Length],
                 found=new List<string>(n.Taken),factionWar=lan.FactionSnapshot};
         }
         void UpdateLanBodies(){

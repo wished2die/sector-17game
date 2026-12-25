@@ -18,8 +18,8 @@ namespace Sector17
             Fill(new Rect(92,72,1096,340),new Color(.025f,.04f,.045f,.98f));
             Fill(new Rect(92,72,1096,3),Signal);
             Label(120,92,1020,38,"СЕКТОР 17   /   КОНСОЛЬ ИСПЫТАНИЙ",header);
-            Label(120,144,551,26,"noclip   ·   creative   ·   time   ·   help",small,Signal);
-            Label(695,144,482,26,"[Tab] Дополнить  ·  [Enter] Выполнить  ·  [F1 / Ё / Esc] Закрыть",small,Signal);
+            Label(120,144,400,26,"noclip   ·   creative   ·   time   ·   help",small,Ink);
+            Label(540,144,621,26,"[Tab] Дополнить  ·  [Enter] Выполнить  ·  [F1 / Ё / Esc] Закрыть",small,Ink);
             Label(120,180,1020,145,consoleResult,body);
             var e=Event.current;
             if(e.type==EventType.KeyDown && HandleConsoleEscape(e.keyCode==KeyCode.Escape))

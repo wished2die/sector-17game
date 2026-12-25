@@ -8,11 +8,13 @@ namespace Sector17
     internal sealed partial class SectorGame
     {
         bool verifying;
+        bool standaloneCheck;
         int checkErrors;
 
         // Invoked only by the standalone player's -sector17-check switch.
         IEnumerator VerifyPlayer()
         {
+            standaloneCheck = true;
             verifying = true;
             SaveDisk.TestMode = true;
             Application.runInBackground = true;
@@ -32,6 +34,7 @@ namespace Sector17
             if(Array.IndexOf(args,"-sector17-expanded-scp-only")>=0){yield return VerifyExpandedScp();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Expanded SCP checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-freight-terminal-only")>=0){yield return VerifyFreightTerminal();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Freight terminal checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-storage-depot-only")>=0){yield return VerifyStorageDepot();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Storage depot checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
+            if(Array.IndexOf(args,"-sector17-authored-rail-only")>=0){yield return VerifyAuthoredRail();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Authored rail checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-ui-release-only")>=0){yield return VerifyRustUIRelease();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust UI release checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-world-map-integration-only")>=0){yield return VerifyRustWorldMapIntegration();Application.logMessageReceived-=CountCheckErrors;Debug.Log("World map integration checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-wilderness-masonry-only")>=0){yield return VerifyWildernessMasonryModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Wilderness masonry checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
@@ -301,6 +304,12 @@ namespace Sector17
                 yield return VerifyFreightTerminalLan(lanHostTest);
                 Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("Freight terminal LAN checks complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-authored-rail-lan-qa")>=0){
+                yield return VerifyAuthoredRailLan(lanHostTest);
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 authored rail LAN check complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
             if(Array.IndexOf(args,"-sector17-storage-depot-lan-qa")>=0){
@@ -580,7 +589,10 @@ namespace Sector17
             yield return CaptureFrame("bench");
             Open(null);
             Open(Panel.Map);
-            Check(mapImage != null && chartMarks.Exists(s=>s.Kind==SiteKind.Laboratory) &&
+            Check(surveyUI && surveyUI.IsOpen && surveyTexture && surveyPlaces.Count>0,"field map opens with terrain and survey locations");
+            yield return CaptureFrame("survey-map");
+            SwitchSurveyAtlas();
+            Check(surveyLegacy && mapImage != null && chartMarks.Exists(s=>s.Kind==SiteKind.Laboratory) &&
                 chartMarks.Exists(s=>s.Kind==SiteKind.Store) && chartMarks.Exists(s=>s.Kind==SiteKind.Factory), "survey points near spawn");
             yield return CaptureFrame("map");
             Open(null);

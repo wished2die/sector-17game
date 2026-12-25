@@ -43,7 +43,7 @@ namespace Sector17
             VerifyProceduralSites();
             yield return VerifyProceduralTransport();
             yield return CaptureCentralMassif(peakA);
-            Open(Panel.Map);
+            Open(Panel.Map);SwitchSurveyAtlas();
             var atlasA=mapImage.GetPixels32();
             Check(AtlasMatchesLayout(sitesA),"procedural layout: the full atlas marks actual moved cities and the laboratory, no hidden destination");
             yield return CaptureFrame("sketch-procedural-atlas-a");
@@ -77,7 +77,7 @@ namespace Sector17
             Check(railsMoved>=180&&riversMoved>=180&&roadsMoved>=150&&IsRailLoop(second.Boundary[0])&&world.RailTraffic.StationCount>=3,
                 "procedural layout: rivers, roads and the actual closed working rail route move appreciably between new seeds");
             VerifyProceduralSites();
-            Open(Panel.Map);
+            Open(Panel.Map);SwitchSurveyAtlas();
             var atlasB=mapImage.GetPixels32();
             int changed=0;
             for(int i=0;i<Mathf.Min(atlasA.Length,atlasB.Length);i++)

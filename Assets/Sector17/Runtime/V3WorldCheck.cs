@@ -153,7 +153,7 @@ namespace Sector17
 
         void VerifyBridgeDriveV3(SketchRegion.Crossing road)
         {
-            var car=world.VehicleNear(world.Base,18);
+            var car=StarterJeepForCheck();
             if(car==null){Check(false,"world V3: vehicle available for wide bridge test");return;}
             float start=Mathf.Clamp(road.midArc-12,road.span.Low+4,road.span.High-8);
             Vector2 p=road.span.At(start), dir=road.span.Direction(start);

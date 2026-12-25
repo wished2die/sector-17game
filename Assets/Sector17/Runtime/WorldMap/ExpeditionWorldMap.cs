@@ -162,7 +162,8 @@ namespace Sector17
 
         void ShowSurveyMap()
         {
-            if (!surveyUI)
+            bool firstOpen=!surveyUI;
+            if (firstOpen)
             {
                 IndexSurveyPlaces();
                 surveyTexture = BuildSurveyTerrainPreview();
@@ -181,6 +182,7 @@ namespace Sector17
             surveyFog.Reveal(surveyAnchor.position);
             RevealSurveyPlaces();
             surveyUI.SetOpen(!lanChatOpen);
+            if(firstOpen)surveyUI.FocusExploredArea();
         }
 
         // External UI close button must release the game's modal state too. Chat and legacy atlas own their own transitions.

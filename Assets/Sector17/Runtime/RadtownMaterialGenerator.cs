@@ -52,7 +52,9 @@ namespace Sector17
                          Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-reclamation-lan-qa") >= 0 ||
                          Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-expanded-scp-lan-qa") >= 0 ||
                          Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-freight-terminal-lan-qa") >= 0 ||
-                         Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-storage-depot-lan-qa") >= 0);
+                         Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-storage-depot-lan-qa") >= 0 ||
+                         Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-authored-rail-lan-qa") >= 0 ||
+                         Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-authored-rail-survey") >= 0);
                     if (nullCityQa)
                         Debug.LogWarning("City LAN QA: retaining authored Radtown shader on Null device; no rendering evidence: " + path);
                     if (!shader || (!shader.isSupported && !nullCityQa))

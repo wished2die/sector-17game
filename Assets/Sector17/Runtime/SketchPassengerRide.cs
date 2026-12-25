@@ -69,7 +69,7 @@ namespace Sector17
                 ResetPassenger(true);
                 return;
             }
-            var seat=car.TransformPoint(SketchPassengerArt.SeatedEye);
+            var seat=car.TransformPoint(passengerTraffic.SeatEye(passengerTrain));
             if(!ExteriorAllows(seat,PlayerBoundaryMargin)){ResetPassenger(true);BoundaryNotice();return;}
             pawn.position=seat-Vector3.up*1.58f;
             yaw=car.eulerAngles.y+passengerLook;
@@ -91,7 +91,7 @@ namespace Sector17
             }
             var car=passengerTraffic.PassengerCar(passengerTrain);
             int side=passengerTraffic.PlatformDoorSide(passengerTrain,stop);
-            var point=SketchPassengerArt.DoorPoint;point.x*=side;
+            var point=passengerTraffic.DoorPoint(passengerTrain,side);
             var door=car.TransformPoint(point);
             var across=(stop.Platform-stop.Track).normalized;
             var outwards=new Vector3(across.x,0,across.y);

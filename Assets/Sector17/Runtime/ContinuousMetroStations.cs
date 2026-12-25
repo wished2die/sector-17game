@@ -7,13 +7,71 @@ namespace Sector17
     internal sealed partial class ZoneWorld
     {
         internal bool MetroWalkable=>MetroAvailable;
-        const float MetroDrop=31.5f,MetroEnd=18.75f,MetroSide=17.0f;
+        // Layout11 only: deeper civil works provide genuine terrain cover
+        // while keeping the legacy street entrance plot, XZ and station axis.
+        // All rail, shaft/hall, platform, bore and receiver optics consumers use
+        // this same datum. Existing V0-V10 saves retain exactly 31.5m.
+        internal float MetroDrop=>WorldLayoutVersion>=RailConsistGeometry.Layout?55.5f:31.5f;
+        const float MetroEnd=18.75f,MetroSide=17.0f;
         internal Vector3 MetroRailCentre(int id){
             PlanMetroSurface();var s=metroSurface[id];
             return s.Center+s.Axis*MetroEnd+new Vector3(s.Right.x,0,s.Right.y)*MetroSide-Vector3.up*MetroDrop;
         }
         internal Vector3 MetroPlatformSpawn(int id){
             var s=metroSurface[id];return MetroRailCentre(id)-new Vector3(s.Right.x,0,s.Right.y)*3.35f+s.Axis*3.4f+Vector3.up*.29f;
+        }
+        // Receiver-only adaptation inside an actual deep platform slab/roof. Iterate already
+        // planned stations; never build a rail graph, sample terrain or allocate in the frame path.
+        internal float PlatformRailOptics(Vector3 eye)
+        {
+            if(!metroSurfaceReady)return 0f;
+            foreach(var pair in metroSurface)
+            {
+                if(!activeMetroHalls.TryGetValue(pair.Key,out var hall)||!hall||!hall.gameObject.activeInHierarchy)continue;
+                var s=pair.Value;float y=eye.y-s.Landing-DeepFloor;
+                if(y<=.05f||y>=5.50f)continue;
+                var q=new Vector2(eye.x-s.GroundPoint.x,eye.z-s.GroundPoint.y);
+                if(q.sqrMagnitude>1720f)continue;
+                float x=Vector2.Dot(q,s.Right),z=Vector2.Dot(q,s.Forward);
+                float edge=Mathf.Min(Mathf.Min(x-5.67f,21.22f-x),Mathf.Min(z-4.63f,32.88f-z));
+                if(edge<=0f)continue;
+                return Mathf.SmoothStep(0f,1f,Mathf.Min(edge,Mathf.Min(y-.05f,5.50f-y))/.75f);
+            }
+            return 0f;
+        }
+        /// <summary>Receiver inside a real loaded deep platform or the V11 tube's physical cross section.</summary>
+        internal float CoveredMetroRailOptics(Vector3 eye)
+        {
+            float weight=PlatformRailOptics(eye);
+            if(weight>=1f||metro==null||!metro.V11GeometryValid||tunnelIndex==null)return weight;
+            // Each V11 rail datum has surveyed terrain cover. Only loaded spans in
+            // this camera's local cells qualify, not the overground XZ projection
+            // or an unbuilt route. No route building, terrain sampling or allocation.
+            var cell=TubeCell(eye);var nodes=metro.Nodes;
+            for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
+            {
+                var k=cell+new Vector2Int(i,j);
+                if(!tunnelBlocks.TryGetValue(k,out var tube)||!tube||!tube.gameObject.activeInHierarchy||
+                    !tunnelIndex.TryGetValue(k,out var spans))continue;
+                foreach(int n in spans)
+                {
+                    Vector3 a=nodes[n-1],d=nodes[n]-a,q=eye-a;
+                    float flat=d.x*d.x+d.z*d.z;if(flat<.001f)continue;
+                    float t=(q.x*d.x+q.z*d.z)/flat;
+                    if(t<0f||t>1f)continue;
+                    float y=q.y-t*d.y;
+                    if(y<=.05f||y>=4.40f)continue;
+                    float halfWidth=y<=2.10f?3.40f:y<=3.48f?
+                        Mathf.Lerp(3.40f,2.85f,(y-2.10f)/1.38f):y<=4.27f?
+                        Mathf.Lerp(2.85f,1.52f,(y-3.48f)/.79f):Mathf.Lerp(1.52f,0f,(y-4.27f)/.19f);
+                    float across=Mathf.Abs(q.x*d.z-q.z*d.x)/Mathf.Sqrt(flat);
+                    float edge=Mathf.Min(halfWidth-across,Mathf.Min(y-.05f,4.40f-y));
+                    if(edge<=0f)continue;
+                    weight=Mathf.Max(weight,Mathf.SmoothStep(0f,1f,edge/.45f));
+                    if(weight>=1f)return 1f;
+                }
+            }
+            return weight;
         }
         // Every entrance opens through the very same mesh that the character walks on.
         // Clip the two ground triangles precisely, rather than disabling the ground collider or cutting whole cells.

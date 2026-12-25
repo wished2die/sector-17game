@@ -256,15 +256,21 @@ namespace Sector17
             try
             {
                 camera.CopyFrom(eye);var srcSky=eye.GetComponent<Skybox>();if(srcSky)go.AddComponent<Skybox>().material=srcSky.material;camera.enabled=false;camera.fieldOfView=34;camera.aspect=1.6f;
+                // CopyFrom omits the HDRP volume mask. Without world exposure, daylight clips to white.
+                var hd=SectorCapture.Data(camera);
+                hd.volumeLayerMask=SectorCapture.Data(eye).volumeLayerMask;
+                hd.volumeAnchorOverride=camera.transform;
+                hd.allowDynamicResolution=false;
+                hd.antialiasing=UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData.AntialiasingMode.None;
                 for(int j=0;j<20;j++)
                 {
                     Vector3 dir=Quaternion.Euler(0,subject.eulerAngles.y+63+j*42,0)*Vector3.forward;
                     var pos=center+dir*reach+Vector3.up*(span*((j%3)*.33f+.21f));
                     pos.y=Mathf.Max(pos.y,world.Height(pos.x,pos.z)+.68f);
                     camera.targetTexture=probe;camera.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(center-pos,Vector3.up));
-                    camera.Render();RenderTexture.active=probe;sample.ReadPixels(new Rect(0,0,168,105),0,0,false);var live=sample.GetPixels32();
+                    SectorCapture.Render(camera,probe);RenderTexture.active=probe;sample.ReadPixels(new Rect(0,0,168,105),0,0,false);var live=sample.GetPixels32();
                     foreach(var rr in actors)if(rr && rr.enabled){rr.enabled=false;disabled.Add(rr);}
-                    camera.Render();RenderTexture.active=probe;sample.ReadPixels(new Rect(0,0,168,105),0,0,false);var empty=sample.GetPixels32();
+                    SectorCapture.Render(camera,probe);RenderTexture.active=probe;sample.ReadPixels(new Rect(0,0,168,105),0,0,false);var empty=sample.GetPixels32();
                     foreach(var rr in disabled)rr.enabled=true;disabled.Clear();
                     int seen=0,edge=0;float light=0;
                     for(int n=0;n<live.Length;n++)
@@ -276,9 +282,16 @@ namespace Sector17
                     float score=seen+light*.85f-edge*5 +150f*Mathf.Abs(Vector3.Dot(dir,subject.right));
                     if(score>bestScore){bestScore=score;best=pos;}
                 }
-                camera.targetTexture=tex;camera.transform.SetPositionAndRotation(best,Quaternion.LookRotation(center-best,Vector3.up));camera.Render();
+                camera.targetTexture=tex;camera.transform.SetPositionAndRotation(best,Quaternion.LookRotation(center-best,Vector3.up));SectorCapture.Render(camera,tex);
                 RenderTexture.active=tex;frame=new Texture2D(tex.width,tex.height,TextureFormat.RGB24,false);
                 frame.ReadPixels(new Rect(0,0,tex.width,tex.height),0,0);frame.Apply();
+                var pixels=frame.GetPixels32();
+                int midtones=0;
+                for(int i=0;i<pixels.Length;i+=37){
+                    int rgb=pixels[i].r+pixels[i].g+pixels[i].b;
+                    if(rgb>24&&rgb<741)midtones++;
+                }
+                Check(midtones>pixels.Length/370,FaunaProof+file+" has visible detail outside clipped shadows and highlights");
                 string dirPath=Path.Combine(Application.temporaryCachePath,"PlayerCheck");Directory.CreateDirectory(dirPath);
                 string png=Path.Combine(dirPath,file+".png");File.WriteAllBytes(png,frame.EncodeToPNG());Debug.Log("Sector 17 captured "+png);
             }

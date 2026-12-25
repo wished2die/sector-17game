@@ -9,6 +9,7 @@ namespace Sector17
         readonly float[] arcs;
         internal readonly float Low,High;
         internal float Ramp;
+        internal bool Rail;
         internal float DeckHeight=SketchRegion.WaterLevel+1.55f;
         internal readonly Vector2 Mid;
         internal float Limit=>(High-Low)*.5f+Ramp+9;
@@ -18,7 +19,7 @@ namespace Sector17
             Ramp=Mathf.Clamp(26+(high-low)*.12f,31,53);
             Mid=At((low+high)*.5f);
         }
-        internal SketchSpan Respan(float a,float b)=>new SketchSpan(path,arcs,a,b);
+        internal SketchSpan Respan(float a,float b)=>new SketchSpan(path,arcs,a,b){Rail=Rail};
         internal Vector2 At(float distance)=>At(path,arcs,distance);
         internal Vector2 Direction(float distance)=>(At(distance+.7f)-At(distance-.7f)).normalized;
         internal static Vector2 At(Vector2[] route,float[] arc,float distance)
@@ -71,7 +72,7 @@ namespace Sector17
             void Add(float a,float b,float peak)
             {
                 // Add a small dry abutment at each end. The deck follows the real centerline arc.
-                var span=new SketchSpan(route,arc,a-4,b+4);
+                var span=new SketchSpan(route,arc,a-4,b+4){Rail=rail};
                 Vector2 center=span.At(peak);
                 foreach(var c in Crossings)if(c.rail==rail && (c.p-center).sqrMagnitude<225 && c.span!=null && c.span.Locate(center,out _))return;
                 Crossings.Add(new Crossing{p=center,dir=span.Direction(peak),length=span.High-span.Low,
@@ -93,6 +94,9 @@ namespace Sector17
     {
         float WideDeckHeight(SketchSpan span,float chainage,Vector2 at)
         {
+            // Actual V11 rail bridge and ramp meshes, RT landings and faction
+            // bridge floor all share the same engineered head as rolling stock.
+            if(span.Rail&&railGrade!=null&&railGrade.TryAt(at,out _,out float head,out _))return head-.18f;
             float outside=Mathf.Max(span.Low-chainage,chainage-span.High);
             if(outside<=0)return span.DeckHeight;
             float natural=Ground(at.x,at.y);
@@ -140,7 +144,19 @@ namespace Sector17
                         float overlap=c.broken && deck ? .14f:.42f;
                         var solid=art.Box(seg,deck?"Настил моста":"Съезд",new Vector3(0,-.19f,0),new Vector3(c.width,.38f,(v1-v0).magnitude+overlap),
                             c.rail?art.Timber:art.Concrete,true);
-                        if(!deck)continue;
+                        if(!deck){
+                            // The shared profile can create a high former ramp.
+                            // The original solid ramp now has real ground piers.
+                            if(c.rail&&RailGradeReady)BuildRailPierV11(part,origin,p+origin,c.width,1.12f,v1-v0);
+                            continue;
+                        }
+                        if(c.rail&&RailGradeReady){
+                            // Ground the old visual bridge's actual pier positions
+                            // to the surveyed riverbed, not an arbitrary depth.
+                            bool first=Mathf.Abs(lo-span.Low)<.06f,last=Mathf.Abs(hi-span.High)<.06f;
+                            if(first||(i-1)%2==0)BuildRailPierV11(part,origin,v0+origin,c.width,first?1.50f:1.12f,v1-v0);
+                            if(last)BuildRailPierV11(part,origin,v1+origin,c.width,1.50f,v1-v0);
+                        }
                         if(BridgeStyleVersion>0){
                             bool brokenEnd=c.broken && (Mathf.Abs(hi-(c.midArc-open))<.035f||Mathf.Abs(lo-(c.midArc+open))<.035f);
                             if(brokenEnd)solid.GetComponent<MeshRenderer>().enabled=false;

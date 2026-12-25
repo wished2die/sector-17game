@@ -125,7 +125,7 @@ namespace Sector17
 
         void VerifyBridgeStopAtGap(SketchRegion.Crossing c)
         {
-            var car=world.VehicleNear(world.Base,18);
+            var car=StarterJeepForCheck();
             float edge=c.midArc-c.gapHalf;
             float start=edge-Mathf.Min(8.7f,(edge-c.span.Low)*.57f);
             var p=c.span.At(start);var dir=c.span.Direction(start);

@@ -324,7 +324,7 @@ namespace Sector17
             int urban=carry?.urbanStyleVersion??(terrain>=3?(verifying?verifyUrbanStyleVersion:4):0);
             int layout=carry?.worldLayoutVersion??(terrain>=3?(verifying?verifyWorldLayoutVersion:SketchRegion.CurrentLayout):0);
             return new ExpeditionSave{seed=seed,role=role,mapVersion=map,terrainVersion=terrain,shopVersion=shop,
-                bridgeStyleVersion=bridge,urbanStyleVersion=urban,worldLayoutVersion=layout,noStarterBase=carry?.noStarterBase??(!verifying||verifyNoStarterBase),factionWar=carry?.factionWar,skills=new bool[Skills.Length]};
+                bridgeStyleVersion=bridge,urbanStyleVersion=urban,worldLayoutVersion=layout,railArtVersion=layout>=RailConsistGeometry.Layout?1:0,noStarterBase=carry?.noStarterBase??(!verifying||verifyNoStarterBase),factionWar=carry?.factionWar,skills=new bool[Skills.Length]};
         }
 
         bool Begin(int seed, int role, bool newWorld = false, bool respawn = false)
@@ -433,6 +433,7 @@ namespace Sector17
             journalPage = 0;
             journalScroll = Vector2.zero;
             codeBuffer = "";
+            state.railArtVersion=state.worldLayoutVersion>=RailConsistGeometry.Layout?1:0;
             world = new ZoneWorld(this, art, generated, seed,state.mapVersion>=1,state.terrainVersion,state.shopVersion,state.bridgeStyleVersion,state.urbanStyleVersion,state.worldLayoutVersion,state.noStarterBase);
             outdoors = new Interior(this, art, generated, Location.Zone, "", seed);
             // Resolve V7 reservations before either saved or generated faction pads are bound.
@@ -515,7 +516,7 @@ namespace Sector17
             if(openedBlock&&((OnResearchFloor&&(destination==Location.Wing||destination==Location.Dungeon))||
                 (location==Location.Wing&&destination==Location.Vault&&previous.Count>0&&previous[previous.Count-1].Interior?.AttachedLab==true))){
                 float depth=destination==Location.Wing?12:destination==Location.Vault?23:38;
-                anchor=openedBlock.transform.position+new Vector3(0,-depth,destination==Location.Vault?-12:-5);
+                anchor=world.ResearchLowerDatum(openedBlock.transform.position)+new Vector3(0,-depth,destination==Location.Vault?-12:-5);
             }
             previous.Add(new ReturnFrame { Interior = interior, Location = location, Position = PlayerPosition, Yaw = yaw });
             if (interior == null) { world.Show(false); outdoors.Show(false); }
@@ -642,6 +643,19 @@ namespace Sector17
             return daylight*morning*(1-front+.84f*evening);
         }
 
+        float CameraRailOptics(Vector3 position,out float coveredMetro)
+        {
+            coveredMetro=0f;
+            if(!AuthoredRailRequested||!FieldVisible||Indoor||world==null)return 0f;
+            if(metroRiding&&activeMetroArt&&
+                (position-activeMetroArt.transform.TransformPoint(activeMetroArt.SeatEye)).sqrMagnitude<.49f)return coveredMetro=1f;
+            if(passengerRiding&&passengerTraffic.AuthoredStock)
+            {
+                var coach=passengerTraffic.PassengerCar(passengerTrain);
+                if(coach&&(position-coach.TransformPoint(passengerTraffic.SeatEye(passengerTrain))).sqrMagnitude<.49f)return 1f;
+            }
+            return coveredMetro=world.CoveredMetroRailOptics(position);
+        }
         void UpdateAmbience()
         {
             if (eye == null) return;
@@ -659,8 +673,9 @@ namespace Sector17
             float depotExposure=StorageDepotEyeExposure(eye.transform.position);
             // Local depot generator is independent of the global B1 power signal.
             bool renderPowerless=float.IsNaN(depotExposure)?relayDown||blackout>0:!StorageDepotMarked("power");
+            float railOptics=CameraRailOptics(eye.transform.position,out float coveredMetro);
             s17Lighting.Apply(outdoorsVisible,Indoor,location==Location.Store,renderPowerless,nightVision>0,
-                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure,b2Exposure,cargoExposure,depotExposure);
+                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure,b2Exposure,cargoExposure,depotExposure,railOptics,coveredMetro);
             monitor.NightVision=nightVision>0;
             monitor.River=FieldVisible && world!=null && world.IsSketch;
             if(FieldVisible)

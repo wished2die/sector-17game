@@ -73,6 +73,7 @@ namespace Sector17
                 previewReady=false;previewAt=0;previewDragging=false;
                 return;
             }
+            if(!menu)RenderPackCanvas();
             int look=menu?(panel==Panel.Intake?LookKey(intakeFace,intakeSkin,intakeHair):DefaultLook):LookKey(state.dFace,state.dSkin,state.dHair);
             if(!previewBooth || packPreviewLook!=look)MakePackPreview(look);
             if(!previewTexture.IsCreated()){previewReady=false;if(!previewTexture.Create())return;}

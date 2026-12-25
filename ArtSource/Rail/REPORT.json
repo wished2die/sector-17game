@@ -1,0 +1,3606 @@
+{
+  "Diesel": {
+    "source": "diesel-locomotive",
+    "license": "CC0 1.0",
+    "sourcePage": "https://tevy.dev/models/diesel-locomotive",
+    "adapted": false,
+    "maps": {
+      "base": [
+        512,
+        512
+      ],
+      "normal": null,
+      "nativeMask": [
+        256,
+        256
+      ],
+      "metalFactor": 0,
+      "maskAOFromSource": false
+    },
+    "lods": [
+      {
+        "lod": 0,
+        "fbx": "Assets/Models/Rail/Diesel/Diesel_LOD0.fbx",
+        "triangles": 61576,
+        "sha256": "14b0b827133f3e002a94404dd147698338f98c83e915ccfaa5120daa55527ba5",
+        "boundsBlender": [
+          [
+            -1.689559817314148,
+            -9.950000762939453,
+            -0.03495556116104126
+          ],
+          [
+            1.689559817314148,
+            9.950000762939453,
+            4.62521505355835
+          ]
+        ],
+        "extentUnity": [
+          3.3791,
+          4.6602,
+          19.9
+        ],
+        "materials": {
+          "Rail_Diesel_chrome": "chrome",
+          "Rail_Diesel_Atlas_LOD0": "Rail_Diesel_Atlas_LOD0",
+          "Rail_Diesel_glass": "glass",
+          "Rail_Diesel_lamp": "lamp",
+          "Rail_Diesel_mirror": "mirror",
+          "Rail_Diesel_Rail_Diesel_chrome": "Rail_Diesel_chrome",
+          "Rail_Diesel_Rail_Diesel_glass": "Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_lamp": "Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_mirror": "Rail_Diesel_mirror",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_chrome": "Rail_Diesel_Rail_Diesel_chrome",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_glass": "Rail_Diesel_Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp": "Rail_Diesel_Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_mirror": "Rail_Diesel_Rail_Diesel_mirror",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_chrome": "Rail_Diesel_Rail_Diesel_Rail_Diesel_chrome",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_glass": "Rail_Diesel_Rail_Diesel_Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp": "Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_mirror": "Rail_Diesel_Rail_Diesel_Rail_Diesel_mirror",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_chr": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_chrome",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_gla": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lam": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_mir": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_mirror",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rai": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rai",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Ra": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Ra",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_R": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_R",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_mir",
+          "Rail_Diesel_red": "red",
+          "Rail_Diesel_screen": "screen"
+        },
+        "maps": {
+          "base": [
+            2048,
+            2048
+          ],
+          "normal": [
+            2048,
+            2048
+          ],
+          "nativeMask": [
+            1024,
+            1024
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "body",
+            "parent": "diesel-locomotive",
+            "positionUnity": [
+              0.0,
+              2.4,
+              -0.0
+            ],
+            "triangles": 27460
+          },
+          {
+            "name": "bogie_front_mesh",
+            "parent": "bogie_front",
+            "positionUnity": [
+              0.0,
+              0.6596,
+              6.0043
+            ],
+            "triangles": 8984
+          },
+          {
+            "name": "wheelset_1_mesh",
+            "parent": "wheelset_1",
+            "positionUnity": [
+              0.0,
+              0.53,
+              7.9
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "wheelset_2_mesh",
+            "parent": "wheelset_2",
+            "positionUnity": [
+              0.0,
+              0.53,
+              6.0
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "wheelset_3_mesh",
+            "parent": "wheelset_3",
+            "positionUnity": [
+              0.0,
+              0.53,
+              4.1
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "bogie_rear_mesh",
+            "parent": "bogie_rear",
+            "positionUnity": [
+              0.0,
+              0.6596,
+              -5.9957
+            ],
+            "triangles": 8984
+          },
+          {
+            "name": "wheelset_4_mesh",
+            "parent": "wheelset_4",
+            "positionUnity": [
+              0.0,
+              0.53,
+              -4.1
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "wheelset_5_mesh",
+            "parent": "wheelset_5",
+            "positionUnity": [
+              0.0,
+              0.53,
+              -6.0
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "wheelset_6_mesh",
+            "parent": "wheelset_6",
+            "positionUnity": [
+              0.0,
+              0.53,
+              -7.9
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "door_L_fittings",
+            "parent": "door_L",
+            "positionUnity": [
+              1.405,
+              3.135,
+              4.635
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_L_mesh",
+            "parent": "door_L",
+            "positionUnity": [
+              1.4238,
+              2.61,
+              4.6285
+            ],
+            "triangles": 512
+          },
+          {
+            "name": "door_R_fittings",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.405,
+              3.135,
+              4.635
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_R_mesh",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.4238,
+              2.61,
+              4.6285
+            ],
+            "triangles": 512
+          },
+          {
+            "name": "fittings",
+            "parent": "diesel-locomotive",
+            "positionUnity": [
+              0.0,
+              2.7762,
+              -0.0
+            ],
+            "triangles": 456
+          }
+        ],
+        "sourceSha256": "cce406b8158e43b4d91edf6f1782a65004e3b600bb0588d118b234824312b69e",
+        "textureLOD": 0,
+        "textureDirectory": "Assets/Textures/Rail/Diesel/LOD0",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Diesel/LOD0/BaseColor.png",
+            "sha256": "0640ab2c2d373f85d9d48a14f83d0c7466b5a196f56b7d343f6ce6ffeacdc93e",
+            "bytes": 1433222
+          },
+          {
+            "path": "Assets/Textures/Rail/Diesel/LOD0/MaskMap.png",
+            "sha256": "f287acc33b32421c971be7c93f6784e355055b19dd0a80f5ada45397e538a853",
+            "bytes": 810835
+          },
+          {
+            "path": "Assets/Textures/Rail/Diesel/LOD0/NormalGL.png",
+            "sha256": "9ba61352e33b3e23501db7affd21652f63bc28f8dd4edfe12aac53732df643c5",
+            "bytes": 896843
+          }
+        ]
+      },
+      {
+        "lod": 1,
+        "fbx": "Assets/Models/Rail/Diesel/Diesel_LOD1.fbx",
+        "triangles": 21076,
+        "sha256": "f6511c6130e88d70b734b6368aae019a7d04da23e32473b50bd829206a133518",
+        "boundsBlender": [
+          [
+            -1.6871417760849,
+            -9.950060844421387,
+            -0.03562396019697189
+          ],
+          [
+            1.6871417760849,
+            9.950074195861816,
+            4.625230312347412
+          ]
+        ],
+        "extentUnity": [
+          3.3743,
+          4.6609,
+          19.9001
+        ],
+        "materials": {
+          "Rail_Diesel_chrome": "chrome",
+          "Rail_Diesel_Atlas_LOD1": "Rail_Diesel_Atlas_LOD1",
+          "Rail_Diesel_glass": "glass",
+          "Rail_Diesel_lamp": "lamp",
+          "Rail_Diesel_mirror": "mirror",
+          "Rail_Diesel_Rail_Diesel_chrome": "Rail_Diesel_chrome",
+          "Rail_Diesel_Rail_Diesel_glass": "Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_lamp": "Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_mirror": "Rail_Diesel_mirror",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_chrome": "Rail_Diesel_Rail_Diesel_chrome",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_glass": "Rail_Diesel_Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp": "Rail_Diesel_Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_mirror": "Rail_Diesel_Rail_Diesel_mirror",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_chrome": "Rail_Diesel_Rail_Diesel_Rail_Diesel_chrome",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_glass": "Rail_Diesel_Rail_Diesel_Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp": "Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_mirror": "Rail_Diesel_Rail_Diesel_Rail_Diesel_mirror",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_chr": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_chrome",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_gla": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lam": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_mir": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_mirror",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rai": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rai",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Ra": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Ra",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_R": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_R",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_mir",
+          "Rail_Diesel_red": "red",
+          "Rail_Diesel_screen": "screen"
+        },
+        "maps": {
+          "base": [
+            1024,
+            1024
+          ],
+          "normal": [
+            1024,
+            1024
+          ],
+          "nativeMask": [
+            512,
+            512
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "body",
+            "parent": "diesel-locomotive",
+            "positionUnity": [
+              0.0,
+              2.4,
+              -0.0
+            ],
+            "triangles": 7232
+          },
+          {
+            "name": "bogie_front_mesh",
+            "parent": "bogie_front",
+            "positionUnity": [
+              0.0009,
+              0.6605,
+              6.0043
+            ],
+            "triangles": 3590
+          },
+          {
+            "name": "wheelset_1_mesh",
+            "parent": "wheelset_1",
+            "positionUnity": [
+              0.0,
+              0.5289,
+              7.8999
+            ],
+            "triangles": 988
+          },
+          {
+            "name": "wheelset_2_mesh",
+            "parent": "wheelset_2",
+            "positionUnity": [
+              0.0,
+              0.5298,
+              5.9999
+            ],
+            "triangles": 1004
+          },
+          {
+            "name": "wheelset_3_mesh",
+            "parent": "wheelset_3",
+            "positionUnity": [
+              0.0,
+              0.5298,
+              4.1
+            ],
+            "triangles": 1008
+          },
+          {
+            "name": "bogie_rear_mesh",
+            "parent": "bogie_rear",
+            "positionUnity": [
+              0.0011,
+              0.6606,
+              -5.9957
+            ],
+            "triangles": 3632
+          },
+          {
+            "name": "wheelset_4_mesh",
+            "parent": "wheelset_4",
+            "positionUnity": [
+              0.0,
+              0.5302,
+              -4.1
+            ],
+            "triangles": 1004
+          },
+          {
+            "name": "wheelset_5_mesh",
+            "parent": "wheelset_5",
+            "positionUnity": [
+              0.0,
+              0.5298,
+              -6.0005
+            ],
+            "triangles": 1002
+          },
+          {
+            "name": "wheelset_6_mesh",
+            "parent": "wheelset_6",
+            "positionUnity": [
+              0.0,
+              0.5298,
+              -7.8999
+            ],
+            "triangles": 1002
+          },
+          {
+            "name": "door_L_fittings",
+            "parent": "door_L",
+            "positionUnity": [
+              1.405,
+              3.135,
+              4.635
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_L_mesh",
+            "parent": "door_L",
+            "positionUnity": [
+              1.4253,
+              2.6103,
+              4.6269
+            ],
+            "triangles": 77
+          },
+          {
+            "name": "door_R_fittings",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.405,
+              3.135,
+              4.635
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_R_mesh",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.4253,
+              2.6103,
+              4.6269
+            ],
+            "triangles": 77
+          },
+          {
+            "name": "fittings",
+            "parent": "diesel-locomotive",
+            "positionUnity": [
+              0.0,
+              2.7762,
+              -0.0
+            ],
+            "triangles": 456
+          }
+        ],
+        "sourceSha256": "a9012bb956c067a753fd912e80d5d155cbf4af4701ca5d429c48a47f03cd683b",
+        "textureLOD": 1,
+        "textureDirectory": "Assets/Textures/Rail/Diesel/LOD1",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Diesel/LOD1/BaseColor.png",
+            "sha256": "5b7bcf2e969f54213ee4a03c3dc0bc3013f9341d778a301e6fcd3b21fb344156",
+            "bytes": 500800
+          },
+          {
+            "path": "Assets/Textures/Rail/Diesel/LOD1/MaskMap.png",
+            "sha256": "dacfb05cbd71aa5722de61a2408b165fb409238ba42cfe7242b500c47e9a826a",
+            "bytes": 245785
+          },
+          {
+            "path": "Assets/Textures/Rail/Diesel/LOD1/NormalGL.png",
+            "sha256": "e9ff08f22ee09936146dd9cc65fd9dd892c2d05f86e3029a7227b04564c23cc0",
+            "bytes": 296926
+          }
+        ]
+      },
+      {
+        "lod": 2,
+        "fbx": "Assets/Models/Rail/Diesel/Diesel_LOD2.fbx",
+        "triangles": 4682,
+        "sha256": "7d4bebcc299b3e519deb1c6d3c823173eb949bf8505cfa95ed8020fb678d4d6a",
+        "boundsBlender": [
+          [
+            -1.5803929567337036,
+            -9.950948715209961,
+            -0.02275248058140278
+          ],
+          [
+            1.5803929567337036,
+            9.950948715209961,
+            4.174483776092529
+          ]
+        ],
+        "extentUnity": [
+          3.1608,
+          4.1972,
+          19.9019
+        ],
+        "materials": {
+          "Rail_Diesel_Atlas_LOD2": "Rail_Diesel_Atlas_LOD2",
+          "Rail_Diesel_glass": "glass",
+          "Rail_Diesel_lamp": "lamp",
+          "Rail_Diesel_Rail_Diesel_glass": "Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_lamp": "Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_glass": "Rail_Diesel_Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp": "Rail_Diesel_Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_glass": "Rail_Diesel_Rail_Diesel_Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp": "Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_gla": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_glass",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lam": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lamp",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rai": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rai",
+          "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Ra": "Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_Rail_Diesel_lam",
+          "Rail_Diesel_red": "red"
+        },
+        "maps": {
+          "base": [
+            512,
+            512
+          ],
+          "normal": null,
+          "nativeMask": [
+            256,
+            256
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "body",
+            "parent": "diesel-locomotive",
+            "positionUnity": [
+              0.0,
+              2.175,
+              0.0
+            ],
+            "triangles": 946
+          },
+          {
+            "name": "bogie_front_mesh",
+            "parent": "bogie_front",
+            "positionUnity": [
+              0.0028,
+              0.8075,
+              6.0005
+            ],
+            "triangles": 464
+          },
+          {
+            "name": "wheelset_1_mesh",
+            "parent": "wheelset_1",
+            "positionUnity": [
+              0.0,
+              0.5299,
+              7.9
+            ],
+            "triangles": 418
+          },
+          {
+            "name": "wheelset_2_mesh",
+            "parent": "wheelset_2",
+            "positionUnity": [
+              0.0,
+              0.53,
+              5.9999
+            ],
+            "triangles": 428
+          },
+          {
+            "name": "wheelset_3_mesh",
+            "parent": "wheelset_3",
+            "positionUnity": [
+              -0.0,
+              0.53,
+              4.0994
+            ],
+            "triangles": 422
+          },
+          {
+            "name": "bogie_rear_mesh",
+            "parent": "bogie_rear",
+            "positionUnity": [
+              -0.001,
+              0.8075,
+              -5.9995
+            ],
+            "triangles": 462
+          },
+          {
+            "name": "wheelset_4_mesh",
+            "parent": "wheelset_4",
+            "positionUnity": [
+              0.0,
+              0.5299,
+              -4.0999
+            ],
+            "triangles": 426
+          },
+          {
+            "name": "wheelset_5_mesh",
+            "parent": "wheelset_5",
+            "positionUnity": [
+              0.0,
+              0.53,
+              -5.9992
+            ],
+            "triangles": 432
+          },
+          {
+            "name": "wheelset_6_mesh",
+            "parent": "wheelset_6",
+            "positionUnity": [
+              -0.0,
+              0.5301,
+              -7.9
+            ],
+            "triangles": 420
+          },
+          {
+            "name": "door_L_fittings",
+            "parent": "door_L",
+            "positionUnity": [
+              1.405,
+              3.135,
+              4.635
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_L_mesh",
+            "parent": "door_L",
+            "positionUnity": [
+              1.405,
+              2.61,
+              4.635
+            ],
+            "triangles": 16
+          },
+          {
+            "name": "door_R_fittings",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.405,
+              3.135,
+              4.635
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_R_mesh",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.405,
+              2.61,
+              4.635
+            ],
+            "triangles": 16
+          },
+          {
+            "name": "fittings",
+            "parent": "diesel-locomotive",
+            "positionUnity": [
+              0.0,
+              2.43,
+              -0.0
+            ],
+            "triangles": 228
+          }
+        ],
+        "sourceSha256": "bb78888dfb3506b51eaafadd2b08cc58acd8694bd46af8349e39e92ccdde79c0",
+        "textureLOD": 2,
+        "textureDirectory": "Assets/Textures/Rail/Diesel/LOD2",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Diesel/LOD2/BaseColor.png",
+            "sha256": "11b9e99156071214a4735271796234d7e97596c9b678997ec9fb85a229975ada",
+            "bytes": 144887
+          },
+          {
+            "path": "Assets/Textures/Rail/Diesel/LOD2/MaskMap.png",
+            "sha256": "240646c13d43fe02805089c97e13012a91fa50a5cf224504e49485b0f2c25e9e",
+            "bytes": 60017
+          }
+        ]
+      }
+    ]
+  },
+  "Subway": {
+    "source": "metro-train-car",
+    "license": "CC0 1.0",
+    "sourcePage": "https://tevy.dev/models/metro-train-car",
+    "adapted": false,
+    "maps": {
+      "base": [
+        512,
+        512
+      ],
+      "normal": null,
+      "nativeMask": [
+        256,
+        256
+      ],
+      "metalFactor": 0,
+      "maskAOFromSource": false
+    },
+    "lods": [
+      {
+        "lod": 0,
+        "fbx": "Assets/Models/Rail/Subway/Subway_LOD0.fbx",
+        "triangles": 72688,
+        "sha256": "40829b1bc9fd31abfd690fe62c30046f17145f98c2c5e55eb6a3dee23769b92a",
+        "boundsBlender": [
+          [
+            -1.4193401336669922,
+            -9.779999732971191,
+            -0.035042405128479004
+          ],
+          [
+            1.4193401336669922,
+            9.859999656677246,
+            3.8449957370758057
+          ]
+        ],
+        "extentUnity": [
+          2.8387,
+          3.88,
+          19.64
+        ],
+        "materials": {
+          "Rail_Subway_beacon": "beacon",
+          "Rail_Subway_ceiling": "ceiling",
+          "Rail_Subway_glass": "glass",
+          "Rail_Subway_lamp": "lamp",
+          "Rail_Subway_Atlas_LOD0": "metro-train-car_body0",
+          "Rail_Subway_Rail_Subway_beacon": "Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_ceiling": "Rail_Subway_ceiling",
+          "Rail_Subway_Rail_Subway_glass": "Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_lamp": "Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_beacon": "Rail_Subway_Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_Rail_Subway_ceiling": "Rail_Subway_Rail_Subway_ceiling",
+          "Rail_Subway_Rail_Subway_Rail_Subway_glass": "Rail_Subway_Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_Rail_Subway_lamp": "Rail_Subway_Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_beacon": "Rail_Subway_Rail_Subway_Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_ceiling": "Rail_Subway_Rail_Subway_Rail_Subway_ceiling",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_glass": "Rail_Subway_Rail_Subway_Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lamp": "Rail_Subway_Rail_Subway_Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_bea": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_cei": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_ceiling",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_gla": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lam": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rai": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rai",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Ra": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Ra",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_R": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_R",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lam",
+          "Rail_Subway_red": "red",
+          "Rail_Subway_screen": "screen"
+        },
+        "maps": {
+          "base": [
+            2048,
+            2048
+          ],
+          "normal": [
+            2048,
+            2048
+          ],
+          "nativeMask": [
+            1024,
+            1024
+          ],
+          "metalFactor": 1,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "body",
+            "parent": "metro-train-car",
+            "positionUnity": [
+              0.0,
+              2.09,
+              -0.04
+            ],
+            "triangles": 34348
+          },
+          {
+            "name": "bogie_front_mesh",
+            "parent": "bogie_front",
+            "positionUnity": [
+              0.0,
+              0.51,
+              6.25
+            ],
+            "triangles": 8156
+          },
+          {
+            "name": "wheelset_1_mesh",
+            "parent": "wheelset_1",
+            "positionUnity": [
+              0.0,
+              0.415,
+              7.3
+            ],
+            "triangles": 2780
+          },
+          {
+            "name": "wheelset_2_mesh",
+            "parent": "wheelset_2",
+            "positionUnity": [
+              0.0,
+              0.415,
+              5.2
+            ],
+            "triangles": 2780
+          },
+          {
+            "name": "bogie_rear_mesh",
+            "parent": "bogie_rear",
+            "positionUnity": [
+              0.0,
+              0.51,
+              -6.25
+            ],
+            "triangles": 8156
+          },
+          {
+            "name": "wheelset_3_mesh",
+            "parent": "wheelset_3",
+            "positionUnity": [
+              0.0,
+              0.415,
+              -5.2
+            ],
+            "triangles": 2780
+          },
+          {
+            "name": "wheelset_4_mesh",
+            "parent": "wheelset_4",
+            "positionUnity": [
+              0.0,
+              0.415,
+              -7.3
+            ],
+            "triangles": 2780
+          },
+          {
+            "name": "door_L1a_fittings",
+            "parent": "door_L1a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              5.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L1a_mesh",
+            "parent": "door_L1a",
+            "positionUnity": [
+              1.3852,
+              2.0548,
+              5.89
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_L1b_fittings",
+            "parent": "door_L1b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              5.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L1b_mesh",
+            "parent": "door_L1b",
+            "positionUnity": [
+              1.3852,
+              2.0548,
+              5.21
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_L2a_fittings",
+            "parent": "door_L2a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              1.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L2a_mesh",
+            "parent": "door_L2a",
+            "positionUnity": [
+              1.3852,
+              2.0548,
+              1.89
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_L2b_fittings",
+            "parent": "door_L2b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              1.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L2b_mesh",
+            "parent": "door_L2b",
+            "positionUnity": [
+              1.3852,
+              2.0548,
+              1.21
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_L3a_fittings",
+            "parent": "door_L3a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -2.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L3a_mesh",
+            "parent": "door_L3a",
+            "positionUnity": [
+              1.3852,
+              2.0548,
+              -2.11
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_L3b_fittings",
+            "parent": "door_L3b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -2.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L3b_mesh",
+            "parent": "door_L3b",
+            "positionUnity": [
+              1.3852,
+              2.0548,
+              -2.79
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_L4a_fittings",
+            "parent": "door_L4a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -6.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L4a_mesh",
+            "parent": "door_L4a",
+            "positionUnity": [
+              1.3852,
+              2.0548,
+              -6.11
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_L4b_fittings",
+            "parent": "door_L4b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -6.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L4b_mesh",
+            "parent": "door_L4b",
+            "positionUnity": [
+              1.3852,
+              2.0548,
+              -6.79
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_R1a_fittings",
+            "parent": "door_R1a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              5.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R1a_mesh",
+            "parent": "door_R1a",
+            "positionUnity": [
+              -1.3852,
+              2.0548,
+              5.89
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_R1b_fittings",
+            "parent": "door_R1b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              5.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R1b_mesh",
+            "parent": "door_R1b",
+            "positionUnity": [
+              -1.3852,
+              2.0548,
+              5.21
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_R2a_fittings",
+            "parent": "door_R2a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              1.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R2a_mesh",
+            "parent": "door_R2a",
+            "positionUnity": [
+              -1.3852,
+              2.0548,
+              1.89
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_R2b_fittings",
+            "parent": "door_R2b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              1.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R2b_mesh",
+            "parent": "door_R2b",
+            "positionUnity": [
+              -1.3852,
+              2.0548,
+              1.21
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_R3a_fittings",
+            "parent": "door_R3a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -2.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R3a_mesh",
+            "parent": "door_R3a",
+            "positionUnity": [
+              -1.3852,
+              2.0548,
+              -2.11
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_R3b_fittings",
+            "parent": "door_R3b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -2.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R3b_mesh",
+            "parent": "door_R3b",
+            "positionUnity": [
+              -1.3852,
+              2.0548,
+              -2.79
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_R4a_fittings",
+            "parent": "door_R4a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -6.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R4a_mesh",
+            "parent": "door_R4a",
+            "positionUnity": [
+              -1.3852,
+              2.0548,
+              -6.11
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "door_R4b_fittings",
+            "parent": "door_R4b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -6.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R4b_mesh",
+            "parent": "door_R4b",
+            "positionUnity": [
+              -1.3852,
+              2.0548,
+              -6.79
+            ],
+            "triangles": 640
+          },
+          {
+            "name": "fittings",
+            "parent": "metro-train-car",
+            "positionUnity": [
+              0.0,
+              2.3025,
+              -0.0195
+            ],
+            "triangles": 476
+          }
+        ],
+        "sourceSha256": "4f35f9bf619b5f4e72743e14d86dc75f72f4e2b0e3614313e30c239b0323c6ab",
+        "textureLOD": 0,
+        "textureDirectory": "Assets/Textures/Rail/Subway/LOD0",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Subway/LOD0/BaseColor.png",
+            "sha256": "a612e3ce77fd29952313a59f8eb5cf4a330307562c4604a42801d5fbeda13686",
+            "bytes": 1483128
+          },
+          {
+            "path": "Assets/Textures/Rail/Subway/LOD0/MaskMap.png",
+            "sha256": "50b3e0cfe60cf453c445760ae86974c416bcdaf8144c2ff17ae07c58e4e8f201",
+            "bytes": 767961
+          },
+          {
+            "path": "Assets/Textures/Rail/Subway/LOD0/NormalGL.png",
+            "sha256": "e8513c23ef3567224dfad32791c2f889a3eb9659128b7ba25bb07cbf70547f6c",
+            "bytes": 1019045
+          }
+        ]
+      },
+      {
+        "lod": 1,
+        "fbx": "Assets/Models/Rail/Subway/Subway_LOD1.fbx",
+        "triangles": 25120,
+        "sha256": "e627a3a62ea61b9868b173b06c9a8e1d88da66bac772580eb23c537c6dca26ef",
+        "boundsBlender": [
+          [
+            -1.4217925071716309,
+            -9.780355453491211,
+            -0.03525557741522789
+          ],
+          [
+            1.4217922687530518,
+            9.86039924621582,
+            3.8448007106781006
+          ]
+        ],
+        "extentUnity": [
+          2.8436,
+          3.8801,
+          19.6408
+        ],
+        "materials": {
+          "Rail_Subway_beacon": "beacon",
+          "Rail_Subway_ceiling": "ceiling",
+          "Rail_Subway_glass": "glass",
+          "Rail_Subway_lamp": "lamp",
+          "Rail_Subway_Atlas_LOD1": "metro-train-car_body1",
+          "Rail_Subway_Rail_Subway_beacon": "Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_ceiling": "Rail_Subway_ceiling",
+          "Rail_Subway_Rail_Subway_glass": "Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_lamp": "Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_beacon": "Rail_Subway_Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_Rail_Subway_ceiling": "Rail_Subway_Rail_Subway_ceiling",
+          "Rail_Subway_Rail_Subway_Rail_Subway_glass": "Rail_Subway_Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_Rail_Subway_lamp": "Rail_Subway_Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_beacon": "Rail_Subway_Rail_Subway_Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_ceiling": "Rail_Subway_Rail_Subway_Rail_Subway_ceiling",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_glass": "Rail_Subway_Rail_Subway_Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lamp": "Rail_Subway_Rail_Subway_Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_bea": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_cei": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_ceiling",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_gla": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lam": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rai": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rai",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Ra": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Ra",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_R": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_R",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lam",
+          "Rail_Subway_red": "red",
+          "Rail_Subway_screen": "screen"
+        },
+        "maps": {
+          "base": [
+            1024,
+            1024
+          ],
+          "normal": [
+            1024,
+            1024
+          ],
+          "nativeMask": [
+            512,
+            512
+          ],
+          "metalFactor": 1,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "body",
+            "parent": "metro-train-car",
+            "positionUnity": [
+              -0.0,
+              2.0921,
+              -0.04
+            ],
+            "triangles": 9184
+          },
+          {
+            "name": "bogie_front_mesh",
+            "parent": "bogie_front",
+            "positionUnity": [
+              0.0,
+              0.5114,
+              6.25
+            ],
+            "triangles": 3048
+          },
+          {
+            "name": "wheelset_1_mesh",
+            "parent": "wheelset_1",
+            "positionUnity": [
+              0.0,
+              0.4147,
+              7.3
+            ],
+            "triangles": 1320
+          },
+          {
+            "name": "wheelset_2_mesh",
+            "parent": "wheelset_2",
+            "positionUnity": [
+              0.0,
+              0.4147,
+              5.1998
+            ],
+            "triangles": 1306
+          },
+          {
+            "name": "bogie_rear_mesh",
+            "parent": "bogie_rear",
+            "positionUnity": [
+              0.0,
+              0.5114,
+              -6.25
+            ],
+            "triangles": 3072
+          },
+          {
+            "name": "wheelset_3_mesh",
+            "parent": "wheelset_3",
+            "positionUnity": [
+              0.0,
+              0.4147,
+              -5.1998
+            ],
+            "triangles": 1316
+          },
+          {
+            "name": "wheelset_4_mesh",
+            "parent": "wheelset_4",
+            "positionUnity": [
+              0.0,
+              0.4147,
+              -7.3
+            ],
+            "triangles": 1314
+          },
+          {
+            "name": "door_L1a_fittings",
+            "parent": "door_L1a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              5.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L1a_mesh",
+            "parent": "door_L1a",
+            "positionUnity": [
+              1.3866,
+              2.0553,
+              5.89
+            ],
+            "triangles": 244
+          },
+          {
+            "name": "door_L1b_fittings",
+            "parent": "door_L1b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              5.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L1b_mesh",
+            "parent": "door_L1b",
+            "positionUnity": [
+              1.3859,
+              2.0553,
+              5.21
+            ],
+            "triangles": 244
+          },
+          {
+            "name": "door_L2a_fittings",
+            "parent": "door_L2a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              1.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L2a_mesh",
+            "parent": "door_L2a",
+            "positionUnity": [
+              1.3859,
+              2.0553,
+              1.89
+            ],
+            "triangles": 242
+          },
+          {
+            "name": "door_L2b_fittings",
+            "parent": "door_L2b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              1.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L2b_mesh",
+            "parent": "door_L2b",
+            "positionUnity": [
+              1.3859,
+              2.0553,
+              1.21
+            ],
+            "triangles": 243
+          },
+          {
+            "name": "door_L3a_fittings",
+            "parent": "door_L3a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -2.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L3a_mesh",
+            "parent": "door_L3a",
+            "positionUnity": [
+              1.3866,
+              2.0553,
+              -2.11
+            ],
+            "triangles": 242
+          },
+          {
+            "name": "door_L3b_fittings",
+            "parent": "door_L3b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -2.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L3b_mesh",
+            "parent": "door_L3b",
+            "positionUnity": [
+              1.3859,
+              2.0553,
+              -2.79
+            ],
+            "triangles": 243
+          },
+          {
+            "name": "door_L4a_fittings",
+            "parent": "door_L4a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -6.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L4a_mesh",
+            "parent": "door_L4a",
+            "positionUnity": [
+              1.3866,
+              2.0553,
+              -6.11
+            ],
+            "triangles": 244
+          },
+          {
+            "name": "door_L4b_fittings",
+            "parent": "door_L4b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -6.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L4b_mesh",
+            "parent": "door_L4b",
+            "positionUnity": [
+              1.3859,
+              2.0553,
+              -6.79
+            ],
+            "triangles": 244
+          },
+          {
+            "name": "door_R1a_fittings",
+            "parent": "door_R1a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              5.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R1a_mesh",
+            "parent": "door_R1a",
+            "positionUnity": [
+              -1.3866,
+              2.0553,
+              5.89
+            ],
+            "triangles": 244
+          },
+          {
+            "name": "door_R1b_fittings",
+            "parent": "door_R1b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              5.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R1b_mesh",
+            "parent": "door_R1b",
+            "positionUnity": [
+              -1.3866,
+              2.0553,
+              5.21
+            ],
+            "triangles": 244
+          },
+          {
+            "name": "door_R2a_fittings",
+            "parent": "door_R2a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              1.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R2a_mesh",
+            "parent": "door_R2a",
+            "positionUnity": [
+              -1.3866,
+              2.0553,
+              1.89
+            ],
+            "triangles": 244
+          },
+          {
+            "name": "door_R2b_fittings",
+            "parent": "door_R2b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              1.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R2b_mesh",
+            "parent": "door_R2b",
+            "positionUnity": [
+              -1.3866,
+              2.0553,
+              1.21
+            ],
+            "triangles": 243
+          },
+          {
+            "name": "door_R3a_fittings",
+            "parent": "door_R3a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -2.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R3a_mesh",
+            "parent": "door_R3a",
+            "positionUnity": [
+              -1.3866,
+              2.0553,
+              -2.11
+            ],
+            "triangles": 242
+          },
+          {
+            "name": "door_R3b_fittings",
+            "parent": "door_R3b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -2.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R3b_mesh",
+            "parent": "door_R3b",
+            "positionUnity": [
+              -1.3866,
+              2.0553,
+              -2.79
+            ],
+            "triangles": 242
+          },
+          {
+            "name": "door_R4a_fittings",
+            "parent": "door_R4a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -6.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R4a_mesh",
+            "parent": "door_R4a",
+            "positionUnity": [
+              -1.3866,
+              2.0553,
+              -6.11
+            ],
+            "triangles": 243
+          },
+          {
+            "name": "door_R4b_fittings",
+            "parent": "door_R4b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -6.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R4b_mesh",
+            "parent": "door_R4b",
+            "positionUnity": [
+              -1.3866,
+              2.0553,
+              -6.79
+            ],
+            "triangles": 244
+          },
+          {
+            "name": "fittings",
+            "parent": "metro-train-car",
+            "positionUnity": [
+              0.0,
+              2.3025,
+              -0.0195
+            ],
+            "triangles": 476
+          }
+        ],
+        "sourceSha256": "1f1f057a56cb11a9d1d7953577a40fb6e0c90600a0f37a7b59bb077f47ca3701",
+        "textureLOD": 1,
+        "textureDirectory": "Assets/Textures/Rail/Subway/LOD1",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Subway/LOD1/BaseColor.png",
+            "sha256": "77e5b1df3646bcfb42f336ecd4e5a467c9ec0908bbd0bca0c8172c0b032971f7",
+            "bytes": 473967
+          },
+          {
+            "path": "Assets/Textures/Rail/Subway/LOD1/MaskMap.png",
+            "sha256": "b963c36f28151b123937f35edcdf7975c58a7c95be00df14f7b544d3ff94b95d",
+            "bytes": 247521
+          },
+          {
+            "path": "Assets/Textures/Rail/Subway/LOD1/NormalGL.png",
+            "sha256": "0d44eeffa6cf5b550d175c69ae70e213ae2e619f43df4c048d186751f669b2e7",
+            "bytes": 317105
+          }
+        ]
+      },
+      {
+        "lod": 2,
+        "fbx": "Assets/Models/Rail/Subway/Subway_LOD2.fbx",
+        "triangles": 5420,
+        "sha256": "dda6dd7a5016efbf23169f788b07a814f8aaa3dc1b5ea6b81da96cf88f42857f",
+        "boundsBlender": [
+          [
+            -1.4196349382400513,
+            -9.623333930969238,
+            -0.03865434229373932
+          ],
+          [
+            1.4259923696517944,
+            9.703333854675293,
+            3.8149735927581787
+          ]
+        ],
+        "extentUnity": [
+          2.8456,
+          3.8536,
+          19.3267
+        ],
+        "materials": {
+          "Rail_Subway_beacon": "beacon",
+          "Rail_Subway_glass": "glass",
+          "Rail_Subway_lamp": "lamp",
+          "Rail_Subway_Atlas_LOD2": "metro-train-car_body2",
+          "Rail_Subway_Rail_Subway_beacon": "Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_glass": "Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_lamp": "Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_beacon": "Rail_Subway_Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_Rail_Subway_glass": "Rail_Subway_Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_Rail_Subway_lamp": "Rail_Subway_Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_beacon": "Rail_Subway_Rail_Subway_Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_glass": "Rail_Subway_Rail_Subway_Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lamp": "Rail_Subway_Rail_Subway_Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_bea": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_beacon",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_gla": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_glass",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lam": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lamp",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rai": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rai",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Ra": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Ra",
+          "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_R": "Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_Rail_Subway_lam",
+          "Rail_Subway_red": "red",
+          "Rail_Subway_screen": "screen"
+        },
+        "maps": {
+          "base": [
+            512,
+            512
+          ],
+          "normal": null,
+          "nativeMask": [
+            256,
+            256
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "body",
+            "parent": "metro-train-car",
+            "positionUnity": [
+              0.0033,
+              2.075,
+              -0.04
+            ],
+            "triangles": 1538
+          },
+          {
+            "name": "bogie_front_mesh",
+            "parent": "bogie_front",
+            "positionUnity": [
+              0.0,
+              0.5307,
+              6.25
+            ],
+            "triangles": 252
+          },
+          {
+            "name": "wheelset_1_mesh",
+            "parent": "wheelset_1",
+            "positionUnity": [
+              0.0,
+              0.43,
+              7.2997
+            ],
+            "triangles": 322
+          },
+          {
+            "name": "wheelset_2_mesh",
+            "parent": "wheelset_2",
+            "positionUnity": [
+              0.0,
+              0.415,
+              5.1915
+            ],
+            "triangles": 312
+          },
+          {
+            "name": "bogie_rear_mesh",
+            "parent": "bogie_rear",
+            "positionUnity": [
+              0.0,
+              0.5307,
+              -6.25
+            ],
+            "triangles": 252
+          },
+          {
+            "name": "wheelset_3_mesh",
+            "parent": "wheelset_3",
+            "positionUnity": [
+              0.0,
+              0.4166,
+              -5.2088
+            ],
+            "triangles": 314
+          },
+          {
+            "name": "wheelset_4_mesh",
+            "parent": "wheelset_4",
+            "positionUnity": [
+              0.0,
+              0.4166,
+              -7.2997
+            ],
+            "triangles": 308
+          },
+          {
+            "name": "door_L1a_fittings",
+            "parent": "door_L1a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              5.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L1a_mesh",
+            "parent": "door_L1a",
+            "positionUnity": [
+              1.3858,
+              2.0558,
+              5.89
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_L1b_fittings",
+            "parent": "door_L1b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              5.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L1b_mesh",
+            "parent": "door_L1b",
+            "positionUnity": [
+              1.3858,
+              2.0558,
+              5.21
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_L2a_fittings",
+            "parent": "door_L2a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              1.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L2a_mesh",
+            "parent": "door_L2a",
+            "positionUnity": [
+              1.3858,
+              2.0558,
+              1.89
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_L2b_fittings",
+            "parent": "door_L2b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              1.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L2b_mesh",
+            "parent": "door_L2b",
+            "positionUnity": [
+              1.3858,
+              2.0558,
+              1.21
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_L3a_fittings",
+            "parent": "door_L3a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -2.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L3a_mesh",
+            "parent": "door_L3a",
+            "positionUnity": [
+              1.3858,
+              2.0558,
+              -2.11
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_L3b_fittings",
+            "parent": "door_L3b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -2.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L3b_mesh",
+            "parent": "door_L3b",
+            "positionUnity": [
+              1.3858,
+              2.0558,
+              -2.79
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_L4a_fittings",
+            "parent": "door_L4a",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -6.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L4a_mesh",
+            "parent": "door_L4a",
+            "positionUnity": [
+              1.3858,
+              2.0558,
+              -6.11
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_L4b_fittings",
+            "parent": "door_L4b",
+            "positionUnity": [
+              1.3915,
+              2.3261,
+              -6.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_L4b_mesh",
+            "parent": "door_L4b",
+            "positionUnity": [
+              1.3858,
+              2.0558,
+              -6.79
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_R1a_fittings",
+            "parent": "door_R1a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              5.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R1a_mesh",
+            "parent": "door_R1a",
+            "positionUnity": [
+              -1.3858,
+              2.0558,
+              5.89
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_R1b_fittings",
+            "parent": "door_R1b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              5.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R1b_mesh",
+            "parent": "door_R1b",
+            "positionUnity": [
+              -1.3858,
+              2.0558,
+              5.21
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_R2a_fittings",
+            "parent": "door_R2a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              1.89
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R2a_mesh",
+            "parent": "door_R2a",
+            "positionUnity": [
+              -1.3858,
+              2.0558,
+              1.89
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_R2b_fittings",
+            "parent": "door_R2b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              1.21
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R2b_mesh",
+            "parent": "door_R2b",
+            "positionUnity": [
+              -1.3858,
+              2.0558,
+              1.21
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_R3a_fittings",
+            "parent": "door_R3a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -2.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R3a_mesh",
+            "parent": "door_R3a",
+            "positionUnity": [
+              -1.3858,
+              2.0558,
+              -2.11
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_R3b_fittings",
+            "parent": "door_R3b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -2.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R3b_mesh",
+            "parent": "door_R3b",
+            "positionUnity": [
+              -1.3858,
+              2.0558,
+              -2.79
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_R4a_fittings",
+            "parent": "door_R4a",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -6.11
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R4a_mesh",
+            "parent": "door_R4a",
+            "positionUnity": [
+              -1.3858,
+              2.0558,
+              -6.11
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "door_R4b_fittings",
+            "parent": "door_R4b",
+            "positionUnity": [
+              -1.3915,
+              2.3261,
+              -6.79
+            ],
+            "triangles": 12
+          },
+          {
+            "name": "door_R4b_mesh",
+            "parent": "door_R4b",
+            "positionUnity": [
+              -1.3858,
+              2.0558,
+              -6.79
+            ],
+            "triangles": 103
+          },
+          {
+            "name": "fittings",
+            "parent": "metro-train-car",
+            "positionUnity": [
+              0.0,
+              2.3025,
+              -0.0195
+            ],
+            "triangles": 282
+          }
+        ],
+        "sourceSha256": "a3e805c15c7cbefd764e0511d43ac4f69acf7cf7457f51bbb1a43db77ccb79a4",
+        "textureLOD": 2,
+        "textureDirectory": "Assets/Textures/Rail/Subway/LOD2",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Subway/LOD2/BaseColor.png",
+            "sha256": "2fa2852baae22f611418d8772f0d205f017843999d9b2c4c35831d5d84c3afc9",
+            "bytes": 147931
+          },
+          {
+            "path": "Assets/Textures/Rail/Subway/LOD2/MaskMap.png",
+            "sha256": "3e3178e4cec85cc0b903954f5c18347665c55f6456a00211608548449a6d0eda",
+            "bytes": 59891
+          }
+        ]
+      }
+    ]
+  },
+  "Tanker": {
+    "source": "rail-tank-wagon",
+    "license": "CC0 1.0",
+    "sourcePage": "https://tevy.dev/models/rail-tank-wagon",
+    "adapted": false,
+    "maps": {
+      "base": [
+        512,
+        512
+      ],
+      "normal": null,
+      "nativeMask": [
+        256,
+        256
+      ],
+      "metalFactor": 0,
+      "maskAOFromSource": false
+    },
+    "lods": [
+      {
+        "lod": 0,
+        "fbx": "Assets/Models/Rail/Tanker/Tanker_LOD0.fbx",
+        "triangles": 32592,
+        "sha256": "3f54c65ae5d1a31be792864c954b432ed943ef9d0c14dc83c3c11a9b76868a02",
+        "boundsBlender": [
+          [
+            -1.534837007522583,
+            -6.349999904632568,
+            -0.034974902868270874
+          ],
+          [
+            1.534837007522583,
+            6.350000858306885,
+            4.944814682006836
+          ]
+        ],
+        "extentUnity": [
+          3.0697,
+          4.9798,
+          12.7
+        ],
+        "materials": {
+          "Rail_Tanker_Atlas_LOD0": "freight-wagon_body0"
+        },
+        "maps": {
+          "base": [
+            2048,
+            2048
+          ],
+          "normal": [
+            2048,
+            2048
+          ],
+          "nativeMask": [
+            1024,
+            1024
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "bogie_3_mesh",
+            "parent": "bogie_3",
+            "positionUnity": [
+              0.0,
+              0.62,
+              3.9
+            ],
+            "triangles": 5792
+          },
+          {
+            "name": "wheelset_5_mesh",
+            "parent": "wheelset_5",
+            "positionUnity": [
+              0.0,
+              0.455,
+              4.8
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "wheelset_6_mesh",
+            "parent": "wheelset_6",
+            "positionUnity": [
+              0.0,
+              0.455,
+              3.0
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "bogie_4_mesh",
+            "parent": "bogie_4",
+            "positionUnity": [
+              0.0,
+              0.62,
+              -3.9
+            ],
+            "triangles": 5792
+          },
+          {
+            "name": "wheelset_7_mesh",
+            "parent": "wheelset_7",
+            "positionUnity": [
+              0.0,
+              0.455,
+              -3.0
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "wheelset_8_mesh",
+            "parent": "wheelset_8",
+            "positionUnity": [
+              0.0,
+              0.455,
+              -4.8
+            ],
+            "triangles": 2444
+          },
+          {
+            "name": "tank_wagon_mesh",
+            "parent": "tank_wagon",
+            "positionUnity": [
+              0.0,
+              2.685,
+              -0.0
+            ],
+            "triangles": 11232
+          }
+        ],
+        "sourceSha256": "06a79f5da171346f8e51dc185f346550fc9e2313b5f808359a0ed5c2d227fb6f",
+        "textureLOD": 0,
+        "textureDirectory": "Assets/Textures/Rail/Tanker/LOD0",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Tanker/LOD0/BaseColor.png",
+            "sha256": "faae2f5181302b8f82f7551726cb6640370bae9439f96467c999aa125020b402",
+            "bytes": 1505942
+          },
+          {
+            "path": "Assets/Textures/Rail/Tanker/LOD0/MaskMap.png",
+            "sha256": "397ee4a85d329d9cffce4194fa3025939b90633ad34054b34f552aacae53f1a2",
+            "bytes": 878876
+          },
+          {
+            "path": "Assets/Textures/Rail/Tanker/LOD0/NormalGL.png",
+            "sha256": "fa751922c7cd9aad8464684b947d9fb2fff896c6c47989b20aca2099de428e4a",
+            "bytes": 839800
+          }
+        ]
+      },
+      {
+        "lod": 1,
+        "fbx": "Assets/Models/Rail/Tanker/Tanker_LOD1.fbx",
+        "triangles": 11464,
+        "sha256": "170bcc51578ae0e292906d4276ebf89788aeaa35af334d792a4712ee2df1a5a9",
+        "boundsBlender": [
+          [
+            -1.5340827703475952,
+            -6.350086688995361,
+            -0.03517156466841698
+          ],
+          [
+            1.5340827703475952,
+            6.350087642669678,
+            4.947314262390137
+          ]
+        ],
+        "extentUnity": [
+          3.0682,
+          4.9825,
+          12.7002
+        ],
+        "materials": {
+          "Rail_Tanker_Atlas_LOD1": "freight-wagon_body1"
+        },
+        "maps": {
+          "base": [
+            1024,
+            1024
+          ],
+          "normal": [
+            1024,
+            1024
+          ],
+          "nativeMask": [
+            512,
+            512
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "bogie_3_mesh",
+            "parent": "bogie_3",
+            "positionUnity": [
+              0.0,
+              0.6239,
+              3.9
+            ],
+            "triangles": 2134
+          },
+          {
+            "name": "wheelset_5_mesh",
+            "parent": "wheelset_5",
+            "positionUnity": [
+              0.0,
+              0.4548,
+              4.8006
+            ],
+            "triangles": 974
+          },
+          {
+            "name": "wheelset_6_mesh",
+            "parent": "wheelset_6",
+            "positionUnity": [
+              0.0,
+              0.4557,
+              3.0004
+            ],
+            "triangles": 1000
+          },
+          {
+            "name": "bogie_4_mesh",
+            "parent": "bogie_4",
+            "positionUnity": [
+              -0.0,
+              0.6238,
+              -3.9
+            ],
+            "triangles": 2114
+          },
+          {
+            "name": "wheelset_7_mesh",
+            "parent": "wheelset_7",
+            "positionUnity": [
+              0.0,
+              0.4548,
+              -3.0
+            ],
+            "triangles": 968
+          },
+          {
+            "name": "wheelset_8_mesh",
+            "parent": "wheelset_8",
+            "positionUnity": [
+              0.0,
+              0.4548,
+              -4.8
+            ],
+            "triangles": 984
+          },
+          {
+            "name": "tank_wagon_mesh",
+            "parent": "tank_wagon",
+            "positionUnity": [
+              0.0,
+              2.6867,
+              -0.0
+            ],
+            "triangles": 3290
+          }
+        ],
+        "sourceSha256": "e4e324aea69a205d90488132a36e81f5acdcf1b8f7ed7d99c62d089a0a243d8b",
+        "textureLOD": 1,
+        "textureDirectory": "Assets/Textures/Rail/Tanker/LOD1",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Tanker/LOD1/BaseColor.png",
+            "sha256": "debe70ea753d006a18fbb01e2fd4a62646b286b529f9705a16e6803f320fb42a",
+            "bytes": 558502
+          },
+          {
+            "path": "Assets/Textures/Rail/Tanker/LOD1/MaskMap.png",
+            "sha256": "49b9e56cc19b062d32f80f68f98d1307912edd43b22ade8ec2a0140baf4c5945",
+            "bytes": 265064
+          },
+          {
+            "path": "Assets/Textures/Rail/Tanker/LOD1/NormalGL.png",
+            "sha256": "bd91cd3eb7bb44fb5f50ef8343f8d7614e6ab2495c720e927c15428fc3be7fba",
+            "bytes": 279461
+          }
+        ]
+      },
+      {
+        "lod": 2,
+        "fbx": "Assets/Models/Rail/Tanker/Tanker_LOD2.fbx",
+        "triangles": 2442,
+        "sha256": "1048c7d9374626939f52917673493a8f258928ec0faff5743edbefd9da6a8ef7",
+        "boundsBlender": [
+          [
+            -1.4387588500976562,
+            -6.350949287414551,
+            -0.036567628383636475
+          ],
+          [
+            1.4300100803375244,
+            6.351881980895996,
+            4.941673755645752
+          ]
+        ],
+        "extentUnity": [
+          2.8688,
+          4.9782,
+          12.7028
+        ],
+        "materials": {
+          "Rail_Tanker_Atlas_LOD2": "freight-wagon_body2"
+        },
+        "maps": {
+          "base": [
+            512,
+            512
+          ],
+          "normal": null,
+          "nativeMask": [
+            256,
+            256
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "bogie_3_mesh",
+            "parent": "bogie_3",
+            "positionUnity": [
+              0.0091,
+              0.6082,
+              3.9
+            ],
+            "triangles": 223
+          },
+          {
+            "name": "wheelset_5_mesh",
+            "parent": "wheelset_5",
+            "positionUnity": [
+              0.0,
+              0.4487,
+              4.7989
+            ],
+            "triangles": 356
+          },
+          {
+            "name": "wheelset_6_mesh",
+            "parent": "wheelset_6",
+            "positionUnity": [
+              0.0,
+              0.455,
+              2.9999
+            ],
+            "triangles": 352
+          },
+          {
+            "name": "bogie_4_mesh",
+            "parent": "bogie_4",
+            "positionUnity": [
+              0.0,
+              0.6082,
+              -3.9
+            ],
+            "triangles": 231
+          },
+          {
+            "name": "wheelset_7_mesh",
+            "parent": "wheelset_7",
+            "positionUnity": [
+              0.0,
+              0.455,
+              -3.0005
+            ],
+            "triangles": 366
+          },
+          {
+            "name": "wheelset_8_mesh",
+            "parent": "wheelset_8",
+            "positionUnity": [
+              0.0,
+              0.4551,
+              -4.8
+            ],
+            "triangles": 364
+          },
+          {
+            "name": "tank_wagon_mesh",
+            "parent": "tank_wagon",
+            "positionUnity": [
+              -0.0044,
+              2.6883,
+              -0.0005
+            ],
+            "triangles": 550
+          }
+        ],
+        "sourceSha256": "b200d5397b4f785ac85ffebd768ad144909fa352ccdc60eee4963ff23f654a47",
+        "textureLOD": 2,
+        "textureDirectory": "Assets/Textures/Rail/Tanker/LOD2",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Tanker/LOD2/BaseColor.png",
+            "sha256": "7c7518f1ab96e1ac8e4dacbc03ee8c07e2fee31c2e3b104db4bd12d0537bbcaa",
+            "bytes": 137647
+          },
+          {
+            "path": "Assets/Textures/Rail/Tanker/LOD2/MaskMap.png",
+            "sha256": "3407ced49db9dbe5bf2d9daf7018b9aa136d84da15149b6e90aae6b0d0809b6c",
+            "bytes": 56935
+          }
+        ]
+      }
+    ]
+  },
+  "Flatbed": {
+    "source": "flatbed-railcar",
+    "license": "CC0 1.0",
+    "sourcePage": "https://tevy.dev/models/flatbed-railcar",
+    "adapted": false,
+    "maps": {
+      "base": [
+        512,
+        512
+      ],
+      "normal": [
+        512,
+        512
+      ],
+      "nativeMask": [
+        256,
+        256
+      ],
+      "metalFactor": 1,
+      "maskAOFromSource": false
+    },
+    "lods": [
+      {
+        "lod": 0,
+        "fbx": "Assets/Models/Rail/Flatbed/Flatbed_LOD0.fbx",
+        "triangles": 25885,
+        "sha256": "2d036b32b32542e0a9c781422807c026049f305ffe61c355732adf4b80172a68",
+        "boundsBlender": [
+          [
+            -1.5001308917999268,
+            -5.926000118255615,
+            -0.03498104214668274
+          ],
+          [
+            1.550130844116211,
+            5.926000118255615,
+            1.28030264377594
+          ]
+        ],
+        "extentUnity": [
+          3.0503,
+          1.3153,
+          11.852
+        ],
+        "materials": {
+          "Rail_Flatbed_Atlas_LOD0": "flatbed_railcar"
+        },
+        "maps": {
+          "base": [
+            2048,
+            2048
+          ],
+          "normal": [
+            2048,
+            2048
+          ],
+          "nativeMask": [
+            1024,
+            1024
+          ],
+          "metalFactor": 1,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "bogie_front_mesh",
+            "parent": "bogie_front",
+            "positionUnity": [
+              0.0,
+              0.55,
+              3.5
+            ],
+            "triangles": 4762
+          },
+          {
+            "name": "wheelset_1_mesh",
+            "parent": "wheelset_1",
+            "positionUnity": [
+              0.0,
+              0.46,
+              4.4
+            ],
+            "triangles": 2200
+          },
+          {
+            "name": "wheelset_2_mesh",
+            "parent": "wheelset_2",
+            "positionUnity": [
+              0.0,
+              0.46,
+              2.6
+            ],
+            "triangles": 2200
+          },
+          {
+            "name": "bogie_rear_mesh",
+            "parent": "bogie_rear",
+            "positionUnity": [
+              0.0,
+              0.55,
+              -3.5
+            ],
+            "triangles": 4762
+          },
+          {
+            "name": "wheelset_3_mesh",
+            "parent": "wheelset_3",
+            "positionUnity": [
+              0.0,
+              0.46,
+              -2.6
+            ],
+            "triangles": 2200
+          },
+          {
+            "name": "wheelset_4_mesh",
+            "parent": "wheelset_4",
+            "positionUnity": [
+              0.0,
+              0.46,
+              -4.4
+            ],
+            "triangles": 2200
+          },
+          {
+            "name": "flatbed-railcar",
+            "parent": "Flatbed_RailOrigin",
+            "positionUnity": [
+              0.025,
+              0.86,
+              -0.0
+            ],
+            "triangles": 7561
+          }
+        ],
+        "sourceSha256": "8953d736674b89613377fcbef2fcbe08c4655d4ea64f034400371f14dd4e02ea",
+        "textureLOD": 0,
+        "textureDirectory": "Assets/Textures/Rail/Flatbed/LOD0",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Flatbed/LOD0/BaseColor.png",
+            "sha256": "1c91cdedf468cf6b39e2ca68ac2c7ebd58a421ebbaef8c00a0a08f64ca6920e5",
+            "bytes": 1527446
+          },
+          {
+            "path": "Assets/Textures/Rail/Flatbed/LOD0/MaskMap.png",
+            "sha256": "595bcddbe0edc0f81550fb79e37856d36e93424f7753ef78d3328d90ec2fe43a",
+            "bytes": 234399
+          },
+          {
+            "path": "Assets/Textures/Rail/Flatbed/LOD0/NormalGL.png",
+            "sha256": "1014e456bc0bc8132276a9449829984a529f381c99cffcf84354d9a9e871a569",
+            "bytes": 731617
+          }
+        ]
+      },
+      {
+        "lod": 1,
+        "fbx": "Assets/Models/Rail/Flatbed/Flatbed_LOD1.fbx",
+        "triangles": 12105,
+        "sha256": "899f61579ea0a219ebda1cccbc68ae4b70ef7e5d5bd84897b57eb2bb4de8738c",
+        "boundsBlender": [
+          [
+            -1.5001308917999268,
+            -5.926000118255615,
+            -0.02751012146472931
+          ],
+          [
+            1.550130844116211,
+            5.926000118255615,
+            1.28030264377594
+          ]
+        ],
+        "extentUnity": [
+          3.0503,
+          1.3078,
+          11.852
+        ],
+        "materials": {
+          "Rail_Flatbed_Atlas_LOD1": "flatbed_railcar"
+        },
+        "maps": {
+          "base": [
+            1024,
+            1024
+          ],
+          "normal": [
+            1024,
+            1024
+          ],
+          "nativeMask": [
+            512,
+            512
+          ],
+          "metalFactor": 1,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "bogie_front_mesh",
+            "parent": "bogie_front",
+            "positionUnity": [
+              0.0,
+              0.55,
+              3.5
+            ],
+            "triangles": 1326
+          },
+          {
+            "name": "wheelset_1_mesh",
+            "parent": "wheelset_1",
+            "positionUnity": [
+              0.0,
+              0.46,
+              4.4
+            ],
+            "triangles": 1240
+          },
+          {
+            "name": "wheelset_2_mesh",
+            "parent": "wheelset_2",
+            "positionUnity": [
+              0.0,
+              0.46,
+              2.6
+            ],
+            "triangles": 1240
+          },
+          {
+            "name": "bogie_rear_mesh",
+            "parent": "bogie_rear",
+            "positionUnity": [
+              0.0,
+              0.55,
+              -3.5
+            ],
+            "triangles": 1326
+          },
+          {
+            "name": "wheelset_3_mesh",
+            "parent": "wheelset_3",
+            "positionUnity": [
+              0.0,
+              0.46,
+              -2.6
+            ],
+            "triangles": 1240
+          },
+          {
+            "name": "wheelset_4_mesh",
+            "parent": "wheelset_4",
+            "positionUnity": [
+              0.0,
+              0.46,
+              -4.4
+            ],
+            "triangles": 1240
+          },
+          {
+            "name": "flatbed-railcar",
+            "parent": "Flatbed_RailOrigin",
+            "positionUnity": [
+              0.025,
+              0.86,
+              -0.0
+            ],
+            "triangles": 4493
+          }
+        ],
+        "sourceSha256": "54fa114f6640f967084750969353977b6e03e6f923daa7efeaef41e39f45c4d6",
+        "textureLOD": 1,
+        "textureDirectory": "Assets/Textures/Rail/Flatbed/LOD1",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Flatbed/LOD1/BaseColor.png",
+            "sha256": "785f52ca8f39825da7e85e7b7392c439d3f8eb2d28d3333d52032abb11b96b56",
+            "bytes": 448825
+          },
+          {
+            "path": "Assets/Textures/Rail/Flatbed/LOD1/MaskMap.png",
+            "sha256": "d2068e9ae1781fd5abaca92c30032b7e00ba6d6a376bee38b8342de09e4a18a1",
+            "bytes": 70096
+          },
+          {
+            "path": "Assets/Textures/Rail/Flatbed/LOD1/NormalGL.png",
+            "sha256": "112ec197901bc90ffd563ae495e3a9e99a0b90c551e4b471dcbdd690eb49b086",
+            "bytes": 190366
+          }
+        ]
+      },
+      {
+        "lod": 2,
+        "fbx": "Assets/Models/Rail/Flatbed/Flatbed_LOD2.fbx",
+        "triangles": 3246,
+        "sha256": "8ef94033884b7e95a8540eea2e314137275bd5019e85cdab9c848af06d226a25",
+        "boundsBlender": [
+          [
+            -1.4200553894042969,
+            -5.926000118255615,
+            -0.005968953017145395
+          ],
+          [
+            1.4200553894042969,
+            5.926000118255615,
+            1.28030264377594
+          ]
+        ],
+        "extentUnity": [
+          2.8401,
+          1.2863,
+          11.852
+        ],
+        "materials": {
+          "Rail_Flatbed_Atlas_LOD2": "flatbed_railcar"
+        },
+        "maps": {
+          "base": [
+            512,
+            512
+          ],
+          "normal": [
+            512,
+            512
+          ],
+          "nativeMask": [
+            256,
+            256
+          ],
+          "metalFactor": 1,
+          "maskAOFromSource": false
+        },
+        "parts": [
+          {
+            "name": "bogie_front_mesh",
+            "parent": "bogie_front",
+            "positionUnity": [
+              0.0,
+              0.575,
+              3.5
+            ],
+            "triangles": 374
+          },
+          {
+            "name": "wheelset_1_mesh",
+            "parent": "wheelset_1",
+            "positionUnity": [
+              0.0,
+              0.46,
+              4.4
+            ],
+            "triangles": 252
+          },
+          {
+            "name": "wheelset_2_mesh",
+            "parent": "wheelset_2",
+            "positionUnity": [
+              0.0,
+              0.46,
+              2.6
+            ],
+            "triangles": 252
+          },
+          {
+            "name": "bogie_rear_mesh",
+            "parent": "bogie_rear",
+            "positionUnity": [
+              0.0,
+              0.575,
+              -3.5
+            ],
+            "triangles": 374
+          },
+          {
+            "name": "wheelset_3_mesh",
+            "parent": "wheelset_3",
+            "positionUnity": [
+              0.0,
+              0.46,
+              -2.6
+            ],
+            "triangles": 252
+          },
+          {
+            "name": "wheelset_4_mesh",
+            "parent": "wheelset_4",
+            "positionUnity": [
+              0.0,
+              0.46,
+              -4.4
+            ],
+            "triangles": 252
+          },
+          {
+            "name": "flatbed-railcar",
+            "parent": "Flatbed_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.86,
+              -0.0
+            ],
+            "triangles": 1490
+          }
+        ],
+        "sourceSha256": "a0d4060f426e89abca2354309cf451e04de3c53f48cf5e174d3e9d5c06ae6816",
+        "textureLOD": 2,
+        "textureDirectory": "Assets/Textures/Rail/Flatbed/LOD2",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Flatbed/LOD2/BaseColor.png",
+            "sha256": "118d90c8659f6473dd0d77314215826d84a42ccf76d2576e27f57e58ad7ae131",
+            "bytes": 128091
+          },
+          {
+            "path": "Assets/Textures/Rail/Flatbed/LOD2/MaskMap.png",
+            "sha256": "3f69be82e48410a6e42fce3be9e77df40476d8c4b7760738dc38242917e4a684",
+            "bytes": 21159
+          },
+          {
+            "path": "Assets/Textures/Rail/Flatbed/LOD2/NormalGL.png",
+            "sha256": "a01652b48bb9e751bf8b518b21a53314fdfcfdd5b4fe2591a3c69902fe023258",
+            "bytes": 47920
+          }
+        ]
+      }
+    ]
+  },
+  "Workcart": {
+    "source": "diesel-locomotive",
+    "license": "CC0 1.0",
+    "sourcePage": "https://tevy.dev/models/diesel-locomotive",
+    "adapted": true,
+    "maps": {
+      "base": [
+        2048,
+        2048
+      ],
+      "normal": [
+        2048,
+        2048
+      ],
+      "nativeMask": [
+        1024,
+        1024
+      ],
+      "metalFactor": 0,
+      "maskAOFromSource": false,
+      "bogieMaps": {
+        "base": [
+          2048,
+          2048
+        ],
+        "normal": [
+          2048,
+          2048
+        ],
+        "nativeMask": [
+          1024,
+          1024
+        ],
+        "metalFactor": 1,
+        "maskAOFromSource": false
+      }
+    },
+    "lods": [
+      {
+        "lod": 0,
+        "fbx": "Assets/Models/Rail/Workcart/Workcart_LOD0.fbx",
+        "triangles": 38106,
+        "sha256": "f70ea8d729a90c04ab0bd357e09fa75fd8af6658d831f3cea33bd3407aa6dde3",
+        "boundsBlender": [
+          [
+            -1.4192302227020264,
+            -3.439000129699707,
+            -0.03498050570487976
+          ],
+          [
+            1.4192302227020264,
+            4.038000106811523,
+            3.7926759719848633
+          ]
+        ],
+        "extentUnity": [
+          2.8385,
+          3.8277,
+          7.477
+        ],
+        "materials": {
+          "Rail_Workcart_chrome": "chrome",
+          "Rail_Workcart_Atlas_LOD0": "Rail_Workcart_Atlas_LOD0",
+          "Rail_Workcart_BogieAtlas": "flatbed_railcar",
+          "Rail_Workcart_glass": "glass",
+          "Rail_Workcart_lamp": "lamp",
+          "Rail_Workcart_mirror": "mirror",
+          "Rail_Workcart_Atlas_LOD0.001": "Rail_Workcart_BogieAtlas",
+          "Rail_Workcart_Rail_Workcart_chrome": "Rail_Workcart_chrome",
+          "Rail_Workcart_Rail_Workcart_glass": "Rail_Workcart_glass",
+          "Rail_Workcart_Rail_Workcart_lamp": "Rail_Workcart_lamp",
+          "Rail_Workcart_Rail_Workcart_mirror": "Rail_Workcart_mirror",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_chrome": "Rail_Workcart_Rail_Workcart_chrome",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_glass": "Rail_Workcart_Rail_Workcart_glass",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_lamp": "Rail_Workcart_Rail_Workcart_lamp",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_mirror": "Rail_Workcart_Rail_Workcart_mirror",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_chrome": "Rail_Workcart_Rail_Workcart_Rail_Workcart_chrome",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_glass": "Rail_Workcart_Rail_Workcart_Rail_Workcart_glass",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_lamp": "Rail_Workcart_Rail_Workcart_Rail_Workcart_lamp",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_mirror": "Rail_Workcart_Rail_Workcart_Rail_Workcart_mirror",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Wo": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Wo",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_W": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_W",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_mirror",
+          "Rail_Workcart_red": "red",
+          "Rail_Workcart_screen": "screen"
+        },
+        "maps": {
+          "base": [
+            2048,
+            2048
+          ],
+          "normal": [
+            2048,
+            2048
+          ],
+          "nativeMask": [
+            1024,
+            1024
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false,
+          "bogieMaps": {
+            "base": [
+              2048,
+              2048
+            ],
+            "normal": [
+              2048,
+              2048
+            ],
+            "nativeMask": [
+              1024,
+              1024
+            ],
+            "metalFactor": 1,
+            "maskAOFromSource": false
+          }
+        },
+        "parts": [
+          {
+            "name": "body",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              1.968,
+              -1.65
+            ],
+            "triangles": 27460
+          },
+          {
+            "name": "door_L_fittings",
+            "parent": "door_L",
+            "positionUnity": [
+              1.1802,
+              2.5707,
+              1.085
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_L_mesh",
+            "parent": "door_L",
+            "positionUnity": [
+              1.196,
+              2.1402,
+              1.0785
+            ],
+            "triangles": 512
+          },
+          {
+            "name": "door_R_fittings",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.1802,
+              2.5707,
+              1.085
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_R_mesh",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.196,
+              2.1402,
+              1.0785
+            ],
+            "triangles": 512
+          },
+          {
+            "name": "fittings",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              2.2765,
+              -1.65
+            ],
+            "triangles": 456
+          },
+          {
+            "name": "Workcart_bogie_front_mesh",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.55,
+              -0.0
+            ],
+            "triangles": 4762
+          },
+          {
+            "name": "Workcart_wheelset_1_mesh",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.46,
+              1.35
+            ],
+            "triangles": 2200
+          },
+          {
+            "name": "Workcart_wheelset_2_mesh",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.46,
+              -1.35
+            ],
+            "triangles": 2200
+          }
+        ],
+        "sourceSha256": "cce406b8158e43b4d91edf6f1782a65004e3b600bb0588d118b234824312b69e",
+        "textureLOD": 0,
+        "bogieSourceSha256": "8953d736674b89613377fcbef2fcbe08c4655d4ea64f034400371f14dd4e02ea",
+        "textureDirectory": "Assets/Textures/Rail/Workcart/LOD0",
+        "bogieTextureDirectory": "Assets/Textures/Rail/Workcart_Bogie/LOD0",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Workcart/LOD0/BaseColor.png",
+            "sha256": "0640ab2c2d373f85d9d48a14f83d0c7466b5a196f56b7d343f6ce6ffeacdc93e",
+            "bytes": 1433222
+          },
+          {
+            "path": "Assets/Textures/Rail/Workcart/LOD0/MaskMap.png",
+            "sha256": "f287acc33b32421c971be7c93f6784e355055b19dd0a80f5ada45397e538a853",
+            "bytes": 810835
+          },
+          {
+            "path": "Assets/Textures/Rail/Workcart/LOD0/NormalGL.png",
+            "sha256": "9ba61352e33b3e23501db7affd21652f63bc28f8dd4edfe12aac53732df643c5",
+            "bytes": 896843
+          }
+        ]
+      },
+      {
+        "lod": 1,
+        "fbx": "Assets/Models/Rail/Workcart/Workcart_LOD1.fbx",
+        "triangles": 15242,
+        "sha256": "221f8a9dfb4f54e73f0eed56ef892a9f2de07a5438e575149433cb65dc656958",
+        "boundsBlender": [
+          [
+            -1.4168280363082886,
+            -3.4391589164733887,
+            -0.03498050570487976
+          ],
+          [
+            1.4168280363082886,
+            4.038374423980713,
+            3.7926759719848633
+          ]
+        ],
+        "extentUnity": [
+          2.8337,
+          3.8277,
+          7.4775
+        ],
+        "materials": {
+          "Rail_Workcart_Atlas_LOD0": "Rail_Workcart_Atlas_LOD0",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_W": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_W",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_",
+          "Rail_Workcart_red": "Rail_Workcart_red",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Wo": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Wo",
+          "Rail_Workcart_screen": "Rail_Workcart_screen",
+          "Rail_Workcart_Atlas_LOD0.001": "Rail_Workcart_Atlas_LOD0.001"
+        },
+        "parts": [
+          {
+            "name": "body",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              1.968,
+              -1.65
+            ],
+            "triangles": 10984
+          },
+          {
+            "name": "door_L_fittings",
+            "parent": "door_L",
+            "positionUnity": [
+              1.1802,
+              2.5707,
+              1.085
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_L_mesh",
+            "parent": "door_L",
+            "positionUnity": [
+              1.196,
+              2.1402,
+              1.0785
+            ],
+            "triangles": 204
+          },
+          {
+            "name": "door_R_fittings",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.1802,
+              2.5707,
+              1.085
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_R_mesh",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.196,
+              2.1402,
+              1.0785
+            ],
+            "triangles": 204
+          },
+          {
+            "name": "fittings",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              2.2765,
+              -1.65
+            ],
+            "triangles": 182
+          },
+          {
+            "name": "Workcart_bogie_front_mesh",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.55,
+              -0.0
+            ],
+            "triangles": 1904
+          },
+          {
+            "name": "Workcart_wheelset_1_mesh",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.46,
+              1.35
+            ],
+            "triangles": 880
+          },
+          {
+            "name": "Workcart_wheelset_2_mesh",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.46,
+              -1.35
+            ],
+            "triangles": 880
+          }
+        ],
+        "maps": {
+          "base": [
+            2048,
+            2048
+          ],
+          "normal": [
+            2048,
+            2048
+          ],
+          "nativeMask": [
+            1024,
+            1024
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false,
+          "bogieMaps": {
+            "base": [
+              2048,
+              2048
+            ],
+            "normal": [
+              2048,
+              2048
+            ],
+            "nativeMask": [
+              1024,
+              1024
+            ],
+            "metalFactor": 1,
+            "maskAOFromSource": false
+          }
+        },
+        "derivedLOD": true,
+        "textureLOD": 0,
+        "sourceSha256": "cce406b8158e43b4d91edf6f1782a65004e3b600bb0588d118b234824312b69e",
+        "bogieSourceSha256": "8953d736674b89613377fcbef2fcbe08c4655d4ea64f034400371f14dd4e02ea",
+        "textureDirectory": "Assets/Textures/Rail/Workcart/LOD0",
+        "bogieTextureDirectory": "Assets/Textures/Rail/Workcart_Bogie/LOD0",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Workcart/LOD0/BaseColor.png",
+            "sha256": "0640ab2c2d373f85d9d48a14f83d0c7466b5a196f56b7d343f6ce6ffeacdc93e",
+            "bytes": 1433222
+          },
+          {
+            "path": "Assets/Textures/Rail/Workcart/LOD0/MaskMap.png",
+            "sha256": "f287acc33b32421c971be7c93f6784e355055b19dd0a80f5ada45397e538a853",
+            "bytes": 810835
+          },
+          {
+            "path": "Assets/Textures/Rail/Workcart/LOD0/NormalGL.png",
+            "sha256": "9ba61352e33b3e23501db7affd21652f63bc28f8dd4edfe12aac53732df643c5",
+            "bytes": 896843
+          }
+        ]
+      },
+      {
+        "lod": 2,
+        "fbx": "Assets/Models/Rail/Workcart/Workcart_LOD2.fbx",
+        "triangles": 4955,
+        "sha256": "a639e5e1e0f96583c56a41d3156ded3eecbbc800d319d64f4a81bea46a703c75",
+        "boundsBlender": [
+          [
+            -1.4164947271347046,
+            -3.4398293495178223,
+            -0.04264652729034424
+          ],
+          [
+            1.4164947271347046,
+            4.038374423980713,
+            3.7926759719848633
+          ]
+        ],
+        "extentUnity": [
+          2.833,
+          3.8353,
+          7.4782
+        ],
+        "materials": {
+          "Rail_Workcart_Atlas_LOD0": "Rail_Workcart_Atlas_LOD0",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_W": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_W",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_",
+          "Rail_Workcart_red": "Rail_Workcart_red",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail",
+          "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Wo": "Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Workcart_Rail_Wo",
+          "Rail_Workcart_screen": "Rail_Workcart_screen",
+          "Rail_Workcart_Atlas_LOD0.001": "Rail_Workcart_Atlas_LOD0.001"
+        },
+        "parts": [
+          {
+            "name": "body",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              1.968,
+              -1.65
+            ],
+            "triangles": 3569
+          },
+          {
+            "name": "door_L_fittings",
+            "parent": "door_L",
+            "positionUnity": [
+              1.1802,
+              2.5707,
+              1.085
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_L_mesh",
+            "parent": "door_L",
+            "positionUnity": [
+              1.196,
+              2.1402,
+              1.0785
+            ],
+            "triangles": 66
+          },
+          {
+            "name": "door_R_fittings",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.1802,
+              2.5707,
+              1.085
+            ],
+            "triangles": 2
+          },
+          {
+            "name": "door_R_mesh",
+            "parent": "door_R",
+            "positionUnity": [
+              -1.196,
+              2.1402,
+              1.0785
+            ],
+            "triangles": 66
+          },
+          {
+            "name": "fittings",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              2.2765,
+              -1.65
+            ],
+            "triangles": 59
+          },
+          {
+            "name": "Workcart_bogie_front_mesh",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.55,
+              -0.0
+            ],
+            "triangles": 619
+          },
+          {
+            "name": "Workcart_wheelset_1_mesh",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.46,
+              1.35
+            ],
+            "triangles": 286
+          },
+          {
+            "name": "Workcart_wheelset_2_mesh",
+            "parent": "Workcart_RailOrigin",
+            "positionUnity": [
+              0.0,
+              0.46,
+              -1.35
+            ],
+            "triangles": 286
+          }
+        ],
+        "maps": {
+          "base": [
+            2048,
+            2048
+          ],
+          "normal": [
+            2048,
+            2048
+          ],
+          "nativeMask": [
+            1024,
+            1024
+          ],
+          "metalFactor": 0,
+          "maskAOFromSource": false,
+          "bogieMaps": {
+            "base": [
+              2048,
+              2048
+            ],
+            "normal": [
+              2048,
+              2048
+            ],
+            "nativeMask": [
+              1024,
+              1024
+            ],
+            "metalFactor": 1,
+            "maskAOFromSource": false
+          }
+        },
+        "derivedLOD": true,
+        "textureLOD": 0,
+        "sourceSha256": "cce406b8158e43b4d91edf6f1782a65004e3b600bb0588d118b234824312b69e",
+        "bogieSourceSha256": "8953d736674b89613377fcbef2fcbe08c4655d4ea64f034400371f14dd4e02ea",
+        "textureDirectory": "Assets/Textures/Rail/Workcart/LOD0",
+        "bogieTextureDirectory": "Assets/Textures/Rail/Workcart_Bogie/LOD0",
+        "textureFiles": [
+          {
+            "path": "Assets/Textures/Rail/Workcart/LOD0/BaseColor.png",
+            "sha256": "0640ab2c2d373f85d9d48a14f83d0c7466b5a196f56b7d343f6ce6ffeacdc93e",
+            "bytes": 1433222
+          },
+          {
+            "path": "Assets/Textures/Rail/Workcart/LOD0/MaskMap.png",
+            "sha256": "f287acc33b32421c971be7c93f6784e355055b19dd0a80f5ada45397e538a853",
+            "bytes": 810835
+          },
+          {
+            "path": "Assets/Textures/Rail/Workcart/LOD0/NormalGL.png",
+            "sha256": "9ba61352e33b3e23501db7affd21652f63bc28f8dd4edfe12aac53732df643c5",
+            "bytes": 896843
+          }
+        ]
+      }
+    ]
+  }
+}

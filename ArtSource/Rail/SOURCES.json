@@ -1,0 +1,110 @@
+[
+  {
+    "name": "diesel-locomotive",
+    "lod": 0,
+    "url": "https://tevy.dev/models/diesel-locomotive/v1/lod0.glb",
+    "bytes": 2718376,
+    "sha256": "cce406b8158e43b4d91edf6f1782a65004e3b600bb0588d118b234824312b69e",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/diesel-locomotive"
+  },
+  {
+    "name": "diesel-locomotive",
+    "lod": 1,
+    "url": "https://tevy.dev/models/diesel-locomotive/v1/lod1.glb",
+    "bytes": 1076932,
+    "sha256": "a9012bb956c067a753fd912e80d5d155cbf4af4701ca5d429c48a47f03cd683b",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/diesel-locomotive"
+  },
+  {
+    "name": "diesel-locomotive",
+    "lod": 2,
+    "url": "https://tevy.dev/models/diesel-locomotive/v1/lod2.glb",
+    "bytes": 220552,
+    "sha256": "bb78888dfb3506b51eaafadd2b08cc58acd8694bd46af8349e39e92ccdde79c0",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/diesel-locomotive"
+  },
+  {
+    "name": "metro-train-car",
+    "lod": 0,
+    "url": "https://tevy.dev/models/metro-train-car/v1/lod0.glb",
+    "bytes": 2791688,
+    "sha256": "4f35f9bf619b5f4e72743e14d86dc75f72f4e2b0e3614313e30c239b0323c6ab",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/metro-train-car"
+  },
+  {
+    "name": "metro-train-car",
+    "lod": 1,
+    "url": "https://tevy.dev/models/metro-train-car/v1/lod1.glb",
+    "bytes": 1133520,
+    "sha256": "1f1f057a56cb11a9d1d7953577a40fb6e0c90600a0f37a7b59bb077f47ca3701",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/metro-train-car"
+  },
+  {
+    "name": "metro-train-car",
+    "lod": 2,
+    "url": "https://tevy.dev/models/metro-train-car/v1/lod2.glb",
+    "bytes": 245156,
+    "sha256": "a3e805c15c7cbefd764e0511d43ac4f69acf7cf7457f51bbb1a43db77ccb79a4",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/metro-train-car"
+  },
+  {
+    "name": "rail-tank-wagon",
+    "lod": 0,
+    "url": "https://tevy.dev/models/rail-tank-wagon/v1/lod0.glb",
+    "bytes": 2416788,
+    "sha256": "06a79f5da171346f8e51dc185f346550fc9e2313b5f808359a0ed5c2d227fb6f",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/rail-tank-wagon"
+  },
+  {
+    "name": "rail-tank-wagon",
+    "lod": 1,
+    "url": "https://tevy.dev/models/rail-tank-wagon/v1/lod1.glb",
+    "bytes": 897148,
+    "sha256": "e4e324aea69a205d90488132a36e81f5acdcf1b8f7ed7d99c62d089a0a243d8b",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/rail-tank-wagon"
+  },
+  {
+    "name": "rail-tank-wagon",
+    "lod": 2,
+    "url": "https://tevy.dev/models/rail-tank-wagon/v1/lod2.glb",
+    "bytes": 169380,
+    "sha256": "b200d5397b4f785ac85ffebd768ad144909fa352ccdc60eee4963ff23f654a47",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/rail-tank-wagon"
+  },
+  {
+    "name": "flatbed-railcar",
+    "lod": 0,
+    "url": "https://tevy.dev/models/flatbed-railcar/v1/lod0.glb",
+    "bytes": 2047368,
+    "sha256": "8953d736674b89613377fcbef2fcbe08c4655d4ea64f034400371f14dd4e02ea",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/flatbed-railcar"
+  },
+  {
+    "name": "flatbed-railcar",
+    "lod": 1,
+    "url": "https://tevy.dev/models/flatbed-railcar/v1/lod1.glb",
+    "bytes": 659164,
+    "sha256": "54fa114f6640f967084750969353977b6e03e6f923daa7efeaef41e39f45c4d6",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/flatbed-railcar"
+  },
+  {
+    "name": "flatbed-railcar",
+    "lod": 2,
+    "url": "https://tevy.dev/models/flatbed-railcar/v1/lod2.glb",
+    "bytes": 195012,
+    "sha256": "a0d4060f426e89abca2354309cf451e04de3c53f48cf5e174d3e9d5c06ae6816",
+    "license": "CC0 1.0",
+    "page": "https://tevy.dev/models/flatbed-railcar"
+  }
+]

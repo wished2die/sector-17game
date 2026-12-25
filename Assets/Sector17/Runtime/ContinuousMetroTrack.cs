@@ -99,7 +99,11 @@ namespace Sector17
                 }
                 float len=Vector3.Distance(a,b);int ties=Mathf.Max(1,Mathf.RoundToInt(len/.88f));
                 for(int z=0;z<ties;z++){float t=(z+.5f)/ties,sl=.12f/len;Strip(-1.32f,.043f,1.32f,.043f,rust,up,false,Mathf.Max(0,t-sl),Mathf.Min(1,t+sl));}
-                if(i%2==0){
+                // Dense V11 geometric nodes must not multiply every old per-node
+                // light. Fixed physical chainage spacing, same mesh and fixtures;
+                // old world geometry/dressing is untouched.
+                bool fixture=n.V11GeometryValid?Mathf.FloorToInt(n.NodeChainage(i)/18f)!=Mathf.FloorToInt(n.NodeChainage(i-1)/18f):i%2==0;
+                if(fixture){
                     var light=art.Lamp(node,P(.5f,2.69f,3.17f)-origin,new Color(.65f,.78f,.69f),13f,1.7f);
                     light.shadows=LightShadows.None;light.renderMode=LightRenderMode.Auto;
                     var lamp=art.Box(node,"Нишевый фонарь",P(.5f,2.79f,3.31f)-origin,new Vector3(.26f,.13f,.87f),art.White);

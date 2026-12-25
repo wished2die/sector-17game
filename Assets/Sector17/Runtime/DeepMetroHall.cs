@@ -6,14 +6,18 @@ namespace Sector17
 {
     internal sealed partial class ZoneWorld
     {
-        const int DeepFlights=15;
-        const float DeepCorner=1.10f, DeepFloor=.22f-MetroDrop;
-        static Vector3 DeepStairCorner(float upper,int i)
+        // An entire 27-flight physical staircase rather than stretching the
+        // original 15 slabs. Both counts are 3 modulo 4, so the bottom landing,
+        // concourse and doorway keep the original horizontal orientation.
+        internal int DeepFlights=>WorldLayoutVersion>=RailConsistGeometry.Layout?27:15;
+        const float DeepCorner=1.10f;
+        float DeepFloor=>.22f-MetroDrop;
+        Vector3 DeepStairCorner(float upper,int i)
         {
             int k=i%4;
             return new Vector3(k==0||k==1?-4f:4f,Mathf.Lerp(upper,DeepFloor,i/(float)DeepFlights),k==0||k==3?2f:10f);
         }
-        static void DeepRun(float upper,int i,out Vector3 a,out Vector3 b)
+        void DeepRun(float upper,int i,out Vector3 a,out Vector3 b)
         {
             a=DeepStairCorner(upper,i);b=DeepStairCorner(upper,i+1);
             Vector3 flat=b-a;flat.y=0;flat.Normalize();
@@ -31,7 +35,7 @@ namespace Sector17
         }
         internal Vector3[] MetroStairRoute(int id)
         {
-            PlanMetroSurface();var s=metroSurface[id];float t=s.StreetY-s.Landing;var pts=new List<Vector3>(60);
+            PlanMetroSurface();var s=metroSurface[id];float t=s.StreetY-s.Landing;var pts=new List<Vector3>(Mathf.Max(60,12+3*DeepFlights));
             void W(Vector3 p)=>pts.Add(DeepLocalToWorld(s,p+Vector3.up*.07f));
             pts.Add(s.Street);W(new Vector3(0,t,-3));W(new Vector3(-4,t,-1.7f));W(DeepStairCorner(t,0));
             for(int i=0;i<DeepFlights;i++){DeepRun(t,i,out var a,out var b);W(a);W(b);W(DeepStairCorner(t,i+1));}

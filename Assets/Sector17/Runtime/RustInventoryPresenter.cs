@@ -67,7 +67,17 @@ namespace Sector17
             if(e.type==EventType.MouseDown && e.button<=1 && hover>=0)RustUITheme.PlayFeedback(sounds,false);
             PackInput(e);RustInventoryActions(e);
             if(!RustInventoryVisible){if(rustPack)rustPack.Hide();return;}
-            if(e.type!=EventType.Repaint)return;
+        }
+
+        // Populate the retained canvas before Unity renders the overlay.
+        // Repaint is too late on the opening frame, leaving only the blurred world.
+        void RenderPackCanvas()
+        {
+            if(!RustInventoryVisible || !RustUITheme.Typeface || Screen.width<=0 || Screen.height<=0)return;
+            UpdateUiScale();
+            SyncPackSlots();
+            var pointer=Input.mousePosition;
+            var mouse=new Vector2(pointer.x-uiPadX,Screen.height-pointer.y-uiPadY)/uiScale;
             if(!rustPack)rustPack=RustInventoryCanvas.Attach(this);
             var v=rustPack;v.Begin(uiScale);
             v.Box("Shade",IR(-uiPadX/uiScale,-uiPadY/uiScale,Screen.width/uiScale,Screen.height/uiScale),new Color(.025f,.03f,.034f,.63f));
@@ -85,32 +95,32 @@ namespace Sector17
             v.Text("Turn",IR(100,509,245,21),"ЛКМ + движение: повернуть",12,InvMuted);
             v.Box("EquipRule",IR(96,536,315,1),InvHot);
             v.Text("EquipLabel",IR(100,531,145,21),"СНАРЯЖЕНИЕ",12,InvLight,true);
-            v.Box("BackGear",GearSlot,GearSlot.Contains(e.mousePosition)?InvHot:InvTile);
+            v.Box("BackGear",GearSlot,GearSlot.Contains(mouse)?InvHot:InvTile);
             if(BackpackEquipped)v.Tex("WornBackpack",Inset(GearSlot,2),packIcons[Supplies.Backpack],Color.white);
             else v.Sprite("BagOutline",Inset(GearSlot,13),RustUITheme.Icon("backpack"),InvMuted);
-            if(BackpackEquipped && backpackOpen)for(int i=BaseBagSlots;i<BagCapacity;i++)DrawRustPackCell(false,i,e.mousePosition);
+            if(BackpackEquipped && backpackOpen)for(int i=BaseBagSlots;i<BagCapacity;i++)DrawRustPackCell(false,i,mouse);
             else v.Text("BackpackHint",IR(166,553,239,54),BackpackEquipped?"ЛКМ: открыть рюкзак\nПКМ: снять":"Рюкзак не надет",12,InvMuted,false,TextAlignmentOptions.MidlineLeft,true);
             int face=state.noiseWornItem;
             if(NoiseProps.Wearable(face)){
                 v.Box("FaceGear",RFace,InvTile);v.Tex("FaceItem",Inset(RFace,2),packIcons[face],Color.white);
-                if(RFace.Contains(e.mousePosition))v.Text("FaceHint",IR(102,482,251,26),Supplies.Name[face]+" · ПКМ: снять",12,InvLight);
+                if(RFace.Contains(mouse))v.Text("FaceHint",IR(102,482,251,26),Supplies.Name[face]+" · ПКМ: снять",12,InvLight);
             }
             v.Box("BagCard",IR(BagX-10,BagY-43,366,362),InvInk);
             int used=0;for(int i=0;i<state.packLayout.Length;i++)if(state.packLayout[i]!=0)used++;
             v.Text("BagTitle",IR(BagX,BagY-39,190,34),"РЮКЗАК",22,InvLight,true);
             v.Text("BagCount",IR(BagX+209,BagY-35,135,25),used+" / "+BagCapacity,15,InvMuted,false,TextAlignmentOptions.MidlineRight);
-            for(int n=0;n<BaseBagSlots;n++)DrawRustPackCell(false,n,e.mousePosition);
-            for(int n=0;n<BeltCount;n++)DrawRustPackCell(true,n,e.mousePosition);
+            for(int n=0;n<BaseBagSlots;n++)DrawRustPackCell(false,n,mouse);
+            for(int n=0;n<BeltCount;n++)DrawRustPackCell(true,n,mouse);
             v.Text("BeltTitle",IR(BagX,691,344,23),"ПОЯС    /    1 – 6     ·     ["+GameKeys.Label(KeyCode.H)+"] ПЕРЕМЕСТИТЬ",12,InvMuted,true);
 
             v.Box("CraftCard",IR(RecipesX-2,219,368,418),InvInk);
-            if(activeHouseCrate!=null)RenderRustCrate(e.mousePosition);
-            else RenderRustField(e.mousePosition);
+            if(activeHouseCrate!=null)RenderRustCrate(mouse);
+            else RenderRustField(mouse);
             v.Box("QuickRule",IR(RecipesX+3,407,342,1),InvHot);
             v.Text("QuickTitle",IR(RecipesX+4,414,342,31),creativeMode?"БЕСПЛАТНЫЙ КРАФТ":"БЫСТРЫЙ КРАФТ",20,InvLight,true);
             int focus=-1;
             for(int i=0;i<RecipeItems.Length;i++){
-                var r=RecipeRect(i);bool over=r.Contains(e.mousePosition);if(over)focus=i;
+                var r=RecipeRect(i);bool over=r.Contains(mouse);if(over)focus=i;
                 bool ready=i<QuickRecipes.Length && CanQuickCraft(QuickRecipes[i]);string k=RecipeNames[i];
                 v.Box(k,r,over?InvHot:InvTile);v.Tex(k+"Art",Inset(r,3),packIcons[RecipeItems[i]],ready?Color.white:new Color(.65f,.66f,.66f,1));
                 if(ready)v.Box(k+"Ready",IR(r.x,r.yMax-3,r.width,3),InvGreen);
@@ -124,7 +134,7 @@ namespace Sector17
             DrawRustVital("Health",641,health,MaxHealth,"health","ЗДОРОВЬЕ",InvGreen);
             DrawRustVital("Energy",664,energy,MaxEnergy,"energy","ЭНЕРГИЯ",InvGold);
             DrawRustVital("Stamina",687,stamina,MaxStamina,"","ВЫНОСЛИВОСТЬ",new Color32(125,170,191,255));
-            RenderRustItemInspector(e.mousePosition);
+            RenderRustItemInspector(mouse);
             v.End();
         }
         static Rect Inset(Rect r,float n)=>new Rect(r.x+n,r.y+n,r.width-2*n,r.height-2*n);

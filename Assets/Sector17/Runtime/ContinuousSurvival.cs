@@ -99,7 +99,9 @@ namespace Sector17
 
         void QueueSurvivalRespawn()
         {
-            survivalRespawnPending=true;survivalRetryAt=0;
+            // Allow the cause and elapsed time to be read before auto-respawn.
+            // The world keeps ticking, and the button can still skip the delay.
+            survivalRespawnPending=true;survivalRetryAt=Time.unscaledTime+2.5f;
         }
         bool TryContinuousRespawn()
         {
