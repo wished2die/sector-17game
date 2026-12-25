@@ -149,6 +149,7 @@ namespace Sector17
                 }
                 AddAdditionalRt(c);
                 AddRadtownAnnexDestinations(c);
+                AddReclamationDestination(c);
                 rtStatic=c;
             }
             // Unbounded legacy and wilderness generators: index nearby real cells and retain every

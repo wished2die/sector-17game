@@ -643,6 +643,8 @@ namespace Sector17
         {
             switch (action.Kind)
             {
+                case ActionKind.Reclamation:
+                    ActivateReclamation(action);break;
                 case ActionKind.ContainmentStation:
                     if(relayDown||blackout>0){Notice("Щит обесточен");break;}
                     if(action.Code=="096")Notice(interior.Read096Panel());

@@ -1,0 +1,570 @@
+{
+  "schema": 1,
+  "patch": "0.080",
+  "actual_player_build": "Latest-080-20261225-0701-dryvault",
+  "wire_revision": 14,
+  "world_layout": 7,
+  "seed": 781433,
+  "scope": "Two separate actual Unity players on localhost, Null renderer: world generation, real physics/ray F dispatcher, host authority, TCP, checkpoint and reload. Explicit QA-only omitted visual inventory photos and retained existing authored glass shader despite Null support flag. No GPU or screenshot claim.",
+  "source_logs": {
+    "host": {
+      "path": "Logs/Monument080/dryvault-lan-host-null.log",
+      "sha256": "5A8D9C524D7D56E8066D7D8263ED8F8A24EF3272C2FED743ACC97AA90CA69C5A"
+    },
+    "guest": {
+      "path": "Logs/Monument080/dryvault-lan-guest-null.log",
+      "sha256": "9B8171FF2C2C8C0B7260BF035D6E596775EEE135736DD067EDAEC11F8141E8D7"
+    }
+  },
+  "unity_pair": {
+    "host": {
+      "passed": 28,
+      "total": 28,
+      "errors": 0,
+      "checks": [
+        "real isolated V7 no-base expedition",
+        "existing real city door opens via actual F before host launch",
+        "old 079 city leaf physically open in V7",
+        "five actual streamed parcels, physical locked gate and untouched state",
+        "host real F refuses power and gate without prerequisites",
+        "host real F collects card and persists its physical absence",
+        "host waits beside untouched physical fuse",
+        "real rev14 host started with partial mask and prior city door",
+        "independent guest in actual roster",
+        "guest fresh canonical pose and actual F cannot collect host-only fuse",
+        "host actual fuse F advances only to mask3 and removes real fuse",
+        "guest confirmed live fuse and still locked gate",
+        "host actual power F advances mask7 and turns on real lamps",
+        "guest confirmed live power with still-solid gate",
+        "host stands at actual powered reader before unlock",
+        "actual guest F still cannot unlock host-only gate even powered with card",
+        "host real reader F opens physical gate, completed mask15",
+        "automatic actual host slot checkpoint contains all four progress tokens",
+        "guest received actual live unlock and traversed vault physical opening",
+        "host world and completed gate persist through clean guest disconnect",
+        "rejoin same actual peer identity and origin",
+        "rejoined guest confirmed reconstructed real open gate",
+        "host rematerialized existing independent signed city door",
+        "host independently sees fresh canonical city pose in range and outside swept arc",
+        "existing rev13 city F live replication works on rev14 without changing puzzle",
+        "final guest leave retains host puzzle",
+        "actual host checkpoint reload retains complete V7 no-base state",
+        "fresh host instance rebuilds open vault and preserves independent city close"
+      ]
+    },
+    "guest": {
+      "passed": 28,
+      "total": 28,
+      "errors": 0,
+      "checks": [
+        "same-seed prior V6 slot, legacy and real solo map journal",
+        "captures all existing guest SHA-256 files",
+        "rev14 welcome imports host V7 no-base partial progress and existing signed city snapshot",
+        "guest physically loads partial mask and real F cannot collect fuse or create local token",
+        "live rev14 roster removes actual guest fuse but gate stays physically closed",
+        "live rev14 power enables actual lights but gate collider still blocks",
+        "host coordinated physical gate inspection",
+        "guest actual F at powered reader cannot unlock or spoof local monument state",
+        "live authoritative mask15 removes actual guest gate collider without local token",
+        "actual guest CharacterController crosses open vault onto original floor",
+        "host independently confirmed completed physical puzzle",
+        "guest checkpoint denied; every existing file byte intact",
+        "production clean leave preserves original V6 slot and solo map",
+        "rejoin same identity, completed mask and previous city-door snapshot before streaming",
+        "host independently confirms same rejoin identity",
+        "rejoined guest builds actual unlocked gate and power-state projection from snapshot",
+        "host loads original independent city parcel",
+        "guest resolves actual independent planned city parcel",
+        "guest waits for actual fresh city roster before cross-map TP",
+        "actual host-authorized cross-map TP committed before any city aim",
+        "guest reconstructs real open city leaf from signed welcome snapshot",
+        "guest cannot publish arbitrary existing city-door state",
+        "guest aims actual loaded city leaf without dispatch until host sees accepted pose",
+        "host confirms fresh accepted city pose and unobstructed sweep",
+        "guest uses permitted real city F without optimistic movement",
+        "live city close restores collider while monument remains completed",
+        "host confirms independent old wire state update",
+        "final leave preserves every prior V6 save and solo journal byte; only exact valid personal guest map journal allowed"
+      ]
+    },
+    "total_passed": 56,
+    "total_checks": 56
+  },
+  "monument_evidence": {
+    "planned_site_xyz": [
+      -5496.0,
+      16.79,
+      -936.0
+    ],
+    "public_approach_xyz": [
+      -5517.0,
+      15.34,
+      -956.0
+    ],
+    "verified_host_progress_masks": [
+      0,
+      1,
+      3,
+      7,
+      15
+    ],
+    "physical_host_f_interaction": true,
+    "guest_denied_host_only_fuse_and_powered_reader": true,
+    "guest_no_local_progress_tokens": true,
+    "guest_walks_actual_open_vault": true,
+    "rejoin_signed_snapshot": true,
+    "host_and_guest_handshakes": {
+      "host": {
+        "FUSE_DENIED": {
+          "remote_world_position_xyz": [
+            -5536.0,
+            16.01,
+            -949.76
+          ],
+          "area": 0,
+          "local_progress_mask": 1,
+          "wire_progress_mask": 1,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "FUSE_SEEN": {
+          "remote_world_position_xyz": [
+            -5536.0,
+            16.01,
+            -949.76
+          ],
+          "area": 0,
+          "local_progress_mask": 3,
+          "wire_progress_mask": 3,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "POWER_SEEN": {
+          "remote_world_position_xyz": [
+            -5536.0,
+            16.01,
+            -949.76
+          ],
+          "area": 0,
+          "local_progress_mask": 7,
+          "wire_progress_mask": 7,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "GATE_DENIED": {
+          "remote_world_position_xyz": [
+            -5493.52,
+            15.71,
+            -894.4
+          ],
+          "area": 0,
+          "local_progress_mask": 7,
+          "wire_progress_mask": 7,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "WALKED": {
+          "remote_world_position_xyz": [
+            -5496.0,
+            15.72,
+            -891.4
+          ],
+          "area": 0,
+          "local_progress_mask": 15,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "REJOIN": {
+          "remote_world_position_xyz": [
+            90.75,
+            8.46,
+            66.71
+          ],
+          "area": 0,
+          "local_progress_mask": 15,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "REBUILT": {
+          "remote_world_position_xyz": [
+            -5492.06,
+            15.71,
+            -894.4
+          ],
+          "area": 0,
+          "local_progress_mask": 15,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "CITY_NEAR": {
+          "remote_world_position_xyz": [
+            937.92,
+            12.79,
+            2333.04
+          ],
+          "area": 0,
+          "local_progress_mask": 15,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "CITY_CLOSED": {
+          "remote_world_position_xyz": [
+            937.92,
+            12.79,
+            2333.04
+          ],
+          "area": 0,
+          "local_progress_mask": 15,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        }
+      },
+      "guest": {
+        "FUSE_DONE": {
+          "remote_world_position_xyz": [
+            -5536.0,
+            16.01,
+            -949.76
+          ],
+          "area": 0,
+          "local_progress_mask": 0,
+          "wire_progress_mask": 3,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "POWER_DONE": {
+          "remote_world_position_xyz": [
+            -5456.0,
+            17.99,
+            -950.04
+          ],
+          "area": 0,
+          "local_progress_mask": 0,
+          "wire_progress_mask": 7,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "AT_GATE": {
+          "remote_world_position_xyz": [
+            -5456.0,
+            17.99,
+            -950.04
+          ],
+          "area": 0,
+          "local_progress_mask": 0,
+          "wire_progress_mask": 7,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "GATE_DONE": {
+          "remote_world_position_xyz": [
+            -5493.52,
+            15.71,
+            -894.4
+          ],
+          "area": 0,
+          "local_progress_mask": 0,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "SAVED": {
+          "remote_world_position_xyz": [
+            -5493.52,
+            15.71,
+            -894.4
+          ],
+          "area": 0,
+          "local_progress_mask": 0,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "REJOIN_ACK": {
+          "remote_world_position_xyz": [
+            -5493.52,
+            15.71,
+            -894.4
+          ],
+          "area": 0,
+          "local_progress_mask": 0,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "AT_CITY": {
+          "remote_world_position_xyz": [
+            -5493.52,
+            15.71,
+            -894.4
+          ],
+          "area": 0,
+          "local_progress_mask": 0,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "CITY_CAN_CLOSE": {
+          "remote_world_position_xyz": [
+            937.83,
+            12.79,
+            2333.0
+          ],
+          "area": 0,
+          "local_progress_mask": 0,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        },
+        "CITY_ACK": {
+          "remote_world_position_xyz": [
+            937.83,
+            12.79,
+            2333.0
+          ],
+          "area": 0,
+          "local_progress_mask": 0,
+          "wire_progress_mask": 15,
+          "chat_received": true,
+          "actual_condition_met": true
+        }
+      }
+    },
+    "independent_final_host_checkpoint": {
+      "path": "world-slots-v1/slot-01/checkpoint.json",
+      "sha256": "86F01C04BEA38453B8754FBC3CDA527181D5BF3AC92FE8E8050C72255285F958",
+      "seed": 781433,
+      "world_layout": 7,
+      "no_starter_base": true,
+      "progress_tokens": [
+        "rt_reclamation/v1/progress/card",
+        "rt_reclamation/v1/progress/door",
+        "rt_reclamation/v1/progress/fuse",
+        "rt_reclamation/v1/progress/power"
+      ],
+      "open_branch_doors": []
+    }
+  },
+  "city_compatibility": {
+    "leaf": "urban-house/3/600348/portal-0",
+    "initial_signed_angle": 94.0,
+    "actual_original_validator": {
+      "peer_xyz": [
+        937.92,
+        12.79,
+        2333.04
+      ],
+      "area": 0,
+      "space": "0",
+      "fresh": true,
+      "distance_m": 2.65,
+      "remote_sweep_clear": true,
+      "leaf_active": true,
+      "accepted": true
+    },
+    "guest_result": {
+      "local_xyz": [
+        937.92,
+        12.79,
+        2333.04
+      ],
+      "remote_xyz": [
+        937.83,
+        12.79,
+        2333.0
+      ],
+      "denials": 0,
+      "angle_degrees": 0,
+      "physically_closed": true
+    },
+    "monument_mask_remains": 15
+  },
+  "guest_save_audit": {
+    "explicit_guest_checkpoint_denied": true,
+    "prior_slot_world_layout": 6,
+    "prior_slot_has_no_monument_tokens": true,
+    "baseline_file_sha256": {
+      "/expedition-781433.json": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+      "/field-maps/solo-781433.bin": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+      "/world-slots-v1/format": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+      "/world-slots-v1/slot-03/checkpoint.json": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+      "/world-slots-v1/slot-03/world-id": "E994CB93812A03394CE4FDF84218C245D3F55B1E156839E2E0C23782EF1D7909"
+    },
+    "phase_audits": {
+      "explicit guest checkpoint": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "after_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "after_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "E994CB93812A03394CE4FDF84218C245D3F55B1E156839E2E0C23782EF1D7909",
+            "after_sha256": "E994CB93812A03394CE4FDF84218C245D3F55B1E156839E2E0C23782EF1D7909",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {}
+      },
+      "clean leave": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "after_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "after_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "E994CB93812A03394CE4FDF84218C245D3F55B1E156839E2E0C23782EF1D7909",
+            "after_sha256": "E994CB93812A03394CE4FDF84218C245D3F55B1E156839E2E0C23782EF1D7909",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8e2ea95d-781433.bin": {
+            "sha256": "346C5DB0EEE5509F24AD1819100070C962660F3296ECBD14951ADB21D20FB157",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      },
+      "final leave": {
+        "preexisting": {
+          "/expedition-781433.json": {
+            "before_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "after_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "byte_unchanged": true
+          },
+          "/field-maps/solo-781433.bin": {
+            "before_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "after_sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/format": {
+            "before_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "after_sha256": "6B86B273FF34FCE19D6B804EFF5A3F5747ADA4EAA22F1D49C01E52DDB7875B4B",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/checkpoint.json": {
+            "before_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "after_sha256": "F70FA49A31BA850509682967B87872A753F9E16507F99156D92D9470B03F39AC",
+            "byte_unchanged": true
+          },
+          "/world-slots-v1/slot-03/world-id": {
+            "before_sha256": "E994CB93812A03394CE4FDF84218C245D3F55B1E156839E2E0C23782EF1D7909",
+            "after_sha256": "E994CB93812A03394CE4FDF84218C245D3F55B1E156839E2E0C23782EF1D7909",
+            "byte_unchanged": true
+          }
+        },
+        "new_guest_journals": {
+          "/field-maps/guest-8e2ea95d-781433.bin": {
+            "sha256": "11B7E6493F5ECA707B7C967C0C90D14190A6C5846A80D96DAFF4314AE4B18602",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          },
+          "/field-maps/guest-8e2ea95d-781433.bin.bak": {
+            "sha256": "346C5DB0EEE5509F24AD1819100070C962660F3296ECBD14951ADB21D20FB157",
+            "exact_allowed_scope": true,
+            "valid_header_and_payload": true
+          }
+        }
+      }
+    },
+    "preexisting_comparisons_passed": 15,
+    "permitted_guest_journal_comparisons_passed": 3,
+    "final_independent_fixture_header_inspection": {
+      "/field-maps/guest-8e2ea95d-781433.bin": {
+        "bytes": 262210,
+        "sha256": "11B7E6493F5ECA707B7C967C0C90D14190A6C5846A80D96DAFF4314AE4B18602",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      },
+      "/field-maps/guest-8e2ea95d-781433.bin.bak": {
+        "bytes": 262210,
+        "sha256": "346C5DB0EEE5509F24AD1819100070C962660F3296ECBD14951ADB21D20FB157",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      },
+      "/field-maps/solo-781433.bin": {
+        "bytes": 262210,
+        "sha256": "FF983DE619876CB842595FE9135E61D21B7113B5A7259351D67EF31A22B6EFC1",
+        "journal_magic_hex": "014D3753",
+        "seed": 781433,
+        "fog_bytes": 262168,
+        "markers_utf8_bytes": 26,
+        "fog_magic_hex": "01464D57",
+        "fog_resolution": [
+          512,
+          512
+        ],
+        "world_bounds_xz": [
+          -6384.0,
+          -2640.0,
+          5136.0,
+          7488.0
+        ]
+      }
+    },
+    "no_other_files": true
+  }
+}

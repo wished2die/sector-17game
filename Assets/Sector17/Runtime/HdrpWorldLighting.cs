@@ -19,6 +19,15 @@ namespace Sector17
         static readonly Color NightZenith=new Color32(6,11,22,255), NightHorizon=new Color32(18,32,54,255);
         static readonly Color NightFogAlbedo=new Color32(17,30,50,255);
         const float MoonMaxLux=1.2f;
+        internal const float ReclamationVaultEV=6.25f;
+        internal float CurrentExposureEV=>exposure!=null?exposure.fixedExposure.value:float.NaN;
+        internal float CurrentIndirectDiffuse=>ambient!=null?ambient.indirectDiffuseLightingMultiplier.value:float.NaN;
+        internal float CurrentReflectionProbe=>ambient!=null?ambient.reflectionProbeIntensityMultiplier.value:float.NaN;
+        internal float CurrentSunShadowDimmer=>hdSun?hdSun.shadowDimmer:float.NaN;
+        internal float CurrentMoonShadowDimmer=>hdMoon?hdMoon.shadowDimmer:float.NaN;
+        internal float CurrentFogMeanFreePath=>fog!=null?fog.meanFreePath.value:float.NaN;
+        internal float CurrentUnsealedFogMeanFreePath {get;private set;}
+        internal float CurrentFogTintMax=>fog!=null?fog.tint.value.maxColorComponent:float.NaN;
         HDAdditionalLightData hdSun,hdMoon;
         GlobalIllumination nightGI;
         ScreenSpaceReflection nightReflection;
@@ -241,7 +250,7 @@ namespace Sector17
 
         internal void Title() => Apply(false,true,false,false,false,false,0,0,0,0,92);
         internal void Apply(bool field,bool indoor,bool isStore,bool powerless,bool nightVision,bool storeNight,
-            float t,float day,float dusk,float clear,float far,float nightWeather=-1f)
+            float t,float day,float dusk,float clear,float far,float nightWeather=-1f,float vaultExposureWeight=0f)
         {
             // Preview only changes the local lighting evaluation, never the game/save/network clock.
             if(field && RustMorningLight.Preview){t=RustMorningLight.DayFraction;day=1f;dusk=0f;clear=1f;}
@@ -284,6 +293,13 @@ namespace Sector17
             // HDRP draws atmospheric scattering/halo with the dark-adapted camera exposure.
             // Scale the sky radiance, not the physical moonlight illuminating the terrain.
             sky.exposure.Override(-2f*darkness);
+            // Ordinary surface art intentionally leaves 11% solar light in shadow.
+            // That leaks thousands of lux through a closed metal roof at interior
+            // adaptation. Respect full physical occlusion in this actual vault;
+            // reset the exact ordinary shadow settings outside (direct sun stays).
+            float fullVaultShadow=field?Mathf.Clamp01(vaultExposureWeight):0f;
+            hdSun.SetShadowDimmer(Mathf.Lerp(.89f,1f,fullVaultShadow),Mathf.Lerp(.88f,1f,fullVaultShadow));
+            hdMoon.SetShadowDimmer(Mathf.Lerp(.93f,1f,fullVaultShadow),Mathf.Lerp(.93f,1f,fullVaultShadow));
             key.enabled=field;
             if(!field){moon.intensity=0f;moon.enabled=false;}
             view.clearColorMode=field?HDAdditionalCameraData.ClearColorMode.Sky:HDAdditionalCameraData.ClearColorMode.Color;
@@ -308,13 +324,19 @@ namespace Sector17
             // Do not use the stale daytime sky mip as the night haze background.
             // Volumetric RGB albedo controls coloured scattering, not sky brightness.
             bool nightHaze=field && darkness>.94f;
-            fog.colorMode.Override(field&&!nightHaze?FogColorMode.SkyColor:FogColorMode.ConstantColor);
-            fog.color.Override(nightHaze?NightHorizon.linear*.095f:new Color(.14f,.155f,.18f));
-            fog.albedo.Override(Color.Lerp(Color.white,NightFogAlbedo,darkness));
+            // Dry enclosed vault air should not contain the bright exterior haze
+            // when the eye adapts to its low indoor light. Only its actual cavity
+            // weight changes these private camera fog parameters.
+            fog.colorMode.Override(field&&!nightHaze&&fullVaultShadow<.999f?FogColorMode.SkyColor:FogColorMode.ConstantColor);
+            var unsealedFogColor=nightHaze?NightHorizon.linear*.095f:new Color(.14f,.155f,.18f);
+            var unsealedFogAlbedo=Color.Lerp(Color.white,NightFogAlbedo,darkness);
+            fog.color.Override(Color.Lerp(unsealedFogColor,new Color(.009f,.010f,.012f),fullVaultShadow));
+            fog.albedo.Override(Color.Lerp(unsealedFogAlbedo,unsealedFogAlbedo*.10f,fullVaultShadow));
             var fieldFogTint=Color.Lerp(Color.white,RustMorningLight.HazeSkyTint,morning);
             float horizon=Mathf.Lerp(275f,Mathf.Clamp(far*1.1f,620f,950f),cloudClear);
             float dayPath=Mathf.Lerp(horizon,Mathf.Lerp(105f,RustMorningLight.FogMeanFreePath,clear),morning);
-            fog.meanFreePath.Override(field?Mathf.Lerp(dayPath,Mathf.Lerp(80f,120f,clearMoon),darkness):(isStore?95f:150f));
+            CurrentUnsealedFogMeanFreePath=field?Mathf.Lerp(dayPath,Mathf.Lerp(80f,120f,clearMoon),darkness):(isStore?95f:150f);
+            fog.meanFreePath.Override(Mathf.Lerp(CurrentUnsealedFogMeanFreePath,4000f,fullVaultShadow));
             fog.maximumHeight.Override(Mathf.Lerp(Mathf.Lerp(175f,RustMorningLight.FogHeight,morning),92f,darkness));
             fog.depthExtent.Override(field?Mathf.Lerp(250f,RustMorningLight.FogDepth,morning):78f);
             float ev;
@@ -368,13 +390,21 @@ namespace Sector17
             // captures separately: zeroing all indirect lighting also kills real RTGI/RTR.
             float diffuseGain=nightRays?Mathf.Max(indirectSafe,.78f*darkness):indirectSafe;
             float specularGain=nightRays?Mathf.Max(indirectSafe,.94f*darkness):indirectSafe;
-            ambient.indirectDiffuseLightingMultiplier.Override(field?Mathf.Lerp(1.23f,RustMorningLight.Ambient,morning)*diffuseGain:.96f);
-            ambient.reflectionLightingMultiplier.Override(field?specularGain:1f);
-            ambient.reflectionProbeIntensityMultiplier.Override(field?indirectSafe:1f);
+            // A sealed unbaked surface vault has no sky visibility through its roof.
+            // Suppress leaking exterior probe/indirect light in this eye's private
+            // volume only. Every Apply restores the exact original exterior factors
+            // at zero weight; the actual outdoor sky, sun, moon, clouds and fog stay.
+            float vaultOpticalGain=field?Mathf.Lerp(1f,.02f,Mathf.Clamp01(vaultExposureWeight)):1f;
+            ambient.indirectDiffuseLightingMultiplier.Override(field?Mathf.Lerp(1.23f,RustMorningLight.Ambient,morning)*diffuseGain*vaultOpticalGain:.96f);
+            ambient.reflectionLightingMultiplier.Override(field?specularGain*vaultOpticalGain:1f);
+            ambient.reflectionProbeIntensityMultiplier.Override(field?indirectSafe*vaultOpticalGain:1f);
             clouds.ambientLightProbeDimmer.Override(field?indirectSafe:1f);
             // Sky-coloured fog also samples a filtered environment. Preserve direct moon scattering,
             // not the old sunlit cubemap's orange glow on a distant hillside.
-            fog.tint.Override(field?Color.Lerp(fieldFogTint,MoonColor,darkness)*indirectSafe:Color.white);
+            fog.tint.Override(field?Color.Lerp(fieldFogTint,MoonColor,darkness)*indirectSafe*vaultOpticalGain:Color.white);
+            // Camera-only adaptation in the actual sealed V7 vault, independent
+            // of power. The local optical seal above never changes outdoor lights.
+            if(field&&vaultExposureWeight>0)ev=Mathf.Lerp(ev,ReclamationVaultEV,Mathf.Clamp01(vaultExposureWeight));
             if(nightVision) ev-=field&&day>.5f?.4f:1.55f;
             exposure.fixedExposure.Override(ev);
             // Hands reflect the scene. No warm camera lamp painted on the player's fingers at night.

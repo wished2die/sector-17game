@@ -28,6 +28,7 @@ namespace Sector17
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
             if(Array.IndexOf(args,"-sector17-continuous-survival-only")>=0){yield return VerifyContinuousSurvival();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Continuous survival checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
+            if(Array.IndexOf(args,"-sector17-reclamation-only")>=0){yield return VerifyReclamation();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Reclamation checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-ui-release-only")>=0){yield return VerifyRustUIRelease();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust UI release checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-world-map-integration-only")>=0){yield return VerifyRustWorldMapIntegration();Application.logMessageReceived-=CountCheckErrors;Debug.Log("World map integration checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-wilderness-masonry-only")>=0){yield return VerifyWildernessMasonryModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Wilderness masonry checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
@@ -293,6 +294,12 @@ namespace Sector17
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
             bool lanHostTest=Array.IndexOf(args,"-sector17-lan-host-only")>=0;
+            if(Array.IndexOf(args,"-sector17-reclamation-lan-qa")>=0){
+                yield return VerifyReclamationLan(lanHostTest);
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Sector 17 reclamation LAN check complete. Errors: "+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-world-cities-lan-qa")>=0){
                 yield return VerifyWorldCitiesLan(lanHostTest);
                 Application.logMessageReceived-=CountCheckErrors;

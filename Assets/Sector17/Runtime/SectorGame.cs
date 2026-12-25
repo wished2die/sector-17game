@@ -349,6 +349,7 @@ namespace Sector17
             RetireRustTitle();
             RetireSurveyMap();
             RetireContinuousRooms();
+            reclamationObserved=-1;
             airBulletSpent=false;
             Reset939Habitat();
             AmbientWildlifeReset();
@@ -433,6 +434,8 @@ namespace Sector17
             codeBuffer = "";
             world = new ZoneWorld(this, art, generated, seed,state.mapVersion>=1,state.terrainVersion,state.shopVersion,state.bridgeStyleVersion,state.urbanStyleVersion,state.worldLayoutVersion,state.noStarterBase);
             outdoors = new Interior(this, art, generated, Location.Zone, "", seed);
+            // Resolve V7 reservations before either saved or generated faction pads are bound.
+            world.EnsureReclamationPrepared();
             s17Lighting.Seed(seed);
             if (state.devices == null) state.devices = new List<FieldDevice>();
             RestoreLocker();
@@ -647,8 +650,9 @@ namespace Sector17
             bool outdoorsVisible=FieldVisible;
             eye.farClipPlane=outdoorsVisible&&world!=null?world.DrawDistance(noclipActive):92f;
             eye.clearFlags=outdoorsVisible?CameraClearFlags.Skybox:CameraClearFlags.SolidColor;
+            float vaultExposure=outdoorsVisible&&!Indoor&&world!=null?world.ReclamationVaultExposureWeight(eye.transform.position):0;
             s17Lighting.Apply(outdoorsVisible,Indoor,location==Location.Store,relayDown||blackout>0,nightVision>0,
-                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride);
+                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure);
             monitor.NightVision=nightVision>0;
             monitor.River=FieldVisible && world!=null && world.IsSketch;
             if(FieldVisible)
