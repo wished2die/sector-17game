@@ -24,9 +24,7 @@ namespace Sector17
                 anim.applyRootMotion=false; anim.SetBool("Grounded",true);
                 // Evaluate the grounded idle before the one-shot portrait and bounds measurement.
                 anim.Update(0f);
-                // Face/skin/hair are retained by the existing save and LAN protocol.
-                // Until authored variant meshes/maps are available, draw the same realistic
-                // imported head for all indices, never a procedural legacy replacement.
+                SurvivorLooks088.Apply(go,face,skin,hair); // original rig; shared verified head/skin variants
                 foreach(var rend in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                     if(IsHead(rend))rend.enabled=true;
             }

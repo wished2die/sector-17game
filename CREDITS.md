@@ -204,3 +204,10 @@ SCP-derived text and concepts: [SCP-939](https://scp-wiki.wikidot.com/scp-939) (
 ## Tactical survivor 0.077
 - Grab3D Hiker, CC0 1.0, publisher discloses a Meshy-assisted base reworked in Blender; Sector17 fitted and re-rigged the source for tactical equipment and 30 anatomical finger joints. Editable source and exact links: ArtSource/Player/README.md and Assets/Models/Player/RustSurvivorManifest.json.
 - Poly Haven CC0 materials for textile, weathered leather and metal are credited with original URLs, authors and checksums in Assets/Textures/Player/Raw/Tactical077/SOURCES.json. Existing licensed KinemIQ humanoid clips and recorded sounds retained.
+
+## Foundation NPC models (0.087)
+
+- Scientist: [Mint Worker in Hazmat Suit](https://mint.gg/free-3d-models/worker-in-hazmat-suit), publisher CC0 1.0; static source and original material maps, adapted to the game's fitted Humanoid skeleton.
+- Heavy: [Mint Soldier in Gas Mask](https://mint.gg/free-3d-models/soldier-in-gas-mask), publisher CC0 1.0; static source and original material maps, adapted to the game's fitted Humanoid skeleton.
+- MTF: [Grab3D Soldier](https://grab3d.com/models/characters/soldier/), publisher's locally archived CC0 1.0 license; AI-assisted Meshy base and textures cleaned in Blender, adapted for this game.
+- Existing Grab3D Hiker skeleton and Quaternius / KinemIQ animation sources remain credited under `Assets/Models/Player/`. Exact source checksums and attribution: `Assets/Models/Factions/ASSETS_CREDITS.txt`. [CC0 1.0 legal text](https://creativecommons.org/publicdomain/zero/1.0/legalcode).

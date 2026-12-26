@@ -26,7 +26,7 @@ namespace Sector17
                 if(!OpenWildFixture(1,781433)){Check(false,"Fresh grass: real world opens");yield break;}
                 Check(world.WorldLayoutVersion==(modern?12:4),"Fresh grass: expected isolated layout "+world.WorldLayoutVersion);
                 yield return null;
-                int authoredTotal=0,detailTotal=0,fixedCells=0,fixedAnchors=0,feather=0;
+                int authoredTotal=0,authoredMatched=0,detailTotal=0,fixedCells=0,fixedAnchors=0,feather=0;
                 float fixedPeak=0,centerPeak=0;
                 int centerCore=0;
                 bool authored=Fix14VegetationLibrary.Ready!=null;
@@ -34,6 +34,7 @@ namespace Sector17
                 float normError=0,maskError=0,meshError=0,greenPeak=0,barePeak=0,rockPeak=0;
                 void Inspect()
                 {
+                    int priorRoots=authoredTotal,priorDetails=detailTotal,matchedPass=0;
                     var authoredByTile=new Dictionary<Vector2Int,List<Vector3>>();
                     world.VisitFix14GrassAnchors(foot=>{
                         authoredTotal++;
@@ -120,24 +121,34 @@ namespace Sector17
                             anchors+=count;
                             if(weights[z,x,3]>.50f)greenAnchors+=count;
                         }
-                        var tile=world.Coordinate(collider.transform.TransformPoint(new Vector3(data.size.x*.5f,0,data.size.z*.5f)));
-                        if(authored){
-                            if(authoredByTile.TryGetValue(tile,out var roots))foreach(var root in roots){
-                                var local=collider.transform.InverseTransformPoint(root);
-                                if(local.x<0||local.z<0||local.x>=data.size.x||local.z>=data.size.z)continue;
-                                int x=Mathf.Min((int)(local.x*w/data.size.x),w-1),z=Mathf.Min((int)(local.z*h/data.size.z),h-1);
-                                CountAnchor(x,z,1);
-                            }
-                        }else{
-                            int dw=data.detailWidth,dh=data.detailHeight;
+                        // Record the legacy source too, but never substitute it for missing authored roots.
+                        int dw=data.detailWidth,dh=data.detailHeight;
+                        if(dw>0&&dh>0&&data.detailPrototypes.Length>0){
                             var tufts=data.GetDetailLayer(0,0,dw,dh,0);
                             for(int j=0;j<dh;j++)for(int k=0;k<dw;k++){
                                 if(tufts[j,k]==0)continue;
                                 detailTotal+=tufts[j,k];
-                                CountAnchor(Mathf.Min((int)((k+.5f)*w/dw),w-1),Mathf.Min((int)((j+.5f)*h/dh),h-1),tufts[j,k]);
+                                if(!authored)CountAnchor(Mathf.Min((int)((k+.5f)*w/dw),w-1),Mathf.Min((int)((j+.5f)*h/dh),h-1),tufts[j,k]);
+                            }
+                        }
+                        if(authored){
+                            if(data.size.x<=0||data.size.z<=0)continue;
+                            var tile=world.Coordinate(collider.transform.TransformPoint(new Vector3(data.size.x*.5f,0,data.size.z*.5f)));
+                            if(!authoredByTile.TryGetValue(tile,out var roots))continue;
+                            var counts=new int[w*h];
+                            foreach(var root in roots){
+                                var local=collider.transform.InverseTransformPoint(root);
+                                if(!(local.x>=0&&local.z>=0&&local.x<data.size.x&&local.z<data.size.z))continue;
+                                int x=Mathf.Min((int)(local.x*w/data.size.x),w-1),z=Mathf.Min((int)(local.z*h/data.size.z),h-1);
+                                counts[z*w+x]++;matchedPass++;
+                            }
+                            for(int z=0;z<h;z++)for(int x=0;x<w;x++){
+                                int count=counts[z*w+x];if(count>0)CountAnchor(x,z,count);
                             }
                         }
                     }
+                    authoredMatched+=matchedPass;
+                    Debug.Log($"Fresh grass source snapshot: authored={authored} legacyDetailTufts={detailTotal-priorDetails} currentResidentRoots={authoredTotal-priorRoots} rootsOnInspectedTerrain={matchedPass} submittedGrass={world.Fix14GrassRendered} submittedLods={world.Fix14GrassLods} submittedSpeciesMask={world.Fix14GrassSpeciesMask}");
                 }
                 Inspect();
                 // Load a genuine steep rocky area in this seed, rather than relying on
@@ -174,6 +185,7 @@ namespace Sector17
                 Check(green>0&&greenPeak>.08f,"Fresh grass: green ground exists under the green vegetation field cells="+green+" max="+greenPeak);
                 Check(natural>0&&naturalGreen>=natural*.90f,"Fresh grass: green in natural gentle lowland "+naturalGreen+"/"+natural+" (including deliberately bare pads: "+dominant+"/"+lowland+")");
                 Check(naturalBrown>0&&naturalBrown<=natural*.12f,"Fresh grass: actual natural brown soil occurs in sparse patches "+naturalBrown+"/"+natural);
+                Debug.Log($"Fresh grass census: authoredResident={authoredTotal} matchedTerrain={authoredMatched} legacyDetailTufts={detailTotal} eligible={anchors} green={greenAnchors}");
                 Check((authored?authoredTotal>0:detailTotal>0)&&anchors>0&&greenAnchors>=anchors*.90f,"Fresh grass: actual eligible "+(authored?"Blender":"legacy detail")+" grass anchors sit mostly over green sod "+greenAnchors+"/"+anchors+" registered="+(authored?authoredTotal:detailTotal));
                 Check(dry>0,"Fresh grass: dry grass remains without fresh pigment cells="+dry);
                 Check(bare>0&&barePeak<.008f&&centerCore>0&&centerPeak<.008f,"Fresh grass: road/rail/water bare cells and true core centres have no fresh pigment cells="+bare+" max="+barePeak+" centres="+centerCore+" max="+centerPeak);

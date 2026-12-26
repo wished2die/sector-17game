@@ -1,0 +1,63 @@
+{
+  "source": "Assets/Models/Player/RustSurvivor.fbx",
+  "sourceSha256": "42bff2ecb014fc050c679062bf6c098d3cc08496b0dcc6f5fdb0db1fe0d9b3fb",
+  "license": "Grab3D Hiker CC0 1.0; see original MODEL_LICENSE.txt; adapted source-derived geometry, not an exact likeness of True Adam.",
+  "faceKeys": [
+    null,
+    "FaceWide",
+    "FaceNarrow",
+    "FaceAdam"
+  ],
+  "hairKeys": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "hairStatus": "exact saved hair indices retained; fused source hair not altered in release-ready face variant",
+  "skinToneHex": [
+    "EDBA95",
+    "D4A17A",
+    "B78361",
+    "935F45",
+    "694634"
+  ],
+  "hairPigmentHex": [
+    "544335",
+    "3D352E",
+    "523A31",
+    "302B29"
+  ],
+  "nativeTextureSize": [
+    2048,
+    2048
+  ],
+  "sourceSkinPatchCenterPixel": [
+    1789,
+    369
+  ],
+  "skinPixels": 142568,
+  "hairPixels": 171826,
+  "scalpPixels": 188712,
+  "meshTriangles": {
+    "Head_Mesh": 7308,
+    "Body_Mesh": 24705,
+    "Arms_Mesh": 26783
+  },
+  "bones": 54,
+  "morphs": {
+    "FaceWide": {
+      "movedVertices": 1813,
+      "maxDisplacementMeters": 0.012080858019072887
+    },
+    "FaceNarrow": {
+      "movedVertices": 1771,
+      "maxDisplacementMeters": 0.013522640430236198
+    },
+    "FaceAdam": {
+      "movedVertices": 1790,
+      "maxDisplacementMeters": 0.01568751618637985
+    }
+  },
+  "fbxSha256": "90e6083307963be6faf96f40345729e63521a15aeca27fc06863bae6c3993cd3"
+}

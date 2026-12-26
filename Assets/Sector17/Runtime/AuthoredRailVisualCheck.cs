@@ -205,6 +205,27 @@ namespace Sector17
                 bool actual=controller.enabled&&!MetroTripActive&&Time.time>=metroBoardAt&&Rail084Visible(activeMetroArt)&&
                     Vector3.Distance(coach.position,world.Metro.TrackAt(station)+Vector3.up*.145f)<.30f&&weatherOverride==oldWeather;
                 Check(actual,"Rail084 visual actual authored car docked in real subway station, gameplay eye");if(!actual)yield break;
+                // The existing authored LOD0 body is now a concave runtime collision source.
+                // Require the real mesh and a cooked physical aisle at surveyed floor points.
+                var group=activeMetroArt.GetComponent<LODGroup>();
+                var bodies=group?Array.FindAll(group.GetLODs()[0].renderers,r=>r&&r.name=="body"):Array.Empty<Renderer>();
+                var bodyRenderer=bodies.Length==1?bodies[0]:null;
+                var bodyMesh=bodyRenderer?bodyRenderer.GetComponent<MeshFilter>():null;
+                var shell=bodyRenderer?bodyRenderer.GetComponent<MeshCollider>():null;
+                var rigid=coach.GetComponent<Rigidbody>();
+                int floorHits=0;
+                Physics.SyncTransforms();
+                if(shell&&shell.enabled&&!shell.isTrigger){
+                    foreach(float z in new[]{-3f,-1f,1f,3f}){
+                        var t=activeMetroArt.transform;
+                        var ray=new Ray(t.TransformPoint(new Vector3(0,2.1f,z)),-t.up);
+                        if(shell.Raycast(ray,out var hit,3f)&&hit.collider==shell&&Vector3.Dot(hit.normal,t.up)>.65f&&
+                            Mathf.Abs(t.InverseTransformPoint(hit.point).y-1.105f)<.075f)floorHits++;
+                    }
+                }
+                Check(bodies.Length==1&&bodyMesh&&bodyMesh.sharedMesh&&bodyMesh.sharedMesh.isReadable&&shell&&
+                    shell.sharedMesh==bodyMesh.sharedMesh&&rigid&&rigid.isKinematic&&shell.attachedRigidbody==rigid&&floorHits==4,
+                    "Rail084 actual authored LOD0 body collision: original mesh, readable, kinematic, surveyed aisle rays "+floorHits+"/4");
                 Check(s17Lighting.CurrentRailWeight>.95f,"Rail084 real under-roof platform receives station optics before GPU frame");
                 int fixtures=world.PhysicalRailPlatformTubeLights(station);
                 Debug.Log($"Rail084 physical platform {station} native diffuse-fitting lights={fixtures}/5");

@@ -89,9 +89,10 @@ namespace Sector17
             if(!SaveDisk.TestMode || visit==null)return;
             foreach(var page in pages){
                 if(!page.Owner||!page.Owner.gameObject.activeInHierarchy)continue;
-                if(page.Basis!=page.Owner.localToWorldMatrix)page.Refresh();
+                var basis=page.Owner.localToWorldMatrix;
                 foreach(var e in page.Plants)
-                    if(!e.Plant.FarTree)visit(page.Basis.MultiplyPoint3x4(e.Plant.Root));
+                    if(!e.Plant.FarTree&&Array.IndexOf(Fix14VegetationLibrary.Grass,e.Plant.Species)>=0)
+                        visit(basis.MultiplyPoint3x4(e.Plant.Root));
             }
         }
         void LateUpdate(){var cam=CameraForWorld?.Invoke();if(cam&&cam.isActiveAndEnabled)Submit(cam);}

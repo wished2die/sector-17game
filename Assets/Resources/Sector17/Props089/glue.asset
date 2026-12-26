@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38da88f0dcd46d2aabd8f20e77d043c, type: 3}
+  m_Name: glue
+  m_EditorClassIdentifier: 
+  supplyKey: glue
+  model: Item_Glue
+  near:
+  - mesh: {fileID: -1201389767832164097, guid: 04f6f9a7460d706458a94bbbf97dfdb6, type: 3}
+    materials:
+    - {fileID: 2100000, guid: a63b5a3143ab2dc409471be05cd30fdf, type: 2}
+    - {fileID: 2100000, guid: 1f64527c36150a4459df9e206531bdf3, type: 2}
+    - {fileID: 2100000, guid: 54fc91152fb90c54fa383d15c8166ce0, type: 2}
+    - {fileID: 2100000, guid: d54479a27dc195a46b67ca1ec8be9130, type: 2}
+    - {fileID: 2100000, guid: 27c0136fbb3f4114f9e7dc9be7e1e765, type: 2}
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  far:
+  - mesh: {fileID: -5495480238218141644, guid: 04f6f9a7460d706458a94bbbf97dfdb6, type: 3}
+    materials:
+    - {fileID: 2100000, guid: a63b5a3143ab2dc409471be05cd30fdf, type: 2}
+    - {fileID: 2100000, guid: 1f64527c36150a4459df9e206531bdf3, type: 2}
+    - {fileID: 2100000, guid: 54fc91152fb90c54fa383d15c8166ce0, type: 2}
+    - {fileID: 2100000, guid: 27c0136fbb3f4114f9e7dc9be7e1e765, type: 2}
+    - {fileID: 2100000, guid: d54479a27dc195a46b67ca1ec8be9130, type: 2}
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  bounds:
+    m_Center: {x: -0.00015471317, y: 0.055180002, z: 0.00011980906}
+    m_Extent: {x: 0.019154714, y: 0.055180002, z: 0.01911981}

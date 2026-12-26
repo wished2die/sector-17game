@@ -98,7 +98,7 @@ namespace Sector17
                 if(Button(1094,y+22,48,42,"‹")) ChangeIntake(index,-1);
                 if(Button(1154,y+22,48,42,"›")) ChangeIntake(index,1);
             }
-            Row(0,249,"ЧЕРТЫ ЛИЦА",IntakeFaceName(intakeFace));
+            Row(0,249,"ЧЕРТЫ ЛИЦА",intakeFace==3?IntakeFaceName(intakeFace)+" (авторская адаптация)":IntakeFaceName(intakeFace));
             Row(1,340,"ТОН КОЖИ",(intakeSkin+1).ToString("00")+"  /  "+DClassArt.SkinCount.ToString("00"));
             for(int i=0;i<DClassArt.SkinCount;i++)
             {
@@ -106,7 +106,8 @@ namespace Sector17
                 Fill(new Rect(744+i*28,385,22,17),tone);
                 if(i==intakeSkin) Fill(new Rect(744+i*28,406,22,2),ember);
             }
-            Row(2,431,"ПРИЧЁСКА",HairNames[intakeHair]);
+            Row(2,431,"Волосы (сохранённый индекс)",HairNames[intakeHair]);
+            Label(592,505,610,16,"Индекс сохраняется; модель волос пока одна.",small,muted);
             Fill(new Rect(590,522,624,1),line);
             if(Button(590,558,147,51,"Назад")) CancelWorldIntake();
             if(Button(754,558,449,51,"Начать экспедицию",true)) AcceptIntake();

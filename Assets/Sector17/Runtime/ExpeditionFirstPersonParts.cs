@@ -177,10 +177,17 @@ namespace Sector17
 
             var originalMats=originalBody.sharedMaterials;var candidateMats=skin.sharedMaterials;
             if(candidateMats.Length!=candidate.subMeshCount)return false;
+            // The knee-clean FBX references the neutral skin. Resolve that slot to the
+            // selected shared material before matching it against the live body.
+            var stamp=GetComponent<SurvivorLooksStamp>();
+            var looks=stamp?SurvivorLooks088.Ready:null;
             var mats=new Material[candidateMats.Length];
             for(int i=0;i<mats.Length;i++){
-                if(!candidateMats[i])return false;
-                foreach(var m in originalMats)if(m&&m.name==candidateMats[i].name){mats[i]=m;break;}
+                var expected=candidateMats[i];
+                if(!expected)return false;
+                if(looks&&expected==looks.BodyMaterial(0))expected=looks.BodyMaterial(stamp.Skin);
+                if(looks&&expected==looks.HeadMaterial(0))expected=looks.HeadMaterial(stamp.Skin);
+                foreach(var m in originalMats)if(m&&m.name==expected.name){mats[i]=m;break;}
                 if(!mats[i])return false;
             }
             // All checks passed without mutating the existing fallback replica.

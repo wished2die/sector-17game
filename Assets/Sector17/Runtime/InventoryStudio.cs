@@ -57,7 +57,7 @@ namespace Sector17
                 for(int id=0;items!=null && id<items.Length;id++)
                 {
                     var prop=IndustrialArt.Group(booth,Supplies.Id[id],Vector3.zero);
-                    CreateItem(a,prop,id);
+                    CreatePresentation(a,prop,id);
                     prop.localRotation=Quaternion.Euler(-3,6, id==1 || id==3 || id==4 || id==9 ? -33 : -9);
                     if(id==Supplies.Workbench) prop.localRotation=Quaternion.Euler(0,164,0);
                     if(id==Supplies.Hatchet) prop.localRotation=Quaternion.Euler(0,-38,-27);
@@ -163,6 +163,13 @@ namespace Sector17
                 catch {Object.Destroy(tex);throw;}
             }
             finally {cam.targetTexture=null; RenderTexture.active=previous; RenderTexture.ReleaseTemporary(rt);}
+        }
+
+        /// <summary>Inventory-only: the calibrated first-person grip and all original item behaviour remain untouched.</summary>
+        internal static void CreatePresentation(IndustrialArt a,Transform t,int id){
+            var authored=FieldProp089.For(id);
+            if(authored){authored.Draw(t,false);return;}
+            CreateItem(a,t,id);
         }
 
         internal static void CreateItem(IndustrialArt a,Transform t,int id)

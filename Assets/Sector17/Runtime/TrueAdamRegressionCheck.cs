@@ -80,15 +80,28 @@ namespace Sector17
                     Check(intakeFace==adam&&intakePhoto&&previewLook==key&&ExpeditionSurvivorVisual.HasImportedHead(previewBody.gameObject),
                         tag+"selecting fourth option preserves its ID and both previews keep the authored head");
                     Check(CaptureAdamPortrait(dir),tag+"offscreen GPU portrait has a visible shaded head, not an empty render");
+                    if(SurvivorLooks088.Ready)Check(SurvivorLooks088.Ready.Matches(previewBody.gameObject,adam,skin,hair),LookProof+"actual rotating intake preview selected mesh/atlas/hair index");
                     ChangeIntake(0,1);bool wrapped=intakeFace==0;ChangeIntake(0,-1);
                     Check(wrapped&&intakeFace==adam,tag+"selector cycles between the first and new last face in both directions");
                     AcceptIntake();
                     var disk=SaveDisk.ReadSlot(1);
                     Check(started&&DefaultLook==key&&disk.State?.dFace==adam&&disk.State.dSkin==skin&&disk.State.dHair==hair&&
                         worldLook==key&&ExpeditionSurvivorVisual.HasImportedHead(dWorld),tag+"accepting intake writes the appearance IDs without substituting a legacy head");
+                    if(SurvivorLooks088.Ready&&started){
+                        var looks=SurvivorLooks088.Ready;
+                        Check(looks.Matches(dWorld,adam,skin,hair),LookProof+"actual accepted host/local world visual");
+                        var fp=dWorld.GetComponent<ExpeditionFirstPersonParts>();
+                        Check(fp&&fp.SingleVisualSkeleton&&Array.IndexOf(fp.Arms.sharedMaterials,looks.BodyMaterial(skin))>=0&&
+                            Array.IndexOf(fp.Legs.sharedMaterials,looks.BodyMaterial(skin))>=0,
+                            LookProof+"first-person arms and R5 knee-clean legs share selected skin material");
+                        Open(Panel.Inventory);MakePackPreview(key);
+                        Check(previewBody&&looks.Matches(previewBody.gameObject,adam,skin,hair),LookProof+"actual inventory rotating portrait retains look");
+                        Open(null);
+                    }
                     if(started)BackToTitle();
                     intakeFace=0;bool loaded=SelectWorldSlot(1);
                     Check(loaded&&state?.dFace==adam&&ExpeditionSurvivorVisual.HasImportedHead(dWorld),tag+"reopening a slot restores the saved appearance ID despite a different draft");
+                    if(SurvivorLooks088.Ready)Check(loaded&&SurvivorLooks088.Ready.Matches(dWorld,adam,skin,hair),LookProof+"actual saved face/material index restored to real visual");
                     if(started)BackToTitle();
                 }else{
                     var s=SlotFixtureSave(80453,2);s.dFace=adam;s.dSkin=skin;s.dHair=hair;
@@ -123,6 +136,11 @@ namespace Sector17
                 Check(lanBodies.TryGetValue(adam.Self,out var body)&&ExpeditionSurvivorVisual.HasImportedHead(body)&&
                     lanBodies.TryGetValue(host.Self,out var other)&&ExpeditionSurvivorVisual.HasImportedHead(other),
                     tag+"the third player sees detailed imported heads for both announced appearance IDs");
+                if(SurvivorLooks088.Ready){
+                    lanBodies.TryGetValue(adam.Self,out var realAdam);lanBodies.TryGetValue(host.Self,out var realHost);
+                    Check(SurvivorLooks088.Ready.Matches(realAdam,3,2,1)&&SurvivorLooks088.Ready.Matches(realHost,1,1,2),
+                        LookProof+"real LAN third player renders independent face weights and skin atlas references from roster");
+                }
                 lan=adam;var personal=GuestWorldState(data.Seed,5);
                 Check(personal.dFace==3&&personal.dSkin==2&&personal.dHair==1,tag+"guest world construction preserves its own announced face, not the host or draft");
             }finally{

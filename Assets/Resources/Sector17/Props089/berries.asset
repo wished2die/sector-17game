@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38da88f0dcd46d2aabd8f20e77d043c, type: 3}
+  m_Name: berries
+  m_EditorClassIdentifier: 
+  supplyKey: berries
+  model: Item_Berries
+  near:
+  - mesh: {fileID: 5359822625029783169, guid: 0421f1d5cc7776f4a87c17b9527a2d9f, type: 3}
+    materials:
+    - {fileID: 2100000, guid: efc410ae086c1114f88f159f20e2fc07, type: 2}
+    - {fileID: 2100000, guid: 5c79e7012be98a64aa9114a52346da8a, type: 2}
+    - {fileID: 2100000, guid: 8871f73b9000de046b3b077bb6484c5c, type: 2}
+    - {fileID: 2100000, guid: 8596907605aa22d4a8d29d1dcaaffae3, type: 2}
+    - {fileID: 2100000, guid: 5c73b67b2a00e82409f1c9b1c8478dea, type: 2}
+    - {fileID: 2100000, guid: 3077e4e4bf82e8743b6ce1e4e823d0c7, type: 2}
+    - {fileID: 2100000, guid: 07c83b125f6c4244ab6190e1170c99eb, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  far:
+  - mesh: {fileID: -8749732120801281212, guid: 0421f1d5cc7776f4a87c17b9527a2d9f, type: 3}
+    materials:
+    - {fileID: 2100000, guid: efc410ae086c1114f88f159f20e2fc07, type: 2}
+    - {fileID: 2100000, guid: 5c79e7012be98a64aa9114a52346da8a, type: 2}
+    - {fileID: 2100000, guid: 07c83b125f6c4244ab6190e1170c99eb, type: 2}
+    - {fileID: 2100000, guid: 8871f73b9000de046b3b077bb6484c5c, type: 2}
+    - {fileID: 2100000, guid: 8596907605aa22d4a8d29d1dcaaffae3, type: 2}
+    - {fileID: 2100000, guid: 5c73b67b2a00e82409f1c9b1c8478dea, type: 2}
+    - {fileID: 2100000, guid: 3077e4e4bf82e8743b6ce1e4e823d0c7, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  bounds:
+    m_Center: {x: 0, y: 0.023729933, z: 0}
+    m_Extent: {x: 0.076110005, y: 0.023729933, z: 0.059000004}

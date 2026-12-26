@@ -232,7 +232,7 @@ namespace Sector17
         static void Patrol(FactionWarSave w,FactionSquadState s){
             int h=Home(w,s.side,s.position);if(h<0){Down(w,s);return;}
             Order(s,FactionOrder.Patrol);s.waypoint=w.bases[h].position+
-                Dir(R(w.seed,s.id,s.serial,2519)*6.283185f)*(23+R(w.seed,s.id,s.serial,9182)*55);
+                Dir(R(w.seed,s.id,s.serial,2519)*6.283185f)*FactionNpcRoles.PatrolRadius(FactionNpcRoles.For((int)s.side,s.id,0),R(w.seed,s.id,s.serial,9182));
             s.nextOrder=w.clock+16+R(w.seed,s.id,s.serial,7314)*12;
         }
         static int RaidTarget(FactionWarSave w,FactionSquadState s){
@@ -259,6 +259,7 @@ namespace Sector17
                 if(taken)continue;
                 float score=Dist(s.position,o.position);
                 if(s.side==FactionId.Chaos){if(o.isDClass)score*=.035f;else if(Dangerous(o.code))score*=.4f;}
+                score*=FactionNpcRoles.ResearchScore(FactionNpcRoles.For((int)s.side,s.id,0),Dangerous(o.code));
                 if(score<best){best=score;id=o.id;}
             }
             if(id>=0){Order(s,FactionOrder.Hunt,id);return;}

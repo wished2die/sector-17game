@@ -213,6 +213,7 @@ namespace Sector17
                 var head=seatedModel?Array.Find(seatedModel.GetComponentsInChildren<SkinnedMeshRenderer>(true),r=>r.name=="Head_Mesh"):null;
                 Check(outsideDriverView&&head&&head.enabled&&(eye.cullingMask&(1<<head.gameObject.layer))!=0&&Vector3.Distance(eye.transform.position,car.Seat.position)>.35f,
                     "077 main-world external driving camera renders the seated detailed head");
+                if(SurvivorLooks088.Ready)Check(seatedModel==dWorld&&SurvivorLooks088.Ready.Matches(seatedModel,state.dFace,state.dSkin,state.dHair),LookProof+"actual seated driver retains selected face and shared skin atlases");
                 yield return CaptureFrame("077-expedition-seated-driver");
                 ToggleDriverView();driverLook=priorLook;SeatDriver(car);
                 Check(ExitVehicle()&&!driving&&controller.enabled,"077 independent safe exit restores the player controller");
