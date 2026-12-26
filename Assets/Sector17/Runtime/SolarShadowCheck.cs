@@ -11,6 +11,20 @@ namespace Sector17
     {
         const string SolarProof = "Solar shadows: ";
 
+        // Match the resolution and SRP request used by the measured frame. Waiting
+        // only for Update does not advance this camera's shadow or sky histories.
+        static IEnumerator WarmRidgeReceiver(Camera camera)
+        {
+            var previous=camera.targetTexture;
+            var target=RenderTexture.GetTemporary(128,128,24,RenderTextureFormat.ARGB32);
+            try {
+                for(int frame=0;frame<24;frame++) {
+                    SectorCapture.Render(camera,target);
+                    yield return null;
+                }
+            } finally { camera.targetTexture=previous;RenderTexture.ReleaseTemporary(target); }
+        }
+
         // This is an opt-in standalone check; normal games never construct a test object.
         IEnumerator VerifySolarShadowMotion()
         {
@@ -33,11 +47,28 @@ namespace Sector17
                 if(!OpenWildFixture(1,781433)){Check(false,SolarProof+"failed to open real exterior world");yield break;}
                 landscapeRun=true;weatherOverride=1;
                 if(ridgeAudit){yield return VerifyRidgeSpatialIsolation();yield break;}
+                bool surveyActive=false;Fog surveyFog=null;PhysicallyBasedSky surveySky=null;HDAdditionalCameraData surveyCamera=null;
                 Vector3 Sample(float t)
                 {
                     clock=Mathf.Repeat(t,1)*ShiftLength;UpdateAmbience();
+                    if(surveyActive){
+                        // The synthetic direct-shadow pad excludes atmospheric history;
+                        // ordinary gameplay captures and native ridge proof use full optics.
+                        if(surveyFog!=null)surveyFog.enabled.Override(false);
+                        if(surveySky!=null)surveySky.atmosphericScattering.Override(false);
+                        if(surveyCamera)surveyCamera.clearColorMode=HDAdditionalCameraData.ClearColorMode.Color;
+                    }
                     return sun.transform.forward;
                 }
+                // Exercise the real EV meter at the maximum gameplay tick (20 Hz).
+                float dawn=RustMorningLight.SunriseFraction,peakStep=0f;
+                Sample(dawn);float lastEV=s17Lighting.CurrentExposureEV;
+                for(int i=1;i<=360;i++){
+                    Sample(dawn+i*.05f/ShiftLength);
+                    float ev=s17Lighting.CurrentExposureEV;
+                    peakStep=Mathf.Max(peakStep,Mathf.Abs(ev-lastEV));lastEV=ev;
+                }
+                Check(peakStep<.12f,SolarProof+"continuous dawn, max EV step per 50 ms="+peakStep);
                 Sample(RustMorningLight.DayFraction);
                 var lightData=sun.GetComponent<HDAdditionalLightData>();
                 Check(RenderSettings.sun==sun && sun.enabled && sun.type==LightType.Directional && lightData &&
@@ -64,7 +95,7 @@ namespace Sector17
                 // a known-height vertical object above the map so trees, terrain slope and moving
                 // characters cannot masquerade as shadow motion. GPU A/B toggles only the post's
                 // shadow casting; its visible silhouette and every material are unchanged.
-                const int size=640;
+                const int size=640,surveyLayer=31;
                 const float halfView=22f, postHeight=3f;
                 rig=new GameObject("QA solar shadow survey");
                 // Actual low-altitude receiver: the old 300 m airborne camera sampled
@@ -74,11 +105,11 @@ namespace Sector17
                 var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);
                 floor.transform.SetParent(rig.transform);floor.transform.position=center-Vector3.up*.1f;
                 floor.transform.localScale=new Vector3(80,.2f,80);
-                floor.layer=27;
+                floor.layer=surveyLayer;
                 var post=GameObject.CreatePrimitive(PrimitiveType.Cube);
                 post.transform.SetParent(rig.transform);post.transform.position=center+Vector3.up*(postHeight*.5f);
                 post.transform.localScale=new Vector3(.65f,postHeight,.65f);
-                post.layer=27;
+                post.layer=surveyLayer;
                 var shader=Shader.Find("HDRP/Lit");
                 if(!shader||!shader.isSupported){Check(false,SolarProof+"HDRP/Lit unavailable");yield break;}
                 matte=new Material(shader);matte.SetColor("_BaseColor",new Color(.5f,.5f,.5f));matte.SetFloat("_Smoothness",.05f);
@@ -93,7 +124,12 @@ namespace Sector17
                 lightData.SetLightLayer(originalLightLayers,(UnityEngine.Rendering.HighDefinition.RenderingLayerMask)qaCaster);
                 // Use the enabled player camera (and its resolved volume stack), then
                 // restore every setting before recording normal gameplay frames.
-                var cam=eye;var hd=SectorCapture.Data(cam);
+                var cam=eye;var hd=SectorCapture.Data(cam);surveyCamera=hd;
+                var runtime=s17Lighting.GetComponent<Volume>().sharedProfile;
+                runtime.TryGet<Fog>(out surveyFog);runtime.TryGet<PhysicallyBasedSky>(out surveySky);
+                bool oldFog=surveyFog!=null&&surveyFog.enabled.value,oldFogOverride=surveyFog!=null&&surveyFog.enabled.overrideState;
+                bool oldScatter=surveySky!=null&&surveySky.atmosphericScattering.value,oldScatterOverride=surveySky!=null&&surveySky.atmosphericScattering.overrideState;
+                var oldClear=hd.clearColorMode;surveyActive=true;
                 Vector3 originalPos=cam.transform.position;Quaternion originalRot=cam.transform.rotation;
                 int originalMask=cam.cullingMask;bool originalOrtho=cam.orthographic,originalController=controller.enabled;
                 float originalSize=cam.orthographicSize,originalAspect=cam.aspect,originalNear=cam.nearClipPlane,originalFar=cam.farClipPlane;
@@ -101,6 +137,10 @@ namespace Sector17
                 var originalFrameSettings=hd.renderingPathCustomFrameSettings;
                 var originalFrameMask=hd.renderingPathCustomFrameSettingsOverrideMask;
                 restoreSurvey=()=>{
+                    surveyActive=false;
+                    if(surveyFog!=null){surveyFog.enabled.value=oldFog;surveyFog.enabled.overrideState=oldFogOverride;}
+                    if(surveySky!=null){surveySky.atmosphericScattering.value=oldScatter;surveySky.atmosphericScattering.overrideState=oldScatterOverride;}
+                    hd.clearColorMode=oldClear;
                     cam.transform.SetPositionAndRotation(originalPos,originalRot);cam.cullingMask=originalMask;
                     cam.orthographic=originalOrtho;cam.orthographicSize=originalSize;cam.aspect=originalAspect;
                     cam.nearClipPlane=originalNear;cam.farClipPlane=originalFar;controller.enabled=originalController;
@@ -109,7 +149,7 @@ namespace Sector17
                     lightData.linkShadowLayers=false;lightData.lightlayersMask=originalLightLayers;sun.renderingLayerMask=originalShadowLayers;lightData.linkShadowLayers=originalLinked;
                 };
                 controller.enabled=false;cam.orthographic=true;cam.orthographicSize=halfView;cam.aspect=1;
-                cam.nearClipPlane=.5f;cam.cullingMask=1<<27;
+                cam.nearClipPlane=.5f;cam.cullingMask=1<<surveyLayer;
                 cam.transform.SetPositionAndRotation(center+Vector3.up*32f,Quaternion.LookRotation(Vector3.down,Vector3.forward));
                 hd.antialiasing=HDAdditionalCameraData.AntialiasingMode.None;hd.dithering=false;
                 // Compare the native directional cascade directly on either graphics API.
@@ -158,6 +198,9 @@ namespace Sector17
                     Vector2 dir=horizontal.normalized;
                     if(ray.y>=-.025f || predicted>=halfView-1f){Check(false,SolarProof+labels[k]+" sun is below or too close to the horizon for the surveyed pad, pitch="+Mathf.Asin(-ray.y)*Mathf.Rad2Deg);continue;}
                     caster.shadowCastingMode=ShadowCastingMode.On;
+                    // Allow physical-sky environment updates to settle at this clock before A/B.
+                    float settledAt=Time.unscaledTime+1.25f;
+                    while(Time.unscaledTime<settledAt){yield return null;Sample(times[k]);SectorCapture.Render(cam,target);}
                     for(int i=0;i<30;i++){yield return null;Sample(times[k]);SectorCapture.Render(cam,target);}
                     var withShadow=ReadFrame("solar-shadow-"+labels[k]+".png");
                     caster.shadowCastingMode=ShadowCastingMode.Off;
@@ -183,6 +226,41 @@ namespace Sector17
                 }
                 Check(lengths[0]>lengths[1]*1.3f && lengths[2]>lengths[1]*1.3f && Vector2.Distance(centers[0],centers[2])>2f,
                     SolarProof+"GPU morning/evening shadows are longer than noon and displaced across the ground");
+                // A legacy grass card is a temporary QA mesh only, never a game asset.
+                // Actual Heath shader + authored alpha texture must trim the same geometry
+                // in the native render, not merely report a material flag.
+                floor.SetActive(false);post.SetActive(false);
+                var cardMesh=new Mesh{name="QA grass-card UV contract"};
+                Material cardMat=null;GameObject card=null;
+                try{
+                    var heath=Resources.Load<Shader>("Sector17/Heath");
+                    var atlas=Resources.Load<Texture2D>("Sector17/MeadowTufts");
+                    Check(heath&&heath.isSupported&&atlas,SolarProof+"real legacy grass shader and texture loaded");
+                    if(heath&&heath.isSupported&&atlas){
+                        cardMesh.vertices=new[]{new Vector3(-3,0,-3),new Vector3(3,0,-3),new Vector3(-3,0,3),new Vector3(3,0,3)};
+                        cardMesh.uv=new[]{new Vector2(1.01f,.01f),new Vector2(1.49f,.01f),new Vector2(1.01f,.49f),new Vector2(1.49f,.49f)};
+                        cardMesh.colors=new[]{Color.white,Color.white,Color.white,Color.white};
+                        cardMesh.triangles=new[]{0,2,1,1,2,3};cardMesh.RecalculateNormals();
+                        cardMat=new Material(heath);card=new GameObject("QA grass alpha card");
+                        card.transform.SetParent(rig.transform);card.transform.position=center+Vector3.up*2;card.layer=surveyLayer;
+                        card.AddComponent<MeshFilter>().sharedMesh=cardMesh;
+                        var cardRenderer=card.AddComponent<MeshRenderer>();cardRenderer.sharedMaterial=cardMat;cardRenderer.renderingLayerMask|=qaCaster;
+                        cam.orthographicSize=8f;Sample(.5f);card.SetActive(false);
+                        for(int i=0;i<8;i++){yield return null;Sample(.5f);SectorCapture.Render(cam,target);}
+                        var empty=ReadFrame(null);card.SetActive(true);cardMat.SetTexture("_BladeTuft",Texture2D.whiteTexture);
+                        for(int i=0;i<8;i++){yield return null;Sample(.5f);SectorCapture.Render(cam,target);}
+                        var opaque=ReadFrame("heath-card-opaque.png");cardMat.SetTexture("_BladeTuft",atlas);
+                        for(int i=0;i<8;i++){yield return null;Sample(.5f);SectorCapture.Render(cam,target);}
+                        var cutout=ReadFrame("heath-card-cutout.png");
+                        int solid=0,visible=0;
+                        int Difference(Color32 a,Color32 b)=>Math.Abs(a.r-b.r)+Math.Abs(a.g-b.g)+Math.Abs(a.b-b.b);
+                        for(int i=0;i<empty.Length;i++){
+                            if(Difference(opaque[i],empty[i])>36){solid++;if(Difference(cutout[i],empty[i])>36)visible++;}
+                        }
+                        Check(solid>1000&&visible>solid*.04f&&visible<solid*.65f,
+                            SolarProof+"actual grass alpha cutout GPU coverage="+visible+" / "+solid);
+                    }
+                }finally{if(card)Destroy(card);if(cardMat)Destroy(cardMat);Destroy(cardMesh);}
                 // Also retain the ordinary external player's fixed viewpoint, without the test
                 // fixtures, at the same three clock readings. These are illustrative only; the
                 // image assertions above isolate the shadows from exposure and sky changes.
@@ -319,7 +397,7 @@ namespace Sector17
                 for(int k=0;k<points.Length;k++){
                     pawn.position=points[k];eye.transform.SetPositionAndRotation(fixedEye,fixedRotation);
                     UpdateAmbience();dims[k]=s17Lighting.CurrentSunRenderDimmer;evs[k]=s17Lighting.CurrentExposureEV;
-                    for(int frame=0;frame<16;frame++)yield return null;
+                    yield return WarmRidgeReceiver(cam);
                     image=CleanFrame(cam,128,128);var px=image.GetPixels32();long sum=0;int count=0;
                     for(int y=44;y<84;y++)for(int x=44;x<84;x++){
                         var c=px[y*128+x];sum+=(54*c.r+183*c.g+19*c.b)>>8;count++;
@@ -427,6 +505,9 @@ namespace Sector17
             {
                 var sh=HDCamera.GetOrCreate(camera).volumeStack.GetComponent<HDShadowSettings>();
                 float d=sh.maxShadowDistance.value;
+                Check(sh.cascadeShadowBorder0.value>0f&&sh.cascadeShadowBorder1.value>0f&&
+                    sh.cascadeShadowBorder2.value>0f&&sh.cascadeShadowBorder3.value>0f,
+                    SolarProof+label+" resolved cascade transitions are blended");
                 bool firstThree=sh.cascadeShadowSplitCount.value==4&&Mathf.Abs(d*sh.cascadeShadowSplit0.value-8.64f)<.06f&&
                     Mathf.Abs(d*sh.cascadeShadowSplit1.value-27.36f)<.06f&&Mathf.Abs(d*sh.cascadeShadowSplit2.value-67.68f)<.06f;
                 Check(firstThree&&(extended?d>200f:Mathf.Abs(d-144f)<.06f),
@@ -441,7 +522,7 @@ namespace Sector17
                     Mathf.Abs(s17Lighting.CurrentSunRenderDimmer-1f)<.001f&&Mathf.Abs(s17Lighting.CurrentExposureEV-ev)<.02f,
                     SolarProof+"natural ridge A/B/A only changed distant terrain casting "+casts);
                 for(int i=0;i<2;i++){
-                    AimReceiver(i);for(int settle=0;settle<5;settle++)yield return null;
+                    AimReceiver(i);yield return WarmRidgeReceiver(eye);
                     CheckCascades(eye,true,"actual low solar camera "+labels[i]);
                     lumas[k,i]=Snapshot(eye,"ridge-natural-"+labels[i]+"-"+k);
                     Debug.Log(SolarProof+"natural ridge "+labels[i]+" caster state="+casts+" receiver="+centres[i]+" mean="+lumas[k,i]);
@@ -459,8 +540,8 @@ namespace Sector17
             // when the sun is high or the player enters an enclosed (no field) room.
             clock=ShiftLength*.5f;UpdateAmbience();AimReceiver(1);for(int settle=0;settle<5;settle++)yield return null;
             CheckCascades(eye,false,"actual exterior noon");Snapshot(eye,"ridge-natural-noon");
-            Check(world.DistantReliefSolarCasterCount==0&&sun.intensity>10000f&&Mathf.Abs(s17Lighting.CurrentSunRenderDimmer-1f)<.001f,
-                SolarProof+"noon restores original caster range and no global ridge gate");
+            Check(world.DistantReliefSolarCasterCount==2&&sun.intensity>10000f&&Mathf.Abs(s17Lighting.CurrentSunRenderDimmer-1f)<.001f,
+                SolarProof+"noon restores normal receiver range with both terrain casters and no global ridge gate");
             eye.cullingMask=oldMask;eye.fieldOfView=oldFov;eye.nearClipPlane=oldNear;
             MoveTo(Location.Maze,"test/spatial-ridge");UpdateAmbience();
             yield return null;Snapshot(eye,"ridge-natural-indoor");CheckCascades(eye,false,"sealed indoor camera");

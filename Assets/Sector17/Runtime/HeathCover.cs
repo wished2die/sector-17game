@@ -95,7 +95,12 @@ namespace Sector17
                 if(pair.Value.Surface)pair.Value.Surface.drawTreesAndFoliage=CanopyRing(current,pair.Key)<=GrassRange;
                 if(pair.Value.Cover==null)continue;
                 var plants=pair.Value.Root.Find("Ярус трав и подлеска");
-                if(plants)plants.gameObject.SetActive(CanopyRing(current,pair.Key)<=GrassRange);
+                if(plants){
+                    int ring=CanopyRing(current,pair.Key);
+                    plants.gameObject.SetActive(ring<=GrassRange);
+                    var mesh=plants.GetComponent<MeshRenderer>();
+                    if(mesh)mesh.shadowCastingMode=ring<=1?ShadowCastingMode.On:ShadowCastingMode.Off;
+                }
             }
         }
 
@@ -246,7 +251,8 @@ namespace Sector17
             plants.AddComponent<MeshFilter>().sharedMesh=detail;
             var renderer=plants.AddComponent<MeshRenderer>();
             renderer.sharedMaterial=coverMaterial;
-            renderer.shadowCastingMode=ShadowCastingMode.Off;
+            renderer.receiveShadows=true;
+            renderer.shadowCastingMode=CanopyRing(current,tile)<=1?ShadowCastingMode.On:ShadowCastingMode.Off;
             renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
             BakeUnderstory(plants.transform,batch.Woodland);
             BakeFix14Vegetation(plants.transform,batch.AuthoredGrass);
@@ -535,7 +541,7 @@ namespace Sector17
                     Beam(joint,mark+U*.17f,.022f,brass);
                 }
                 Scree(p,.31f,Needles);
-                Clump(p+front*.22f,.94f,Straw);
+                Clump(p+front*.22f,.94f,Straw,authored:Fix14VegetationLibrary.Ready?2:-1,placement:state);
             }
 
             internal void Windfall(Vector3 p,float h)
@@ -582,7 +588,7 @@ namespace Sector17
             {
                 var m=new Mesh{name="Подлесок · разнотравье, валежник и осыпь"};
                 if(vertices>65535)m.indexFormat=IndexFormat.UInt32;
-                m.SetVertices(pos,0,vertices);m.SetColors(color,0,vertices);m.SetUVs(0,cardUV,0,vertices);m.SetTriangles(indices,0,ix,0);
+                m.SetVertices(pos,0,vertices);m.SetColors(color,0,vertices);m.SetUVs(0,cardUV,0,vertices);m.SetTriangles(indices,0,ix,0);m.RecalculateNormals();
                 var bounds=m.bounds;bounds.Expand(new Vector3(.5f,.14f,.5f));m.bounds=bounds;
                 heights=null;
                 m.UploadMeshData(true);

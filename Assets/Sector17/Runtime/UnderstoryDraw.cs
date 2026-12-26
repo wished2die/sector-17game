@@ -195,14 +195,14 @@ namespace Sector17
                         (foot-probeFoot).sqrMagnitude<.0004f){
                         PixelProbeLod=level;probeBuffer[0]=mat;
                         var isolated=settings;isolated.layer=ProbeLayer;
-                        isolated.shadowCastingMode=level==0?ShadowCastingMode.On:ShadowCastingMode.Off;
+                        isolated.shadowCastingMode=level<2?ShadowCastingMode.On:ShadowCastingMode.Off;
                         isolated.worldBounds=plantBounds;
                         if(instanced)Graphics.RenderMeshInstanced(isolated,meshes[id],0,probeBuffer,1);
                         else Graphics.RenderMesh(isolated,meshes[id],0,mat);
                         continue; // Never submit a duplicate to the normal shrub layer.
                     }
                     if(!instanced){
-                        settings.shadowCastingMode=level==0?ShadowCastingMode.On:ShadowCastingMode.Off;
+                        settings.shadowCastingMode=level<2?ShadowCastingMode.On:ShadowCastingMode.Off;
                         settings.worldBounds=plantBounds;
                         Graphics.RenderMesh(settings,meshes[id],0,mat);continue;
                     }
@@ -217,8 +217,8 @@ namespace Sector17
         void Flush(int id,RenderParams settings)
         {
             settings.worldBounds=bounds[id];settings.material=materials[id];
-            // Only nearby foliage casts shadows. Impostors never cast crossed-plane shadows or enter an RTAS.
-            settings.shadowCastingMode=id%3==0?ShadowCastingMode.On:ShadowCastingMode.Off;
+            // Near and middle geometric foliage cast; the distant impostor does not.
+            settings.shadowCastingMode=id%3<2?ShadowCastingMode.On:ShadowCastingMode.Off;
             Graphics.RenderMeshInstanced(settings,meshes[id],0,buckets[id],fills[id]);
             fills[id]=0;
         }

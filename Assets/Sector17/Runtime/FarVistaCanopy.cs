@@ -335,7 +335,7 @@ namespace Sector17
                         p.node=IndustrialArt.Group(world.root,"Panorama canopy (visual only)",Vector3.zero).gameObject;
                         p.node.AddComponent<MeshFilter>().sharedMesh=p.mesh;
                         var r=p.node.AddComponent<MeshRenderer>();r.sharedMaterial=world.art.VistaBoughs;
-                        r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;
+                        r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=true;
                         r.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
                     }
                     var origin=Origin(p.key);

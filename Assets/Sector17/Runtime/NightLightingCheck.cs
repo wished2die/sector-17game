@@ -215,6 +215,26 @@ namespace Sector17
                         Check(NoBroadClip()&&Mathf.Abs(restoredEV-midnightEV)<.02f&&Mathf.Abs(restored-midnightReference)<12f&&Vector3.Distance(fixedEye,eye.transform.position)<.01f,
                             NightProof+prefix+" original azimuth restored patch="+restored+" reference="+midnightReference);
                     }
+                    IEnumerator LateTorchCycle(string tag){
+                        int belt=state.activeBeltSlot,old=state.packBelt[belt],count=state.pack[Supplies.Flashlight];
+                        float charge=battery;bool wasOn=flashOn;
+                        try{
+                            state.pack[Supplies.Flashlight]=Mathf.Max(1,count);state.packBelt[belt]=Supplies.Flashlight+1;
+                            battery=100;flashOn=false;ResetStrike();RefreshHeldItem();UpdateFlashlightPower();
+                            yield return Draw(8);float baseline=CaptureMountain(tag+"-torch-before",out float fixedEV);
+                            for(int i=0;i<4;i++){
+                                flashOn=true;UpdateFlashlightPower();yield return Draw(8);
+                                Check(flash&&flash.enabled,NightProof+tag+" real torch on cycle "+i);
+                                flashOn=false;UpdateFlashlightPower();yield return Draw(12);
+                                float restored=CaptureMountain(tag+"-torch-off-"+i,out float actualEV);
+                                Check(flash&&!flash.enabled&&NoBroadClip()&&Mathf.Abs(actualEV-fixedEV)<.02f&&Mathf.Abs(restored-baseline)<5f,
+                                    NightProof+tag+" torch off after long session, patch="+restored+" baseline="+baseline+" EV="+actualEV);
+                            }
+                        }finally{
+                            flashOn=false;state.pack[Supplies.Flashlight]=count;state.packBelt[belt]=old;battery=charge;
+                            ResetStrike();RefreshHeldItem();flashOn=wasOn;UpdateFlashlightPower();
+                        }
+                    }
                     yield return SweepAzimuth("azimuth");
                     if(Array.IndexOf(options,"-sector17-night-darkness")>=0){
                         yield return VerifyDarkNightAngles(Draw,ReadFrame,SetClock);
@@ -255,6 +275,7 @@ namespace Sector17
                                     NightProof+"soak clear recovered "+sample+"m patch="+clearAgain);
                             }
                             if(sample==5||sample==10)yield return SweepAzimuth("soak-"+sample+"m");
+                            if(sample==2||sample==6||sample==10)yield return LateTorchCycle("soak-"+sample+"m");
                         }
                         Check(Time.realtimeSinceStartup-began>=600f,NightProof+"completed ten real minutes, same loaded world");
                     }
@@ -617,6 +638,46 @@ namespace Sector17
                 flashOn=false;UpdateFlashlightPower();yield return draw(12,true);var beamRestored=read("dark-qa-beam-off-restored");
                 var restoredLamp=NightStats(beamRestored,lampIds);
                 Check(!flash.enabled&&Delta(restoredLamp,baselineLamp)<=8f,NightProof+"turning flashlight off returns dark housing "+restoredLamp);
+                // A long-playing user repeatedly switches the torch. Compare actual world
+                // anchors after the light goes out, not just the housing or the exposure value.
+                for(int cycle=0;cycle<8;cycle++){
+                    flashOn=true;UpdateFlashlightPower();yield return draw(8,false);
+                    flashOn=false;UpdateFlashlightPower();yield return draw(12,false);
+                    var recovered=read(cycle==7?"dark-qa-after-eight-toggles":null);
+                    CheckCamera("torch cycle "+cycle);
+                    CompareWorld(recovered,"torch off cycle "+cycle);
+                }
+                // Cross actual streaming/reflection cells at the same clock, toggle the
+                // real light in each new cell, then compare the original world anchors.
+                Vector3 homePawn=pawn.position,homeLocalEye=eye.transform.localPosition;
+                bool oldController=controller.enabled;Vector3 route=Vector3.zero;
+                foreach(var direction in new[]{Vector3.right,Vector3.left,Vector3.forward,Vector3.back}){
+                    bool dry=true;for(int step=1;step<=4;step++){
+                        Vector3 p=homePawn+direction*(step*20f);var flat=new Vector2(p.x,p.z);
+                        if(!WorldBounds.Contains(flat,4)||world.Sketch.Water(flat)>-12f){dry=false;break;}
+                    }
+                    if(dry){route=direction;break;}
+                }
+                Check(route!=Vector3.zero,NightProof+"dry 80m route available for real streaming/torch regression");
+                if(route!=Vector3.zero){
+                    try{
+                        controller.enabled=false;
+                        for(int step=1;step<=4;step++){
+                            var dest=homePawn+route*(step*20f);dest.y=world.Height(dest.x,dest.z)+.20f;
+                            pawn.position=dest;Aim(heading,levelPitch);yield return draw(18,false);
+                            flashOn=true;UpdateFlashlightPower();yield return draw(10,false);
+                            Check(flash&&flash.enabled,NightProof+"torch on in moved cell "+step);
+                            flashOn=false;UpdateFlashlightPower();yield return draw(12,false);
+                            var moved=RustRenderedCamera().volumeStack.GetComponent<Exposure>();
+                            Check(Mathf.Abs(moved.fixedExposure.value-ev)<.02f,NightProof+"night exposure stable in moved cell "+step);
+                        }
+                    }finally{
+                        pawn.position=homePawn;eye.transform.localPosition=homeLocalEye;Aim(heading,levelPitch);
+                        controller.enabled=oldController;flashOn=false;UpdateFlashlightPower();
+                    }
+                    world.LoadAround(PlayerPosition,true);yield return draw(48,false);
+                    CheckCamera("streamed round trip");CompareWorld(read("dark-qa-after-80m-roundtrip"),"streamed 80m round trip torch off");
+                }
             }
             finally{
                 if(shell!=null&&previousForce!=null)for(int i=0;i<shell.Length;i++)if(shell[i])shell[i].forceRenderingOff=previousForce[i];

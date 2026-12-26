@@ -73,6 +73,9 @@ namespace Sector17
             if(group){
                 group.fadeMode=LODFadeMode.CrossFade;
                 group.animateCrossFading=true;
+                var lods=group.GetLODs();
+                for(int l=0;l<Mathf.Min(2,lods.Length);l++)
+                    foreach(var part in lods[l].renderers)if(part){part.shadowCastingMode=ShadowCastingMode.On;part.receiveShadows=true;}
             }
             foreach(var renderer in visual.GetComponentsInChildren<MeshRenderer>(true)){
                 // Keep actual trunk shadows through the final geometric LOD.

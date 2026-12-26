@@ -11,6 +11,9 @@ TEXTURE2D(_FinishN); TEXTURE2D(_Forest); TEXTURE2D(_ForestN);
 TEXTURE2D(_Cliff); TEXTURE2D(_CliffN); TEXTURE2D(_Gravel); TEXTURE2D(_GravelN);
 TEXTURE2D(_Earth); SAMPLER(sampler_Earth); TEXTURE2D(_Slope); TEXTURE2D(_Herbage);
 float4 _Origin; float _Rows[5]; float _S17Waterline;
+#if defined(S17_HEATH)
+TEXTURE2D(_BladeTuft); SAMPLER(sampler_BladeTuft);
+#endif
 #if defined(S17_VISTA)
 TEXTURE2D(_VistaRouteMask); SAMPLER(sampler_VistaRouteMask);
 float4 _VistaRouteRect;
@@ -31,7 +34,7 @@ AttributesMesh ApplyMeshModification(AttributesMesh a,float3 timeParameters)
     float2 bend=FieldWind(p.xz,1)*(.152*a.color.a*(1-smoothstep(25,49,d)));
     posR.xz+=bend; posR.y-=dot(bend,bend)*.68+smoothstep(42,65,d)*1.6;
     a.positionOS=TransformWorldToObject(posR);
-    a.normalOS=normalize(float3(.14*sin(p.x*3.1),1,.16*cos(p.z*2.7)));
+    if(a.uv0.x>=1.0) a.normalOS=normalize(float3(.14*sin(p.x*3.1),1,.16*cos(p.z*2.7)));
 #endif
     float3 n=dot(a.normalOS,a.normalOS)>.0001?normalize(a.normalOS):float3(0,1,0);
     float3 axis=abs(n.y)<.9?float3(0,1,0):float3(0,0,1);
@@ -154,6 +157,13 @@ void GetSurfaceAndBuiltinData(FragInputs f,float3 V,inout PositionInputs pi,out 
     float strand=saturate(f.color.a*1.63);
     albedo=tint*lerp(float3(.78,.87,.82),float3(1.05,1.07,.91),strand);
     albedo*=.95+.07*sin(p.x*.81+p.z*.17+.53*sin(p.x*.16+p.z*.71));
+    // UV.x >= 1 marks existing grass cards. Keep their authored alpha in every pass,
+    // including the shadow caster; solid rocks, branches and stems use UV.zero.
+    if(f.texCoord0.x>=1.0){
+        float4 tuft=SAMPLE_TEXTURE2D(_BladeTuft,sampler_BladeTuft,f.texCoord0.xy-float2(1,0));
+        clip(tuft.a-.32);
+        albedo*=lerp(.78,1.05,saturate(tuft.g));
+    }
     ao=.78+.22*strand; smoothness=.16;
 #elif defined(S17_WATER)
     float depth=saturate(f.color.r),shore=1-smoothstep(.01,.29,depth);

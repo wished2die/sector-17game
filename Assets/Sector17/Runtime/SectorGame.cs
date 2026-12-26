@@ -153,7 +153,6 @@ namespace Sector17
             var drawRanges=eye.layerCullDistances;
             drawRanges[ZoneWorld.UnderstoryLayer]=48f;
             eye.layerCullDistances=drawRanges;
-            eye.layerCullSpherical=true;
             cameraObject.AddComponent<AudioListener>();
             monitor = cameraObject.AddComponent<MonitorEffect>();
             HdrpNativeRayTracing.Bind(monitor);
@@ -684,13 +683,6 @@ namespace Sector17
                 location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure,b2Exposure,cargoExposure,depotExposure,railOptics,coveredMetro);
             monitor.NightVision=nightVision>0;
             monitor.River=FieldVisible && world!=null && world.IsSketch;
-            if(FieldVisible)
-            {
-                Vector4 light=eye.transform.position;
-                light.w=flash!=null && flash.isActiveAndEnabled ? 1f:0f;
-                Shader.SetGlobalVector("_FieldTorch",light);
-                Shader.SetGlobalVector("_FieldBeam",eye.transform.forward);
-            }
             UpdateFlashlightPower();
             if(flash!=null && flash.enabled)
             {

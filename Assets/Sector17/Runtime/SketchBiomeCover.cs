@@ -215,7 +215,7 @@ namespace Sector17
                 var mesh=node.AddComponent<MeshFilter>();
                 if(silhouettes!=null)mesh.sharedMesh=silhouettes.Finish("Лес · общий силуэт");
                 var renderer=node.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial=art.VistaBoughs;renderer.receiveShadows=false;
+                renderer.sharedMaterial=art.VistaBoughs;renderer.receiveShadows=true;
                 renderer.shadowCastingMode=ShadowCastingMode.Off;
                 renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
                 BakeFix14Vegetation(node.transform,authored);

@@ -364,8 +364,12 @@ namespace Sector17
             game=source;
             for(int i=0;i<Capacity;i++){
                 var l=IndustrialArt.Group(transform,"Свет улицы",Vector3.zero).gameObject.AddComponent<Light>();
-                l.type=LightType.Point;HdrpWorldLighting.InitPunctual(l);l.range=9.6f;l.intensity=HdrpWorldLighting.Candela(2.15f);l.color=new Color(1,.74f,.43f);
-                l.shadows=LightShadows.None;l.renderMode=LightRenderMode.Auto;l.enabled=false;pool[i]=l;
+                l.type=LightType.Point;
+                var hd=HdrpWorldLighting.InitPunctual(l);
+                // Five pooled point lights share the punctual atlas with the torch and fires.
+                hd.SetShadowResolution(256);hd.shapeRadius=.09f;
+                l.range=9.6f;l.intensity=HdrpWorldLighting.Candela(2.15f);l.color=new Color(1,.74f,.43f);
+                l.shadows=LightShadows.Soft;l.renderMode=LightRenderMode.Auto;l.enabled=false;pool[i]=l;
             }
         }
         internal void Add(SketchStreetDetails data){chunks.Add(data);updateAt=0;}
