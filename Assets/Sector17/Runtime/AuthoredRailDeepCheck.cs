@@ -62,15 +62,15 @@ namespace Sector17
             float ridge=s17Lighting.CurrentRidgeVisibility;
             Debug.Log($"Rail084 deep optics {label} feet={PlayerPosition} eye={eye.transform.position} covered={w:F3} sunDimmer={sun:F3} moonDimmer={moon:F3} ridge={ridge:F3} clock={clock:F3} weather={weatherOverride:F3}");
             if(covered)return Mathf.Abs(w-1f)<.001f&&Mathf.Abs(sun)<.001f&&Mathf.Abs(moon)<.001f;
-            // Exterior sunlight follows the real ridge at the current clock; lunar
-            // transmission is unsealed. Verify exact pre-entry restoration as well.
-            bool physical=Mathf.Abs(w)<.001f&&ridge>=0f&&ridge<=1f&&Mathf.Abs(sun-ridge)<.001f&&Mathf.Abs(moon-1f)<.001f;
+            // Exterior sun is spatially shadowed at each receiver, never globally dimmed by the ridge; lunar
+            // disc provides no world light. Verify exact pre-entry restoration as well.
+            bool physical=Mathf.Abs(w)<.001f&&ridge>=0f&&ridge<=1f&&Mathf.Abs(sun-1f)<.001f&&Mathf.Abs(moon)<.001f;
             return physical&&(!exteriorBaseline.HasValue||(new Vector2(sun,moon)-exteriorBaseline.Value).sqrMagnitude<.000001f);
         }
         bool Rail084NoonOpticsControl(string label,bool covered)
         {
             float prior=clock;
-            try{clock=ShiftLength*.5f;return Rail084DeepOptics(label,covered,covered?(Vector2?)null:Vector2.one);}
+            try{clock=ShiftLength*.5f;return Rail084DeepOptics(label,covered,covered?(Vector2?)null:new Vector2(1f,0f));}
             finally{clock=prior;UpdateAmbience();}
         }
         IEnumerator Rail084DeepStationProof(int site,Vector3 oldUpper,Vector3 oldLower,Vector3 oldStreet)
@@ -86,7 +86,7 @@ namespace Sector17
             if(!structure||!datum)yield break;
             bool originalExterior=Rail084DeepOptics("street-before",false);
             Vector2 exteriorBaseline=new Vector2(s17Lighting.CurrentSunRenderDimmer,s17Lighting.CurrentMoonRenderDimmer);
-            Check(originalExterior,"Rail084 physical street receiver follows real ridge and unsealed moon before descent");
+            Check(originalExterior,"Rail084 physical street receiver follows real solar world dimmer is restored and no lunar world light before descent");
             Check(Rail084NoonOpticsControl("noon-street-before",false),"Rail084 high-noon actual street receives both unsealed celestial dimmers");
             var route=world.MetroStairRoute(site);var platform=world.MetroPlatformSpawn(site);var street=world.MetroStreetApproach(site);
             float beforeWalk=PlayerPosition.y;

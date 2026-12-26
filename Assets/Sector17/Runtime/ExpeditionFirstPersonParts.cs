@@ -205,7 +205,7 @@ namespace Sector17
             if(hand)bounds.Expand(bounds.size*1.25f);
             part.localBounds=bounds;part.updateWhenOffscreen=true;
             part.renderingLayerMask=source.renderingLayerMask;
-            part.shadowCastingMode=ShadowCastingMode.Off;part.receiveShadows=!hand;
+            part.shadowCastingMode=ShadowCastingMode.Off;part.receiveShadows=true;
             part.skinnedMotionVectors=false;part.motionVectorGenerationMode=MotionVectorGenerationMode.ForceNoMotion;
             if(hand)HdrpWorldLighting.MarkHeld(part);
             return part;

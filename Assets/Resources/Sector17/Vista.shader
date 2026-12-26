@@ -70,6 +70,8 @@ Shader "Sector17/Vista"
         Pass
         {
             Name "ShadowCaster" Tags { "LightMode"="ShadowCaster" }
+            // HDRP clamps distant directional casters to the cascade depth range.
+            ZClip [_ZClip]
             ZWrite On ZTest LEqual ColorMask 0
             HLSLPROGRAM
             #pragma target 4.5

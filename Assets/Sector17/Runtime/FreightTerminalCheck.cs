@@ -291,7 +291,7 @@ namespace Sector17
                     UpdateAmbience();bool exited=container.InverseTransformPoint(PlayerPosition).z< -4f&&world.FreightCargoExposureWeight(eye.transform.position)==0f;
                     Check(adapted&&walked&&exited&&s17Lighting.CurrentCargoExposureWeight==0f&&
                         Mathf.Abs(s17Lighting.CurrentExposureEV-exteriorEV)<.06f&&
-                        Mathf.Abs(s17Lighting.CurrentSunShadowDimmer-.89f)<.01f&&Mathf.Abs(s17Lighting.CurrentMoonShadowDimmer-.93f)<.01f&&
+                        Mathf.Abs(s17Lighting.CurrentSunShadowDimmer-.89f)<.01f&&Mathf.Abs(s17Lighting.CurrentMoonShadowDimmer)<.01f&&
                         Mathf.Abs(s17Lighting.CurrentFogMeanFreePath-exteriorFog)<.06f,
                         "Freight real walked container exit restores same-time outdoor exposure, shadows and fog");
                 }

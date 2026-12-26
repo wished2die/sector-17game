@@ -74,6 +74,67 @@ namespace Sector17
                 Check(!wroteInvalid && File.ReadAllText(goodPrimary)==goodBytes && afterInvalid.State!=null &&
                     afterInvalid.State.pack[Supplies.Wood]==73,tag+"invalid staged checkpoint cannot replace the last valid slot primary");
 
+                string back=goodPrimary+".bak";
+                Check(SaveDisk.WriteSlot(3,three.Key,SlotFixtureSave(sameSeed,73))&&File.Exists(back),
+                    tag+"valid update creates a recoverable previous primary");
+                if(!File.Exists(back))yield break;
+                string backupBytes=File.ReadAllText(back),primaryBytes=File.ReadAllText(goodPrimary);
+                Check(!SaveDisk.WriteSlot(3,three.Key,SlotFixtureSave(sameSeed+1,99))&&
+                    File.ReadAllText(back)==backupBytes&&File.ReadAllText(goodPrimary)==primaryBytes,
+                    tag+"a valid current primary with a different seed cannot be overwritten");
+                File.WriteAllText(goodPrimary,"{}"); // only the isolated temporary QA slot
+                Check(SaveDisk.ReadSlot(3).State?.pack[Supplies.Wood]==73,
+                    tag+"corrupt primary still loads the proven backup");
+                var corruptStage=SlotFixtureSave(sameSeed,99);corruptStage.version=0;
+                Check(!SaveDisk.WriteSlot(3,three.Key,corruptStage)&&File.ReadAllText(back)==backupBytes&&File.ReadAllText(goodPrimary)=="{}",
+                    tag+"invalid stage leaves both a damaged primary and good backup untouched");
+                Check(SaveDisk.WriteSlot(3,three.Key,SlotFixtureSave(sameSeed,73))&&
+                    SaveDisk.ReadSlot(3).State?.pack[Supplies.Wood]==73&&File.ReadAllText(back)==backupBytes,
+                    tag+"repair with valid new primary preserves exact last good backup");
+                if(SystemInfo.operatingSystemFamily==OperatingSystemFamily.Windows){
+                    bool denied;
+                    using(var busy=new FileStream(goodPrimary,FileMode.Open,FileAccess.Read,FileShare.None))
+                        denied=!SaveDisk.WriteSlot(3,three.Key,SlotFixtureSave(sameSeed,99));
+                    Check(denied&&SaveDisk.ReadSlot(3).State?.pack[Supplies.Wood]==73&&File.ReadAllText(back)==backupBytes,
+                        tag+"locked destination refuses save and leaves both checkpoints unchanged");
+                }
+                Check(Directory.GetFiles(Path.GetDirectoryName(goodPrimary),"checkpoint.json.tmp-*").Length==0,
+                    tag+"all failed staging files are removed");
+
+                // Call the production periodic-save path using only the isolated
+                // fixture. No live user save directory and no real pause/wait needed.
+                string activePrimary=Path.Combine(directory,"world-slots-v1","slot-02","checkpoint.json");
+                string activeBytes=File.ReadAllText(activePrimary),realKey=activeWorldKey;
+                bool wasVerifying=verifying,wasGuest=lanGuestWorld;
+                float retryBefore=survivalSaveAt,noticeBefore=survivalSaveNoticeAt;
+                try{
+                    verifying=false;lanGuestWorld=false;
+                    activeWorldKey=Guid.NewGuid().ToString("N");
+                    survivalSaveAt=Time.unscaledTime-1f;survivalSaveNoticeAt=0f;
+                    TickContinuousSurvival();
+                    Check(notice.Contains("Не удалось автоматически сохранить мир")&&
+                        Mathf.Abs(survivalSaveAt-Time.unscaledTime-SurvivalAutosaveRetry)<.2f&&
+                        File.ReadAllText(activePrimary)==activeBytes,
+                        tag+"failed real auto-save reports failure, retries in 10 seconds, and changes no checkpoint");
+                    notice="QA not repeated";
+                    survivalSaveAt=Time.unscaledTime-1f;TickContinuousSurvival();
+                    Check(notice=="QA not repeated"&&File.ReadAllText(activePrimary)==activeBytes,
+                        tag+"repeated write failure is rate-limited without suppressing retries");
+                    activeWorldKey=realKey;lanGuestWorld=true;
+                    survivalSaveAt=Time.unscaledTime-1f;float guestDue=survivalSaveAt;
+                    TickContinuousSurvival();
+                    Check(!WriteCurrentCheckpoint()&&survivalSaveAt==guestDue&&File.ReadAllText(activePrimary)==activeBytes,
+                        tag+"guest may not checkpoint or turn the periodic writer into a host writer");
+                    lanGuestWorld=false;survivalSaveAt=Time.unscaledTime-1f;
+                    TickContinuousSurvival();
+                    Check(Mathf.Abs(survivalSaveAt-Time.unscaledTime-SurvivalAutosaveInterval)<.2f&&
+                        survivalSaveNoticeAt==0f&&SaveDisk.ReadSlot(2).State!=null,
+                        tag+"after write authority recovers, real auto-save succeeds and normal interval is restored");
+                }finally{
+                    activeWorldKey=realKey;verifying=wasVerifying;lanGuestWorld=wasGuest;
+                    survivalSaveAt=retryBefore;survivalSaveNoticeAt=noticeBefore;
+                }
+
                 BackToTitle();
                 OpenWorldSlots();
                 noticeUntil=0;

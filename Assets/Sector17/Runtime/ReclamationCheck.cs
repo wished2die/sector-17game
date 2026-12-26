@@ -331,7 +331,7 @@ namespace Sector17
             bool IsLocalEV()=>world.ReclamationVaultExposureWeight(eye.transform.position)>.99f&&
                 Mathf.Abs(s17Lighting.CurrentExposureEV-HdrpWorldLighting.ReclamationVaultEV)<.05f&&
                 s17Lighting.CurrentIndirectDiffuse<=.04f&&s17Lighting.CurrentReflectionProbe<=.04f&&
-                s17Lighting.CurrentSunShadowDimmer>=.999f&&s17Lighting.CurrentMoonShadowDimmer>=.999f&&
+                s17Lighting.CurrentSunShadowDimmer>=.999f&&s17Lighting.CurrentMoonShadowDimmer<.001f&&
                 s17Lighting.CurrentFogMeanFreePath>=3900f&&s17Lighting.CurrentFogTintMax<=.04f;
             void Measure(Texture2D aTex,Texture2D bTex,string phase,bool darkNight)
             {
@@ -416,7 +416,7 @@ namespace Sector17
                 float exitNightFog=s17Lighting.CurrentFogMeanFreePath,exitNightExpected=s17Lighting.CurrentUnsealedFogMeanFreePath;
                 Check(outside&&exitDay>HdrpWorldLighting.ReclamationVaultEV+1.5f&&exitNight<HdrpWorldLighting.ReclamationVaultEV-4f&&
                     exitDiffuse>.4f&&exitProbe>.4f&&Mathf.Abs(s17Lighting.CurrentSunShadowDimmer-.89f)<.001f&&
-                    Mathf.Abs(s17Lighting.CurrentMoonShadowDimmer-.93f)<.001f&&
+                    Mathf.Abs(s17Lighting.CurrentMoonShadowDimmer)<.001f&&
                     Mathf.Abs(exitDayFog-exitDayExpected)<.001f&&Mathf.Abs(exitNightFog-exitNightExpected)<.001f&&
                     exitDayFog<1000f&&exitNightFog<150f,
                     $"Reclamation actual physical exit restores ordinary outdoor day/night exposure, sky probes and fog ({exitDay:F2}/{exitNight:F2}, {exitDiffuse:F2}/{exitProbe:F2}, {exitDayFog:F1}/{exitNightFog:F1}m)");

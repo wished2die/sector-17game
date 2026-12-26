@@ -216,6 +216,10 @@ namespace Sector17
                             NightProof+prefix+" original azimuth restored patch="+restored+" reference="+midnightReference);
                     }
                     yield return SweepAzimuth("azimuth");
+                    if(Array.IndexOf(options,"-sector17-night-darkness")>=0){
+                        yield return VerifyDarkNightAngles(Draw,ReadFrame,SetClock);
+                        Aim(10);yield return Draw(8);
+                    }
                     if(Array.IndexOf(options,"-sector17-mountain-soak")>=0){
                         float began=Time.realtimeSinceStartup;
                         for(int sample=1;sample<=10;sample++){
@@ -327,9 +331,9 @@ namespace Sector17
                 Debug.Log(NightProof+"19:55 first="+firstNight+" settled="+nightGround+" sky="+nightSky);
                 bool sunGone=sun.intensity<.01f&&sun.transform.forward.y>0;
                 var directional=s17Lighting.GetComponentsInChildren<Light>(true).Where(l=>l.type==LightType.Directional && l!=sun).ToArray();
-                var moon=Array.Find(directional,l=>l.isActiveAndEnabled&&l.intensity>0&&l.name.IndexOf("moon",StringComparison.OrdinalIgnoreCase)>=0);
-                Check(sunGone&&moon&&moon.lightUnit==LightUnit.Lux&&moon.intensity<2f&&moon.intensity>.001f&&Vector3.Dot(moon.transform.forward,RustMorningLight.MoonRotation((19*60+55)/1440f)*Vector3.forward)>.999f && moon.transform.forward.y<0,
-                    NightProof+"physical sun is below horizon; real subdued directional moon lux="+(moon?moon.intensity.ToString("F3"):"missing"));
+                var moon=Array.Find(directional,l=>l.isActiveAndEnabled&&l.name.IndexOf("moon",StringComparison.OrdinalIgnoreCase)>=0);
+                Check(sunGone&&SkyOnlyMoon(moon)&&Vector3.Dot(moon.transform.forward,RustMorningLight.MoonRotation((19*60+55)/1440f)*Vector3.forward)>.999f && moon.transform.forward.y<0,
+                    NightProof+"physical sun is below horizon; moon is a zero-light celestial disc");
                 Check(flash==null||!flash.enabled,NightProof+"flashlight remains off in all nighttime scenes");
                 Check(firstNight.median<dayGround.median*.7f&&firstNight.clipped<.04f,
                     NightProof+"first HDRP frame after sunset does not retain glaring bright daylight: "+firstNight);
@@ -391,7 +395,7 @@ namespace Sector17
                 Check(sun.intensity<.01f && midnightGround.median>=4 && midnightGround.median<dayGround.median*.62f &&
                       midnightGround.redMinusBlue<22f && midnightGround.clipped<.02f,
                     NightProof+"midnight stays softly lit without orange or blown-out terrain: "+midnightGround);
-                Check(moon&&moon.isActiveAndEnabled&&moon.intensity>0,NightProof+"moon persists through midnight");
+                Check(SkyOnlyMoon(moon),NightProof+"zero-light moon disc persists through midnight");
                 // Additional illustrative elevated lookout without a tree blocking the actual
                 // moon disk. The quantitative meadow comparison above keeps its original camera.
                 Teleport(feet+Vector3.up*25f,moonYaw);pitch=4f;eye.transform.localRotation=Quaternion.Euler(4f,0,0);
@@ -405,7 +409,20 @@ namespace Sector17
                 yield return Draw(24);yield return RestoreClearPhysicalSky();
                 Check(s17Lighting.PhysicalNightSkyActive&&!s17Lighting.DarkNightFallbackActive,
                     NightProof+"clear zenith moon capture uses actual physical celestial sky after time seek");
-                ReadFrame("night-qa-zenith-0000");
+                var zenith=ReadFrame("night-qa-zenith-0000");
+                var diskUv=eye.WorldToViewportPoint(eye.transform.position-moon.transform.forward*100f);
+                int mx=Mathf.RoundToInt(diskUv.x*NightWidth),my=Mathf.RoundToInt(diskUv.y*NightHeight);
+                bool centred=diskUv.z>0&&mx>=24&&mx<NightWidth-24&&my>=24&&my<NightHeight-24;
+                Check(centred,NightProof+"projected moon disc is in the zenith frame");
+                if(centred){
+                    var disk=new List<int>();var ring=new List<int>();
+                    for(int yy=-16;yy<=16;yy++)for(int xx=-16;xx<=16;xx++){
+                        int rr=xx*xx+yy*yy,at=(my+yy)*NightWidth+mx+xx;
+                        if(rr<=4)disk.Add(at);else if(rr>=100&&rr<=256)ring.Add(at);
+                    }
+                    var discStats=NightStats(zenith,disk.ToArray());var ringStats=NightStats(zenith,ring.ToArray());
+                    Check(discStats.p90>=ringStats.median+12,NightProof+"actual rendered moon disc above adjacent sky "+discStats+" vs "+ringStats);
+                }
                 Teleport(feet,moonYaw);SetClock(0);
                 // Real enclosed room, not a second fake QA light setup.
                 MoveTo(Location.Maze,"test/night-light");SetClock(0);
@@ -425,5 +442,189 @@ namespace Sector17
                 landscapeRun=oldRun;SaveDisk.SlotTestDirectory=oldSlot;
             }
         }
+
+        // The visible lunar disc is not a light source, regardless of render path.
+        static bool SkyOnlyMoon(Light moon)
+        {
+            if(!moon||!moon.isActiveAndEnabled||moon.intensity!=0f||moon.shadows!=LightShadows.None)return false;
+            var data=moon.GetComponent<HDAdditionalLightData>();
+            return data&&data.interactsWithSky&&!data.affectDiffuse&&!data.affectSpecular&&
+                data.lightDimmer==0f&&data.volumetricDimmer==0f&&
+                data.celestialBodyShadingSource==HDAdditionalLightData.CelestialBodyShadingSource.Manual;
+        }
+
+        static int DarkQaLuma(Color32 c)=>(54*c.r+183*c.g+19*c.b)>>8;
+        static int DarkQaRgbDiff(Color32 a,Color32 b)=>Math.Abs(a.r-b.r)+Math.Abs(a.g-b.g)+Math.Abs(a.b-b.b);
+
+        // A fixed 3x3 neighbourhood around each reprojected WORLD point, not the same
+        // arbitrary screen rectangle after moving the camera. This tests surfaces that
+        // remain visible, even as the moon changes screen position.
+        bool DarkQaPatch(Color32[] pixels,Vector3 point,out float value)
+        {
+            value=0f;var pos=eye.WorldToViewportPoint(point);
+            if(pos.z<=0||pos.x<.025f||pos.x>.975f||pos.y<.025f||pos.y>.975f)return false;
+            int x=Mathf.RoundToInt(pos.x*(NightWidth-1)),y=Mathf.RoundToInt(pos.y*(NightHeight-1));
+            for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)
+                value+=DarkQaLuma(pixels[(y+dy)*NightWidth+x+dx]);
+            value/=9f;return true;
+        }
+
+        // Additional targeted proof on the real mountain path; existing tests remain
+        // responsible for sunset/transition/RT/local fire/indoor/daylight regressions.
+        IEnumerator VerifyDarkNightAngles(Func<int,bool,IEnumerator> draw,Func<string,Color32[]> read,Action<float> setClock)
+        {
+            int slot=state.activeBeltSlot,oldBelt=state.packBelt[slot],oldCount=state.pack[Supplies.Flashlight];
+            int oldWeather=weatherOverride;
+            float oldBattery=battery,oldClock=clock/ShiftLength,oldYaw=yaw,oldPitch=pitch;
+            bool oldFlash=flashOn;
+            Renderer[] shell=null;bool[] previousForce=null;
+            void Aim(float heading,float tilt){
+                yaw=heading;pawn.rotation=Quaternion.Euler(0,yaw,0);
+                pitch=tilt;eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
+            }
+            float Delta(NightPixelStats a,NightPixelStats b)=>Mathf.Abs(a.mean-b.mean);
+            try{
+                const float nightTime=21f/24f,levelPitch=14f;
+                Vector3 toMoon=-(RustMorningLight.MoonRotation(nightTime)*Vector3.forward);
+                float heading=Mathf.Atan2(toMoon.x,toMoon.z)*Mathf.Rad2Deg;
+                Vector3 fixedEye=eye.transform.position;
+                state.pack[Supplies.Flashlight]=Mathf.Max(1,oldCount);
+                state.packBelt[slot]=Supplies.Flashlight+1;
+                battery=100;flashOn=false;ResetStrike();RefreshHeldItem();Aim(heading,levelPitch);
+                Check(HeldSupply==Supplies.Flashlight&&heldObjects[Supplies.Flashlight],
+                    NightProof+"actual working flashlight selected for angle regression");
+                if(!heldObjects[Supplies.Flashlight])yield break;
+                shell=heldObjects[Supplies.Flashlight].GetComponentsInChildren<Renderer>(true);
+                previousForce=new bool[shell.Length];
+                bool shellNotEmissive=shell.Length>0;
+                for(int i=0;i<shell.Length;i++){
+                    previousForce[i]=shell[i].forceRenderingOff;
+                    foreach(var material in shell[i].sharedMaterials){
+                        if(!material)continue;
+                        if(material.HasProperty("_Glow")&&material.GetFloat("_Glow")>.00001f)shellNotEmissive=false;
+                        if(material.HasProperty("_EmissiveColor")&&material.GetColor("_EmissiveColor").maxColorComponent>.00001f)shellNotEmissive=false;
+                    }
+                }
+                Check(shellNotEmissive,NightProof+"actual flashlight housing and attached renderers have no unconditional emission");
+
+                // Measure the exact camera-space coverage of the hand and flashlight;
+                // do not infer darkness from arbitrary black pixels around the model.
+                weatherOverride=1;setClock(.5f);yield return draw(36,true);
+                var dayAll=read("dark-qa-day-hold");
+                for(int i=0;i<shell.Length;i++)shell[i].forceRenderingOff=true;
+                yield return draw(8,true);var dayArmsOnly=read(null);
+                for(int i=0;i<shell.Length;i++)shell[i].forceRenderingOff=previousForce[i];
+                yield return draw(8,false);var dayWorld=read(null);
+                var armsMask=new List<int>();var lampMask=new List<int>();
+                // Erode mask by one pixel to avoid mixed surface/background samples.
+                for(int yy=NightHeight/12;yy<NightHeight*4/5;yy+=2)for(int xx=NightWidth/24;xx<NightWidth*23/24;xx+=2){
+                    int j=yy*NightWidth+xx;
+                    bool item=true,hand=true;
+                    for(int d=-1;d<=1;d++)for(int e=-1;e<=1;e++){
+                        int at=j+d*NightWidth+e;
+                        int propDiff=DarkQaRgbDiff(dayAll[at],dayArmsOnly[at]);
+                        item&=propDiff>50;
+                        hand&=propDiff<24&&DarkQaRgbDiff(dayArmsOnly[at],dayWorld[at])>60;
+                    }
+                    if(item)lampMask.Add(j);else if(hand)armsMask.Add(j);
+                }
+                Check(armsMask.Count>=40&&lampMask.Count>=40,
+                    NightProof+"isolated actual day pixels: hand/sleeve="+armsMask.Count+" housing="+lampMask.Count);
+                if(armsMask.Count<40||lampMask.Count<40)yield break;
+                int[] handIds=armsMask.ToArray(),lampIds=lampMask.ToArray();
+                var dayHand=NightStats(dayAll,handIds);var dayLamp=NightStats(dayAll,lampIds);
+
+                setClock(nightTime);yield return draw(32,false);
+                float deadline=Time.unscaledTime+4f;
+                while(s17Lighting.DarkNightFallbackActive&&Time.unscaledTime<deadline)yield return draw(1,false);
+                var moon=Array.Find(s17Lighting.GetComponentsInChildren<Light>(true),
+                    l=>l.name.IndexOf("moonlight",StringComparison.OrdinalIgnoreCase)>=0);
+                Check(SkyOnlyMoon(moon)&&sun.intensity<.001f,NightProof+"no direct moon/solar terrain light at 21:00");
+                var cameraFill=eye.transform.Find("Отблеск визора");
+                Check(cameraFill&&cameraFill.GetComponent<Light>()&&!cameraFill.GetComponent<Light>().enabled,
+                    NightProof+"camera-local hand fill off at full outdoor darkness");
+                var resolved=RustRenderedCamera().volumeStack.GetComponent<Exposure>();
+                float ev=resolved.fixedExposure.value;
+                Check(resolved.mode.value==ExposureMode.Fixed,NightProof+"actual rendered exposure is fixed");
+
+                // Find nearby real, stationary collidable terrain/rock/wood samples in
+                // the shared visual corridor. Keep the point in world coordinates.
+                var points=new List<Vector3>();
+                for(float v=.27f;v<=.54f;v+=.045f)for(float u=.34f;u<=.66f;u+=.045f){
+                    Ray ray=eye.ViewportPointToRay(new Vector3(u,v,0f));
+                    if(Physics.Raycast(ray,out var hit,60f,~((1<<11)|(1<<26)),QueryTriggerInteraction.Ignore)&&
+                        hit.distance>=2.2f)points.Add(hit.point);
+                }
+                Check(points.Count>=12,NightProof+"fixed real surface anchors="+points.Count);
+                if(points.Count<12)yield break;
+                var worldFrame=read("dark-qa-world-baseline");
+                var reference=new float[points.Count];
+                for(int i=0;i<points.Count;i++)if(!DarkQaPatch(worldFrame,points[i],out reference[i]))reference[i]=float.NaN;
+                yield return draw(12,true);
+                var offFrame=read("dark-qa-off-moon-facing");
+                var baselineHand=NightStats(offFrame,handIds);var baselineLamp=NightStats(offFrame,lampIds);
+                Check(baselineHand.mean<dayHand.mean*.30f&&baselineHand.mean<30f&&
+                    baselineLamp.mean<dayLamp.mean*.30f&&baselineLamp.mean<30f,
+                    NightProof+"dark entire hand and off housing: hand "+baselineHand+" lamp "+baselineLamp);
+                bool CompareWorld(Color32[] frame,string label){
+                    var deltas=new List<float>();
+                    for(int i=0;i<points.Count;i++)if(!float.IsNaN(reference[i])&&DarkQaPatch(frame,points[i],out float actual))
+                        deltas.Add(Mathf.Abs(actual-reference[i]));
+                    deltas.Sort();
+                    float p90=deltas.Count>0?deltas[Mathf.Min(deltas.Count-1,Mathf.CeilToInt(.9f*deltas.Count)-1)]:255f;
+                    float mean=deltas.Count>0?deltas.Average():255f;
+                    bool ok=deltas.Count>=8&&mean<=5f&&p90<=13f;
+                    Check(ok,NightProof+label+" same-world-points="+deltas.Count+" mean delta="+mean+" p90="+p90);
+                    return ok;
+                }
+                void CheckCamera(string label){
+                    var actual=RustRenderedCamera().volumeStack.GetComponent<Exposure>();
+                    Check(actual.mode.value==ExposureMode.Fixed&&Mathf.Abs(actual.fixedExposure.value-ev)<.02f&&
+                        Vector3.Distance(eye.transform.position,fixedEye)<.01f,
+                        NightProof+label+" real exposure and eye translation unchanged");
+                }
+                Vector2[] turns={new Vector2(-20,levelPitch),new Vector2(20,levelPitch),new Vector2(0,-2),
+                    new Vector2(0,27),new Vector2(-90,levelPitch),new Vector2(90,levelPitch),new Vector2(180,levelPitch),
+                    new Vector2(0,levelPitch)};
+                for(int i=0;i<turns.Length;i++){
+                    Aim(heading+turns[i].x,turns[i].y);string tag="dark-qa-angle-"+i;
+                    yield return draw(1,false);var first=read(tag+"-world-first");CheckCamera(tag+" first");
+                    if(i<4||i==turns.Length-1)CompareWorld(first,tag+" first");
+                    yield return draw(12,false);var settled=read(tag+"-world-settled");CheckCamera(tag+" settled");
+                    if(i<4||i==turns.Length-1)CompareWorld(settled,tag+" settled");
+                    yield return draw(8,true);var held=read(tag+"-off");CheckCamera(tag+" held");
+                    var a=NightStats(held,handIds);var b=NightStats(held,lampIds);
+                    Check(a.mean<30f&&b.mean<30f&&Delta(a,baselineHand)<=8f&&Delta(b,baselineLamp)<=8f,
+                        NightProof+tag+" hand and housing stay dark across yaw/pitch: "+a+" / "+b);
+                }
+                // Restore original moon-facing angle and prove a real working spotlight
+                // lights the same ground points. Keep the viewmodel enabled during both.
+                Aim(heading,levelPitch);yield return draw(8,true);var beamOff=read("dark-qa-beam-off");
+                flashOn=true;UpdateFlashlightPower();yield return draw(20,true);var beamOn=read("dark-qa-beam-on");
+                CheckCamera("beam on");
+                int beamSamples=0,brighter=0;
+                foreach(var point in points){
+                    var uv=eye.WorldToViewportPoint(point);int x=Mathf.RoundToInt(uv.x*(NightWidth-1)),y=Mathf.RoundToInt(uv.y*(NightHeight-1));
+                    if(x<2||x>=NightWidth-2||y<2||y>=NightHeight-2||Vector3.Distance(flash.transform.position,point)>flash.range*.94f||
+                        Vector3.Angle(eye.transform.forward,point-flash.transform.position)>flash.spotAngle*.45f)continue;
+                    // In this fixture, avoid first-person model's lower-right silhouette.
+                    if(uv.x>.55f&&uv.y<.60f)continue;
+                    if(!DarkQaPatch(beamOff,point,out float off)||!DarkQaPatch(beamOn,point,out float on))continue;
+                    beamSamples++;if(on-off>5f)brighter++;
+                }
+                Check(flash&&flash.isActiveAndEnabled&&beamSamples>=4&&brighter>=Mathf.Max(2,beamSamples/4),
+                    NightProof+"actual flashlight illuminates fixed world points: "+brighter+"/"+beamSamples);
+                flashOn=false;UpdateFlashlightPower();yield return draw(12,true);var beamRestored=read("dark-qa-beam-off-restored");
+                var restoredLamp=NightStats(beamRestored,lampIds);
+                Check(!flash.enabled&&Delta(restoredLamp,baselineLamp)<=8f,NightProof+"turning flashlight off returns dark housing "+restoredLamp);
+            }
+            finally{
+                if(shell!=null&&previousForce!=null)for(int i=0;i<shell.Length;i++)if(shell[i])shell[i].forceRenderingOff=previousForce[i];
+                flashOn=false;state.pack[Supplies.Flashlight]=oldCount;state.packBelt[slot]=oldBelt;battery=oldBattery;
+                ResetStrike();RefreshHeldItem();flashOn=oldFlash;UpdateFlashlightPower();
+                weatherOverride=oldWeather;Aim(oldYaw,oldPitch);setClock(oldClock);
+            }
+        }
+
     }
 }

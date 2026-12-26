@@ -185,7 +185,10 @@ namespace Sector17
             if (!File.Exists(path)) return null;
             try
             {
-                var value = JsonUtility.FromJson<ExpeditionSave>(File.ReadAllText(path));
+                // JsonUtility applies field initializers even to an empty object. Require
+                // explicit persisted checkpoint fields before accepting it as a valid save.
+                var value = new ExpeditionSave{version=0,pack=null,ranks=null,clearance=null,locker=null,known=null,found=null,doses=null};
+                JsonUtility.FromJsonOverwrite(File.ReadAllText(path),value);
                 if (value == null || (seed.HasValue && value.seed != seed.Value) || value.version != 1 || value.pack == null || value.pack.Length < Supplies.LegacyCount ||
                     value.ranks == null || value.ranks.Length != 3 || value.clearance == null || value.clearance.Length != 4 ||
                     value.locker == null || value.locker.Length != 5 || value.known == null || value.found == null ||
