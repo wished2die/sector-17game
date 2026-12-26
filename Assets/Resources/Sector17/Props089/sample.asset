@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38da88f0dcd46d2aabd8f20e77d043c, type: 3}
+  m_Name: sample
+  m_EditorClassIdentifier: 
+  supplyKey: sample
+  model: Item_Sample
+  near:
+  - mesh: {fileID: 5215337697108419493, guid: c9c7144a8f706194292e597732779ebc, type: 3}
+    materials:
+    - {fileID: 2100000, guid: f5d9c651b88cca64a82ee6a5a3fcc811, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  - mesh: {fileID: 157510517822019974, guid: c9c7144a8f706194292e597732779ebc, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 36529632e544a7a47824c8771fa5c58d, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  - mesh: {fileID: 737843387057072379, guid: c9c7144a8f706194292e597732779ebc, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 1f64527c36150a4459df9e206531bdf3, type: 2}
+    - {fileID: 2100000, guid: d54479a27dc195a46b67ca1ec8be9130, type: 2}
+    - {fileID: 2100000, guid: 4e9975a4c31c8d84292bcd371750b736, type: 2}
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    - {fileID: 2100000, guid: 904b8a44f50183f4bbe9f2ae34b7c1f5, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  far:
+  - mesh: {fileID: 8562798234219159684, guid: c9c7144a8f706194292e597732779ebc, type: 3}
+    materials:
+    - {fileID: 2100000, guid: f5d9c651b88cca64a82ee6a5a3fcc811, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  - mesh: {fileID: -1136561418979853356, guid: c9c7144a8f706194292e597732779ebc, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 36529632e544a7a47824c8771fa5c58d, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  - mesh: {fileID: -3255654876227680811, guid: c9c7144a8f706194292e597732779ebc, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 1f64527c36150a4459df9e206531bdf3, type: 2}
+    - {fileID: 2100000, guid: 4e9975a4c31c8d84292bcd371750b736, type: 2}
+    - {fileID: 2100000, guid: 904b8a44f50183f4bbe9f2ae34b7c1f5, type: 2}
+    - {fileID: 2100000, guid: d54479a27dc195a46b67ca1ec8be9130, type: 2}
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  bounds:
+    m_Center: {x: -0.00016702525, y: 0.049930755, z: 0.00011982769}
+    m_Extent: {x: 0.017167026, y: 0.049930755, z: 0.017119829}

@@ -38,7 +38,7 @@ namespace Sector17
                 ready=false;displayed=id;yaw=0;
                 if(item){item.SetActive(false);Destroy(item);}
                 item=IndustrialArt.Group(stand,"Inspected "+Supplies.Id[id],Vector3.zero).gameObject;
-                var mesh=IndustrialArt.Group(item.transform,"Model",Vector3.zero);InventoryStudio.CreateItem(art,mesh,id);
+                var mesh=IndustrialArt.Group(item.transform,"Model",Vector3.zero);InventoryStudio.CreatePresentation(art,mesh,id);
                 foreach(var tr in item.GetComponentsInChildren<Transform>(true))tr.gameObject.layer=30;
                 var all=InventoryStudio.VisibleSurfaces(mesh);
                 if(all.Length==0){
@@ -58,6 +58,7 @@ namespace Sector17
             lens.enabled=true;
             return ready && target.IsCreated()?target:null;
         }
+        internal bool ShowsAuthored(string key)=>item && item.transform.Find("Model/Authored089_"+key);
         internal void Turn(float delta){
             yaw=Mathf.Repeat(yaw-delta*1.1f,360);
             if(item)item.transform.localRotation=Quaternion.Euler(-14,28+yaw,-7);

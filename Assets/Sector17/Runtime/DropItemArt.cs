@@ -39,10 +39,40 @@ namespace Sector17
             };
         }
 
-        internal static Transform Build(IndustrialArt art,Transform parent,int supplyId)
+        // The 0.088 contact was computed from old procedural vertices, not a catalog dimension.
+        // Capture it once per mapped supply. The inactive reference never renders or enters physics.
+        static readonly Dictionary<int,Vector3> priorContactSizes=new Dictionary<int,Vector3>();
+        internal static Transform Build(IndustrialArt art,Transform parent,int supplyId,bool allowAuthored=true)
         {
             if(supplyId<0 || supplyId>=Supplies.Id.Length)return null;
             var model=IndustrialArt.Group(parent,"Предмет на земле · "+Supplies.Name[supplyId],Vector3.zero);
+            var authored=allowAuthored?FieldProp089.For(supplyId):null;
+            if(authored){
+                if(!priorContactSizes.TryGetValue(supplyId,out var contactSize)){
+                    var isolated=IndustrialArt.Group(model,"Inactive 088 contact reference",Vector3.zero);
+                    isolated.gameObject.SetActive(false);
+                    try {
+                        var old=Build(art,isolated,supplyId,false);
+                        var original=old?old.GetComponent<BoxCollider>():null;
+                        if(original){contactSize=original.size;priorContactSizes.Add(supplyId,contactSize);}
+                    } finally {
+                        isolated.SetParent(null,false);
+                        Object.Destroy(isolated.gameObject);
+                    }
+                }
+                if(contactSize.sqrMagnitude>0){
+                    var visual=IndustrialArt.Group(model,"Field display",Vector3.zero);
+                    var b0=authored.bounds;
+                    float m=TargetExtent(supplyId)/Mathf.Max(.000001f,Mathf.Max(b0.size.x,Mathf.Max(b0.size.y,b0.size.z)));
+                    visual.localScale=Vector3.one*m;
+                    visual.localPosition=new Vector3(-b0.center.x*m,.006f-b0.min.y*m,-b0.center.z*m);
+                    authored.Draw(visual,true);
+                    model.gameObject.layer=8;
+                    var contact=model.gameObject.AddComponent<BoxCollider>();contact.size=contactSize;
+                    contact.center=Vector3.up*(contactSize.y*.5f+.006f);
+                    return model;
+                }
+            }
             var shape=IndustrialArt.Group(model,"Модель · "+Supplies.Id[supplyId],Vector3.zero);
             if(RangedCatalog.IsAmmo(supplyId))BuildFieldPack(art,shape,RangedCatalog.AmmoKind(supplyId));
             else if(supplyId==9)Glue(art,shape);

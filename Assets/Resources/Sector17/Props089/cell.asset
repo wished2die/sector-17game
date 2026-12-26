@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38da88f0dcd46d2aabd8f20e77d043c, type: 3}
+  m_Name: cell
+  m_EditorClassIdentifier: 
+  supplyKey: cell
+  model: Item_Battery
+  near:
+  - mesh: {fileID: -5417222967240558773, guid: 710716e605309524db8fb83f859c4001, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    - {fileID: 2100000, guid: 1d9ef03145a7dde44a564c09283b940a, type: 2}
+    - {fileID: 2100000, guid: d54479a27dc195a46b67ca1ec8be9130, type: 2}
+    - {fileID: 2100000, guid: 07c83b125f6c4244ab6190e1170c99eb, type: 2}
+    - {fileID: 2100000, guid: 197246fa87ccb074dab6d6ab8cc47b5f, type: 2}
+    - {fileID: 2100000, guid: 4bf3351533ed36643aa9a95393b9269b, type: 2}
+    - {fileID: 2100000, guid: 690f418e06f4c6748ae577bd07407e30, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  far:
+  - mesh: {fileID: -3521298196764860501, guid: 710716e605309524db8fb83f859c4001, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    - {fileID: 2100000, guid: 197246fa87ccb074dab6d6ab8cc47b5f, type: 2}
+    - {fileID: 2100000, guid: 07c83b125f6c4244ab6190e1170c99eb, type: 2}
+    - {fileID: 2100000, guid: 4bf3351533ed36643aa9a95393b9269b, type: 2}
+    - {fileID: 2100000, guid: 1d9ef03145a7dde44a564c09283b940a, type: 2}
+    - {fileID: 2100000, guid: 690f418e06f4c6748ae577bd07407e30, type: 2}
+    - {fileID: 2100000, guid: d54479a27dc195a46b67ca1ec8be9130, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  bounds:
+    m_Center: {x: 0, y: 0.0314525, z: 0}
+    m_Extent: {x: 0.01761, y: 0.0315475, z: 0.01761}

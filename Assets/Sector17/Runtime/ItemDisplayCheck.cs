@@ -24,6 +24,32 @@ namespace Sector17
             weatherOverride=0;clock=ShiftLength*.36f;UpdateAmbience();
             yield return null;
             EnsurePackArt();
+            // Exercise the same icon, world-drop and legacy collider factories used in this build.
+            var proofRoot=IndustrialArt.Group(null,"Ordinary prop regression",Vector3.zero);
+            proofRoot.gameObject.SetActive(false);
+            try{
+                foreach(var k in FieldProp089.Keys){
+                    int id=Array.IndexOf(Supplies.Id,k);
+                    var a=FieldProp089.For(id);Check(a,"089 resource "+k);
+                    if(!a)continue;
+                    var icon=IndustrialArt.Group(proofRoot,"Icon",Vector3.zero);InventoryStudio.CreatePresentation(art,icon,id);
+                    var ir=icon.GetComponentsInChildren<MeshRenderer>(true);
+                    Check(ir.Length==a.near.Length && ir.Select(r=>r.GetComponent<MeshFilter>().sharedMesh).SequenceEqual(a.near.Select(p=>p.mesh)) &&
+                        ir.SelectMany(r=>r.sharedMaterials).SequenceEqual(a.near.SelectMany(p=>p.materials)) &&
+                        icon.GetComponentsInChildren<Collider>(true).Length==0 && packIcons[id],"089 authored icon "+k);
+                    var drop=DropItemArt.Build(art,proofRoot,id);var old=DropItemArt.Build(art,proofRoot,id,false);
+                    var actual=drop.GetComponent<BoxCollider>();var original=old.GetComponent<BoxCollider>();
+                    var group=drop.GetComponentInChildren<LODGroup>(true);
+                    Check(actual&&original&&group&&actual.size==original.size&&actual.center==original.center&&
+                        actual.enabled==original.enabled&&actual.isTrigger==original.isTrigger&&drop.gameObject.layer==old.gameObject.layer&&
+                        drop.GetComponentsInChildren<Collider>(true).Length==1,"089 exact legacy contact "+k);
+                    var levels=group?group.GetLODs():Array.Empty<LOD>();
+                    bool Match(LOD level,FieldProp089.Piece[] parts)=>level.renderers.Select(r=>r.GetComponent<MeshFilter>().sharedMesh).SequenceEqual(parts.Select(p=>p.mesh))&&
+                        level.renderers.SelectMany(r=>r.sharedMaterials).SequenceEqual(parts.SelectMany(p=>p.materials));
+                    Check(levels.Length==2&&Match(levels[0],a.near)&&Match(levels[1],a.far),"089 world shared Near/Far "+k);
+                }
+                Check(!FieldProp089.For(-1)&&!FieldProp089.For(Supplies.Stone)&&!FieldProp089.For(Supplies.Id.Length),"089 unmapped and invalid keys keep old path");
+            }finally{Destroy(proofRoot.gameObject);}
             var samples=new[]{0,1,2,Supplies.Flashlight,Supplies.Hatchet,Supplies.Workbench,Supplies.Stone,Supplies.Wood,Supplies.Backpack};
             var atlas=new Texture2D(112*3,112*3,TextureFormat.RGBA32,false);
             var prior=RenderTexture.active;
@@ -111,7 +137,15 @@ namespace Sector17
                 if(!pick || !DungeonProbeAround(pick,out var near) || !DungeonAim(pick,near))
                 {Check(false,"Item display: real floor pickup not aimable");yield break;}
                 noticeUntil=0;PoseHeldHand(0);yield return null;ConfirmPixels(pick.transform.parent.gameObject,"floor-medkit");
-                Equip(0);Open(Panel.Inventory);yield return null;
+                Check(pick.transform.parent.GetComponentInChildren<LODGroup>(true) &&
+                    pick.transform.parent.GetComponentsInChildren<MeshFilter>(true).Any(m=>m.sharedMesh==FieldProp089.For(0)?.near[0].mesh),"089 Q created authored medkit in active world");
+                int stock=state.pack[0];int taken=TryPickDropped(pick);
+                Check(taken==1&&state.pack[0]==stock+1&&!state.droppedItems.Exists(d=>d.id==rec.id),"089 real dropped medkit recovered");
+                Equip(0);Open(Panel.Inventory);detailId=0;yield return null;yield return null;
+                if(!rustItemStudio)rustItemStudio=RustInventoryTurntable.Attach(this);
+                rustItemStudio.Show(art,0);yield return null;
+                var rendered=rustItemStudio.Show(art,0);
+                Check(rendered&&rendered.IsCreated()&&rustItemStudio.ShowsAuthored("kit"),"089 selected medkit rendered by real inspector camera");
                 if(!Application.isBatchMode){
                     // Ask the engine to capture the complete back buffer with IMGUI instead of ReadPixels on a hidden window.
                     for(int i=0;i<5;i++)yield return null;

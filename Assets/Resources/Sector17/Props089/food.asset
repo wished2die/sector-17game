@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38da88f0dcd46d2aabd8f20e77d043c, type: 3}
+  m_Name: food
+  m_EditorClassIdentifier: 
+  supplyKey: food
+  model: Item_FoodCan
+  near:
+  - mesh: {fileID: -1601105913178502785, guid: 6c337137e841f2a4ead19857d6740ab0, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 731f4d8daba899d43a36c89e2489c334, type: 2}
+    - {fileID: 2100000, guid: 1d9ef03145a7dde44a564c09283b940a, type: 2}
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    - {fileID: 2100000, guid: 690f418e06f4c6748ae577bd07407e30, type: 2}
+    - {fileID: 2100000, guid: d54479a27dc195a46b67ca1ec8be9130, type: 2}
+    - {fileID: 2100000, guid: b9c62872e37f3af4a9975f7bbec78caf, type: 2}
+    - {fileID: 2100000, guid: 4bf3351533ed36643aa9a95393b9269b, type: 2}
+    - {fileID: 2100000, guid: 1e480c2c1f553fa40802b33bd41d8a09, type: 2}
+    - {fileID: 2100000, guid: d446d3974652deb4e9f2a86c2b29431d, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  far:
+  - mesh: {fileID: 6043788910867191862, guid: 6c337137e841f2a4ead19857d6740ab0, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 731f4d8daba899d43a36c89e2489c334, type: 2}
+    - {fileID: 2100000, guid: 1d9ef03145a7dde44a564c09283b940a, type: 2}
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    - {fileID: 2100000, guid: 690f418e06f4c6748ae577bd07407e30, type: 2}
+    - {fileID: 2100000, guid: 4bf3351533ed36643aa9a95393b9269b, type: 2}
+    - {fileID: 2100000, guid: 1e480c2c1f553fa40802b33bd41d8a09, type: 2}
+    - {fileID: 2100000, guid: d54479a27dc195a46b67ca1ec8be9130, type: 2}
+    - {fileID: 2100000, guid: b9c62872e37f3af4a9975f7bbec78caf, type: 2}
+    - {fileID: 2100000, guid: d446d3974652deb4e9f2a86c2b29431d, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  bounds:
+    m_Center: {x: 0, y: 0.043906007, z: 0}
+    m_Extent: {x: 0.044880003, y: 0.043693993, z: 0.044880003}

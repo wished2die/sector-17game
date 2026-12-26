@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38da88f0dcd46d2aabd8f20e77d043c, type: 3}
+  m_Name: scrap
+  m_EditorClassIdentifier: 
+  supplyKey: scrap
+  model: Item_Scrap
+  near:
+  - mesh: {fileID: 1384397216073403535, guid: 7a6084e75b00379408847b4e9cf544d1, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 690f418e06f4c6748ae577bd07407e30, type: 2}
+    - {fileID: 2100000, guid: 243443d978ef55d4cb96eb8adfe9a26c, type: 2}
+    - {fileID: 2100000, guid: d079d138ebb27a14fb75c2bc101e9f00, type: 2}
+    - {fileID: 2100000, guid: 731f4d8daba899d43a36c89e2489c334, type: 2}
+    - {fileID: 2100000, guid: 0b82348acc57b634a8f0539b2d31b9cd, type: 2}
+    - {fileID: 2100000, guid: 9e5db9878024b034cb06078b1d16f8f1, type: 2}
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  far:
+  - mesh: {fileID: -1656390622774847963, guid: 7a6084e75b00379408847b4e9cf544d1, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 0b82348acc57b634a8f0539b2d31b9cd, type: 2}
+    - {fileID: 2100000, guid: 9e5db9878024b034cb06078b1d16f8f1, type: 2}
+    - {fileID: 2100000, guid: 690f418e06f4c6748ae577bd07407e30, type: 2}
+    - {fileID: 2100000, guid: d079d138ebb27a14fb75c2bc101e9f00, type: 2}
+    - {fileID: 2100000, guid: 731f4d8daba899d43a36c89e2489c334, type: 2}
+    - {fileID: 2100000, guid: 8deb6930cb342f04b91a80315988da3c, type: 2}
+    - {fileID: 2100000, guid: 243443d978ef55d4cb96eb8adfe9a26c, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  bounds:
+    m_Center: {x: 0.007819109, y: 0.053483855, z: 0.003292501}
+    m_Extent: {x: 0.08925815, y: 0.056047592, z: 0.061192505}

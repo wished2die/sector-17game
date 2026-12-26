@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38da88f0dcd46d2aabd8f20e77d043c, type: 3}
+  m_Name: bandage
+  m_EditorClassIdentifier: 
+  supplyKey: bandage
+  model: Item_Bandage
+  near:
+  - mesh: {fileID: 2293562881236869777, guid: dd32e6b2377fee04583e95ea212ad71b, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 6f35cc05f70ea294aaf896b4e1b040bf, type: 2}
+    - {fileID: 2100000, guid: 635d8f500bf69c6489374ec8207baea6, type: 2}
+    - {fileID: 2100000, guid: b9c62872e37f3af4a9975f7bbec78caf, type: 2}
+    - {fileID: 2100000, guid: 1e480c2c1f553fa40802b33bd41d8a09, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  far:
+  - mesh: {fileID: 2502816049363696605, guid: dd32e6b2377fee04583e95ea212ad71b, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 6f35cc05f70ea294aaf896b4e1b040bf, type: 2}
+    - {fileID: 2100000, guid: 635d8f500bf69c6489374ec8207baea6, type: 2}
+    - {fileID: 2100000, guid: 1e480c2c1f553fa40802b33bd41d8a09, type: 2}
+    - {fileID: 2100000, guid: b9c62872e37f3af4a9975f7bbec78caf, type: 2}
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+  bounds:
+    m_Center: {x: -0.024151422, y: 0.044514578, z: 0.001829762}
+    m_Extent: {x: 0.05825142, y: 0.04454275, z: 0.03592976}
