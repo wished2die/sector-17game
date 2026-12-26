@@ -35,6 +35,7 @@ namespace Sector17
             {
                 vistaMaterial=new Material(Resources.Load<Shader>("Sector17/Vista"));
                 vistaMaterial.SetTexture("_Earth",art.Soil.GetTexture("_StockMap"));
+                vistaMaterial.SetFloat("_S17Waterline",IsSketch?SketchRegion.WaterLevel:-10000f);
                 vistaMaterial.SetTexture("_Slope",art.Soil.GetTexture("_Finish"));
                 vistaMaterial.SetTexture("_Herbage",terrainMaterial.GetTexture("_Forest"));
                 if(TerrainVersion>=4)vistaMaterial.SetFloat("_NaturalTerrain",1);
@@ -249,7 +250,9 @@ namespace Sector17
                 if(step>=2 && step<=16 && UrbanStyleVersion>=3 && Sketch.Island!=null && Sketch.Island.Districts)
                     tint=Sketch.Island.UrbanGround(new Vector2(p.x,p.z),tint);
                 tint.a=1;
-                if(v.z<0)tint=new Color(.132f,.247f,.289f,0);
+                // A stitched shore vertex can interpolate the negative water sentinel
+                // with a high dry summit. Preserve the ground dye above the waterline.
+                if(v.z<0 && v.x<SketchRegion.WaterLevel+.08f)tint.a=0;
                 horizonVertices.Add(p);
                 horizonColors.Add(tint);
                 if(x==x0 || z==z0 || (x>left && x<=right && z>bottom && z<=top))continue;

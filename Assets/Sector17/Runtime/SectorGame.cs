@@ -43,7 +43,13 @@ namespace Sector17
         MonitorEffect monitor;
         Interaction target, holding, machine;
         float interactionTime, yaw, pitch, vertical, clock, stepClock, rollClock, dashClock, hitFlash;
-        float noticeUntil, blinkClock, blinkLeft = 7, battery, health, energy, stamina;
+        float noticeUntil, blinkClock, blinkLeft = 7, battery;
+        float actualHealth,actualEnergy,actualStamina;
+        // Creative is a temporary immunity overlay: display full vitals and preserve
+        // the underlying survival values, including direct writes outside Damage().
+        float health {get=>creativeMode&&state!=null?MaxHealth:actualHealth;set=>actualHealth=SurvivalRulesFix15.WriteVital(actualHealth,value,creativeMode);}
+        float energy {get=>creativeMode&&state!=null?MaxEnergy:actualEnergy;set=>actualEnergy=SurvivalRulesFix15.WriteVital(actualEnergy,value,creativeMode);}
+        float stamina {get=>creativeMode&&state!=null?MaxStamina:actualStamina;set=>actualStamina=SurvivalRulesFix15.WriteVital(actualStamina,value,creativeMode);}
         float infection, adrenaline, cardiacAt = -1, protection, boost, invisible, wardUntil, markUntil, meleeAt;
         float flashlightBuzz, blackout, parryAt, hazardAt, buildAt, landmarkAt, damageGrace;
         bool started, flashOn, crouched, relayDown, lastNight, archiveFromTitle;
@@ -85,8 +91,8 @@ namespace Sector17
         bool Frozen => panel.HasValue;
         bool Indoor => location != Location.Zone;
         float MaxHealth => 80 + Stat(0) * 8 + state.operations * 10;
-        float MaxStamina => (66 + Stat(1) * 9) * (cardiacAt >= 0 ? .34f : 1);
-        float MaxEnergy => ((state.role == AntiMemory ? 170 : 30) + Stat(2) * 15) * (cardiacAt >= 0 ? .5f : 1);
+        float MaxStamina => (66 + Stat(1) * 9) * (cardiacAt >= 0 && !creativeMode ? .34f : 1);
+        float MaxEnergy => ((state.role == AntiMemory ? 170 : 30) + Stat(2) * 15) * (cardiacAt >= 0 && !creativeMode ? .5f : 1);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -470,7 +476,7 @@ namespace Sector17
 
         void ArrivalNotice()
         {
-            Notice($"Идите к лаборатории  ·  [{GameKeys.Label(KeyCode.N)}] Карта    [{GameKeys.Label(KeyCode.L)}] Задание    [{GameKeys.Label(KeyCode.K)}] Планшет");
+            Notice("Идите к лаборатории");
         }
 
         internal Interaction Attach(Transform parent, Vector3 pos, string label, ActionKind kind, string key,

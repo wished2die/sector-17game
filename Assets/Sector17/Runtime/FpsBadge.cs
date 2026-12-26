@@ -29,6 +29,7 @@ namespace Sector17
 
         void DrawFpsBadge()
         {
+            if(hudHidden)return;
             DrawVoiceBadge();
             DrawStreamDebug();
             if(!fpsVisible || Event.current.type!=EventType.Repaint)return;

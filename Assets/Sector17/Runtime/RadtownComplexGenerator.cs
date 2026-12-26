@@ -197,6 +197,16 @@ namespace Sector17
 
         static RadtownComplexResult BuildCore(Transform root,RadtownComplexKind kind,int seed,Vector2 size,Func<Vector2,float> h,Action<Transform,Vector3,string,int> placeCrate,string prefix)
         {
+            try{return BuildCoreContents(root,kind,seed,size,h,placeCrate,prefix);}
+            catch{
+                // Failed streamed generation must not leave partial geometry or its
+                // per-building native mesh leases alive at a world address.
+                if(root){root.gameObject.SetActive(false);RadtownBuildingGenerator.Free(root.gameObject);}
+                throw;
+            }
+        }
+        static RadtownComplexResult BuildCoreContents(Transform root,RadtownComplexKind kind,int seed,Vector2 size,Func<Vector2,float> h,Action<Transform,Vector3,string,int> placeCrate,string prefix)
+        {
             var result=new RadtownComplexResult{Root=root};var materials=RadtownMaterialGenerator.GetMaterials();
             var mesh=new YardMesh();float w=size.x,d=size.y,front=-d*.5f+.9f,back=d*.5f-.95f,left=-w*.5f+1,right=w*.5f-1;
             float streetZ=-d*.292f;var gate=new Vector2(0,front);float H(Vector2 p)=>h(p);
@@ -458,8 +468,10 @@ namespace Sector17
                     V(a,0);V(b,1);V(c,2);I.Add(start);I.Add(start+1);I.Add(start+2);
                     if(quad){V(d,3);I.Add(start+1);I.Add(start+3);I.Add(start+2);}
                 }
-                public Mesh Bake(string name){var m=new Mesh{name=name};if(P.Count>65534)m.indexFormat=IndexFormat.UInt32;
-                    m.SetVertices(P);m.SetNormals(N);m.SetUVs(0,UV);m.SetColors(C);m.SetTriangles(I,0);m.RecalculateBounds();m.RecalculateTangents();return m;}
+                public Mesh Bake(string name){var m=new Mesh{name=name};
+                    try{if(P.Count>65534)m.indexFormat=IndexFormat.UInt32;
+                        m.SetVertices(P);m.SetNormals(N);m.SetUVs(0,UV);m.SetColors(C);m.SetTriangles(I,0);m.RecalculateBounds();m.RecalculateTangents();return m;}
+                    catch{Release(m);throw;}}
             }
             readonly Part[] parts={new Part(),new Part(),new Part(),new Part()};
             readonly List<Vector3> cv=new List<Vector3>();readonly List<int> ci=new List<int>();
@@ -490,15 +502,17 @@ namespace Sector17
             public Bounds Finish(Transform root,Material[] materials){
                 var node=Child(root,"RT | combined yard • pavement / cast panels / service plant",Vector3.zero).gameObject;
                 var own=node.AddComponent<RadtownYardMeshOwner>();var temp=new List<Mesh>();var ci2=new List<CombineInstance>();
-                var used=new List<Material>();for(int i=0;i<4;i++){if(parts[i].P.Count==0)continue;var m=parts[i].Bake("RT yard buffer "+i);temp.Add(m);
-                    ci2.Add(new CombineInstance{mesh=m,subMeshIndex=0,transform=Matrix4x4.identity});used.Add(materials[i]);}
-                var all=new Mesh{name="Radtown | one combined courtyard"};int n=0;foreach(var p in parts)n+=p.P.Count;if(n>65534)all.indexFormat=IndexFormat.UInt32;
-                all.CombineMeshes(ci2.ToArray(),false,false);all.RecalculateBounds();own.Rendered=all;
-                node.AddComponent<MeshFilter>().sharedMesh=all;var mr=node.AddComponent<MeshRenderer>();mr.sharedMaterials=used.ToArray();mr.shadowCastingMode=ShadowCastingMode.On;
-                foreach(var m in temp)Release(m);
-                if(ci.Count>0){var c=new Mesh{name="Radtown | structural walk surfaces & fence"};if(cv.Count>65534)c.indexFormat=IndexFormat.UInt32;c.SetVertices(cv);c.SetTriangles(ci,0);c.RecalculateBounds();own.Collision=c;
-                    var solid=Child(node.transform,"RT | simplified site colliders",Vector3.zero).gameObject;solid.layer=8;solid.AddComponent<MeshCollider>().sharedMesh=c;}
-                return all.bounds;
+                try{
+                    var used=new List<Material>();for(int i=0;i<4;i++){if(parts[i].P.Count==0)continue;var m=parts[i].Bake("RT yard buffer "+i);temp.Add(m);
+                        ci2.Add(new CombineInstance{mesh=m,subMeshIndex=0,transform=Matrix4x4.identity});used.Add(materials[i]);}
+                    // Register ownership before Unity calls that may throw.
+                    var all=own.Rendered=new Mesh{name="Radtown | one combined courtyard"};int n=0;foreach(var p in parts)n+=p.P.Count;if(n>65534)all.indexFormat=IndexFormat.UInt32;
+                    all.CombineMeshes(ci2.ToArray(),false,false);all.RecalculateBounds();
+                    node.AddComponent<MeshFilter>().sharedMesh=all;var mr=node.AddComponent<MeshRenderer>();mr.sharedMaterials=used.ToArray();mr.shadowCastingMode=ShadowCastingMode.On;
+                    if(ci.Count>0){var c=own.Collision=new Mesh{name="Radtown | structural walk surfaces & fence"};if(cv.Count>65534)c.indexFormat=IndexFormat.UInt32;c.SetVertices(cv);c.SetTriangles(ci,0);c.RecalculateBounds();
+                        var solid=Child(node.transform,"RT | simplified site colliders",Vector3.zero).gameObject;solid.layer=8;solid.AddComponent<MeshCollider>().sharedMesh=c;}
+                    return all.bounds;
+                }finally{foreach(var m in temp)Release(m);}
             }
         }
     }

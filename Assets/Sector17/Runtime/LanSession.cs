@@ -297,11 +297,11 @@ namespace Sector17
                     if(!p.NoiseHand.Same(candidate.NoiseHand))p.NoiseHand=candidate.NoiseHand;
                     p.NoiseSight=candidate.NoiseSight;p.CarAudio=area==0?candidate.CarAudio:default;return;
                 }
-                if(op==Op.Text){var msg=Clean(Str(r,720));if(msg.Length>0&&(l.LastText==0||now-l.LastText>=350)){l.LastText=now;ServerText(p,msg);}return;}
+                if(op==Op.Text){var msg=Clean(Str(r,720));if(r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();if(msg.Length>0&&(l.LastText==0||now-l.LastText>=350)){l.LastText=now;ServerText(p,msg);}return;}
                 if(op==Op.Voice){if(r.BaseStream.Length-r.BaseStream.Position!=LanSpeech.Bytes+1)throw new IOException();byte consent=r.ReadByte();if(consent>1)throw new IOException();var b=r.ReadBytes(LanSpeech.Bytes);if(!LanSpeech.Valid(b))throw new IOException();if(++l.Voices<=60)ServerVoice(p,b,consent==1);return;}
                 if(op==Op.MimicRevoke){if(r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();RevokeMimic(p.Id);return;}
                 if(op==Op.UrbanDoorRequest){HandleUrbanDoorRequest(l,r,now);return;}
-                if(op==Op.Claim){var k=Str(r,80);if(l.LastClaim==0||now-l.LastClaim>=100){l.LastClaim=now;Grant(p,k);}return;}
+                if(op==Op.Claim){var k=Str(r,80);if(r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();if(l.LastClaim==0||now-l.LastClaim>=100){l.LastClaim=now;Grant(p,k);}return;}
                 if(op==Op.Bye){l.Closing=true;return;}throw new IOException();
             }
             if(op==Op.Pose){int kind=r.ReadByte();if(kind==FactionEffectKind)ReadFactionEffect(r);else GuestTp(kind,r);return;}

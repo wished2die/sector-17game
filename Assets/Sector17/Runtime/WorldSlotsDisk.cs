@@ -154,6 +154,7 @@ namespace Sector17
             try {
                 if(Reparse(SlotsRoot))return false;
                 File.WriteAllText(staging,JsonUtility.ToJson(state,true));
+                if(TryRead(staging,state.seed)==null)return false;
                 if(ReadSlotFolder(id).Key!=key)return false;
                 if(File.Exists(file)){
                     if(Reparse(file))return false;

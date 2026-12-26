@@ -49,6 +49,23 @@ class API(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(m.type,WSMsgType.BINARY)
         return m.data
 
+    async def test_bad_json_excessive_depth_is_client_error(self):
+        data=b'{"nested":'+b'['*1100+b'0'+b']'*1100+b'}'
+        self.assertLess(len(data),4096)
+        # The deployment uses CPython 3.10; newer C decoders have a different
+        # recursion limit. Force the standard-library Python scanner to exercise
+        # the same documented RecursionError path on newer local interpreters.
+        import json
+        from unittest.mock import patch
+        decoder=json.JSONDecoder()
+        decoder.scan_once=json.scanner.py_make_scanner(decoder)
+        with patch("service.json.loads",side_effect=decoder.decode):
+            res=await self.c.post(BASE+"/register",data=data,headers={"Content-Type":"application/json"})
+        self.assertEqual(res.status,400)
+        self.assertEqual(await res.json(),{"error":"bad_json"})
+        res.release()
+        await self.profile("Still available")
+
     async def test_social_persistence_and_decline(self):
         a,b=await self.profile("A"),await self.profile("Б")
         await self.req("/state",status=401)

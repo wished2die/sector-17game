@@ -88,7 +88,9 @@ namespace Sector17
                         writer.Write(fog.Length); writer.Write(text.Length); writer.Write(fog); writer.Write(text);
                     }
                     if (PathToJournal(false) != path) return false;
-                    if (File.Exists(path)) File.Replace(temp, path, path + ".bak"); else File.Move(temp, path);
+                    // Recovering from a corrupt current journal must not overwrite the last valid backup.
+                    if (File.Exists(path)) File.Replace(temp, path, ReadFile(path, out _, out _) ? path + ".bak" : null);
+                    else File.Move(temp, path);
                     temp = null;
                     return true;
                 }

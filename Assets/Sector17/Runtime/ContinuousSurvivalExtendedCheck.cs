@@ -257,6 +257,7 @@ namespace Sector17
             if(!platform)yield break;
             bool kiosk=MetroRealPress(ActionKind.MetroSchedule,site)&&panel==Panel.Metro&&SelectMetroDestination(target);
             Check(kiosk,ExtendedSurvivalTag+"real metro kiosk requests served destination");
+            if(kiosk)CheckNativeMetroBody(ExtendedSurvivalTag+"legacy metro");
             if(!kiosk)yield break;
             yield return new WaitForSeconds(3.45f);
             var coach=metroCoach;

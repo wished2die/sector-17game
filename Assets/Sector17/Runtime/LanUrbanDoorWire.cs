@@ -62,7 +62,7 @@ namespace Sector17
         void HandleUrbanDoorRequest(Link l,BinaryReader r,long now){
             if(!Hosting||l.Peer==null||!UrbanDoorWorld)throw new IOException();
             string key=Str(r,DoorKeyLimit);
-            if(!ValidUrbanDoorKey(key))throw new IOException();
+            if(!ValidUrbanDoorKey(key)||r.BaseStream.Position!=r.BaseStream.Length)throw new IOException();
             if(l.LastUrbanDoor>0&&now-l.LastUrbanDoor<300)return;
             l.LastUrbanDoor=now;
             var p=l.Peer;

@@ -69,6 +69,15 @@ namespace Sector17
             int id=lib.Id(species);if(id<0)return false;
             var r=lib.records[id];var visual=Instantiate(r.prefab,trunk.transform,false);
             visual.name="FIX14 "+species;
+            var group=visual.GetComponent<LODGroup>();
+            if(group){
+                group.fadeMode=LODFadeMode.CrossFade;
+                group.animateCrossFading=true;
+            }
+            foreach(var renderer in visual.GetComponentsInChildren<MeshRenderer>(true)){
+                // Keep actual trunk shadows through the final geometric LOD.
+                if(renderer.name.Contains("Bark"))renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
+            }
             float scale=legacyHeight/Mathf.Max(.1f,r.levels[0].height);
             visual.transform.localScale=Vector3.one*scale;
             visual.transform.localPosition=Vector3.up*(-r.levels[0].groundY*scale);

@@ -191,6 +191,9 @@ namespace Sector17
             }else if(v[3]=="camp"){
                 if(!world.NaturalStockPoint(new Vector2Int(x,z),n,out var natural,out item))return -1;
                 return (natural-peer.Position).sqrMagnitude<6*6?item:-1;
+            }else if(v[3]=="mushroom"){
+                if(!world.NaturalMushroomPoint(new Vector2Int(x,z),n,out var mushroom,out _))return -1;
+                return (mushroom-peer.Position).sqrMagnitude<6*6?Supplies.Mushroom:-1;
             }else if(v[3]=="wild"){
                 var r=new System.Random((int)WorldLayout.Hash(state.seed,x,z,2441));for(int i=0;i<=n;i++){dx=2+(float)r.NextDouble()*44;dz=2+(float)r.NextDouble()*44;r.Next(360);}
                 item=(n%2)==0?Supplies.Stone:Supplies.Stick;

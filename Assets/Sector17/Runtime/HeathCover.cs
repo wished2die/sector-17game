@@ -132,7 +132,7 @@ namespace Sector17
                 if(!IsSketch)return true;
                 var q=new Vector2(origin.x+x,origin.z+z);
                 Sketch.Sample(q,out float water,out float road,out float track);
-                return water<=-.22f&&road<=-.48f&&track<=-2f&&(!home||!(dx<1.6f&&z<17f));
+                return water<=-.22f&&road<=-.48f&&track<=-2f&&!MeadowFixedFootprint(q,.25f)&&(!home||!(dx<1.6f&&z<17f));
             }
             int AuthoredGrassType(Vector4 w,uint bits){
                 float meadow=.45f+.7f*w.w,forest=.15f+.8f*w.x;
@@ -165,7 +165,7 @@ namespace Sector17
                     if(nearMetro && MetroEntranceReserved(q,.60f))continue;
                     Sketch.Sample(q,out float water,out float road,out float track);
                     if(water>-.22f || road>-.48f || track>-2 || (!home && SketchOccupied(q)) ||
-                        (TerrainVersion>=3 && SketchUrbanObstacle(q,.46f)) || RadtownReserved(q,.25f) || LoadedWildernessReserved(q,-.75f)) continue;
+                        (TerrainVersion>=3 && SketchUrbanObstacle(q,.46f)) || MeadowFixedFootprint(q,.25f) || RadtownReserved(q,.25f) || LoadedWildernessReserved(q,-.75f)) continue;
                     verge=road>-1.9f || track>-3.3f || water>-1.1f;
                     shoreWet=Mathf.InverseLerp(-5f,-.2f,water);
                     if(verge)grassDensity*=Mathf.Lerp(.30f,1f,Mathf.Min(Mathf.InverseLerp(.48f,1.7f,-road),Mathf.InverseLerp(2f,3.3f,-track)));

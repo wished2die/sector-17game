@@ -12,6 +12,7 @@ namespace Sector17
         readonly Dictionary<int,NoiseFrames> noiseFrames=new Dictionary<int,NoiseFrames>();
         readonly List<Shout> noiseShouts=new List<Shout>(5);
         readonly Dictionary<long,GearHistory> noiseGearState=new Dictionary<long,GearHistory>();
+        readonly List<long> noiseDepartedGear=new List<long>(10);
         readonly Dictionary<ulong,ushort> noiseGearLedger=new Dictionary<ulong,ushort>();
         readonly Dictionary<string,NoiseWear> noiseWorldState=new Dictionary<string,NoiseWear>(StringComparer.Ordinal);
         readonly HashSet<string> noiseSeen=new HashSet<string>(StringComparer.Ordinal);
@@ -101,6 +102,19 @@ namespace Sector17
             NoiseAcoustics.Step(ref hist.Wear,slot.Kind,level,dt);slot.Units=NoiseSlot.Pack(hist.Wear.Damage);
             if(slot.Units>0){if(noiseGearLedger.Count>=4096&&!noiseGearLedger.ContainsKey(item))noiseGearLedger.Clear();noiseGearLedger[item]=slot.Units;}
         }
+        // Slot pressure belongs only to a currently connected actor. Keep the
+        // separately bounded item wear ledger so a reconnect cannot repair gear.
+        static void PruneNoiseGearState(Dictionary<long,GearHistory> slots,List<long> retired,IReadOnlyList<LanPeer> roster)
+        {
+            retired.Clear();
+            foreach(var pair in slots){
+                int id=(int)(pair.Key>>1);bool live=false;
+                for(int i=0;i<roster.Count&&!live;i++)live=roster[i].Id==id;
+                if(!live)retired.Add(pair.Key);
+            }
+            foreach(long key in retired)slots.Remove(key);
+            retired.Clear();
+        }
         void TickNoiseEffects(){
             NoiseBind();if(!started||state==null)return;
             double now=Time.realtimeSinceStartupAsDouble;if(now-noiseTickTime<.09)return;
@@ -127,6 +141,7 @@ namespace Sector17
                 foreach(var p in LanRoster)CollectShout(p.Id,p.Area,p.Space,p.Position,dt,now);
                 foreach(var kv in noiseFrames)if(LanFind(kv.Key)==null)noiseOldTalkers.Add(kv.Key);
                 foreach(var id in noiseOldTalkers)noiseFrames.Remove(id);
+                PruneNoiseGearState(noiseGearState,noiseDepartedGear,LanRoster);
                 foreach(var p in LanRoster){
                     StepNoiseGear(p.Id,false,ref p.NoiseFace,p.Area,p.Space,p.Position,p.NoiseSight,dt);
                     StepNoiseGear(p.Id,true,ref p.NoiseHand,p.Area,p.Space,p.Position,p.NoiseSight,dt);

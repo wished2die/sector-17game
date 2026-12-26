@@ -15,7 +15,8 @@ namespace Sector17
         internal CanvasScaler Scaler {get;private set;}
         internal RectTransform Root {get;private set;}
         internal string Prompt=>promptText?promptText.text:"";
-        internal bool CarVisible=>vehicle && vehicle.gameObject.activeSelf;
+        internal bool CarVisible=>Canvas && Canvas.enabled && vehicle && vehicle.gameObject.activeSelf;
+        internal bool SkillsVisible=>skills && skills.gameObject.activeSelf;
         Behaviour owner;
         Func<bool> allow;
         RectTransform belt,skills,vehicle,prompt,notification;
@@ -116,6 +117,7 @@ namespace Sector17
                 skillTitle[i]=Text("Name",cell,C,12,8,113,19,14,TextAlignmentOptions.MidlineLeft,true);
                 skillInfo[i]=Text("Status",cell,C,12,-10,113,18,12);
             }
+            skills.gameObject.SetActive(false);
             vehicle=Panel("Vehicle",Root,B,0,expedition?164:85,454,98);
             Box("IgnitionAccent",vehicle,C,-225,0,4,98,Rust);
             speed=Text("Speed",vehicle,C,-151,5,115,74,55,TextAlignmentOptions.Center,true);
@@ -150,7 +152,6 @@ namespace Sector17
             if(quantity>1)slotQty[i].SetText("×{0}",quantity);else Set(slotQty[i],"");
         }
         internal void Held(string value)=>Set(beltName,value);
-        internal void ShowSkills(bool value)=>On(skills.gameObject,value);
         internal void Skill(int i,string title,string info,bool ready,float countdown)
         {Set(skillTitle[i],title);Set(skillInfo[i],info);skillInfo[i].color=ready?Muted:Amber;dial[i].Set(ready,countdown);}
         internal void PromptLine(string value){On(prompt.gameObject,!string.IsNullOrEmpty(value));Set(promptText,value);}

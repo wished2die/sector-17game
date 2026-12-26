@@ -66,6 +66,14 @@ namespace Sector17
                 Check(third && three.Occupied && three.Key!=two.Key && three.State.seed==sameSeed &&
                     three.State.pack[Supplies.Wood]==73,tag+"two worlds can share a seed without sharing a slot, key or inventory");
 
+                string goodPrimary=Path.Combine(directory,"world-slots-v1","slot-03","checkpoint.json");
+                string goodBytes=File.ReadAllText(goodPrimary);
+                var invalidCheckpoint=SlotFixtureSave(sameSeed,99);invalidCheckpoint.version=0;
+                bool wroteInvalid=SaveDisk.WriteSlot(3,three.Key,invalidCheckpoint);
+                var afterInvalid=SaveDisk.ReadSlot(3);
+                Check(!wroteInvalid && File.ReadAllText(goodPrimary)==goodBytes && afterInvalid.State!=null &&
+                    afterInvalid.State.pack[Supplies.Wood]==73,tag+"invalid staged checkpoint cannot replace the last valid slot primary");
+
                 BackToTitle();
                 OpenWorldSlots();
                 noticeUntil=0;

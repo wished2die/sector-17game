@@ -161,6 +161,30 @@ namespace Sector17
                 Assert(panel==Panel.Inventory && state.packLayout!=null && state.packBelt!=null && state.packLayout.Length>=24 && state.packBelt.Length==6 && bags>=24 && belts==6,"real inventory data and rendered 24+6 slots ("+bags+"+"+belts+")");
                 Assert(portrait && portrait.texture && (!(portrait.texture is RenderTexture rt)||rt.IsCreated()),"inventory portrait has an actual source");
                 yield return Shot("04-inventory","RustInventoryCanvas","bag "+bags+" belt "+belts+" portrait "+(portrait&&portrait.texture?portrait.texture.GetType().Name:"missing"),3);
+                // Inspect one real static item: first render, idle reuse, drag-triggered
+                // render, and recreation after releasing the native texture.
+                int oldDetail=detailId,oldStone=state.pack[Supplies.Stone];
+                state.pack[Supplies.Stone]=Math.Max(1,oldStone);SyncPackSlots();
+                int oldFrames=rustItemStudio?rustItemStudio.RenderedFrames:0;
+                detailId=Supplies.Stone;
+                yield return Wait(()=>rustItemStudio&&rustItemStudio.RenderedFrames>oldFrames);
+                var studio=rustItemStudio;
+                Assert(studio&&studio.RenderedFrames>oldFrames&&studio.TargetForCheck&&studio.TargetForCheck.IsCreated(),
+                    "FIX15 actual inventory inspection target rendered");
+                if(studio&&studio.RenderedFrames>oldFrames){
+                    int shown=studio.RenderedFrames;
+                    for(int i=0;i<8;i++)yield return null;
+                    Assert(studio.RenderedFrames==shown,"FIX15 idle inspected item avoids redundant HDRP renders");
+                    studio.Turn(24);yield return Wait(()=>studio&&studio.RenderedFrames>shown);
+                    Assert(studio.RenderedFrames>shown,"FIX15 rotation refreshes real item render");
+                    int turned=studio.RenderedFrames;
+                    if(studio.TargetForCheck)studio.TargetForCheck.Release();
+                    yield return Wait(()=>studio&&studio.RenderedFrames>turned);
+                    Assert(studio.TargetForCheck&&studio.TargetForCheck.IsCreated()&&studio.RenderedFrames>turned,
+                        "FIX15 inspection recovers from released graphics target");
+                }
+                detailId=oldDetail;state.pack[Supplies.Stone]=oldStone;SyncPackSlots();
+
 
                 Open(null);Open(Panel.Pause);yield return new WaitForSecondsRealtime(.4f);
                 Assert(panel==Panel.Pause,"production pause menu");

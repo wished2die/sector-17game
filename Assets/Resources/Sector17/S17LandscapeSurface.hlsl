@@ -86,7 +86,12 @@ void GetSurfaceAndBuiltinData(FragInputs f,float3 V,inout PositionInputs pi,out 
     ao=saturate(.89+.11*saturate(Luminance(scan)*4));
 #elif defined(S17_VISTA)
     float steep=smoothstep(.07,.38,1-n.y+.13*smoothstep(68,225,p.y));
-    float detail=lerp(S17LOD(_Herbage,p.xz*.052).g,S17LOD(_Slope,(p.xz+p.y*.41)*.036).r,steep);
+    // Project cliff grain on the dominant rock faces instead of shearing
+    // both UV axes with altitude. Blend continuously about the diagonals.
+    float3 face=n*n; face*=face; face/=max(.001,dot(face,float3(1,1,1)));
+    float cliffDetail=dot(face,float3(S17LOD(_Slope,p.zy*.036).r,
+        S17LOD(_Slope,p.xz*.036).r,S17LOD(_Slope,p.xy*.036).r));
+    float detail=lerp(S17LOD(_Herbage,p.xz*.052).g,cliffDetail,steep);
     float fleck=S17LOD(_Earth,p.xz*.011).g;
     albedo=NaturalSlopeColor(tint,n,p.y)*clamp(.76+detail*1.65+fleck*.16,.66,1.34);
     // Mipped world-space grain and colour patches stay visible from a summit
@@ -117,7 +122,7 @@ void GetSurfaceAndBuiltinData(FragInputs f,float3 V,inout PositionInputs pi,out 
             smoothstep(.64,.95,route));
         albedo=lerp(albedo,roadColor*clamp(.87+.53*midGrain,.81,1.13),roadBlend);
     }
-    float wet=smoothstep(.40,.95,1-f.color.a);
+    float wet=smoothstep(.40,.95,1-f.color.a)*(1-smoothstep(.04,.25,p.y-_S17Waterline));
     albedo=lerp(albedo,float3(.026,.078,.086),wet);
     float2 waves=RiverSlope(p.xz,_TimeParameters.x)*(1-smoothstep(130,345,d));
     n=normalize(lerp(n,normalize(float3(waves.x,1,waves.y)),wet));smoothness=lerp(.07,.91,wet);

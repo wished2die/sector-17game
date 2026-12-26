@@ -317,7 +317,22 @@ public sealed class RustCarVFX : MonoBehaviour
                 if(col.a!=colors[v].a){for(int j=0;j<VertsPerStamp;j++)colors[v+j]=col;colorChange=true;}
             }
         }
-        if(vertexChange){marks.vertices=vertices;marks.RecalculateBounds();}
+        if(vertexChange){
+            marks.vertices=vertices;
+            // Fixed capacity stores unused/expired stamps as zero vertices. A full
+            // RecalculateBounds includes world origin even for distant vehicles.
+            // Bound only active triangles so HDRP can cull the whole tread batch.
+            Bounds bounds=default;bool first=true;
+            for(int i=0;i<TreadCapacity;i++)if(saved[i].active){
+                int v=i*VertsPerStamp;
+                for(int j=0;j<VertsPerStamp;j++){
+                    if(first){bounds=new Bounds(vertices[v+j],Vector3.zero);first=false;}
+                    else bounds.Encapsulate(vertices[v+j]);
+                }
+            }
+            if(!first)bounds.Expand(.03f);
+            marks.bounds=bounds;
+        }
         if(colorChange)marks.colors32=colors;
         markRenderer.enabled=activeStamps>0;
     }

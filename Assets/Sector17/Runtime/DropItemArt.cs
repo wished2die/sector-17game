@@ -8,6 +8,7 @@ namespace Sector17
     {
         internal static float TargetExtent(int supplyId)
         {
+            if(Supplies.IsMushroom(supplyId))return supplyId==Supplies.Mushroom?.109f:.081f;
             if(supplyId==Supplies.Scp714)return .075f;
             if(RangedCatalog.TryGet(supplyId,out var item)){
                 switch(item.Family){

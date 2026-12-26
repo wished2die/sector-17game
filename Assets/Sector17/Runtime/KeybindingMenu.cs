@@ -38,7 +38,7 @@ namespace Sector17
                     bindingCapture=i;bindingMessage="";
                 }
             }GUI.EndScrollView();
-            Label(122,539,1026,42,bindingMessage.Length>0?bindingMessage:"Esc, Enter, Alt, консоль, мышь и цифры пояса не переназначаются.",small,Muted);
+            Label(122,539,1026,42,bindingMessage.Length>0?bindingMessage:"F1 — скрыть/вернуть HUD. Esc, консоль, мышь и цифры пояса зарезервированы.",small,Muted);
             if(Button(121,586,180,43,"Назад",true)){bindingMenu=false;bindingCapture=-1;}
             if(Button(757,586,367,43,"Сбросить клавиши по умолчанию")){
                 GameKeys.Reset();bindingCapture=-1;bindingMessage="Стандартные клавиши восстановлены.";

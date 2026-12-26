@@ -22,6 +22,8 @@ namespace Sector17
             float min=99999,max=-99999;
             for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){
                 var v=p+new Vector2(x*12,z*11);
+                // The 3x3 samples cover the camp core and its outer circulation lane.
+                if(RailRoadsideReserved(v,8.5f))return false;
                 var cell=Coordinate(new Vector3(v.x,0,v.y));
                 if(cell==Vector2Int.zero|| (IsSketch?(SketchOccupied(v)||Sites.Parcel(cell)>=0||ResearchParcel(cell)):
                     WorldLayout.Site(seed,cell.x,cell.y)!=SiteKind.None))return false;
@@ -102,7 +104,12 @@ namespace Sector17
                 if(d<5)return Mathf.Lerp(factionDecks[i],UnshapedFactionHeight(x,z),Mathf.SmoothStep(0,1,d/5f));
             }
             if(factionPadsSet&&CampusGround(x,z,out var campusY))return campusY;
-            return RailGradeTerrain(x,z,UnshapedFactionHeight(x,z));
+            float natural=RailGradeTerrain(x,z,UnshapedFactionHeight(x,z));
+            if(WorldLayoutVersion>=12&&fieldPlots.Count!=0){
+                var cell=new Vector2Int(Mathf.FloorToInt(x/Size),Mathf.FloorToInt(z/Size));
+                if(fieldPlots.TryGetValue(cell,out var site))return site.Grade(new Vector2(x,z),natural);
+            }
+            return natural;
         }
     }
 }

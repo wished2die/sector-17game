@@ -12,6 +12,10 @@ namespace Sector17
         float markHeight;
         int markStep;
         const float MarkRadius=.15f;
+        const int MarkStrips=2,MarkSections=6,MarkRows=MarkSections+1;
+        readonly Vector3[] markVertices=new Vector3[MarkStrips*MarkRows*2];
+        readonly int[] markTriangles=new int[MarkStrips*MarkSections*12];
+        readonly Vector3[] markNormals=new Vector3[MarkStrips*MarkRows*2];
         void ClearTreeMark()
         {
             if(markObject!=null && markObject.activeSelf) markObject.SetActive(false);
@@ -67,8 +71,8 @@ namespace Sector17
         bool DrawBarkCross(FellableTree tree,float h,Vector3 outward,RaycastHit face)
         {
             // Short strips wrap around the same nine-sided bark triangles used in the render mesh.
-            const int strips=2, sections=6, rows=sections+1;
-            var vertices=new Vector3[strips*rows*2]; var triangles=new int[strips*sections*12];
+            const int strips=MarkStrips, sections=MarkSections, rows=MarkRows;
+            var vertices=markVertices; var triangles=markTriangles;
             Vector3 middle=face.point;
             float radius=Mathf.Max(.065f,Vector3.ProjectOnPlane(middle-tree.Axis(h),Vector3.up).magnitude);
             for(int stroke=0;stroke<strips;stroke++)
@@ -106,7 +110,7 @@ namespace Sector17
             }
             markObject.transform.position=middle;
             markMesh.Clear(); markMesh.vertices=vertices; markMesh.triangles=triangles;
-            var normals=new Vector3[vertices.Length]; for(int i=0;i<normals.Length;i++)normals[i]=face.normal;
+            var normals=markNormals; for(int i=0;i<normals.Length;i++)normals[i]=face.normal;
             markMesh.normals=normals; markMesh.RecalculateBounds();
             markObject.SetActive(true);return true;
         }

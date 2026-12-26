@@ -212,6 +212,30 @@ namespace Sector17
                     if(seen.TryGetValue(k,out var original))check(original==signature,"identical compound seed reproduces buildings and loot marker keys/locations");else seen.Add(k,signature);
                 }finally{holder.SetActive(false);Drop(holder);}yield return null;}
             check(names.Count==4,"four complex types produce different arrangements and scales");
+            // A crate callback may fail after several real building meshes already
+            // belong to the incomplete site. Verify transactional cleanup at the
+            // actual factory entrypoint, not by manually destroying its children.
+            var failed=new GameObject("QA intentionally aborted compound");
+            var meshes=new HashSet<Mesh>();
+            var forced=new InvalidOperationException("FIX15 injected crate failure");bool thrown=false;
+            try{
+                try{
+                    RadtownComplexGenerator.Build(failed.transform,RadtownComplexKind.Factory,15053,new Vector2(70,70),
+                        null,(parent,pos,key,salt)=>{
+                            foreach(var mf in failed.GetComponentsInChildren<MeshFilter>(true))
+                                if(mf.sharedMesh&&mf.sharedMesh.name.StartsWith("Radtown ",StringComparison.Ordinal))meshes.Add(mf.sharedMesh);
+                            throw forced;
+                        });
+                }catch(InvalidOperationException ex){thrown=object.ReferenceEquals(ex,forced);}
+                bool inactive=true;
+                foreach(Transform child in failed.transform)if(child.gameObject.activeSelf)inactive=false;
+                check(thrown&&meshes.Count>0&&inactive,"FIX15 actual failed compound releases its root instead of leaving active partial construction");
+                int frame=Time.frameCount;yield return null;yield return null;
+                if(!Application.isPlaying||Time.frameCount!=frame){
+                    bool released=true;foreach(var m in meshes)if(m)released=false;
+                    check(failed.transform.childCount==0&&released,"FIX15 aborted compound's owned Unity meshes are destroyed");
+                }
+            }finally{Drop(failed);}
         }
     }
 }

@@ -79,8 +79,8 @@ namespace Sector17
                 consoleInput="su";
                 var off=new Event{type=EventType.KeyDown,keyCode=KeyCode.Tab};
                 bool ignored=!RouteConsoleCompletionEvent(off,2,2,++frame,out _) && off.type==EventType.KeyDown;
-                bool f1=HandleConsoleShortcut(true,true,true,false,"",++frame);
-                Check(ignored && f1 && panel==Panel.Console,tag+"Tab completion only routes in the console, and F1 remains the console shortcut");
+                bool grave=HandleConsoleShortcut(true,true,true,"",++frame);
+                Check(ignored && grave && panel==Panel.Console,tag+"Tab completion only routes in the console; grave/Ё remains the console shortcut");
                 if(panel!=Panel.Console)yield break;
 
                 ResetConsoleCompletion();
@@ -164,8 +164,9 @@ namespace Sector17
                 Check(pending && lastCommand=="summon car pickup" && consoleInput=="" &&
                     (world.SummonedCarCount==oldCars+1 || consoleResult.Contains("нет сухой")) &&
                     panel==Panel.Console,tag+"only explicit Enter dispatches the completed command through the actual console parser");
-                bool closed=HandleConsoleShortcut(true,true,true,false,"",++frame);
-                Check(closed && !panel.HasValue,tag+"F1 still closes the console after using completion");
+                HandleConsoleShortcut(true,false,false,"",++frame);
+                bool closed=HandleConsoleShortcut(true,true,true,"",++frame);
+                Check(closed && !panel.HasValue,tag+"grave/Ё still closes the console after using completion");
             }
             finally
             {

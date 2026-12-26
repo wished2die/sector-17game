@@ -49,6 +49,17 @@ namespace Sector17
                     output.Write(read,0,got);
                 }
             }
+            // Deliberately malformed trailing-byte frame on this isolated loopback
+            // connection, to test that the authoritative handler has no side effects.
+            internal void InjectClaimWithTrailingByte(string key){
+                var value=System.Text.Encoding.UTF8.GetBytes(key);
+                int len=1+2+value.Length+1;
+                var frame=new byte[len+2];frame[0]=(byte)len;frame[1]=(byte)(len>>8);
+                frame[2]=8; // Existing Claim opcode.
+                frame[3]=(byte)value.Length;frame[4]=(byte)(value.Length>>8);
+                System.Buffer.BlockCopy(value,0,frame,5,value.Length);frame[frame.Length-1]=255;
+                toHost.GetStream().Write(frame,0,frame.Length);
+            }
             public void Dispose(){fromGuest?.Close();toHost?.Close();listen.Stop();}
         }
 
@@ -150,6 +161,19 @@ namespace Sector17
                     bool sent=(tap.UpOps&(1<<5))!=0 && (tap.UpOps&(1<<7))!=0;
                     bool received=(tap.DownOps&(1<<4))!=0 && (tap.DownOps&(1<<10))!=0;
                     Check(tap.LegacyEnvelope && sent && received,NoiseCheckTag+"actual Pose, Voice, Roster and SyncTaken preserve deployed relay opcode and 16 KiB envelope");
+                    // The claim is deliberately eligible except for its invalid suffix.
+                    // Disconnecting after Grant would already have mutated the host save.
+                    string malformedKey="forage/0/0/audit-tail/1";int badId=guest.Self,awards=0;
+                    host.ValidateGather=(peer,k)=>k==malformedKey?Supplies.Stick:-1;
+                    host.Gathered=(id,k,item)=>awards++;
+                    tap.InjectClaimWithTrailingByte(malformedKey);
+                    float untilBad=Time.realtimeSinceStartup+2f;
+                    do{host.Tick();if(NoiseCheckPeer(host,badId)==null)break;yield return null;}
+                    while(Time.realtimeSinceStartup<untilBad);
+                    Check(host.Active&&NoiseCheckPeer(host,badId)==null&&NoiseCheckPeer(host,late.Self)!=null&&
+                        !host.World.Taken.Contains(malformedKey)&&awards==0,
+                        NoiseCheckTag+"FIX15 invalid trailing-byte claim is disconnected without mutating authoritative world or granting inventory");
+
                 }finally{guest.Dispose();late.Dispose();host.Dispose();}
             }
         }

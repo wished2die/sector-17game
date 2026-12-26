@@ -108,8 +108,9 @@ namespace Sector17
         bool SummonClearGround(Vector3 p)
         {
             if(world.Sketch==null)return true;
-            world.Sketch.Sample(new Vector2(p.x,p.z),out float water,out _,out float rail);
-            return water<-.8f && rail<-1.8f;
+            var flat=new Vector2(p.x,p.z);
+            world.Sketch.Sample(flat,out float water,out _,out float rail);
+            return water<-.8f && rail<-1.8f && !world.RailRoadsideReserved(flat,.2f);
         }
 
         bool SummonVisible(Vector3 from,Vector3 to)

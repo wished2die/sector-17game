@@ -130,8 +130,8 @@ namespace Sector17
             if(!File.Exists(csc))throw new FileNotFoundException("Windows x64 .NET Framework compiler is required to build the DX12 launcher.",csc);
             string path=Path.GetFullPath(Path.Combine(output,"Sector17-DX12.exe"));
             string source=Path.GetFullPath("Tools/Sector17Dx12Launcher.cs");
-            // Compile away from the destination so a running build is never truncated.
-            string scratch=Path.Combine(Path.GetTempPath(),"Sector17-launcher-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(scratch);
+            // Compile in a unique sibling directory on the destination volume so replacement is atomic.
+            string scratch=Path.Combine(Path.GetDirectoryName(path),".Sector17-launcher-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(scratch);
             string next=Path.Combine(scratch,"Sector17-DX12.exe");
             string icon=Path.Combine(Path.GetTempPath(),"Sector17-"+Guid.NewGuid().ToString("N")+".ico");
             try {
@@ -144,7 +144,7 @@ namespace Sector17
                     string log=p.StandardOutput.ReadToEnd();p.WaitForExit();
                     if(p.ExitCode!=0||!File.Exists(next))throw new InvalidOperationException("DX12 launcher build failed: "+log);
                 }
-                if(File.Exists(path))File.Replace(next,path,null);else File.Move(next,path);
+                PublishArtifact(next,path);
             }finally{if(File.Exists(next))File.Delete(next);if(Directory.Exists(scratch))Directory.Delete(scratch,false);if(File.Exists(icon))File.Delete(icon);}
         }
 

@@ -19,7 +19,9 @@ namespace Sector17
         internal readonly int TerrainVersion;
         internal readonly int BridgeStyleVersion;
         public float TrackScale=>TerrainVersion>=3?1.5f:1;
-        public float RoadHalfWidth(int index)=>index>=roadRef.Length?(TerrainVersion>=3?4.7f:3.5f):index>=5?(TerrainVersion>=3?2.05f:1.55f):(TerrainVersion>=3?4.2f:2.8f);
+        int firstRuralLink=int.MaxValue;
+        internal int RuralLinkCount=>firstRuralLink==int.MaxValue?0:Roads.Length-firstRuralLink;
+        public float RoadHalfWidth(int index)=>index>=firstRuralLink?2.85f:index>=roadRef.Length?(TerrainVersion>=3?4.7f:3.5f):index>=5?(TerrainVersion>=3?2.05f:1.55f):(TerrainVersion>=3?4.2f:2.8f);
         public readonly List<Crossing> Crossings=new List<Crossing>();
         readonly SketchRelief relief;
         readonly int seed;
@@ -122,6 +124,10 @@ namespace Sector17
                 BrokenBridge=p;
             }
             if(BridgeStyleVersion>0){StyleExistingBridges();Roads=PlantAbandonedBridges();}
+            }
+            if(WorldLayoutVersion>=12 && Island!=null){
+                firstRuralLink=Roads.Length;
+                Roads=JoinRuralRoads(Roads);
             }
             var pts=new List<Vector2>();foreach(var c in Crossings)pts.Add(c.p);Bridges=pts.ToArray();
             if(terrainVersion>=2)relief=new SketchRelief(this,seed);

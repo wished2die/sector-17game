@@ -23,6 +23,10 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-fix15-survival")>=0){
+                yield return VerifyFix15Survival();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("FIX15_SURVIVAL_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-continuous-extended-only")>=0){
                 yield return VerifyContinuousSurvivalExtended();
                 Application.logMessageReceived-=CountCheckErrors;
@@ -36,6 +40,15 @@ namespace Sector17
             if(Array.IndexOf(args,"-sector17-storage-depot-only")>=0){yield return VerifyStorageDepot();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Storage depot checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-authored-rail-only")>=0){yield return VerifyAuthoredRail();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Authored rail checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-ui-release-only")>=0){yield return VerifyRustUIRelease();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Rust UI release checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
+            if(Array.IndexOf(args,"-sector17-fix15-lan-local-only")>=0){
+                VerifyNoiseRegression();yield return VerifyNoiseWireRegression();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("FIX15_LAN_LOCAL_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-fix15-worldslots-only")>=0){
+                yield return VerifyWorldSlots();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("FIX15_WORLDSLOTS_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-world-map-integration-only")>=0){yield return VerifyRustWorldMapIntegration();Application.logMessageReceived-=CountCheckErrors;Debug.Log("World map integration checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-wilderness-masonry-only")>=0){yield return VerifyWildernessMasonryModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Wilderness masonry checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-wilderness-roof-only")>=0){yield return VerifyWildernessRoofModules();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Wilderness roof module checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
@@ -172,6 +185,14 @@ namespace Sector17
                 Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("FPS viewmodels complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-fix15-assets-only")>=0){
+                yield return VerifyFix15ImportedAssets();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("FIX15_ASSETS_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-fix15-body-only")>=0){
+                yield return VerifyFix15SafeBody();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("FIX15_BODY_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
             }
             if(Array.IndexOf(args,"-sector17-hero-only")>=0){
                 yield return VerifyHeroDisplay();

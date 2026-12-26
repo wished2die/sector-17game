@@ -22,7 +22,7 @@ async def body(req):
     check(req.content_type=="application/json",415,"json_required")
     try:
         data=json.loads((await req.read()).decode("utf-8"))
-    except (UnicodeError, ValueError):
+    except (UnicodeError, ValueError, RecursionError):
         raise Problem(400,"bad_json")
     check(type(data) is dict)
     return data

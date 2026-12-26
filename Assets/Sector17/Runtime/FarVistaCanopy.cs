@@ -223,7 +223,8 @@ namespace Sector17
                     // shoulder covers nearby terrain after a rapid camera turn.
                     if(distance>Range+VistaPageSize*.71f)continue;
                     float dot=distance>.001f?Vector2.Dot(delta,previousAim)/distance:1;
-                    bool forward=dot>=cone;
+                    float lead=distance>.001f?Vector2.Dot(delta,world.leadAim)/distance:1;
+                    bool forward=Mathf.Max(dot,lead)>=cone;
                     bool near=distance<800;
                     if(!near&&!forward)continue;
                     int mask=Mask(key,world.current,cutoff);
@@ -299,6 +300,7 @@ namespace Sector17
                 float grove=Mathf.SmoothStep(0,1,forest);
                 float fringe=world.Noise(at.x,at.y,.022f,5713);
                 float chance=Mathf.Clamp01(.76f*grove+.43f*b.x+.17f*b.y+.065f*b.w+(fringe-.5f)*.38f);
+                if(world.WorldLayoutVersion>=12)chance=world.WoodlandCover(at,chance,grove,b.x,world.Noise(at.x,at.y,.018f,322));
                 if(Unit(WorldLayout.Hash(world.seed,gx,gz,5714))>chance)return;
                 // Same site, water, road, rail, urban and faction exclusions as base
                 // vegetation. Stadiums, clearings and travel corridors remain legible.

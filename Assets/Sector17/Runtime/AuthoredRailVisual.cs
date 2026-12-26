@@ -29,19 +29,32 @@ namespace Sector17
         public void Doors(int side)
         {
             if(side==targetSide)return;
-            targetSide=side;if(side!=0){if(slidingSide!=side)doorOpen=0;slidingSide=side;}
-            if(lodGroup&&side!=0)lodGroup.ForceLOD(0);
+            targetSide=side;
+            if(side!=0){
+                // A stop/side change can be delivered while this remote coach is hidden.
+                // Close the previous side immediately; don't wait for an Update that may never run.
+                if(slidingSide!=side){doorOpen=0;slidingSide=side;ApplyDoorPose();}
+                if(lodGroup)lodGroup.ForceLOD(0);
+            }else if(doorOpen<=0f){
+                ApplyDoorPose();
+                if(lodGroup)lodGroup.ForceLOD(-1);
+            }
+        }
+        void ApplyDoorPose()
+        {
+            if(rest==null||doorLeaves==null||doorSides==null||doorTravel==null)return;
+            for(int i=0;i<rest.Length&&i<doorLeaves.Length&&i<doorSides.Length&&i<doorTravel.Length;i++)if(doorLeaves[i])
+            {
+                var leaf=doorLeaves[i];float f=doorSides[i]==slidingSide?doorOpen:0;
+                leaf.localPosition=rest[i]+leaf.parent.InverseTransformVector(transform.TransformVector(Vector3.forward*doorTravel[i]*f));
+            }
         }
         void Update()
         {
             if(rest==null)return;
             float old=doorOpen;doorOpen=Mathf.MoveTowards(doorOpen,targetSide==0?0:1,Time.deltaTime*1.85f);
             if(old==doorOpen&&targetSide==0&&old==0)return;
-            for(int i=0;i<rest.Length;i++)if(doorLeaves[i]&&i<doorSides.Length&&i<doorTravel.Length)
-            {
-                var leaf=doorLeaves[i];float f=doorSides[i]==slidingSide?doorOpen:0;
-                leaf.localPosition=rest[i]+leaf.parent.InverseTransformVector(transform.TransformVector(Vector3.forward*doorTravel[i]*f));
-            }
+            ApplyDoorPose();
             if(targetSide==0&&doorOpen<=0f&&lodGroup)lodGroup.ForceLOD(-1);
         }
         static readonly string[] RequiredTypes={"Diesel","Workcart","Flatbed","Tanker","Subway"};

@@ -15,8 +15,13 @@ namespace Sector17
         SkinnedMeshRenderer originalBody,originalArms,originalHead;
         SkinnedMeshRenderer legs,arms;
         BoneMirror localRig;
-        bool ready,armsAvailable;
-        Transform leftHip,rightHip,spine,leftShoulder,rightShoulder,leftFoot,rightFoot,leftKnee,rightKnee;
+        bool ready,armsAvailable,kneeCleanBound;
+        Mesh localBodyMesh;
+        Transform leftHip,rightHip,spine,leftShoulder,rightShoulder,leftFoot,rightFoot,leftKnee,rightKnee,leftToe,rightToe;
+        Matrix4x4 leftRestAnkle,rightRestAnkle;
+        Quaternion leftRestToeRotation,rightRestToeRotation;
+        bool crouchRestReady;
+        float plantedCrouch,lastPlantedCrouch;
         internal Vector3 PelvisInPawn=>leftHip&&rightHip?
             transform.InverseTransformPoint((leftHip.position+rightHip.position)*.5f):Vector3.positiveInfinity;
         internal float LegClearance=>Mathf.Abs(PelvisInPawn.z);
@@ -66,7 +71,7 @@ namespace Sector17
         internal SkinnedMeshRenderer LeftArm=>arms;
         internal SkinnedMeshRenderer RightArm=>arms;
         internal bool SingleVisualSkeleton=>ready&&legs&&arms&&localRig!=null&&
-            legs.sharedMesh==originalBody.sharedMesh&&arms.sharedMesh==originalArms.sharedMesh&&
+            kneeCleanBound&&legs.sharedMesh==localBodyMesh&&arms.sharedMesh==originalArms.sharedMesh&&
             legs.rootBone&&legs.rootBone.IsChildOf(localRig.Root)&&
             arms.rootBone&&arms.rootBone.IsChildOf(localRig.Root);
 
@@ -98,15 +103,91 @@ namespace Sector17
             rightKnee=localRig.Get(animator.GetBoneTransform(HumanBodyBones.RightLowerLeg));
             leftFoot=localRig.Get(animator.GetBoneTransform(HumanBodyBones.LeftFoot));
             rightFoot=localRig.Get(animator.GetBoneTransform(HumanBodyBones.RightFoot));
+            var sourceLeftFoot=animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            var sourceRightFoot=animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            var sourceLeftToe=animator.GetBoneTransform(HumanBodyBones.LeftToes);
+            var sourceRightToe=animator.GetBoneTransform(HumanBodyBones.RightToes);
+            leftToe=localRig.Get(sourceLeftToe);rightToe=localRig.Get(sourceRightToe);
+            // Bindpose data is the authored, flat-sole rest pose in mesh space.
+            // Cache it, not a guessed ankle orientation or a different rig.
+            if(leftToe&&rightToe&&leftToe.parent==leftFoot&&rightToe.parent==rightFoot&&
+               TryRestBone(sourceLeftFoot,out leftRestAnkle)&&TryRestBone(sourceRightFoot,out rightRestAnkle)&&
+               TryRestBone(sourceLeftToe,out var leftRestToe)&&TryRestBone(sourceRightToe,out var rightRestToe)){
+                leftRestToeRotation=(leftRestAnkle.inverse*leftRestToe).rotation;
+                rightRestToeRotation=(rightRestAnkle.inverse*rightRestToe).rotation;
+                crouchRestReady=true;
+            }
             spine=localRig.Get(animator.GetBoneTransform(HumanBodyBones.Spine));
             leftShoulder=localRig.Get(animator.GetBoneTransform(HumanBodyBones.LeftUpperArm));
             rightShoulder=localRig.Get(animator.GetBoneTransform(HumanBodyBones.RightUpperArm));
             legs=Replica(originalBody,"LocalFPBody",false,legBones,localRig.Get(originalBody.rootBone));
+            kneeCleanBound=TryBindKneeClean();
+            localBodyMesh=legs.sharedMesh;
+            if(!kneeCleanBound)Debug.LogError("Sector17: FP knee-clean mesh failed import/bind validation; retained original visible body.");
             arms=Replica(originalArms,"LocalFPArms",true,armBones,localRig.Get(originalArms.rootBone));
             ready=true;SyncPose();RefreshVisibility();
             return true;
         }
 
+        // Only the local replica uses the Blender-authored mesh with ten detached
+        // knee accessories removed. World skin, avatar, arms and rig stay original.
+        bool TryBindKneeClean()
+        {
+            var asset=Resources.Load<GameObject>("Sector17/Player/RustSurvivorFPKneeClean");
+            if(!asset)return false;
+            var skin=asset.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            if(!skin||!skin.sharedMesh||!skin.rootBone)return false;
+            var candidate=skin.sharedMesh;
+            long triangles=0;
+            for(int i=0;i<candidate.subMeshCount;i++)triangles+=candidate.GetIndexCount(i)/3;
+            if(triangles!=23777||candidate.subMeshCount!=4)return false;
+            var sourceBones=originalBody.bones;var sourceBind=originalBody.sharedMesh.bindposes;
+            var candidateBones=skin.bones;var candidateBind=candidate.bindposes;
+            if(sourceBones.Length!=sourceBind.Length||candidateBones.Length!=candidateBind.Length||candidateBones.Length==0)return false;
+
+            var sourceByName=new Dictionary<string,int>();
+            for(int i=0;i<sourceBones.Length;i++){
+                if(!sourceBones[i]||sourceByName.ContainsKey(sourceBones[i].name))return false;
+                sourceByName.Add(sourceBones[i].name,i);
+            }
+            var mapped=new Transform[candidateBones.Length];
+            Matrix4x4 coordinateMap=Matrix4x4.identity;
+            for(int i=0;i<candidateBones.Length;i++){
+                var b=candidateBones[i];
+                if(!b||!sourceByName.TryGetValue(b.name,out int sourceIndex))return false;
+                mapped[i]=localRig.Get(sourceBones[sourceIndex]);if(!mapped[i])return false;
+                // The exported body may use a different local FBX basis, but
+                // original and imported per-bone bind frames must be compatible
+                // via one common mesh-space transform, never guessed per limb.
+                if(i==0)coordinateMap=sourceBind[sourceIndex].inverse*candidateBind[i];
+                var expected=sourceBind[sourceIndex]*coordinateMap;
+                for(int row=0;row<4;row++)for(int col=0;col<4;col++){
+                    float a=expected[row,col],c=candidateBind[i][row,col];
+                    if(float.IsNaN(a)||float.IsInfinity(a)||float.IsNaN(c)||float.IsInfinity(c)||
+                       Mathf.Abs(a-c)>.001f*Mathf.Max(1f,Mathf.Abs(c)))return false;
+                }
+            }
+            if(!sourceByName.TryGetValue(skin.rootBone.name,out int rootIndex))return false;
+            var mappedRoot=localRig.Get(sourceBones[rootIndex]);if(!mappedRoot||mappedRoot!=localRig.Get(originalBody.rootBone))return false;
+            var cb=candidate.bounds;var mappedBounds=new Bounds(coordinateMap.MultiplyPoint3x4(cb.center),Vector3.zero);
+            for(int i=0;i<8;i++)mappedBounds.Encapsulate(coordinateMap.MultiplyPoint3x4(cb.center+Vector3.Scale(cb.extents,
+                new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1))));
+            var sb=originalBody.sharedMesh.bounds;float tolerance=.004f*Mathf.Max(.001f,sb.size.magnitude);
+            if((mappedBounds.min-sb.min).magnitude>tolerance||(mappedBounds.max-sb.max).magnitude>tolerance)return false;
+
+            var originalMats=originalBody.sharedMaterials;var candidateMats=skin.sharedMaterials;
+            if(candidateMats.Length!=candidate.subMeshCount)return false;
+            var mats=new Material[candidateMats.Length];
+            for(int i=0;i<mats.Length;i++){
+                if(!candidateMats[i])return false;
+                foreach(var m in originalMats)if(m&&m.name==candidateMats[i].name){mats[i]=m;break;}
+                if(!mats[i])return false;
+            }
+            // All checks passed without mutating the existing fallback replica.
+            legs.sharedMesh=candidate;legs.bones=mapped;legs.rootBone=mappedRoot;
+            legs.sharedMaterials=mats;
+            return true;
+        }
         static SkinnedMeshRenderer Replica(SkinnedMeshRenderer source,string name,bool hand,Transform[] bones,Transform root)
         {
             var node=new GameObject(name){layer=ViewLayer};node.transform.SetParent(source.transform,false);
@@ -122,15 +203,51 @@ namespace Sector17
             if(hand)HdrpWorldLighting.MarkHeld(part);
             return part;
         }
+        bool TryRestBone(Transform bone,out Matrix4x4 rest)
+        {
+            rest=Matrix4x4.identity;if(!bone)return false;
+            var bones=originalBody.bones;var bind=originalBody.sharedMesh.bindposes;
+            if(bones.Length!=bind.Length)return false;
+            for(int i=0;i<bones.Length;i++)if(bones[i]==bone){
+                rest=bind[i].inverse;
+                for(int row=0;row<4;row++)for(int col=0;col<4;col++){
+                    float v=rest[row,col];if(float.IsNaN(v)||float.IsInfinity(v))return false;
+                }
+                return true;
+            }
+            return false;
+        }
+        Matrix4x4 RestAnkleWorld(bool left)=>originalBody.transform.localToWorldMatrix*(left?leftRestAnkle:rightRestAnkle);
+
+        // Independent native check of the actual mirrored ankle transforms.
+        // No physics/ground ray or camera changes are involved.
+        internal float PlantedCrouchBlend=>lastPlantedCrouch;
+        internal bool PlantedCrouchMetrics(out float ankleHeightError,out float restAngle,out float width)
+        {
+            ankleHeightError=restAngle=width=float.PositiveInfinity;
+            if(!crouchRestReady||!leftFoot||!rightFoot)return false;
+            var l=transform.InverseTransformPoint(leftFoot.position);
+            var r=transform.InverseTransformPoint(rightFoot.position);
+            var lr=RestAnkleWorld(true);var rr=RestAnkleWorld(false);
+            ankleHeightError=Mathf.Max(Mathf.Abs(l.y-transform.InverseTransformPoint(lr.GetColumn(3)).y),
+                Mathf.Abs(r.y-transform.InverseTransformPoint(rr.GetColumn(3)).y));
+            restAngle=Mathf.Max(Quaternion.Angle(leftFoot.rotation,lr.rotation),Quaternion.Angle(rightFoot.rotation,rr.rotation));
+            width=r.x-l.x;
+            return !float.IsNaN(ankleHeightError)&&!float.IsNaN(restAngle)&&!float.IsNaN(width)&&l.x<0&&r.x>0;
+        }
         internal Transform LocalArmBone(Transform original)=>ready&&localRig!=null?localRig.Get(original):null;
         internal Transform LocalLegJointForCheck(Transform original)=>ready&&localRig!=null?localRig.Existing(original):null;
         internal void SyncPose(){
+            lastPlantedCrouch=0;
             if(!ready||!game)return;
             localRig.CopyPose();
             // Resolve the animated pelvis in the pawn frame after Animator evaluation.
             // Retain vertical gait and small hip roll, never pitch the body with the eye.
             localRig.Root.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
             if(!game.ExpeditionOnFoot||!leftHip||!rightHip)return;
+            // Save actual animated ankles before the cosmetic pelvis re-centering.
+            var sourceLeftSole=leftFoot?leftFoot.position:Vector3.zero;
+            var sourceRightSole=rightFoot?rightFoot.position:Vector3.zero;
             var across=transform.InverseTransformDirection(rightHip.position-leftHip.position);
             float twist=Mathf.Atan2(-across.z,across.x)*Mathf.Rad2Deg;
             localRig.Root.localRotation=Quaternion.AngleAxis(Mathf.Clamp(twist,-16,16)-twist,Vector3.up);
@@ -146,8 +263,30 @@ namespace Sector17
                 float low=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.96f,1.52f,transform.InverseTransformPoint(lens).y));
                 float down=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.96f,-Vector3.Dot(eye.transform.forward,transform.up)));
                 float clearance=Mathf.Max(low,down);
-                var lf=leftFoot.position;
-                var rf=rightFoot.position;
+                // Blend the original animation soles back in as eye height/pitch
+                // requires compensation. Normal upright locomotion is unchanged.
+                var lf=Vector3.Lerp(leftFoot.position,sourceLeftSole,clearance);
+                var rf=Vector3.Lerp(rightFoot.position,sourceRightSole,clearance);
+                // The authored stationary crouch clip has one raised/tucked ankle.
+                // Only when grounded and nearly stationary, settle both soles to
+                // the measured flat rest height and the clip's mean fore/aft
+                // support. Keep the existing forward bias, leg lengths and eye.
+                float planted=crouchRestReady?plantedCrouch*low:0;
+                Quaternion lAnkle=leftFoot.rotation,rAnkle=rightFoot.rotation;
+                if(planted>0){
+                    var originalL=transform.InverseTransformPoint(sourceLeftSole);
+                    var originalR=transform.InverseTransformPoint(sourceRightSole);
+                    float z=(originalL.z+originalR.z)*.5f;
+                    var restL=RestAnkleWorld(true);var restR=RestAnkleWorld(false);
+                    var l=new Vector3(-Mathf.Clamp(Mathf.Abs(originalL.x),.125f,.19f),
+                        transform.InverseTransformPoint(restL.GetColumn(3)).y,z);
+                    var r=new Vector3(Mathf.Clamp(Mathf.Abs(originalR.x),.125f,.19f),
+                        transform.InverseTransformPoint(restR.GetColumn(3)).y,z);
+                    lf=Vector3.Lerp(lf,transform.TransformPoint(l),planted);
+                    rf=Vector3.Lerp(rf,transform.TransformPoint(r),planted);
+                    lAnkle=Quaternion.Slerp(lAnkle,restL.rotation,planted);
+                    rAnkle=Quaternion.Slerp(rAnkle,restR.rotation,planted);
+                }
                 // Keep the pelvis inside the 32 cm capsule. The upper chest needs
                 // additional space for the front pouches, especially over bent knees.
                 float behind=Mathf.Lerp(.175f,.265f,clearance);
@@ -171,8 +310,13 @@ namespace Sector17
                 // visual root drift without moving the pawn or the interaction ray.
                 localRig.Root.localPosition+=Vector3.up*Mathf.Clamp(settle,-.36f,.32f);
                 if(clearance>.001f||Mathf.Abs(settle)>.001f){
-                    FitLeg(leftHip,leftKnee,leftFoot,lf,clearance);
-                    FitLeg(rightHip,rightKnee,rightFoot,rf,clearance);
+                    FitLeg(leftHip,leftKnee,leftFoot,lf,clearance,planted,lAnkle);
+                    FitLeg(rightHip,rightKnee,rightFoot,rf,clearance,planted,rAnkle);
+                    if(planted>0){
+                        leftToe.localRotation=Quaternion.Slerp(leftToe.localRotation,leftRestToeRotation,planted);
+                        rightToe.localRotation=Quaternion.Slerp(rightToe.localRotation,rightRestToeRotation,planted);
+                        lastPlantedCrouch=planted;
+                    }
                 }
             }
 
@@ -191,10 +335,10 @@ namespace Sector17
         }
         // Rotate the imported thigh and shin around their own joints. Preserve the
         // source bend plane, ankle orientation and bone lengths, also in mid-air.
-        void FitLeg(Transform hip,Transform knee,Transform foot,Vector3 target,float clearance)
+        void FitLeg(Transform hip,Transform knee,Transform foot,Vector3 target,float clearance,float planted,Quaternion restAnkle)
         {
             if(!knee)return;
-            var ankle=foot.rotation;
+            var ankle=planted>0?restAnkle:foot.rotation;
             var upper=knee.position-hip.position;
             var lower=foot.position-knee.position;
             float a=upper.magnitude,b=lower.magnitude;
@@ -207,6 +351,7 @@ namespace Sector17
             float length=Mathf.Clamp(ray.magnitude,Mathf.Abs(a-b)+.001f,a+b-.0001f);
             var bend=Vector3.ProjectOnPlane(upper,upper+lower);
             if(bend.sqrMagnitude<.0004f)bend=transform.forward;
+            if(planted>0)bend=Vector3.Lerp(bend.normalized,transform.forward,planted);
             bend=Vector3.ProjectOnPlane(bend,along);
             if(bend.sqrMagnitude<1e-8f)return;
             float x=(a*a-b*b+length*length)/(2*length);
@@ -220,6 +365,8 @@ namespace Sector17
         Vector2 stride;
         internal void SetLocomotion(Vector2 velocity,bool grounded,bool crouched,bool directional){
             stance=grounded&&!crouched?1-Mathf.InverseLerp(.05f,.85f,velocity.magnitude):0;
+            float settle=grounded&&crouched?1-Mathf.InverseLerp(.05f,.25f,velocity.magnitude):0;
+            plantedCrouch=settle>0?Mathf.MoveTowards(plantedCrouch,settle,12f*Time.deltaTime):0;
             stride=grounded&&!directional?velocity.normalized*Mathf.InverseLerp(.1f,1.4f,velocity.magnitude):Vector2.zero;
         }
         // Until directional clips are bound, redirect the alternating fore/aft

@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace Sector17
 {
     // One combined details renderer/collider per streamed building. Everything is expressed in
-    // building-local metres. Frame/letter meshes are original geometry, not TextMesh overlays.
+    // building-local metres. Roof frames remain as blank industrial architecture.
     internal static class RadtownArchetypeDetails
     {
         internal static void Append(RadtownBuildingResult result,RadtownBuildingSettings settings,
@@ -138,66 +138,21 @@ namespace Sector17
             var crest=profile[steps/2];
             b.Box(new Vector3(crest.x,crest.y+.05f,mid),new Vector3(.15f,.095f,rect.height+.08f),1,false);
         }
-        // Original single-stroke industrial display alphabet. Coordinate pairs live on an
-        // eight-unit cap height. Independent strokes are joined with mitres and extruded
-        // 8cm, so the letters have sidewalls, silhouette, highlights and shadows at oblique angles.
-        static readonly Dictionary<char,string> Letters=new Dictionary<char,string>{
-            {'У',"083368/332100"},{'П',"00086860"},{'Р',"00084867654404"},
-            {'А',"003860/1353"},{'В',"00084867664404/044463614000"},
-            {'Л',"001025286860"},{'Е',"68080060/0454"},{'Н',"0008/6068/0464"},
-            {'И',"08006860"},{'Б',"6808004061634404"},{'О',"100107185867615010"},
-            {'Т',"0868/3830"},{'Я',"60682807052464/3400"},{'Ц',"08006068/60707-"},
-            {'Х',"0860/0068"},{'№',"00084048/66677887867666/5484"},
-            {'4',"482364/5850"},{'Д',"011036386860/0170717-/010-"},
-        };
         static float Units(char c)=>c==' '? .43f:c=='№'?1.17f:.88f;
         static void RoofSign(Batch b,string text,float x,float z,float y,float maxWidth,bool back)
         {
             float units=0;foreach(char c in text)units+=Units(c);
             float cap=Mathf.Min(1.48f,maxWidth/(units+.34f)); if(cap<.27f)return;
             float w=(units+.25f)*cap;
-            Vector3 right=back?Vector3.left:Vector3.right, normal=back?Vector3.forward:Vector3.back;
+            Vector3 normal=back?Vector3.forward:Vector3.back;
             Vector3 ctr=new Vector3(x,y+.67f,z);
-            Vector3 origin=ctr-right*units*cap*.5f;
-            // A rusted dark backing and pale concrete/enamel fronts keep the silhouettes
-            // legible even with no bloom. The registration mark is a roof object, never a UI canvas.
+            // Retain the physical blank frame, without extruding any lettering.
             b.Box(ctr+Vector3.up*(cap*.50f)-normal*.11f,new Vector3(w,cap*1.17f,.09f),1,false);
             int legs=Mathf.Clamp(Mathf.CeilToInt(w/3.2f),2,7);
             for(int i=0;i<legs;i++){
                 var foot=new Vector3(x+Mathf.Lerp(-w*.45f,w*.45f,i/(float)(legs-1)),y,z);
                 b.Box(foot+Vector3.up*.39f,new Vector3(.085f,.78f,.085f),1,false);
                 b.Beam(foot-normal*.23f,foot+Vector3.up*.63f,.056f,1);
-            }
-            float cursor=0;
-            foreach(char glyph in text){
-                if(Letters.TryGetValue(glyph,out var data)){
-                    string[] paths=data.Split('/');
-                    for(int j=0;j<paths.Length;j++){
-                        string p=paths[j];int n=p.Length/2;if(n<2)continue;
-                        var center=new Vector2[n];var left=new Vector3[n];var edge=new Vector3[n];
-                        for(int i=0;i<n;i++)center[i]=new Vector2((p[i*2]-'0')/8f,(p[2*i+1]=='-'?-1:p[i*2+1]-'0')/8f)*cap;
-                        for(int i=0;i<n;i++){
-                            Vector2 a=(center[i]-center[Mathf.Max(0,i-1)]).normalized;
-                            Vector2 c=(center[Mathf.Min(n-1,i+1)]-center[i]).normalized;
-                            if(i==0)a=c;if(i==n-1)c=a;
-                            Vector2 n0=new Vector2(-a.y,a.x),n1=new Vector2(-c.y,c.x);
-                            Vector2 m=(n0+n1).normalized; if(m.sqrMagnitude<.01f)m=n1;
-                            Vector2 off=m*(cap*.049f/Mathf.Max(.53f,Vector2.Dot(m,n1)));
-                            var ct=origin+right*(cursor+center[i].x)+Vector3.up*center[i].y+normal*(.08f+j*.0015f);
-                            left[i]=ct+right*off.x+Vector3.up*off.y;
-                            edge[i]=ct-right*off.x-Vector3.up*off.y;
-                        }
-                        Vector3 dz=normal*Mathf.Min(.115f,cap*.145f);
-                        for(int i=0;i<n-1;i++){
-                            var a=left[i];var c=edge[i+1];var v=left[i+1];var q=edge[i];
-                            b.Q(a,v,c,q,0,false);b.Q(q-dz,c-dz,v-dz,a-dz,1,false);
-                            b.Q(a-dz,v-dz,v,a,0,false);b.Q(q,c,c-dz,q-dz,0,false);
-                        }
-                        b.Q(edge[0]-dz,left[0]-dz,left[0],edge[0],1,false);
-                        b.Q(left[n-1]-dz,edge[n-1]-dz,edge[n-1],left[n-1],1,false);
-                    }
-                }
-                cursor+=Units(glyph)*cap;
             }
         }
         sealed class Batch
@@ -237,7 +192,7 @@ namespace Sector17
             public void Finish(Transform root,Material[] mats)
             {
                 if(pos.Count==0)return;
-                var go=new GameObject("Architectural details | roof lettering, hall profile, portico");
+                var go=new GameObject("Architectural details | roof frames, hall profile, portico");
                 go.transform.SetParent(root,false);var owner=root.GetComponent<RadtownBuildingMeshLifetime>();
                 var m=new Mesh{name="Radtown | architectural silhouette",indexFormat=pos.Count>65000?IndexFormat.UInt32:IndexFormat.UInt16};owner.Take(m);
                 m.SetVertices(pos);m.SetNormals(norm);m.SetTangents(tang);m.SetUVs(0,uv);m.SetColors(colors);

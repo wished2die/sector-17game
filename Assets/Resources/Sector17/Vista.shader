@@ -3,6 +3,7 @@ Shader "Sector17/Vista"
     Properties
     {
         _NaturalTerrain("Terrain colour profile",Float)=0
+        [HideInInspector] _S17Waterline("Water level",Float)=1.6
         _Earth("Soil macro",2D)="gray" {}
         _Slope("Slope",2D)="gray" {}
         _Herbage("Herbage",2D)="gray" {}

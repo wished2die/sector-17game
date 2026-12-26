@@ -30,7 +30,9 @@ namespace Sector17
     {
         const int HorizonPass=1, CityPass=2, CoverPass=4, CanopyPass=8;
         int visualPasses,passCursor,missingSectors;
-        Vector2 flatAim=Vector2.up;
+        Vector2 flatAim=Vector2.up,leadAim=Vector2.up;
+        int headingFrame=-1;
+        float turnLead;
         float halfCos=.5f,nextCanopyPass;
         static readonly ProfilerMarker StreamMarker=new ProfilerMarker("Sector17.Stream.Tick");
         static readonly ProfilerMarker BuildMarker=new ProfilerMarker("Sector17.Stream.BuildSector");
@@ -79,7 +81,21 @@ namespace Sector17
             {
                 StreamDirection=camera.transform.forward;
                 var azimuth=new Vector2(StreamDirection.x,StreamDirection.z);
-                if(azimuth.sqrMagnitude>.015f)flatAim=azimuth.normalized;
+                if(azimuth.sqrMagnitude>.015f){
+                    var next=azimuth.normalized;
+                    if(headingFrame!=Time.frameCount){
+                        float step=Vector2.SignedAngle(flatAim,next);
+                        float elapsed=Mathf.Max(.005f,Time.unscaledDeltaTime);
+                        // A snap turn or teleport invalidates the velocity estimate.
+                        float target=headingFrame+1==Time.frameCount&&Mathf.Abs(step)<35f?
+                            Mathf.Clamp(.16f*step/elapsed,-26f,26f):0;
+                        turnLead=target==0?0:Mathf.Lerp(turnLead,target,1-Mathf.Exp(-elapsed*16));
+                        headingFrame=Time.frameCount;
+                    }
+                    flatAim=next;
+                    float a=turnLead*Mathf.Deg2Rad;
+                    leadAim=next*Mathf.Cos(a)+new Vector2(-next.y,next.x)*Mathf.Sin(a);
+                }
                 float hfov=Mathf.Atan(Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f)*Mathf.Max(.1f,camera.aspect))*Mathf.Rad2Deg;
                 StreamHalfAngle=Mathf.Clamp(hfov+12f,46f,83f);
                 halfCos=Mathf.Cos(StreamHalfAngle*Mathf.Deg2Rad);
@@ -104,6 +120,10 @@ namespace Sector17
                 float x=(cell.x+.5f)-StreamPosition.x/Size,z=(cell.y+.5f)-StreamPosition.z/Size;
                 float dist=Mathf.Sqrt(x*x+z*z),dot=dist>.001f?(x*flatAim.x+z*flatAim.y)/dist:1f;
                 float score=ViewSectorPolicy.Priority(ring,dist,dot,halfCos);
+                if(ring>ViewSectorPolicy.SafetyRings && dot<halfCos && dist>.001f){
+                    float predicted=(x*leadAim.x+z*leadAim.y)/dist;
+                    if(predicted>=halfCos)score-=9f; // after visible, before rear cache
+                }
                 if(score>=best)continue;
                 best=score;selected=cell;selectedRing=ring;
             }
@@ -147,6 +167,7 @@ namespace Sector17
             if(!chunks.TryGetValue(key,out var chunk))return;
             ReleaseFocusTile(key);
             chunks.Remove(key);
+            fieldPlots.Remove(key);
             chunk.Root.gameObject.SetActive(false);Object.Destroy(chunk.Root.gameObject);
             Object.Destroy(chunk.Mesh);
             if(chunk.Surface) Object.Destroy(chunk.Surface.terrainData);

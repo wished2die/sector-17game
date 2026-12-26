@@ -240,7 +240,7 @@ namespace Sector17
                 else if(available<record.count)
                     pickupPrompt=$"Подобрать {Supplies.Name[record.item]} · {available} из {record.count}";
                 else pickupPrompt=target.Label;
-                if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null)break;
+                if(hudHidden||SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null)break;
                 if(focusPass==null||focusPass.camera!=eye){
                     var volume=eye.gameObject.AddComponent<CustomPassVolume>();
                     volume.targetCamera=eye;

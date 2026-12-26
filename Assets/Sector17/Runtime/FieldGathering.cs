@@ -102,6 +102,7 @@ namespace Sector17
                     if((obstacle-spot).sqrMagnitude<1.6f){clear=false;break;}
                 if(clear && (!IsSketch || !ExcludeSketch(origin.x+x,origin.z+z,.35f))) Place((i%2)==0?Supplies.Stone:Supplies.Stick,x,z,yaw,"wild/"+i);
             }
+            AddMushroomForage(holder,cell);
         }
     }
 

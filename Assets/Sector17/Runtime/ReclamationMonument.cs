@@ -86,7 +86,7 @@ namespace Sector17
         {
             Sketch.Sample(q,out float water,out float road,out float rail);
             return water<=-6&&road<=-6&&rail<=-8&&!SketchOccupied(q)&&!SketchUrbanObstacle(q,5)&&
-                !RoadWreckReserved(q,4)&&(!MetroAvailable||!MetroEntranceReserved(q,5));
+                !RailRoadsideReserved(q,4)&&!RoadWreckReserved(q,4)&&(!MetroAvailable||!MetroEntranceReserved(q,5));
         }
 
         ReclaimSurvey SurveyReclamationCell(Vector2Int cell)

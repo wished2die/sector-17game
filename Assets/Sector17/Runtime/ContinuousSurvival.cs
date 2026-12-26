@@ -142,6 +142,7 @@ namespace Sector17
             if(!openedBlock)openedBlock=null;
             world.Show(true);outdoors.Show(true);
             infection=adrenaline=protection=boost=invisible=blackout=nightVision=phaseDelay=0;
+            state.mushroomPoisonRemaining=0;
             biteBleed=0;cardiacAt=-1;pendingPocket=false;airBulletSpent=false;recoil=Vector3.zero;
             wardUntil=markUntil=scanUntil=dashClock=rollClock=hitFlash=blinkClock=0;
             Array.Clear(trauma,0,trauma.Length);marked=null;Running=false;

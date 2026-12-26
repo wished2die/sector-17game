@@ -184,7 +184,8 @@ namespace Sector17
                 if(!GeometryUtility.TestPlanesAABB(planes,p.Bounds))continue;
                 for(int i=0;i<p.Plants.Length;i++){
                     var mat=p.World[i];Vector3 foot=mat.GetColumn(3);
-                    if(!GeometryUtility.TestPlanesAABB(planes,new Bounds(foot+Vector3.up*.7f,Vector3.one*5.2f)))continue;
+                    var plantBounds=new Bounds(foot+Vector3.up*.7f,Vector3.one*5.2f);
+                    if(!GeometryUtility.TestPlanesAABB(planes,plantBounds))continue;
                     int level=Select((foot-eye).sqrMagnitude,factor);
                     if(level<0)continue;
                     int id=p.Plants[i].Species*3+level;
@@ -195,18 +196,18 @@ namespace Sector17
                         PixelProbeLod=level;probeBuffer[0]=mat;
                         var isolated=settings;isolated.layer=ProbeLayer;
                         isolated.shadowCastingMode=level==0?ShadowCastingMode.On:ShadowCastingMode.Off;
-                        isolated.worldBounds=new Bounds(foot,Vector3.one*5.2f);
+                        isolated.worldBounds=plantBounds;
                         if(instanced)Graphics.RenderMeshInstanced(isolated,meshes[id],0,probeBuffer,1);
                         else Graphics.RenderMesh(isolated,meshes[id],0,mat);
                         continue; // Never submit a duplicate to the normal shrub layer.
                     }
                     if(!instanced){
                         settings.shadowCastingMode=level==0?ShadowCastingMode.On:ShadowCastingMode.Off;
-                        settings.worldBounds=new Bounds(foot,Vector3.one*5.2f);
+                        settings.worldBounds=plantBounds;
                         Graphics.RenderMesh(settings,meshes[id],0,mat);continue;
                     }
                     int at=fills[id];buckets[id][at]=mat;
-                    if(at==0)bounds[id]=p.Bounds;else if(!bounds[id].Contains(foot))bounds[id].Encapsulate(p.Bounds);
+                    if(at==0)bounds[id]=plantBounds;else bounds[id].Encapsulate(plantBounds);
                     if(++fills[id]==Capacity)Flush(id,settings);
                 }
             }

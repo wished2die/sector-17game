@@ -60,7 +60,10 @@ namespace Sector17
                 && !(armed && Input.GetMouseButton(1));
             float regen=Mathf.Max(1,(7+Stat(1))*(1-trauma[1]*.59f))*Sleep966Recovery;
             float previousStamina=stamina;
-            bool sprinting=StepSprintStamina(wantsSprint,dt,MaxStamina,regen,ref stamina,ref sprintRecovering);
+            float availableStamina=stamina;
+            bool sprinting;
+            if(creativeMode){sprinting=wantsSprint;sprintRecovering=false;}
+            else{sprinting=StepSprintStamina(wantsSprint,dt,MaxStamina,regen,ref availableStamina,ref sprintRecovering);stamina=availableStamina;}
             float recovered=Mathf.Max(0,stamina-previousStamina);
             Running=sprinting;
             float speed=FootMoveSpeed(sprinting)*InteractiveMoveMultiplier()*Ring714MoveFactor;
@@ -68,7 +71,7 @@ namespace Sector17
             if (GameKeys.Down(KeyCode.I))
             {
                 int scanCost=ClockworkScanCost;
-                if (energy < scanCost) Notice("Для сканирования нужно "+scanCost+" энергии");
+                if (!creativeMode && energy < scanCost) Notice("Для сканирования нужно "+scanCost+" энергии");
                 else
                 {
                     energy -= scanCost;
@@ -106,7 +109,7 @@ namespace Sector17
             {
                 if (Level(Perk.Pulse)==0) Notice($"Изучите импульс в ветви интеллекта [{GameKeys.Label(KeyCode.J)}]");
                 else if (Time.time<pulseAt) Notice("Импульс заряжается · " + Mathf.CeilToInt(pulseAt-Time.time) + " с");
-                else if (energy >= 25)
+                else if (creativeMode || energy >= 25)
                 {
                     energy -= 25;
                     pulseAt = Time.time + 6 - Level(Perk.Frequency)*.6f;
@@ -209,7 +212,7 @@ namespace Sector17
             blackout = Mathf.Max(0, blackout - dt);
             flashlightBuzz = Mathf.Max(0, flashlightBuzz - dt);
             adrenaline = Mathf.Max(0, adrenaline - dt);
-            if(biteBleed>0)
+            if(!creativeMode&&biteBleed>0)
             {
                 health-=Mathf.Min(biteBleed,dt);
                 biteBleed=Mathf.Max(0,biteBleed-dt);
@@ -226,19 +229,27 @@ namespace Sector17
             invisible = Mathf.Max(0, invisible - dt);
             blinkClock = Mathf.Max(0, blinkClock - dt);
             TickFlashlight(dt);
+            TickCampfireContact(dt);
             RestAtFire(dt);
+            if(!creativeMode&&state.mushroomPoisonRemaining>0){
+                float elapsed=Mathf.Min(dt,state.mushroomPoisonRemaining);
+                state.mushroomPoisonRemaining=Mathf.Max(0,state.mushroomPoisonRemaining-elapsed);
+                health-=elapsed*1.1f;
+                recoveryAt=Mathf.Max(recoveryAt,Time.time+4);
+            }
             TickInteractiveScp(dt);
             TickInteractiveB(dt);
             TickSleep966Exposure(dt);
             energy = Mathf.Min(MaxEnergy, energy + dt * (2.25f + Stat(2) * .36f) * (1 - trauma[0] * .68f)*Sleep966Recovery);
-            if (infection > 0)
+            if (!creativeMode && infection > 0)
             {
                 infection -= dt;
                 health -= dt * .54f;
             }
             else if (Time.time >= recoveryAt && cardiacAt<0 && health>0)
                 health=Mathf.Min(MaxHealth,health + dt*.25f*state.ranks[0]);
-            if (cardiacAt >= 0 && Time.time - cardiacAt > 120) health -= dt * 1.04f;
+            if(creativeMode&&cardiacAt>=0)cardiacAt+=dt;
+            else if (cardiacAt >= 0 && Time.time - cardiacAt > 120) health -= dt * 1.04f;
             if (Encounter.Creatures.Exists(value => value != null && value.HitPoints > 0 && value.Code == "173" &&
                 (value.Position - pawn.position).sqrMagnitude < 27 * 27))
             {
@@ -386,7 +397,7 @@ namespace Sector17
 
         internal void CreatureAttack(string code, float amount,Vector3 attacker)
         {
-            if (rollClock > .08f || Time.time < damageGrace || panel == Panel.Lost) return;
+            if (creativeMode || rollClock > .08f || Time.time < damageGrace || panel == Panel.Lost) return;
             if (code != "173" && code != "096" && Stat(1) >= 5 && Level(Perk.Parry)>0 &&
                 stamina >= 8 && Time.time > parryAt && Random.value < Mathf.Min(.5f,.045f * Stat(1)))
             {
@@ -427,7 +438,7 @@ namespace Sector17
 
         void Damage(float amount, int region)
         {
-            if (passengerRiding || Time.time < damageGrace) return;
+            if (creativeMode || passengerRiding || Time.time < damageGrace) return;
             amount=Ring714Damage(amount);
             health -= amount;
             recoveryAt = Time.time + 11;
@@ -435,8 +446,9 @@ namespace Sector17
             if (region >= 0) trauma[region] = Mathf.Clamp01(trauma[region] + amount * .014f);
         }
 
-        void Lose()
+        void Lose(bool voluntary=false)
         {
+            if(creativeMode){if(!voluntary)return;creativeMode=false;}
             ResetInteractiveBTransient();
             ResetSleep966();
             ResetInteractiveScpOnLoss();
@@ -518,6 +530,7 @@ namespace Sector17
                     state.doses.Clear();
                     break;
                 case "adrenaline":
+                    if(creativeMode){adrenaline=120;break;}
                     long now = DateTime.UtcNow.Ticks;
                     state.doses.RemoveAll(ticks => now - ticks >= TimeSpan.FromHours(2).Ticks);
                     state.doses.Add(now);
@@ -540,6 +553,21 @@ namespace Sector17
                 case "berries":
                     stamina=Mathf.Min(MaxStamina,stamina+12);
                     if(cardiacAt<0)health=Mathf.Min(MaxHealth,health+3);
+                    break;
+                case "mushroom":
+                    stamina=Mathf.Min(MaxStamina,stamina+9);
+                    // The raw risk is a private gameplay roll, never an externally
+                    // distinguishable world variant or separate "toxic" inventory ID.
+                    float duration=SurvivalRulesFix15.RawMushroomPoison(Random.value,creativeMode,false);
+                    if(duration>0){
+                        state.mushroomPoisonRemaining=Mathf.Max(state.mushroomPoisonRemaining,duration);
+                        Notice("Тошнота · лучше передохнуть");
+                    }else if(cardiacAt<0)health=Mathf.Min(MaxHealth,health+2);
+                    break;
+                case "cooked_mushroom":
+                    stamina=Mathf.Min(MaxStamina,stamina+24);
+                    if(cardiacAt<0)health=Mathf.Min(MaxHealth,health+6);
+                    energy=Mathf.Min(MaxEnergy,energy+3);
                     break;
                 case "roast":
                     stamina=Mathf.Min(MaxStamina,stamina+75);
@@ -861,7 +889,7 @@ namespace Sector17
                 case "077":
                     if (uses > 0 && GameKeys.Held(KeyCode.LeftShift))
                     {
-                        infection = 70;
+                        if(!creativeMode)infection = 70;
                         Notice("Срабатывание рун · заражение");
                     }
                     else Notice("Руническая последовательность обновлена");
@@ -972,7 +1000,7 @@ namespace Sector17
                     }
                     break;
                 case "288":
-                    if (energy >= 13)
+                    if (creativeMode || energy >= 13)
                     {
                         energy -= 13;
                         protection = 28;

@@ -36,11 +36,11 @@ namespace Sector17
             new FieldRecipe(Supplies.StoneKnife,1,1,Supplies.Stone,Supplies.Stick,1),
             new FieldRecipe(Supplies.Campfire,1,1,Supplies.Wood,Supplies.Stone,2)};
         // These five recipes already exist at the workbench. Here they are reference cards, not free crafting.
-        static readonly int[] RecipeItems={2,1,Supplies.Hatchet,Supplies.Workbench,Supplies.BoneKnife,Supplies.Stove,Supplies.Backpack,Supplies.StoneKnife,Supplies.Campfire,0,3,4,9,11};
+        static readonly int[] RecipeItems={2,1,Supplies.Hatchet,Supplies.Workbench,Supplies.BoneKnife,Supplies.Stove,Supplies.Backpack,Supplies.StoneKnife,Supplies.Campfire,0,3,4,9,11,Supplies.CookedMushroom};
         static readonly string[] RecipeNotes={"1 деталь → 2 бинта","2 детали → 1 батарея", "2 камня + 2 палки → топор", "20 древесины + 4 детали",
             "1 кость + 1 палка → нож","8 деталей + 4 камня","3 кожи + 2 палки","1 камень + 1 палка","1 древесина + 2 камня",
             "Верстак · 2 бинта и деталь","Верстак · бинт и образец","Верстак · образец и деталь",
-            "Верстак · образец и душа","Верстак · 3 детали и образец"};
+            "Верстак · образец и душа","Верстак · 3 детали и образец","Горящий костёр · сырой гриб в руке + взаимодействие, 9 с"};
 
         void EnsurePackArt()
         {
@@ -166,7 +166,7 @@ namespace Sector17
             }
             Sound("page",.45f);return true;
         }
-        static bool UsableInPack(int id)=> id>=0 && (id<=5 || id==9 || id==10 || id==Supplies.Berries || id==Supplies.CookedMeat || id==Supplies.Roast || NoiseProps.Wearable(id));
+        static bool UsableInPack(int id)=> id>=0 && (id<=5 || id==9 || id==10 || id==Supplies.Berries || id==Supplies.CookedMeat || id==Supplies.Roast || Supplies.IsMushroom(id) || NoiseProps.Wearable(id));
         void DropPackArt()
         {
             if(packOperative!=null) Destroy(packOperative);
@@ -196,7 +196,7 @@ namespace Sector17
             ? new Rect(BeltX+i*BeltPitch,BeltY,BeltPitch-2,BeltPitch-2)
             : i<BaseBagSlots?new Rect(BagX+(i%PackColumns)*Pitch,BagY+(i/PackColumns)*Pitch,Pitch-2,Pitch-2)
             : new Rect(166+(i-BaseBagSlots)*Pitch,553,Pitch-2,Pitch-2);
-        static Rect RecipeRect(int i)=>new Rect(RecipesX+(i%7)*50,RecipesY+(i/7)*56,48,54);
+        static Rect RecipeRect(int i)=>new Rect(RecipesX+(i%8)*43,RecipesY+(i/8)*56,41,54);
         int HitPack(Vector2 point,bool belt)
         {
             int max=belt?BeltCount:backpackOpen?BagCapacity:BaseBagSlots;
@@ -389,7 +389,7 @@ namespace Sector17
             {
                 var r=RecipeRect(i); bool field=i<QuickRecipes.Length; bool ready=field && CanQuickCraft(QuickRecipes[i]); bool hover=r.Contains(Event.current.mousePosition);
                 if(hover){focus=i;Fill(r,new Color(.58f,.59f,.52f,.30f));}
-                DrawIcon(packIcons[RecipeItems[i]],r.center,46,ready?Color.white:new Color(.89f,.88f,.81f,.82f));
+                DrawIcon(packIcons[RecipeItems[i]],r.center,39,ready?Color.white:new Color(.89f,.88f,.81f,.82f));
                 if(field && ready) PackText(new Rect(r.x+2,r.y-1,18,18),"★",packTiny,new Color(.89f,.77f,.31f));
                 if(!field) Fill(new Rect(r.xMax-10,r.yMax-6,5,3),new Color(.68f,.65f,.51f,.74f));
                 if(field && ready && GUI.Button(r,GUIContent.none,GUIStyle.none)) QuickCraft(QuickRecipes[i]);

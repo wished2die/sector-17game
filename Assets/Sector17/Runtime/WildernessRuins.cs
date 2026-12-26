@@ -40,6 +40,8 @@ namespace Sector17
             site=default;
             if(TerrainVersion<4 || cell==Vector2Int.zero || (WorldBounds.Enabled(WorldLayoutVersion)&&!WorldBounds.ContainsCell(cell)))return false;
             if(Mathf.Abs(cell.x)<=3 && Mathf.Abs(cell.y)<=3){
+                // A survey can cache the camp before the new-world sidings finish planning.
+                if(campAvailable&&RailRoadsideReserved(starterCamp.Center,starterCamp.Radius+5f))campPlanned=campAvailable=false;
                 PlanStarterCamp();if(campAvailable && cell==campCell){site=starterCamp;return true;}
             }
             int dx=RuralDistrict(cell.x),dz=RuralDistrict(cell.y);
@@ -81,7 +83,7 @@ namespace Sector17
                 if(WorldBounds.Enabled(WorldLayoutVersion)&&!WorldBounds.Contains(center,radius+2f))continue;
                 // Match TestOutpostParcel's 12 m verge plus its 1 m clearance.
                 // Grading can make a previously unsuitable ruin plot buildable.
-                if(ReservedByLargeOutpost(center,radius+13f))continue;
+                if(ReservedByLargeOutpost(center,radius+13f)||RailRoadsideReserved(center,radius+5f))continue;
                 Sketch.Sample(center,out float water,out float road,out float rail);
                 if(water>-(radius+4)||road>-(radius+10)||rail>-(radius+5)||SketchOccupied(center)||
                     SketchUrbanObstacle(center,radius+1.6f)||(MetroAvailable&&MetroEntranceReserved(center,radius+1.6f)))continue;

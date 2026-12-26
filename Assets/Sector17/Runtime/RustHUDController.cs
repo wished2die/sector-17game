@@ -14,6 +14,8 @@ namespace Sector17
         readonly string[] markerTitles=new string[24];
         readonly int[] markerMetres=new int[24];
         float refreshAt;
+        bool hudHidden;
+        internal void SetHudHidden(bool hidden){hudHidden=hidden;if(view)view.Canvas.enabled=!hidden;}
         public CanvasScaler Scaler=>view?view.Scaler:null;
         public int ScannerMarkers {get;private set;}
         public int ScannerNearby {get;private set;}
@@ -23,7 +25,7 @@ namespace Sector17
         public void Initialize(RustPlayerController controller)
         {
             if(view)return;
-            player=controller;view=RustHudView.Create(this,"RustHud.Range",false);
+            player=controller;view=RustHudView.Create(this,"RustHud.Range",false,()=>!hudHidden);
             nearby=RustHudView.Text("ScannerContacts",view.Root,new Vector2(.5f,1),0,-62,480,34,19,TextAlignmentOptions.Center,true);
             nearby.gameObject.SetActive(false);
             for(int i=0;i<markers.Length;i++)
@@ -33,16 +35,11 @@ namespace Sector17
             }
         }
         void OnDestroy(){if(view)Destroy(view.gameObject);}
-        void State(int i,string title,int cost,float left,float duration,bool ready)
-        {
-            string hint=left>0?Mathf.CeilToInt(left)+" с":ready?cost+" эн.":"Недоступно";
-            view.Skill(i,title,hint,left<=0 && ready,left/duration);
-        }
         void Update()
         {
             if(!view||!player)return;
             var s=player.Skills;var car=player.Vehicle.Occupied;
-            view.Drive(car,car?car.SpeedKmh:0,car);view.ShowSkills(!car);
+            view.Drive(car,car?car.SpeedKmh:0,car);
             bool refresh=Time.unscaledTime>=refreshAt;
             if(refresh)
             {
@@ -50,12 +47,6 @@ namespace Sector17
                 view.Vital(0,s.Health,PlayerSkillsSystem.Maximum);view.Vital(1,s.Energy,PlayerSkillsSystem.Maximum);
                 view.Vital(2,s.Water,PlayerSkillsSystem.Maximum);view.Vital(3,s.Food,PlayerSkillsSystem.Maximum);
                 view.PromptLine(player.Prompt);
-                if(!car)
-                {
-                    State(0,"[Q] Рывок",25,s.DashCooldown,4,s.Health>0&&s.Energy>=25);
-                    State(1,"[V] Сканер",30,s.ScannerCooldown,8,s.Energy>=30);
-                    State(2,"[X] Лечение",45,s.HealCooldown,12,s.Energy>=45 && (s.Health<PlayerSkillsSystem.Maximum||s.Bleeding||s.Slowed));
-                }
             }
             int old=ScannerMarkers;ScannerMarkers=ScannerNearby=0;
             if(s.Scanning && player.View)

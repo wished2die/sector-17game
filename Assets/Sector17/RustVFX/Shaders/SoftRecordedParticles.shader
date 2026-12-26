@@ -8,6 +8,7 @@ Shader "Sector17/HDRP/SoftRecordedParticles"
         _Emissive("Emissive radiance (pre-exposed)",Range(0,8))=0
         _AmbientTint("Night ambient fraction",Range(0,1))=.16
         _Opacity("Opacity",Range(0,1))=1
+        [HideInInspector] _S17FireShoulder("Fire highlight shoulder",Float)=0
     }
     SubShader
     {
@@ -36,6 +37,7 @@ Shader "Sector17/HDRP/SoftRecordedParticles"
                 float _Emissive;
                 float _AmbientTint;
                 float _Opacity;
+                float _S17FireShoulder;
             CBUFFER_END
             float _S17VfxDaylight;
             struct Attributes { float3 positionOS:POSITION; float2 uv:TEXCOORD0; float4 color:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -67,7 +69,13 @@ Shader "Sector17/HDRP/SoftRecordedParticles"
                 float a=tex.a * i.color.a * _Tint.a * _Opacity * fade;
                 a*=1.0-smoothstep(42.0,87.0,i.eye);
                 float3 rgb=tex.rgb*i.color.rgb*_Tint.rgb*(lit+_Emissive);
-                return float4(rgb,a);
+                // Compress highlights in the source hue before bloom. Smoke,
+                // exhaust and other users of this shader retain the original path.
+                float peak=max(rgb.r,max(rgb.g,rgb.b));
+                float shoulder=max(0.0,peak-.62);
+                float limited=min(peak,.62)+shoulder/(1.0+1.55*shoulder);
+                rgb*=lerp(1.0,limited/max(peak,1e-5),saturate(_S17FireShoulder));
+                return float4(rgb,saturate(a));
             }
             ENDHLSL
         }

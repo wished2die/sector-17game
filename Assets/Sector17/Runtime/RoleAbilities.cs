@@ -28,6 +28,9 @@ namespace Sector17
             return prefix + (state.role == Rage ? "Пассивно" : state.role == AntiMemory ? $"[{GameKeys.Label(KeyCode.Z)}] 200 энергии" : $"[{GameKeys.Label(KeyCode.Z)}] Готово");
         }
 
+        // HUD only: inactive/ready role is not a permanent key hint.
+        string ActiveRoleHudStatus()=>eraseLeft>0 || (rageLeft>0 && rageTarget!=null) || state.roleCooldown>0 ? RoleStatus() : null;
+
         void TickRole(float dt)
         {
             state.roleCooldown = Mathf.Max(0, state.roleCooldown - dt);
@@ -42,7 +45,7 @@ namespace Sector17
             switch (state.role)
             {
                 case AntiMemory:
-                    if (energy < 200) { Notice("Нужно 200 энергии"); return; }
+                    if (!creativeMode && energy < 200) { Notice("Нужно 200 энергии"); return; }
                     energy -= 200;
                     eraseLeft = 30;
                     state.roleCooldown = 300;

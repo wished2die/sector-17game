@@ -144,8 +144,8 @@ namespace Sector17
                     if(!onFloor&&initial<0){
                         float dy=Mathf.Clamp(before.y-pawn.position.y,0,-vy*step);
                         float impactSquared=initial*initial+2*FootGravity*dy;
-                        // Safe through 2.5 m of free fall. Linear in excess kinetic energy.
-                        float damage=Mathf.Max(0,impactSquared/(2*FootGravity)-2.5f)*9f;
+                        // Safe through 3.0m; soften moderate landings while keeping heavy falls dangerous.
+                        float damage=SurvivalRulesFix15.FallDamage(impactSquared,FootGravity);
                         lastFootImpact=Mathf.Sqrt(impactSquared);
                         if(damage>0){
                             float beforeHealth=health;
