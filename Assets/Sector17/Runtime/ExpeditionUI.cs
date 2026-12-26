@@ -23,12 +23,24 @@ namespace Sector17
         Camera feedCamera;
         RenderTexture feedTexture;
         Panel settingsBack = Panel.Main;
+        bool hudHidden;
+
+        bool ToggleHudShortcut(bool focused,bool pressed)
+        {
+            if(!focused || !pressed || !started || (panel.HasValue && panel!=Panel.Pause))return false;
+            hudHidden=!hudHidden;
+            if(monitor)monitor.HudHidden=hudHidden;
+            if(hudHidden&&focusPass!=null)focusPass.subject=null;
+            if(rustHud)rustHud.Canvas.enabled=RustHudVisible();
+            return true;
+        }
 
 
         void Windows()
         {
             // Unattended checks drive panels explicitly. Live shortcuts can pause a scenario mid-frame.
             if(standaloneCheck)return;
+            ToggleHudShortcut(Application.isFocused,Input.GetKeyDown(KeyCode.F1));
             if(metroRiding){
                 if(Input.GetKeyDown(KeyCode.Escape)){
                     if(panel==Panel.Settings)SaveSettings();else Open(panel.HasValue?(Panel?)null:Panel.Pause);
@@ -149,7 +161,7 @@ namespace Sector17
 
         void OnGUI()
         {
-            if(storePhotoMode && !storePhotoShowPrompt)return;
+            if(storePhotoMode && (hudHidden || !storePhotoShowPrompt))return;
             if(!standaloneCheck && !LanTyping && !(panel==Panel.Settings && bindingMenu))RouteConsoleGuiEvent(Event.current, Application.isFocused, Time.frameCount);
             if(RustFrontConsumesGui()){HideRustSecondary();return;}
             Styles();
@@ -176,10 +188,14 @@ namespace Sector17
             if(DrawRustSecondary()){MenuChatShortcut();DrawFpsBadge();return;}
             if (!panel.HasValue)
             {
-                Hud();
-                DrawNoiseMaskOverlay();
-                DrawLanChat();
-                DrawFpsBadge();
+                if(!hudHidden)
+                {
+                    Hud();
+                    DrawNoiseMaskOverlay();
+                    DrawLanChat();
+                    DrawFpsBadge();
+                }
+                else if(lanChatOpen)DrawLanChat(); // explicit text editor, not a passive HUD
                 return;
             }
             switch (panel.Value)
@@ -589,6 +605,8 @@ namespace Sector17
 
         static string ItemDescription(int slot)
         {
+            if(slot==Supplies.Mushroom)return "Собирается в лесу. Можно съесть или приготовить на горящем костре через "+GameKeys.Label(KeyCode.F)+".";
+            if(slot==Supplies.CookedMushroom)return "Приготовлен на костре. Восстанавливает здоровье, силы и энергию.";
             if(slot==Supplies.Scp714)return "На поясе в активной руке удерживайте "+GameKeys.Label(KeyCode.E)+" непрерывно: прямой положительный урон — 1 HP; движение ×0,5 → ×0,25. КД 7 с.";
             if(RangedCatalog.TryGet(slot,out var weapon))return "ЛКМ · выстрел. R · зарядить.\n"+Supplies.Name[weapon.Ammo]+" · ёмкость "+weapon.Capacity+".";
             if(RangedCatalog.IsAmmo(slot))return "Резерв для совместимого предмета. Запас: до "+RangedCatalog.AmmoCapacity(slot)+".";

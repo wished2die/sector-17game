@@ -165,8 +165,22 @@ namespace Sector17
             // On flanks the same swales incise branching gullies; the saddles remain
             // connected and the summit keeps its profile instead of becoming a noise cone.
             float flank=Blend(.23f,.69f,upland)*(1-.68f*Blend(.81f,1f,upland));
-            return (rises-incision-4f)*Mathf.Lerp(1,.48f,Mathf.Clamp01(upland))+
+            float relief=(rises-incision-4f)*Mathf.Lerp(1,.48f,Mathf.Clamp01(upland))+
                 flank*((9f+19f*strength)*benches-(22f+22f*spine)*hollow);
+            if(region.WorldLayoutVersion<12 || upland<=.17f)return relief;
+
+            // Offset bedding along strike. Spurs taper into fans at the foot of the
+            // same escarpment, while the drainage field opens saddles in the crest.
+            float high=Blend(.17f,.72f,upland);
+            var strike=new Vector2(along*.62f+53*swaleField,across+32*folded);
+            float joint=Noise(strike,.0041f,318);
+            float spur=1-Blend(.012f,.28f,Mathf.Abs(joint-.52f));
+            float lip=Blend(.47f,.59f,folded)*(1-Blend(.61f,.69f,folded));
+            float fan=Blend(.28f,.47f,folded)*(1-Blend(.47f,.58f,folded));
+            float talus=(Noise(strike,.032f,335)-.5f)*3.4f;
+            float crest=(16+26*strength)*spur*(.32f+.68f*ramp)*(1-.73f*hollow);
+            return relief+high*(crest+lip*(6+9*spur)+fan*(talus+7*spur)
+                -hollow*(7+11*strength)-5);
         }
 
         internal float Survey(Vector2 p)

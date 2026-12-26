@@ -93,7 +93,7 @@ namespace Sector17
             }finally{RenderTexture.active=prior;RenderTexture.ReleaseTemporary(target);Destroy(readable);Destroy(atlas);}
 
             void Equip(int id){state.pack[id]=Math.Max(1,state.pack[id]);state.packBelt[0]=id+1;SelectBelt(0);RefreshHeldItem();PoseHeldHand(0);noticeUntil=0;}
-            bool HandLayers(Renderer r)=>r.gameObject.layer==11&&(r.renderingLayerMask&(1u<<7))!=0&&r.shadowCastingMode==ShadowCastingMode.Off&&!r.receiveShadows;
+            bool HandLayers(Renderer r)=>r.gameObject.layer==11&&(r.renderingLayerMask&(1u<<7))!=0&&r.shadowCastingMode==ShadowCastingMode.Off&&r.receiveShadows;
             foreach(int id in new[]{0,Supplies.Flashlight,Supplies.GlassFlask}){
                 Equip(id);var rs=heldObjects[id].GetComponentsInChildren<Renderer>(true);
                 Check(rs.Length>0&&rs.All(HandLayers),"Item display: first-person lighting incl. hidden variants "+Supplies.Id[id]+" ("+rs.Count(HandLayers)+"/"+rs.Length+")");

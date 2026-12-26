@@ -61,7 +61,18 @@ namespace Sector17
             // 930 lm from the fuel, with only 28% escaping the low stone/log ring into
             // the landscape. This is one physically bounded source, not a second fill;
             // it avoids clipping the surrounding rusty props under the game's dark adaptation.
-            glow.intensity=930f;glowData.lightDimmer=.28f;glowData.volumetricDimmer=.32f;glowData.shapeRadius=.23f;
+            glow.intensity=930f;glowData.lightDimmer=.28f;glowData.volumetricDimmer=.055f;
+            // A broad emitting bed avoids a point singularity on adjacent leaves
+            // and soil. Keep the existing flux, range, warm colour and shadow path.
+            glowData.shapeRadius=.49f;
+            glowData.affectSpecular=false;
+            foreach(var system in new[]{flame,secondaryFlame,embers}){
+                if(!system.TryGetComponent<ParticleSystemRenderer>(out var particle))continue;
+                block.Clear();particle.GetPropertyBlock(block);
+                block.SetFloat("_S17FireShoulder",1f);
+                particle.SetPropertyBlock(block);
+            }
+            block.Clear();
             // Crucially use exactly the .46 source on the same hot child. It starts and stops
             // when FieldStove toggles this child's active state; never add a second sound or light.
             crackle=RealEnvironmentAudio.AttachFire(hotRoot.transform);

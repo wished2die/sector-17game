@@ -36,10 +36,12 @@ namespace Sector17
                 {
                     float distance=tiles?selected:Mathf.Exp(selected);
                     next=Mathf.Clamp(Mathf.RoundToInt(distance/snap)*snap,(int)min,(int)max);
-                    if(tiles)PlayerPrefs.SetInt(key,next);
-                    else PlayerPrefs.SetFloat(key,next);
-                    if(world!=null)world.RefreshWorldDetail();
-                    if(started && !Indoor && world!=null)eye.farClipPlane=world.DrawDistance(noclipActive);
+                    if(!Mathf.Approximately(value,next)){
+                        if(tiles)PlayerPrefs.SetInt(key,next);
+                        else PlayerPrefs.SetFloat(key,next);
+                        if(world!=null)world.RefreshWorldDetail();
+                        if(started && !Indoor && world!=null)eye.farClipPlane=world.DrawDistance(noclipActive);
+                    }
                 }
                 Label(949,y,166,32,(tiles?next*48:next)+" м"+(title=="Трава"&&next==0?" + своя зона":""),small);
             }

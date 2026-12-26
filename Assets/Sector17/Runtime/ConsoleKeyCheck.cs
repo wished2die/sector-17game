@@ -10,7 +10,7 @@ namespace Sector17
         bool ConsoleCheckPress(KeyCode key,char glyph)
         {
             string str=glyph=='\0'?"":glyph.ToString();
-            return HandleConsoleShortcut(true,true,key==KeyCode.F1,(key==KeyCode.BackQuote || key==KeyCode.Tilde),str,Time.frameCount);
+            return HandleConsoleShortcut(true,true,(key==KeyCode.BackQuote || key==KeyCode.Tilde),str,Time.frameCount);
         }
 
         static Event ConsoleCheckEvent(KeyCode key,char glyph,EventType kind=EventType.KeyDown) =>
@@ -18,7 +18,7 @@ namespace Sector17
 
         void ConsoleCheckRelease()
         {
-            HandleConsoleShortcut(true,false,false,false,"",Time.frameCount);
+            HandleConsoleShortcut(true,false,false,"",Time.frameCount);
         }
 
         IEnumerator VerifyConsoleKeys()
@@ -35,8 +35,7 @@ namespace Sector17
                     (KeyCode.None,'~',EventModifiers.Shift,"English shifted tilde"),
                     (KeyCode.Tilde,'\0',EventModifiers.Shift,"physical tilde"),
                     (KeyCode.None,'ё',EventModifiers.None,"Russian ё"),
-                    (KeyCode.None,'Ё',EventModifiers.Shift,"Russian Ё"),
-                    (KeyCode.F1,'\0',EventModifiers.None,"layout-independent F1")
+                    (KeyCode.None,'Ё',EventModifiers.Shift,"Russian Ё")
                 };
                 foreach(var k in layoutInputs)
                 {
@@ -67,7 +66,7 @@ namespace Sector17
                 Check(!letterOutside && !panel.HasValue,tag+"unrelated keys cannot open the console");
                 yield return null;
                 ConsoleCheckRelease();
-                ConsoleCheckPress(KeyCode.F1,'\0');
+                ConsoleCheckPress(KeyCode.BackQuote,'\0');
                 yield return null;
                 ConsoleCheckRelease();
                 consoleInput=draft;
@@ -91,19 +90,19 @@ namespace Sector17
                 KeyCode oldGuiKey=consoleGuiGlyphKey;
                 try
                 {
-                    bool first=HandleConsoleShortcut(true,true,false,true,"",simulated);
-                    bool sameFrame=HandleConsoleShortcut(true,true,false,false,"`",simulated);
+                    bool first=HandleConsoleShortcut(true,true,true,"",simulated);
+                    bool sameFrame=HandleConsoleShortcut(true,true,false,"`",simulated);
                     var duplicate=ConsoleCheckEvent(KeyCode.None,'`');
                     Check(first && !sameFrame && ConsumeConsoleToggleEvent(duplicate) && duplicate.type==EventType.Used &&
                         panel==Panel.Console && consoleInput=="",tag+"physical and character reports for one press cannot double-toggle or type a symbol");
-                    HandleConsoleShortcut(true,false,false,false,"",simulated+1);
-                    bool held=HandleConsoleShortcut(true,true,false,false,"`",simulated+1);
+                    HandleConsoleShortcut(true,false,false,"",simulated+1);
+                    bool held=HandleConsoleShortcut(true,true,false,"`",simulated+1);
                     var delayed=ConsoleCheckEvent(KeyCode.None,'`');
                     bool delayedConsumed=RouteConsoleGuiEvent(delayed,true,simulated+1);
                     Check(!held && delayedConsumed && panel==Panel.Console && consoleInput=="",
                         tag+"a delayed translated event while the key is held does not toggle the console or enter text");
                     RouteConsoleGuiEvent(ConsoleCheckEvent(KeyCode.BackQuote,'`',EventType.KeyUp),true,simulated+2);
-                    bool repress=HandleConsoleShortcut(true,true,false,false,"~",simulated+2);
+                    bool repress=HandleConsoleShortcut(true,true,false,"~",simulated+2);
                     Check(repress && !panel.HasValue,tag+"a new press after release toggles again");
                 }
                 finally
@@ -126,14 +125,23 @@ namespace Sector17
                 }
                 yield return null;
                 ConsoleCheckRelease();
-                bool unfocused=HandleConsoleShortcut(false,true,true,true,"`",Time.frameCount);
+                bool unfocused=HandleConsoleShortcut(false,true,true,"`",Time.frameCount);
                 Check(!unfocused && !panel.HasValue,tag+"the console cannot open while the player is unfocused");
                 yield return null;
                 ConsoleCheckRelease();
                 Open(Panel.Dossier);
-                bool modal=ConsoleCheckPress(KeyCode.F1,'\0');
+                bool modal=ConsoleCheckPress(KeyCode.BackQuote,'\0');
                 bool modalGui=RouteConsoleGuiEvent(ConsoleCheckEvent(KeyCode.None,'ё'),true,Time.frameCount);
-                Check(!modal && !modalGui && panel==Panel.Dossier,tag+"neither F1 nor translated events bypass the arrival dossier");
+                Check(!modal && !modalGui && panel==Panel.Dossier,tag+"neither physical nor translated console key bypasses the arrival dossier");
+                Open(null);
+                bool oldHidden=hudHidden;
+                bool firstHud=ToggleHudShortcut(true,true);
+                bool noConsole=panel==null && !ConsoleCheckPress(KeyCode.F1,'\0') &&
+                    !ConsumeConsoleToggleEvent(ConsoleCheckEvent(KeyCode.F1,'\0'));
+                bool secondHud=ToggleHudShortcut(true,true);
+                Check(firstHud && secondHud && noConsole && hudHidden==oldHidden,
+                    tag+"F1 toggles only HUD; grave/Ё remain console shortcuts");
+                Check(!GameKeys.Allowed(KeyCode.F1),tag+"F1 remains reserved against binding conflicts");
             }
             finally
             {

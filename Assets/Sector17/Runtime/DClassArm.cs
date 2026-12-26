@@ -18,7 +18,7 @@ namespace Sector17
             {
                 // Both hands and newly equipped parts share the HDRP accent and retain world lighting.
                 HdrpWorldLighting.MarkHeld(mr);
-                mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=false;
+                mr.shadowCastingMode=ShadowCastingMode.Off;mr.receiveShadows=true;
             }
         }
         // The narrow binding at the end tapers over the joint between sleeve and hand.

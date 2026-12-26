@@ -24,7 +24,6 @@ namespace Sector17
         /// <summary>Presentation only: no inventory, movement, saved-world or network mutation.</summary>
         bool CompactHudEnabled=>compactHudVerificationOverride??(compactHudPreference??=PlayerPrefs.GetInt(CompactHudPref,1)==1);
         CompactVitalReadout ReadCompactVitals()=>new CompactVitalReadout(health,MaxHealth,stamina,MaxStamina,energy,MaxEnergy);
-        bool CompactFootControls=>!driving&&!passengerRiding&&!metroRiding&&!noclipActive;
         static Rect CompactHudBounds(float right,float bottom,bool foot)
         {
             float height=foot?132f:88f;
@@ -56,7 +55,7 @@ namespace Sector17
         }
         RustHudView rustHud;
         float rustHudRefresh;
-        bool RustHudVisible()=>started && !panel.HasValue && !storePhotoMode && CompactHudEnabled;
+        bool RustHudVisible()=>started && !hudHidden && !panel.HasValue && !storePhotoMode && CompactHudEnabled;
         void RustHudAimPoint(Color tint)
         {
             var matrix=GUI.matrix;GUI.matrix=Matrix4x4.identity;
@@ -79,7 +78,7 @@ namespace Sector17
             rustHud.Vital(0,data.Health,data.HealthMax);rustHud.Vital(1,data.Stamina,data.StaminaMax);rustHud.Vital(2,data.Energy,data.EnergyMax);
             var motor=driving?drivenCar.Pickup:null;
             rustHud.Drive(driving,driving?(motor?motor.SpeedKmh:Mathf.Abs(drivenCar.Speed)*3.6f):0,motor);
-            rustHud.Notify(Time.unscaledTime<=noticeUntil?notice:null);rustHud.ShowSkills(CompactFootControls);
+            rustHud.Notify(Time.unscaledTime<=noticeUntil?notice:null);
             if(!verifying && Time.unscaledTime<rustHudRefresh)return;
             rustHudRefresh=Time.unscaledTime+.08f;
             for(int i=0;i<6;i++)
@@ -89,13 +88,6 @@ namespace Sector17
                 rustHud.Slot(i,i==state.activeBeltSlot,image,item>=0?Supplies.Name[item]:"",item>=0 && CanStackOnGround(item)?state.pack[item]:0);
             }
             int held=HeldSupply;rustHud.Held(held==Supplies.Workbench?(Indoor?"Верстак I · выйдите в Зону":"ЛКМ / Q · поставить    ПКМ · повернуть"):held>=0?Supplies.Name[held]:"Кулаки");
-            if(CompactFootControls)
-            {
-                var scan=ReadCompactScan();var dash=ReadCompactDash();var pulse=ReadCompactPulse();
-                rustHud.Skill(0,scan.Title,scan.Status,scan.Ready,0);
-                rustHud.Skill(1,dash.Title,dash.Status,dash.Ready,(dashAt-Time.time)/Mathf.Max(.1f,1.6f-.2f*Level(Perk.Economy)));
-                rustHud.Skill(2,pulse.Title,pulse.Status,pulse.Ready,(pulseAt-Time.time)/Mathf.Max(.1f,6f-.6f*Level(Perk.Frequency)));
-            }
         }
         CompactSkillReadout ReadCompactScan()
         {

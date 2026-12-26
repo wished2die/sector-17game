@@ -14,6 +14,49 @@ namespace Sector17
             var holder=IndustrialArt.Group(root,"Кольцевая грузовая линия",Vector3.zero);
             RailTraffic=holder.gameObject.AddComponent<SketchRailTraffic>();
             RailTraffic.Init(this,game,art);
+            InitializeRoadsideRails();
+        }
+    }
+
+    internal sealed partial class SectorGame
+    {
+        float railImpactUntil;
+        int railImpactSerial;
+        // Test actual carriage box geometry against the real player capsule during each
+        // small simulated sweep. A proximity threshold is only a cheap cull, never a stop.
+        internal void ResolveMovingRailContact(Rigidbody body,Vector3 position,Quaternion rotation,float dt)
+        {
+            if(!started||Indoor||noclipActive||passengerRiding||metroRiding||driving||health<=0||
+                (Frozen&&!LanActive)||!controller||!controller.enabled||!body.detectCollisions||dt<=0)return;
+            var from=body.position;
+            float speed=Vector3.Distance(from,position)/dt;
+            if(speed<.35f||!body.TryGetComponent<BoxCollider>(out var shell)||!shell.enabled)return;
+            float reach=shell.bounds.extents.magnitude+2f;
+            if((controller.bounds.center-position).sqrMagnitude>reach*reach)return;
+            // A 26m/s train travels ~.52m in a normal physics tick. Sample no
+            // farther than .15m, including rotation, so a standing capsule is not tunneled.
+            int samples=Mathf.Clamp(Mathf.CeilToInt((Vector3.Distance(from,position)+
+                shell.bounds.extents.magnitude*Quaternion.Angle(body.rotation,rotation)*Mathf.Deg2Rad)/.15f),1,16);
+            for(int i=1;i<=samples;i++){
+                float t=(float)i/samples;
+                var at=Vector3.Lerp(from,position,t);var facing=Quaternion.Slerp(body.rotation,rotation,t);
+                if(!Physics.ComputePenetration(shell,at,facing,controller,controller.transform.position,
+                    controller.transform.rotation,out var normal,out float penetration)||penetration<.003f)continue;
+                // Standing on a roof is not a frontal impact.
+                if(normal.y<-.78f&&controller.bounds.min.y>=shell.bounds.max.y-.15f)continue;
+                var away=Vector3.ProjectOnPlane(-normal,Vector3.up);
+                if(away.sqrMagnitude<.015f){
+                    away=Vector3.ProjectOnPlane(facing*Vector3.right,Vector3.up).normalized;
+                    if(Vector3.Dot(away,controller.bounds.center-at)<0)away=-away;
+                }else away.Normalize();
+                // Use the ordinary character capsule; do not teleport or disable collisions.
+                controller.Move(away*Mathf.Clamp(penetration+.16f,.16f,1.5f));
+                if(Time.time>=railImpactUntil){
+                    railImpactUntil=Time.time+.75f;railImpactSerial++;
+                    Damage(Mathf.Clamp(5f+speed*3.1f,6f,90f),-1);
+                }
+                break;
+            }
         }
     }
 
@@ -223,22 +266,11 @@ namespace Sector17
             float dt=Time.fixedDeltaTime;tick++;
             for(int i=0;i<TrainCount;i++)
             {
-                Vector3 p=game.PlayerPosition,engine=bodies[i,0].position;
                 float d=Distance(i),aheadGap=length;
                 for(int j=0;j<TrainCount;j++) if(j!=i)aheadGap=Mathf.Min(aheadGap,Mathf.Repeat(Distance(j)-d,length));
-                // Brake for anyone standing in the swept envelope; no damage/crushing mechanic.
+                // Block signalling protects consists, never halts for mere player proximity.
                 bool blocked=aheadGap<SoftLeadGap;
                 bool hard=aheadGap<HardLeadGap;
-                if(local[i] && !game.passengerRiding && (p-engine).sqrMagnitude<45*45*stockScale.z*stockScale.z)
-                {
-                    for(float ahead=4*stockScale.z;ahead<=30*stockScale.z;ahead+=2)
-                    {
-                        Vector3 target=PositionAt(d+ahead);
-                        if(Mathf.Abs(target.y-p.y)>3.3f*stockScale.y)continue;
-                        float dx=p.x-target.x,dz=p.z-target.z;
-                        if(dx*dx+dz*dz<4.2f*stockScale.x*stockScale.x && !game.PlayerOnBoardingPlatform()){blocked=true;if(ahead<7*stockScale.z)hard=true;break;}
-                    }
-                }
                 motion[i]=hard?0:Mathf.MoveTowards(motion[i],blocked?0:1,dt*(blocked?2.3f:.65f));
                 phases[i]=Mathf.Repeat(phases[i]+dt*motion[i],CycleSeconds);
             }
@@ -264,7 +296,10 @@ namespace Sector17
                     var pos=AuthoredStock?(front+back)*.5f:PositionAt(s);var v=front-back;
                     var q=v.sqrMagnitude>.00001f?Quaternion.LookRotation(v,Vector3.up):Quaternion.identity;
                     var rb=bodies[i,car];
-                    if(advance&&near&&!transition){rb.MovePosition(pos);rb.MoveRotation(q);}else{rb.position=pos;rb.rotation=q;}
+                    if(advance&&near&&!transition){
+                        game.ResolveMovingRailContact(rb,pos,q,Time.fixedDeltaTime);
+                        rb.MovePosition(pos);rb.MoveRotation(q);
+                    }else{rb.position=pos;rb.rotation=q;}
                 }
                 bool canBoard=near&&TryBoardingStop(i,out _);
                 int openSide=canBoard&&TryBoardingStop(i,out var stop)?PlatformDoorSide(i,stop):0;

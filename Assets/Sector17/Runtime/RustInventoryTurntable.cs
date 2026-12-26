@@ -11,7 +11,9 @@ namespace Sector17
         GameObject item;
         Camera lens;
         RenderTexture target;
-        int displayed=-1;float yaw;bool ready;
+        int displayed=-1;float yaw;bool ready,dirty=true;
+        internal int RenderedFrames {get;private set;}
+        internal RenderTexture TargetForCheck=>target;
         internal static RustInventoryTurntable Attach(SectorGame owner){
             var obj=new GameObject("InventoryItemTurntable");obj.transform.SetParent(owner.transform,false);
             var view=obj.AddComponent<RustInventoryTurntable>();view.owner=owner;return view;
@@ -35,7 +37,7 @@ namespace Sector17
             }
             if(!stand.gameObject.activeSelf)stand.gameObject.SetActive(true);
             if(displayed!=id){
-                ready=false;displayed=id;yaw=0;
+                ready=false;dirty=true;displayed=id;yaw=0;
                 if(item){item.SetActive(false);Destroy(item);}
                 item=IndustrialArt.Group(stand,"Inspected "+Supplies.Id[id],Vector3.zero).gameObject;
                 var mesh=IndustrialArt.Group(item.transform,"Model",Vector3.zero);InventoryStudio.CreatePresentation(art,mesh,id);
@@ -55,19 +57,34 @@ namespace Sector17
             // Missing model for this selection: keep the inventory's photographed
             // icon fallback until a different selection is made.
             if(!item||!item.activeSelf){Park();return null;}
-            lens.enabled=true;
-            return ready && target.IsCreated()?target:null;
+            // The inspected object is static until Turn or a different selection.
+            // Reuse the last valid texture instead of rendering a redundant HDRP camera
+            // every frame; recover from a released/lost graphics render target.
+            if(!target){Park();return null;}
+            if(!target.IsCreated()){
+                ready=false;dirty=true;
+                if(!target.Create()){Park();return null;}
+            }
+            lens.enabled=dirty;
+            return ready?target:null;
         }
         internal bool ShowsAuthored(string key)=>item && item.transform.Find("Model/Authored089_"+key);
         internal void Turn(float delta){
             yaw=Mathf.Repeat(yaw-delta*1.1f,360);
-            if(item)item.transform.localRotation=Quaternion.Euler(-14,28+yaw,-7);
+            if(item){
+                item.transform.localRotation=Quaternion.Euler(-14,28+yaw,-7);
+                dirty=true;
+            }
         }
-        void OnRendered(ScriptableRenderContext ctx,Camera cam){if(cam==lens)ready=true;}
+        void OnRendered(ScriptableRenderContext ctx,Camera cam){
+            if(cam==lens&&target&&target.IsCreated()){
+                ready=true;dirty=false;RenderedFrames++;
+            }
+        }
         void LateUpdate(){if(!owner || !owner.RustInventoryVisible)Park();}
         internal void Park(){
             if(!stand || !stand.gameObject.activeSelf)return;
-            lens.enabled=false;stand.gameObject.SetActive(false);ready=false;
+            lens.enabled=false;stand.gameObject.SetActive(false);ready=false;dirty=true;
         }
         void OnDestroy(){
             RenderPipelineManager.endCameraRendering-=OnRendered;

@@ -174,11 +174,16 @@ namespace Sector17.Editor
             var im=AssetImporter.GetAtPath(path) as ModelImporter;
             if(im==null)throw new InvalidDataException("Missing delivered FBX "+path);
             im.globalScale=1;im.importAnimation=false;im.importCameras=false;im.importLights=false;im.preserveHierarchy=true;
+            // Only the LOD0 Subway FBX body supplies a runtime nonconvex MeshCollider.
+            // Keep lower LODs and all other rail stock render-only.
+            im.isReadable=type=="Subway"&&lod==0;
             foreach(var spec in Slots)if(spec.Role==type&&spec.Lod==lod)
                 im.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material),spec.Name),Build(spec));
             im.SaveAndReimport();
             var asset=AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if(!asset||asset.GetComponentsInChildren<MeshRenderer>(true).Length<1)throw new InvalidDataException("No real imported meshes: "+path);
+            if(type=="Subway"&&lod==0&&!asset.GetComponentsInChildren<MeshFilter>(true).Any(m=>m.name=="body"&&m.sharedMesh&&m.sharedMesh.isReadable))
+                throw new InvalidDataException("Subway body CPU mesh data required for its runtime collider: "+path);
             foreach(var renderer in asset.GetComponentsInChildren<MeshRenderer>(true))
                 foreach(var mat in renderer.sharedMaterials)
                     if(!mat||!mat.shader||mat.shader.name!="HDRP/Lit"||!AssetDatabase.GetAssetPath(mat).StartsWith($"{Models}/{type}/Materials/"))

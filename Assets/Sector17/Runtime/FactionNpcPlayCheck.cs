@@ -237,28 +237,45 @@ namespace Sector17
                 Check(unique.Count==3,NpcProof+"three distinct real role meshes");
                 if(anim.Any(a=>!a))yield break;
                 foreach(int i in new[]{0,1,2})NpcCaptureRole(i,"idle");
-                // The original animation proxy drives the real Humanoid Animator. Sample evaluated leg motion
-                // and actor movement while the camera faces the field, without switching off normal culling.
+                // Batch mode need not present a window. Exercise the real world camera and
+                // normal Animator culling; never force AlwaysAnimate or hand-pose the bones.
                 int[] indexes={0,1,2};
-                var rotations=indexes.Select(i=>anim[i].GetBoneTransform(HumanBodyBones.LeftUpperLeg).localRotation).ToArray();
+                var skins=indexes.Select(i=>anim[i].GetComponentsInChildren<SkinnedMeshRenderer>(false).Single(r=>r.enabled)).ToArray();
+                var thighs=indexes.Select(i=>anim[i].GetBoneTransform(HumanBodyBones.LeftUpperLeg)).ToArray();
                 var positions=indexes.Select(i=>factionActors[i].Root.position).ToArray();
-                var motion=new float[3];
-                for(int n=0;n<36;n++) {
-                    // Move using normal projection/pose methods with a small deterministic travel request.
-                    if(n==0){war.squads[0].position+=Vector2.up*4;war.squads[1].position+=Vector2.up*4;}
-                    RefreshFactionViews(true,.1f);
-                    AnimateFactionField(.045f);
-                    foreach(int i in indexes) {
-                        // Explicit sample of the actual Animator graph in a batch check; normal culling is unchanged.
-                        anim[i].Update(.045f);
-                        motion[i]=Mathf.Max(motion[i],Quaternion.Angle(rotations[i],
-                            anim[i].GetBoneTransform(HumanBodyBones.LeftUpperLeg).localRotation));
-                    }
+                var starts=new[]{war.squads[0].position,war.squads[1].position};
+                var reference=new Quaternion[3];var motion=new float[3];var peakSpeed=new float[3];var samples=new int[3];
+                const float dt=.045f;int speedKey=Animator.StringToHash("Speed");
+                float oldStep=Time.captureDeltaTime,oldAspect=eye.aspect;
+                bool oldFreeze=captureWeaponPose;
+                var rt=RenderTexture.GetTemporary(320,180,24,RenderTextureFormat.ARGB32);
+                try {
+                    // Hold SectorGame.Update (not the Animator). Advance field projection once per frame;
+                    // both the production speed ramp and Unity's Animator then receive the same timestep.
+                    captureWeaponPose=true;Time.captureDeltaTime=dt;eye.aspect=320f/180f;
+                    world.SubmitFocusForManualCamera();SectorCapture.Render(eye,rt);
                     yield return null;
+                    for(int n=0;n<36;n++) {
+                        for(int j=0;j<2;j++)war.squads[j].position=starts[j]+Vector2.up*(4f*Mathf.Min(n+1,24)/24f);
+                        RefreshFactionViews(true,dt);AnimateFactionField(dt);
+                        world.SubmitFocusForManualCamera();SectorCapture.Render(eye,rt);
+                        yield return null; // sample the preceding engine-evaluated animation frame
+                        foreach(int i in indexes) {
+                            float speed=anim[i].GetFloat(speedKey);peakSpeed[i]=Mathf.Max(peakSpeed[i],speed);
+                            if(!skins[i].isVisible || speed<1f)continue;
+                            if(samples[i]++==0)reference[i]=thighs[i].localRotation;
+                            else motion[i]=Mathf.Max(motion[i],Quaternion.Angle(reference[i],thighs[i].localRotation));
+                        }
+                    }
+                } finally {
+                    Time.captureDeltaTime=oldStep;captureWeaponPose=oldFreeze;eye.aspect=oldAspect;
+                    RenderTexture.ReleaseTemporary(rt);
                 }
                 for(int i=0;i<3;i++) {
-                    Debug.Log(NpcProof+anim[i].name+" leg pose delta="+motion[i]+" actor travel="+Vector3.Distance(positions[i],factionActors[i].Root.position));
-                    Check(motion[i]>8 && Vector3.Distance(positions[i],factionActors[i].Root.position)>1,
+                    float travel=Vector3.Distance(positions[i],factionActors[i].Root.position);
+                    Debug.Log(NpcProof+anim[i].name+" leg pose delta="+motion[i]+" actor travel="+travel+
+                        " visible walking samples="+samples[i]+" peak Speed="+peakSpeed[i]+" culling="+anim[i].cullingMode);
+                    Check(samples[i]>=2 && motion[i]>8 && travel>1,
                         NpcProof+"imported Humanoid locomotion deforms leg while actual field root travels "+i);
                 }
 

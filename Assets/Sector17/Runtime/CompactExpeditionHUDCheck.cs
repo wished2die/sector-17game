@@ -13,7 +13,7 @@ namespace Sector17
             verifySketchWorld=true;verifyTerrainVersion=4;verifyShopVersion=verifyBridgeStyleVersion=1;
             verifyUrbanStyleVersion=4;verifyWorldLayoutVersion=SketchRegion.CurrentLayout;
             Begin(874321,AntiMemory,newWorld:true,respawn:true);yield return null;Open(null);
-            bool oldRun=landscapeRun;bool? oldOverride=compactHudVerificationOverride;
+            bool oldRun=landscapeRun,oldHidden=hudHidden,oldFpsVisible=fpsVisible;bool? oldOverride=compactHudVerificationOverride;
             bool hadPref=PlayerPrefs.HasKey(CompactHudPref);int oldPref=PlayerPrefs.GetInt(CompactHudPref,0);
             KeyCode[] actions={KeyCode.F,KeyCode.E,KeyCode.T,KeyCode.V,KeyCode.Tab,KeyCode.I,KeyCode.R,KeyCode.H,KeyCode.Y,KeyCode.X,KeyCode.Q};
             var bindings=new KeyCode[actions.Length];for(int i=0;i<actions.Length;i++)bindings[i]=GameKeys.Physical(actions[i]);
@@ -31,6 +31,7 @@ namespace Sector17
             {
                 // Existing isolation path pauses gameplay for identical frames of the actual Expedition; no PlayerPrefs writes.
                 landscapeRun=true;
+                if(hudHidden)ToggleHudShortcut(true,true);
                 health=MaxHealth*.64f;stamina=MaxStamina*.38f;energy=MaxEnergy*.71f;
                 int originalDash=learned[(int)Perk.Dash],originalPulse=learned[(int)Perk.Pulse];
                 learned[(int)Perk.Dash]=1;learned[(int)Perk.Pulse]=1;dashAt=Time.time+1.4f;pulseAt=Time.time+2.9f;scanUntil=Time.time+4.4f;
@@ -50,10 +51,50 @@ namespace Sector17
                 int classic=classicHudFrames;compactHudVerificationOverride=false;yield return null;yield return new WaitForEndOfFrame();
                 Check(classicHudFrames>classic&&!CompactHudEnabled,proof+"classic branch remains actual legacy HUD");
                 yield return Capture("Classic");
+                int classicShown=classicHudFrames;
+                Check(ToggleHudShortcut(true,true),proof+"F1 also hides classic HUD");
+                yield return null;yield return new WaitForEndOfFrame();
+                Check(hudHidden&&classicHudFrames==classicShown,proof+"classic IMGUI path stops drawing");
+                Check(ToggleHudShortcut(true,true),proof+"classic F1 restores visibility");
                 int compact=compactHudFrames;compactHudVerificationOverride=true;yield return null;yield return new WaitForEndOfFrame();
                 Check(compactHudFrames>compact&&CompactHudEnabled&&compactLastDraw.Health==health&&compactLastDraw.Stamina==stamina&&compactLastDraw.Energy==energy,
                     proof+"actual compact OnGUI render uses same live stats");
                 yield return Capture("Compact");
+                Check(rustHud&&!rustHud.SkillsVisible,proof+"permanent ability strip disabled; skills still retain bindings");
+                float oldRoleCooldown=state.roleCooldown,oldErase=eraseLeft,oldRage=rageLeft;
+                string oldNotice=notice;float oldNoticeUntil=noticeUntil;
+                try{
+                    state.roleCooldown=0;eraseLeft=0;rageLeft=0;
+                    Check(string.IsNullOrEmpty(ActiveRoleHudStatus()),proof+"no persistent role-ready key readout");
+                    state.roleCooldown=2;
+                    Check(!string.IsNullOrEmpty(ActiveRoleHudStatus()),proof+"active role cooldown readout retained");
+                    ArrivalNotice();
+                    Check(!notice.Contains("[")&&notice.Contains("лаборатории"),proof+"arrival context kept without key list");
+                }finally{state.roleCooldown=oldRoleCooldown;eraseLeft=oldErase;rageLeft=oldRage;notice=oldNotice;noticeUntil=oldNoticeUntil;}
+                int shown=compactHudFrames;
+                bool fpsWasVisible=fpsVisible;fpsVisible=true;
+                Check(ToggleHudShortcut(true,true),proof+"F1 input toggles hidden HUD");
+                yield return null;yield return new WaitForEndOfFrame();
+                Check(hudHidden&&!RustHudVisible()&&rustHud&&!rustHud.Canvas.enabled&&compactHudFrames==shown&&fpsVisible,
+                    proof+"hidden state suppresses IMGUI and retained canvas without changing FPS preference");
+                yield return Capture("FullHudHidden");
+                Open(Panel.Pause);yield return null;yield return new WaitForEndOfFrame();
+                Check(panel==Panel.Pause&&!rustHud.Canvas.enabled,proof+"Escape destination pause remains available when HUD is hidden");
+                yield return Capture("FullHudHiddenPause");
+                Open(null);
+                Check(ToggleHudShortcut(true,true),proof+"F1 reverses hidden HUD");
+                yield return null;yield return new WaitForEndOfFrame();
+                Check(!hudHidden&&rustHud.Canvas.enabled&&compactHudFrames>shown&&fpsVisible,
+                    proof+"HUD and previous FPS setting return");
+                fpsVisible=fpsWasVisible;
+                var signRoot=new GameObject("Hidden sign proof");
+                try{
+                    var sign=IndustrialArt.Sign(signRoot.transform,"Табличка",Vector3.zero,.1f,Color.white);
+                    sign.text="Изменяемая надпись";
+                    Check(sign.GetComponent<MeshRenderer>().forceRenderingOff&&sign.text=="Изменяемая надпись",
+                        proof+"world lettering does not render even when updated; metadata preserved");
+                }finally{Destroy(signRoot);}
+
                 bool intact=true;for(int i=0;i<actions.Length;i++)intact&=GameKeys.Physical(actions[i])==bindings[i];
                 Check(intact,proof+"all interaction/chat/voice/menu/ability bindings unchanged");
                 int count=compactHudFrames;Open(Panel.Inventory);yield return null;yield return new WaitForEndOfFrame();
@@ -62,7 +103,7 @@ namespace Sector17
                 Check(PlayerPrefs.HasKey(CompactHudPref)==hadPref&&PlayerPrefs.GetInt(CompactHudPref,0)==oldPref,
                     proof+"verification did not modify user's display preference");
             }
-            finally{landscapeRun=oldRun;compactHudVerificationOverride=oldOverride;}
+            finally{fpsVisible=oldFpsVisible;if(hudHidden!=oldHidden){hudHidden=oldHidden;if(monitor)monitor.HudHidden=oldHidden;}landscapeRun=oldRun;compactHudVerificationOverride=oldOverride;}
         }
     }
 }

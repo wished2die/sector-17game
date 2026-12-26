@@ -5,9 +5,73 @@ namespace Sector17
 {
     internal sealed partial class SketchRegion
     {
-        internal const int CurrentLayout=RailConsistGeometry.Layout;
+        // V12 extends the landscape. V11 remains the original rail-consist gate.
+        internal const int CurrentLayout=12;
         // New-world plan only. The first and third entries refer to existing, functional sites.
         // 0 city, 1 depot, 2 SCP laboratories, 3 woodland reserve, 4 upland post.
+        // Append dry connectors after grading the historical bridge approaches.
+        // Never reorder the arterial roads or introduce a new track crossing.
+        Vector2[][] JoinRuralRoads(Vector2[][] existing)
+        {
+            var result=new List<Vector2[]>(existing);
+            var endpoints=new List<Vector2>();
+            for(int probe=0;probe<192 && endpoints.Count<16;probe++){
+                uint roll=WorldLayout.Hash(seed,probe,0,84210);
+                int i=(int)(roll%(uint)existing.Length);
+                var from=existing[i];
+                if(from.Length<3)continue;
+                int mid=1+(int)((roll>>10)%(uint)(from.Length-2));
+                var a=from[mid];
+                if(!Available(a))continue;
+                var tangent=(from[mid+1]-from[mid-1]).normalized;
+                float best=920;Vector2 b=default;
+                for(int j=0;j<existing.Length;j++){
+                    if(i==j||existing[j].Length<2)continue;
+                    var q=IslandPlan.Closest(a,existing[j]);
+                    float length=Vector2.Distance(a,q);
+                    if(length<185 || length>=best || Mathf.Abs(Vector2.Dot(tangent,(q-a)/length))>.74f)continue;
+                    if(!Available(q))continue;
+                    best=length;b=q;
+                }
+                if(best>=920)continue;
+                int count=Mathf.CeilToInt(best/6);
+                var link=new Vector2[count+1];
+                var bend=new Vector2(a.y-b.y,b.x-a.x)*(((roll&1)==0?1:-1)*.056f);
+                bool clear=true;
+                for(int k=0;k<=count;k++){
+                    float t=k/(float)count;
+                    var p=Vector2.Lerp(a,b,t)+bend*(4*t*(1-t));
+                    Sample(p,out float water,out float road,out float rail);
+                    if(water>-10||rail>-12||!WorldBounds.Contains(p,32)||
+                        (Mathf.Min(k,count-k)>3 && road>-6)||!ClearOfSites(p)){
+                        clear=false;break;
+                    }
+                    link[k]=p;
+                }
+                if(!clear)continue;
+                endpoints.Add(a);endpoints.Add(b);
+                Index(link,1,RoadHalfWidth(result.Count));
+                result.Add(link);
+            }
+            return result.ToArray();
+
+            bool Available(Vector2 p){
+                foreach(var q in endpoints)if((p-q).sqrMagnitude<290*290)return false;
+                return ClearOfSites(p);
+            }
+            bool ClearOfSites(Vector2 p){
+                if((p-new Vector2(24,24)).sqrMagnitude<185*185)return false;
+                for(int j=0;j<Island.Cells.Length;j++){
+                    var c=Island.Cells[j];
+                    var center=new Vector2(c.x+.5f,c.y+.5f)*WorldLayout.ChunkSize;
+                    float buffer=j>=1&&j<=3?680:164;
+                    if((p-center).sqrMagnitude<buffer*buffer)return false;
+                }
+                foreach(var q in Island.ReferenceSites)if((p-q).sqrMagnitude<176*176)return false;
+                return true;
+            }
+        }
+
         internal Vector2 PrototypeAnchor(int index)=>Island.ReferenceSites[index];
         internal bool IsPrototypeRoad(int index)=>WorldLayoutVersion>=4 && index>=Island.Roads.Length && index<Island.Roads.Length+3;
     }

@@ -83,7 +83,7 @@ namespace Sector17
                     if(t.Kind==UrbanBuildingKind.Office || t.Kind==UrbanBuildingKind.School){
                         var detail=m.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f=>f.sharedMesh && f.sharedMesh.name=="Radtown | architectural silhouette");
                         Check(detail && detail.sharedMesh.vertexCount>150 && detail.sharedMesh.subMeshCount==4,
-                            "Radtown: real administrative lot contains extruded roof signage and the portico batch");
+                            "Radtown: real administrative lot contains blank roof frames and the portico batch");
                     }
                     var local=new Vector3(-t.Size.x*.46f,2.1f,-t.Size.y*.5f-5.8f);
                     var pos=m.transform.TransformPoint(local);pos.y=Mathf.Max(pos.y,world.Height(pos.x,pos.z)+1.4f);

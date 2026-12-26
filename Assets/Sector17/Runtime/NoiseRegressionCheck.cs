@@ -26,6 +26,21 @@ namespace Sector17
 
         void VerifyNoiseRegression()
         {
+            // Simulate fresh host-assigned IDs over a long lobby session. The
+            // actual pruning helper must retain only currently occupied slots.
+            var slots=new System.Collections.Generic.Dictionary<long,GearHistory>();
+            var retired=new System.Collections.Generic.List<long>();
+            var retainedFace=new GearHistory{Id=31,Kind=1};
+            var current=new[]{new LanPeer{Id=7},new LanPeer{Id=1001}};
+            for(int id=1;id<=1001;id++){
+                slots[(long)id<<1]=id==7?retainedFace:new GearHistory{Id=(uint)id};
+                slots[((long)id<<1)|1]=new GearHistory{Id=(uint)id+1};
+            }
+            PruneNoiseGearState(slots,retired,current);
+            Check(slots.Count==4&&retired.Count==0&&object.ReferenceEquals(slots[14],retainedFace)&&
+                slots.ContainsKey(15)&&slots.ContainsKey(2002)&&slots.ContainsKey(2003),
+                NoiseCheckTag+"FIX15 host discards disconnected slot pressure across 1001 lobby IDs, preserving live gear");
+
             if(!verifying || !SaveDisk.TestMode){
                 Check(false,NoiseCheckTag+"fixture must run with disposable saves");
                 return;

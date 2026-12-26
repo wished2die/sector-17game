@@ -83,24 +83,18 @@ namespace Sector17
             }
             return !float.IsPositiveInfinity(best);
         }
-        // QA snapshot of actual registered grass roots owned by active streamed pages.
-        // Match the former Terrain detail-layer census (resident anchors, not a camera
-        // frustum/budget subset). Do not regenerate points or change pages/renderer state.
-        internal int CopyResidentGrassRoots(List<Vector3> roots)
-        {
-            if(roots==null)throw new ArgumentNullException(nameof(roots));
-            int first=roots.Count;
+        // QA inspects exactly the authored instances registered for drawing,
+        // not a fabricated Unity Terrain detail layer. No runtime polling.
+        internal void VisitGrassAnchors(Action<Vector3> visit){
+            if(!SaveDisk.TestMode || visit==null)return;
             foreach(var page in pages){
                 if(!page.Owner||!page.Owner.gameObject.activeInHierarchy)continue;
                 var basis=page.Owner.localToWorldMatrix;
-                foreach(var entry in page.Plants){
-                    if(entry.Plant.FarTree||Array.IndexOf(Fix14VegetationLibrary.Grass,entry.Plant.Species)<0)continue;
-                    roots.Add(basis.MultiplyPoint3x4(entry.Plant.Root));
-                }
+                foreach(var e in page.Plants)
+                    if(!e.Plant.FarTree&&Array.IndexOf(Fix14VegetationLibrary.Grass,e.Plant.Species)>=0)
+                        visit(basis.MultiplyPoint3x4(e.Plant.Root));
             }
-            return roots.Count-first;
         }
-
         void LateUpdate(){var cam=CameraForWorld?.Invoke();if(cam&&cam.isActiveAndEnabled)Submit(cam);}
         internal void Submit(Camera cam){
             if(!library||!cam||groups==null||!isActiveAndEnabled)return;
@@ -119,18 +113,23 @@ namespace Sector17
                 var pg=pages[n];if(!pg.Owner){pages.RemoveAt(n);continue;}
                 if(!pg.Owner.gameObject.activeInHierarchy)continue;
                 if(pg.Basis!=pg.Owner.localToWorldMatrix)pg.Refresh();
-                if(!GeometryUtility.TestPlanesAABB(planes,pg.Bounds))continue;
+                var pageTest=pg.Bounds;
+                pageTest.Expand(8f);
+                if(!GeometryUtility.TestPlanesAABB(planes,pageTest))continue;
                 foreach(var entry in pg.Plants){
                     var p=entry.Plant;var rec=library.records[entry.Id];
                     if(p.FarTree?!treesVisible:!grassVisible)continue;
                     if(p.FarTree&&!string.IsNullOrEmpty(p.Key)&&Harvested!=null&&Harvested(p.Key))continue;
                     Vector3 foot=pg.Basis.MultiplyPoint3x4(p.Root);float d2=(foot-eye).sqrMagnitude;
+                    if(!p.FarTree&&d2>3600f)continue; // Same range gate, before per-plant frustum work.
                     // Plant bounds conservatively include wind sway. Existing physics/streaming is never disabled.
                     var test=new Bounds(foot+Vector3.up*(rec.levels[0].height*p.Scale*.5f),Vector3.one*(p.FarTree?22f:1.25f)*p.Scale);
+                    // Leave nearby casters just outside the picture eligible for the
+                    // shadow pass. Keep the existing per-tier budgets and camera.
+                    if(!p.FarTree)test.Expand(d2<144f?5f:1.2f);
                     if(!GeometryUtility.TestPlanesAABB(planes,test))continue;
                     int level=rec.levels.Length-1;
                     if(!p.FarTree){
-                        if(d2>3600f)continue;
                         float screen=rec.levels[0].height*p.Scale*bias/(cam.orthographic?Mathf.Max(.1f,2*cam.orthographicSize):Mathf.Max(.12f,2*fov*Mathf.Sqrt(d2)));
                         level=-1;for(int l=0;l<rec.levels.Length;l++)if(screen>=rec.levels[l].threshold){level=l;break;}
                         if(level<0)continue;
@@ -160,7 +159,7 @@ namespace Sector17
                     for(int sub=0;sub<part.materials.Length;sub++){
                         var mat=part.materials[sub];if(!mat)continue;
                         var settings=new RenderParams(mat){camera=cam,layer=layer,receiveShadows=true,
-                            shadowCastingMode=ShadowCastingMode.Off,lightProbeUsage=LightProbeUsage.Off,
+                            shadowCastingMode=!trees&&k%Levels<2?ShadowCastingMode.On:ShadowCastingMode.Off,lightProbeUsage=LightProbeUsage.Off,
                             reflectionProbeUsage=ReflectionProbeUsage.Off,motionVectorMode=MotionVectorGenerationMode.ForceNoMotion};
                         for(int first=0;first<poses.Count;first+=Capacity){
                             int count=Mathf.Min(Capacity,poses.Count-first);
@@ -194,7 +193,7 @@ namespace Sector17
         internal int Fix14GrassSpeciesMask=>fix14VegetationDraw?fix14VegetationDraw.GrassSpeciesMask:0;
         internal Vector3Int Fix14GrassLods=>fix14VegetationDraw?fix14VegetationDraw.GrassLods:Vector3Int.zero;
         internal bool TryFix14GrassAnchor(out Vector3 foot){foot=default;return fix14VegetationDraw&&fix14VegetationDraw.Anchor(out foot);}
-        internal int CopyFix14ResidentGrassRoots(List<Vector3> roots)=>fix14VegetationDraw?fix14VegetationDraw.CopyResidentGrassRoots(roots):0;
+        internal void VisitFix14GrassAnchors(Action<Vector3> visit){if(fix14VegetationDraw)fix14VegetationDraw.VisitGrassAnchors(visit);}
         void SubmitFix14Vegetation(Camera cam){if(fix14VegetationDraw)fix14VegetationDraw.Submit(cam);}
     }
 }

@@ -57,7 +57,7 @@ namespace Sector17
         AudioSource fireAudio, wind;
         Light[] headlamps;
         HDAdditionalLightData[] headlampData;
-        bool configuredRays, freeView;
+        bool configuredRays, freeView, hudHidden;
         Vector3 velocity;
 
         enum MarkerState { Uninitialized, Live, Faulted }
@@ -181,13 +181,14 @@ namespace Sector17
             ConfigureTracing(false);
             // The scanned fire rig owns actual flame/ember/smoke lifetimes and physical flicker.
             // No second light or synthetic flame.
-            bool swap = false, goBack = false, toggleFire=false;
+            bool swap = false, goBack = false, toggleFire=false, toggleHud=false;
 #if ENABLE_INPUT_SYSTEM
             var k = Keyboard.current;
-            if (k != null) { swap = k.cKey.wasPressedThisFrame; goBack = k.escapeKey.wasPressedThisFrame;toggleFire=k.eKey.wasPressedThisFrame; }
+            if (k != null) { swap = k.cKey.wasPressedThisFrame; goBack = k.escapeKey.wasPressedThisFrame;toggleFire=k.eKey.wasPressedThisFrame;toggleHud=k.f1Key.wasPressedThisFrame; }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            swap = Input.GetKeyDown(KeyCode.C); goBack = Input.GetKeyDown(KeyCode.Escape);toggleFire=Input.GetKeyDown(KeyCode.E);
+            swap = Input.GetKeyDown(KeyCode.C); goBack = Input.GetKeyDown(KeyCode.Escape);toggleFire=Input.GetKeyDown(KeyCode.E);toggleHud=Input.GetKeyDown(KeyCode.F1);
 #endif
+            if(toggleHud&&Application.isFocused){hudHidden=!hudHidden;if(rangePlayer&&rangePlayer.HUD)rangePlayer.HUD.SetHudHidden(hudHidden);}
             if (swap&&!rangePlayer) { freeView = !freeView; velocity = Vector3.zero; }
             if(toggleFire&&!rangePlayer&&fireRig&&Vector3.Distance(pickup.transform.position,camp.position)<=8.5f)fireRig.SetLit(!fireRig.IsLit);
             // This isolated tool never loads or writes an actual expedition save on exit.
@@ -201,7 +202,7 @@ namespace Sector17
             }
         }
 
-        void OnGUI(){if(state==MarkerState.Live&&!rangePlayer&&fireRig&&Vector3.Distance(pickup.transform.position,camp.position)<=8.5f)GUI.Label(new Rect(18,Screen.height-48,450,30),fireRig.IsLit?"[E] Потушить костёр":"[E] Разжечь костёр");}
+        void OnGUI(){if(!hudHidden&&state==MarkerState.Live&&!rangePlayer&&fireRig&&Vector3.Distance(pickup.transform.position,camp.position)<=8.5f)GUI.Label(new Rect(18,Screen.height-48,450,30),fireRig.IsLit?"[E] Потушить костёр":"[E] Разжечь костёр");}
 
         void LateUpdate()
         {

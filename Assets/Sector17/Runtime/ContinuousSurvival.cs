@@ -9,13 +9,14 @@ namespace Sector17
         // inventories, faction/SCP progression, transport state and network session alive.
         bool survivalRespawnPending,verifyNoStarterBase;
         Vector3 continuousHostStart;
-        float survivalRetryAt, survivalSaveAt;
+        float survivalRetryAt, survivalSaveAt, survivalSaveNoticeAt;
+        const float SurvivalAutosaveInterval=60f, SurvivalAutosaveRetry=10f, SurvivalAutosaveNoticeInterval=60f;
         readonly Dictionary<string,Interior> survivalRooms = new Dictionary<string,Interior>(StringComparer.Ordinal);
         internal bool ContinuousRespawnPending => survivalRespawnPending;
         internal void RetireContinuousRooms()
         {
             foreach(var room in survivalRooms.Values)room.Dispose();
-            survivalRooms.Clear();survivalRespawnPending=false;survivalRetryAt=0;survivalSaveAt=0;
+            survivalRooms.Clear();survivalRespawnPending=false;survivalRetryAt=0;survivalSaveAt=0;survivalSaveNoticeAt=0;
         }
         void RetainSurvivalRoom(Interior room)
         {
@@ -142,6 +143,7 @@ namespace Sector17
             if(!openedBlock)openedBlock=null;
             world.Show(true);outdoors.Show(true);
             infection=adrenaline=protection=boost=invisible=blackout=nightVision=phaseDelay=0;
+            state.mushroomPoisonRemaining=0;
             biteBleed=0;cardiacAt=-1;pendingPocket=false;airBulletSpent=false;recoil=Vector3.zero;
             wardUntil=markUntil=scanUntil=dashClock=rollClock=hitFlash=blinkClock=0;
             Array.Clear(trauma,0,trauma.Length);marked=null;Running=false;
@@ -171,8 +173,18 @@ namespace Sector17
             if(!started||state==null)return;
             if(survivalRespawnPending&&Time.unscaledTime>=survivalRetryAt){TryContinuousRespawn();return;}
             if(verifying||lanGuestWorld||health<=0||Time.unscaledTime<survivalSaveAt)return;
-            survivalSaveAt=Time.unscaledTime+60;
-            WriteCurrentCheckpoint();
+            if(WriteCurrentCheckpoint()){
+                survivalSaveAt=Time.unscaledTime+SurvivalAutosaveInterval;
+                survivalSaveNoticeAt=0f;
+            }else{
+                // A failed automatic checkpoint is not a successful save. Retry,
+                // but do not hammer a full/unavailable disk or spam the HUD.
+                survivalSaveAt=Time.unscaledTime+SurvivalAutosaveRetry;
+                if(Time.unscaledTime>=survivalSaveNoticeAt){
+                    survivalSaveNoticeAt=Time.unscaledTime+SurvivalAutosaveNoticeInterval;
+                    Notice("Не удалось автоматически сохранить мир. Повтор через 10 секунд.");
+                }
+            }
         }
         void CaptureContinuousCheckpoint()
         {

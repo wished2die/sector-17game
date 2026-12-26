@@ -15,7 +15,7 @@ namespace Sector17
         static readonly Rect RPortrait=IR(102,122,258,397), RFace=IR(363,482,46,46),
             RItem=IR(BagX+5,BagY-172,115,115),RFooter=IR(86,675,146,26);
         static readonly string[] BagNames=InventoryKeys("Bag",28),BeltNames=InventoryKeys("Belt",6),
-            CrateNames=InventoryKeys("Crate",12),FieldNames=InventoryKeys("Field",12),RecipeNames=InventoryKeys("Quick",14);
+            CrateNames=InventoryKeys("Crate",12),FieldNames=InventoryKeys("Field",12),RecipeNames=InventoryKeys("Quick",15);
         static string[] InventoryKeys(string prefix,int n){var a=new string[n];for(int i=0;i<n;i++)a[i]=prefix+i;return a;}
         bool InvDetail=>detailId>=0 && detailId<Supplies.Id.Length && state.pack[detailId]>0;
         int rustPackHover=-1;

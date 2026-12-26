@@ -11,11 +11,11 @@ namespace Sector17
         KeyCode consoleGuiGlyphKey;
 
         static bool ConsoleGlyph(char character) => ConsoleGlyphs.IndexOf(character) >= 0;
-        static bool ConsoleEventKey(KeyCode key) => key == KeyCode.F1 || key == KeyCode.BackQuote || key == KeyCode.Tilde;
+        static bool ConsoleEventKey(KeyCode key) => key == KeyCode.BackQuote || key == KeyCode.Tilde;
 
         // A physical key edge and the translated character may both arrive for one stroke.
         // Consume one toggle across those reports; autorepeated characters wait for release.
-        bool HandleConsoleShortcut(bool focused, bool anyHeld, bool f1Down, bool graveDown, string characters, int frame)
+        bool HandleConsoleShortcut(bool focused, bool anyHeld, bool graveDown, string characters, int frame)
         {
             if (!focused)
             {
@@ -31,7 +31,7 @@ namespace Sector17
             bool freshGlyph = translated && !consoleGlyphHeld && frame > ignoreTranslatedKeyThrough;
             if (graveDown) ignoreTranslatedKeyThrough = frame + 1;
             if (translated || graveDown) consoleGlyphHeld = anyHeld;
-            if ((!f1Down && !graveDown && !freshGlyph) || !started || consoleToggleFrame == frame) return false;
+            if ((!graveDown && !freshGlyph) || !started || consoleToggleFrame == frame) return false;
             if (panel == Panel.Console) Open(null);
             else if (!panel.HasValue)
             {
@@ -44,7 +44,7 @@ namespace Sector17
         }
 
         bool PollConsoleShortcut() => HandleConsoleShortcut(Application.isFocused, Input.anyKey,
-            Input.GetKeyDown(KeyCode.F1), Input.GetKeyDown(KeyCode.BackQuote) || Input.GetKeyDown(KeyCode.Tilde),
+            Input.GetKeyDown(KeyCode.BackQuote) || Input.GetKeyDown(KeyCode.Tilde),
             Input.inputString, Time.frameCount);
 
         bool HandleConsoleEscape(bool pressed)
@@ -74,7 +74,7 @@ namespace Sector17
             {
                 consoleGuiGlyphHeld = true;
                 consoleGuiGlyphKey = e.keyCode;
-                HandleConsoleShortcut(true, true, false, false, e.character.ToString(), frame);
+                HandleConsoleShortcut(true, true, false, e.character.ToString(), frame);
             }
             e.Use();
             return true;

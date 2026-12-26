@@ -80,6 +80,7 @@ namespace Sector17
                 pose.knifeGrip=true;
             }
             else if(item==Supplies.Scp714)pose=Pair(Hv(.025f,-.155f,.435f),Hv(8,15,-14),.24f,Vector3.zero,.044f,.018f,0);
+            else if(Supplies.IsMushroom(item))pose=Pair(Hv(.008f,-.142f,.399f),Hv(12,6,-3),1.04f,Hv(0,.034f,0),.044f,.022f,0);
             else if(item==Supplies.Berries)pose=Pair(Hv(.008f,-.142f,.399f),Hv(12,6,-3),1.04f,Hv(0,.01f,0),.079f,.032f,0);
             else if(item==Supplies.Campfire)pose=Pair(Hv(.005f,-.156f,.451f),Hv(9,-6,-2),.405f,Hv(0,.074f,0),.208f,.04f,0);
             else if(item==Supplies.CookedMeat || item==Supplies.Roast || item==Supplies.RawMeat)
@@ -202,7 +203,10 @@ namespace Sector17
             if(expeditionRetarget&&expeditionRetarget.isActiveAndEnabled){
                 bool guard=id<0&&(swingLength<=0||animatedItem<0)&&leadRoot;
                 float freeGuard=guard?Mathf.SmoothStep(0,1,Mathf.InverseLerp(.6f,1,wallScale)):0;
-                expeditionRetarget.SetGrip(surface,freeGuard);
+                // Keep the existing action targets for interactions, but the
+                // imported locomotion owns genuinely idle unarmed arms.
+                bool emptyOnFoot=id<0&&ExpeditionOnFoot;
+                expeditionRetarget.SetGrip(surface,freeGuard,emptyOnFoot,emptyOnFoot&&swingLength<=0);
                 expeditionRetarget.RefreshPose();
             }
         }
@@ -384,7 +388,7 @@ namespace Sector17
                     if(animatedItem==Supplies.Flashlight)
                         thumbPress=HandEase(.32f,HeldUsePhase,phase)*(1-HandEase(.59f,.86f,phase));
                 }
-                else if(animatedItem==Supplies.CookedMeat || animatedItem==Supplies.Roast || animatedItem==Supplies.Berries)
+                else if(animatedItem==Supplies.CookedMeat || animatedItem==Supplies.Roast || animatedItem==Supplies.Berries || Supplies.IsMushroom(animatedItem))
                     UseFrame(5,phase,out offset,out turns);
             }
             float arc=Mathf.Cos(handStepPhase)*handStepBlend;

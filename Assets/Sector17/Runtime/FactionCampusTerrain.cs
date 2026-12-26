@@ -42,7 +42,7 @@ namespace Sector17
             return (p-a-v*(n<.01f?0:Mathf.Clamp01(Vector2.Dot(p-a,v)/n))).sqrMagnitude;
         }
 
-        bool CampusPointClear(Vector2 p,float margin){
+        bool CampusPointClear(Vector2 p,float margin,float railMargin=-1f){
             if(WorldBounds.Enabled(WorldLayoutVersion)&&!WorldBounds.Contains(p,margin))return false;
             if((p-new Vector2(Base.x,Base.z)).sqrMagnitude<40*40)return false;
             var cell=Coordinate(new Vector3(p.x,0,p.y));
@@ -51,6 +51,7 @@ namespace Sector17
                 Sketch.Sample(p,out float water,out float road,out float rail);
                 if(water> -margin||road> -margin||rail> -margin||Sites.Parcel(cell)>=0||ResearchParcel(cell)||
                     SketchOccupied(p)||SketchUrbanObstacle(p,margin)||RoadWreckReserved(p,margin)||
+                    RailRoadsideReserved(p,railMargin<0?margin:railMargin)||
                     (MetroAvailable&&MetroEntranceReserved(p,margin)))return false;
             }else if(WorldLayout.Site(seed,cell.x,cell.y)!=SiteKind.None)return false;
             return true;
@@ -67,7 +68,8 @@ namespace Sector17
             float low=float.MaxValue,high=float.MinValue;
             for(int z=0;z<=4;z++)for(int x=0;x<=4;x++){
                 var q=center+new Vector2((x*.5f-1)*ext.x,(z*.5f-1)*ext.y);
-                if(!CampusPointClear(q,4.5f))return false;
+                // Include grade fringe at the plot corners beyond the 5x5 probe grid.
+                if(!CampusPointClear(q,4.5f,8.25f))return false;
                 float y=UnshapedFactionHeight(q.x,q.y);low=Mathf.Min(low,y);high=Mathf.Max(high,y);
                 if(high-low>6.5f)return false;
             }

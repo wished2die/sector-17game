@@ -20,11 +20,15 @@ namespace Sector17
             bool baseline = Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-morning-baseline") >= 0;
             int cap = Application.targetFrameRate, vsync = QualitySettings.vSyncCount, oldWeather = weatherOverride;
             float oldClock = clock;
+            bool oldEdgeAA=monitor.EdgeAA;
             try
             {
                 Screen.SetResolution(1280,720,FullScreenMode.Windowed);
                 Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0;
                 weatherOverride = 1; Open(null); SelectBelt(BeltCount - 1);
+                // This preset check requires TAA; use the actual in-game setting, not
+                // whatever preference was written by an earlier isolated QA run.
+                monitor.EdgeAA=true;
                 Vector3 p = world.Base;
                 world.LoadAround(p,true); Physics.SyncTransforms();
                 Teleport(p,0); pitch=2; eye.transform.localRotation=Quaternion.Euler(2,0,0);
@@ -93,6 +97,10 @@ namespace Sector17
                             Mathf.Abs(vig.intensity.value-.22f)<.025f,"Morning look: gentle bloom and vignette");
                         Check(ao.intensity.value>0 && shadows.cascadeShadowSplitCount.value==4 && hd.antialiasing==HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing,
                             "Morning look: SSAO, four cascades, TAA");
+                        monitor.EdgeAA=false;
+                        Check(hd.antialiasing==HDAdditionalCameraData.AntialiasingMode.None,"Morning look: saved AA-off behavior respected");
+                        monitor.EdgeAA=true;
+                        Check(hd.antialiasing==HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing,"Morning look: AA-on restores TAA");
                         Check(fog.enabled.value && RenderSettings.sun && RenderSettings.sun.enabled,"Morning look: exterior sun and HDRP fog");
                         var sun=RenderSettings.sun;
                         Check(sun && Mathf.Abs(Mathf.DeltaAngle(sun.transform.eulerAngles.x,14f)) < 1f &&
@@ -109,6 +117,7 @@ namespace Sector17
             finally
             {
                 captureWeaponPose=false;clock=oldClock;weatherOverride=oldWeather;
+                monitor.EdgeAA=oldEdgeAA;
                 QualitySettings.vSyncCount=vsync;Application.targetFrameRate=cap;
             }
         }

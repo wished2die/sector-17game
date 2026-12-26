@@ -24,7 +24,43 @@ namespace Sector17
         readonly List<Color32> horizonColors=new List<Color32>(22000);
         readonly List<int> horizonIndices=new List<int>(65000);
 
-        Mesh Panorama(string label)
+        readonly List<MeshRenderer> distantReliefSolarRenderers=new List<MeshRenderer>(2);
+        bool distantReliefSolarShadows;
+        // QA only: observe the actual native caster state, not the requested flag.
+        internal int DistantReliefSolarCasterCount
+        {
+            get {
+                int count=0;
+                foreach(var r in distantReliefSolarRenderers)
+                    if(r&&r.enabled&&r.gameObject.activeInHierarchy&&r.shadowCastingMode==ShadowCastingMode.On)count++;
+                return count;
+            }
+        }
+        // QA-only: probe the actual triangulated native terrain, not Height()'s coarse
+        // procedural samples. The colliders exist only during the solar diagnostic.
+        internal MeshCollider[] CreateDistantReliefQaColliders(Transform parent)
+        {
+            var colliders=new List<MeshCollider>(2);
+            foreach(var r in distantReliefSolarRenderers)if(r){
+                var mf=r.GetComponent<MeshFilter>();if(!mf||!mf.sharedMesh)continue;
+                var obj=new GameObject("QA distant terrain ray query");obj.transform.SetParent(parent,false);
+                obj.transform.SetPositionAndRotation(r.transform.position,r.transform.rotation);obj.transform.localScale=r.transform.lossyScale;
+                obj.layer=31;
+                var collider=obj.AddComponent<MeshCollider>();collider.sharedMesh=mf.sharedMesh;colliders.Add(collider);
+            }
+            Physics.SyncTransforms();return colliders.ToArray();
+        }
+        internal void SetDistantReliefSolarShadows(bool enabled)
+        {
+            if(distantReliefSolarShadows==enabled)return;
+            distantReliefSolarShadows=enabled;
+            foreach(var r in distantReliefSolarRenderers)if(r){
+                r.shadowCastingMode=enabled?ShadowCastingMode.On:ShadowCastingMode.Off;
+                r.receiveShadows=enabled;
+            }
+        }
+
+        Mesh Panorama(string label,bool terrainSolarCaster=false)
         {
             var obj=IndustrialArt.Group(root,label,Vector3.zero).gameObject;
             var mesh=new Mesh{name=label,indexFormat=IndexFormat.UInt32};
@@ -35,14 +71,19 @@ namespace Sector17
             {
                 vistaMaterial=new Material(Resources.Load<Shader>("Sector17/Vista"));
                 vistaMaterial.SetTexture("_Earth",art.Soil.GetTexture("_StockMap"));
+                vistaMaterial.SetFloat("_S17Waterline",IsSketch?SketchRegion.WaterLevel:-10000f);
                 vistaMaterial.SetTexture("_Slope",art.Soil.GetTexture("_Finish"));
                 vistaMaterial.SetTexture("_Herbage",terrainMaterial.GetTexture("_Forest"));
                 if(TerrainVersion>=4)vistaMaterial.SetFloat("_NaturalTerrain",1);
             }
             renderer.sharedMaterial=vistaMaterial;
-            renderer.shadowCastingMode=ShadowCastingMode.Off;
+            // Only terrain rings/apron within the native shadow limit participate.
+            // The giant outer skyline and all canopy/other impostors stay excluded.
+            if(terrainSolarCaster)distantReliefSolarRenderers.Add(renderer);
+            bool casts=terrainSolarCaster&&distantReliefSolarShadows;
+            renderer.shadowCastingMode=casts?ShadowCastingMode.On:ShadowCastingMode.Off;
             renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
-            renderer.receiveShadows=false;
+            renderer.receiveShadows=casts;
             return mesh;
         }
 
@@ -98,8 +139,8 @@ namespace Sector17
             if(cell==vistaCell && mask==vistaNearCount)return;
             if(vistaMesh==null)
             {
-                vistaMesh=Panorama("Дальний рельеф");
-                apronMesh=Panorama("Переход к ближнему рельефу");
+                vistaMesh=Panorama("Дальний рельеф",true);
+                apronMesh=Panorama("Переход к ближнему рельефу",true);
             }
             int cx=cell.x*8+4,cz=cell.y*8+4;
             if(cell!=vistaCell)
@@ -249,7 +290,9 @@ namespace Sector17
                 if(step>=2 && step<=16 && UrbanStyleVersion>=3 && Sketch.Island!=null && Sketch.Island.Districts)
                     tint=Sketch.Island.UrbanGround(new Vector2(p.x,p.z),tint);
                 tint.a=1;
-                if(v.z<0)tint=new Color(.132f,.247f,.289f,0);
+                // A stitched shore vertex can interpolate the negative water sentinel
+                // with a high dry summit. Preserve the ground dye above the waterline.
+                if(v.z<0 && v.x<SketchRegion.WaterLevel+.08f)tint.a=0;
                 horizonVertices.Add(p);
                 horizonColors.Add(tint);
                 if(x==x0 || z==z0 || (x>left && x<=right && z>bottom && z<=top))continue;

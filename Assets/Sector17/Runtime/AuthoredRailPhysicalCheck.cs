@@ -15,7 +15,9 @@ namespace Sector17
         {
             var result=new List<Rail084Strip>();
             string meshName=metro?"Непрерывная обделка и рельсы":"Рельсы и шпалы";
-            var tint=metro?new Color(.53f,.52f,.45f):new Color(.40f,.38f,.34f);
+            // Match the intended authored rail-top palette, not the old pre-FIX15 tint.
+            // Mesh role/name, top-strip geometry, measured gauge and support are still required.
+            var tint=metro?new Color(.53f,.52f,.45f):new Color(.58f,.55f,.49f);
             foreach(var mf in generated.GetComponentsInChildren<MeshFilter>()){
                 var mesh=mf.sharedMesh;if(!mesh||!mesh.isReadable||mesh.name!=meshName)continue;
                 var mr=mf.GetComponent<MeshRenderer>();if(!mr||!mr.enabled||mr.bounds.SqrDistance(around)>35*35)continue;

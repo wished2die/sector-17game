@@ -223,12 +223,12 @@ namespace Sector17
             return false;
         }
 
-        bool FreightClearPoint(Vector2 q)
+        bool FreightClearPoint(Vector2 q,float railMargin=8f)
         {
             if(!WorldBounds.Contains(q,2))return false;
             Sketch.Sample(q,out float water,out float road,out float rail);
             return water<=-8&&road<=-6&&rail<=-8&&!SketchOccupied(q)&&!SketchUrbanObstacle(q,5)&&
-                !RoadWreckReserved(q,4)&&(!MetroAvailable||!MetroEntranceReserved(q,5))&&!TerminalEarlierReserved(q,5);
+                !RailRoadsideReserved(q,railMargin)&&!RoadWreckReserved(q,4)&&(!MetroAvailable||!MetroEntranceReserved(q,5))&&!TerminalEarlierReserved(q,5);
         }
 
         FreightCellSurvey SurveyFreightCell(Vector2Int cell)
@@ -415,7 +415,7 @@ namespace Sector17
         bool FreightNaturalWalkPoint(Vector2 pos,Vector2Int cell,out float h)
         {
             h=0;
-            if(!FreightClearPoint(pos)||ReclamationAvoidAnnex(pos,1.3f))return false;
+            if(!FreightClearPoint(pos,2f)||ReclamationAvoidAnnex(pos,1.3f))return false;
             for(int n=0;n<TerminalOffsets.Length;n++){
                 var q=pos-TerminalCenter(cell+TerminalOffsets[n]);
                 if(Mathf.Abs(q.x)<FreightSlabHalfX+.65f&&Mathf.Abs(q.y)<FreightSlabHalfZ+.65f)return false;

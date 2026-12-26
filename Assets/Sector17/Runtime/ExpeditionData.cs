@@ -63,6 +63,7 @@ namespace Sector17
         // Non-empty only for a seeded wilderness hearth. Older saves default to null.
         public string wildernessKey;
         public long cookReadyAt;
+        public bool cookingMushroom; // absent from older saves: the old recipe is meat
         public float yaw;
     }
 
@@ -123,6 +124,7 @@ namespace Sector17
         public List<FieldDevice> devices = new List<FieldDevice>();
         // Mutated natural sites only. Never register these as placed devices: their chunk owns the single visual.
         public List<FieldDevice> wildernessHearths;
+        public float mushroomPoisonRemaining; // simulation seconds; zero in older worlds
         internal FieldDevice FindNaturalHearth(string key,Vector3 position,float yaw)
         {
             if(wildernessHearths!=null)foreach(var old in wildernessHearths)
@@ -178,16 +180,35 @@ namespace Sector17
             return TryRead(path, seed) ?? TryRead(path + ".bak", seed);
         }
 
+        // A missing root field leaves the original value untouched in FromJsonOverwrite.
+        [Serializable]
+        sealed class SeedProbe { public int seed = 1; }
+
         static ExpeditionSave TryRead(string path, int? seed)
         {
             if (!File.Exists(path)) return null;
             try
             {
-                var value = JsonUtility.FromJson<ExpeditionSave>(File.ReadAllText(path));
+                // JsonUtility applies field initializers even to an empty object. Require
+                // explicit persisted checkpoint fields before accepting it as a valid save.
+                var value = new ExpeditionSave{version=0,pack=null,ranks=null,clearance=null,locker=null,known=null,found=null,doses=null};
+                string json = File.ReadAllText(path);
+                JsonUtility.FromJsonOverwrite(json,value);
                 if (value == null || (seed.HasValue && value.seed != seed.Value) || value.version != 1 || value.pack == null || value.pack.Length < Supplies.LegacyCount ||
                     value.ranks == null || value.ranks.Length != 3 || value.clearance == null || value.clearance.Length != 4 ||
                     value.locker == null || value.locker.Length != 5 || value.known == null || value.found == null ||
                     value.doses == null) return null;
+                // Zero is a valid seed. Only this ambiguous case needs a second read
+                // of the same JSON with a different default, before considering the backup.
+                if (value.seed == 0)
+                {
+                    var probe = new SeedProbe();
+                    JsonUtility.FromJsonOverwrite(json, probe);
+                    if (probe.seed != 0) return null;
+                }
+                // Keep recoverable progress even if a damaged placement or saved
+                // spawn coordinate cannot be used by the world.
+                NormalizeSavedSurface(value);
                 value.scpInteractive??=new ScpInteractiveSave();
                 value.scpInteractive.Normalize();
                 value.scpRosterPatients??=new List<string>();
@@ -221,6 +242,21 @@ namespace Sector17
                 Debug.LogWarning("Sector 17 save: " + error.Message);
                 return null;
             }
+        }
+
+        static bool CheckpointFinite(float f)=>!float.IsNaN(f)&&!float.IsInfinity(f);
+        static bool CheckpointFinite(Vector3 p)=>CheckpointFinite(p.x)&&CheckpointFinite(p.y)&&CheckpointFinite(p.z);
+        static void NormalizeSavedSurface(ExpeditionSave value)
+        {
+            bool badClock=value.hasSavedWorldClock&&!CheckpointFinite(value.savedWorldClock);
+            bool badPosition=value.hasSavedSurfacePosition&&!CheckpointFinite(value.savedSurfacePosition);
+            if(badClock){value.hasSavedWorldClock=false;value.savedWorldClock=0;}
+            if(badPosition){value.hasSavedSurfacePosition=false;value.savedSurfacePosition=default;}
+            // A missing list on an earlier checkpoint is valid; Begin initializes it.
+            int badDevices=value.devices?.RemoveAll(device=>device==null||
+                !CheckpointFinite(device.position)||!CheckpointFinite(device.yaw))??0;
+            if(badClock||badPosition||badDevices>0)
+                Debug.LogWarning("Sector 17 save: ignored invalid surface clock, spawn or device records; other progress retained.");
         }
 
         internal static bool Write(ExpeditionSave state)
@@ -264,21 +300,29 @@ namespace Sector17
         internal static int Respirator=>Leather+13;
         internal static int GlassFlask=>Leather+14;
         internal static int Scp714=>Leather+15;
+        // Append, never re-index the existing 0.086 catalogue or saved stacks.
+        internal static int Mushroom=>Scp714+1;
+        internal static int CookedMushroom=>Scp714+2;
+        internal static bool IsMushroom(int id)=>id==Mushroom||id==CookedMushroom;
+        static string[] AppendMushrooms(string[] previous,string raw,string cooked){
+            int n=previous.Length;Array.Resize(ref previous,n+2);
+            previous[n]=raw;previous[n+1]=cooked;return previous;
+        }
         internal static bool Knife(int id)=>id==BoneKnife || id==StoneKnife;
         internal static bool Placeable(int id)=>id==Workbench || id==Stove || id==Campfire;
         internal static bool Unique(int id)=>RangedCatalog.IsWeapon(id)||id==Flashlight||id==Hatchet||
             Placeable(id)||Knife(id)||id==Backpack||id==Scp714||id==10||id==11||NoiseProps.Kind(id)!=0;
-        internal static readonly string[] Id = RangedCatalog.AppendNames(new string[]
+        internal static readonly string[] Id = AppendMushrooms(RangedCatalog.AppendNames(new string[]
         {
             "kit", "cell", "bandage", "serum", "adrenaline", "food", "scrap", "sample",
             "soul", "glue", "cap", "multitool", "flashlight", "stone", "stick", "hatchet", "wood", "workbench1"
-        },true);
+        },true),"mushroom","cooked_mushroom");
 
-        internal static readonly string[] Name = RangedCatalog.AppendNames(new string[]
+        internal static readonly string[] Name = AppendMushrooms(RangedCatalog.AppendNames(new string[]
         {
             "Аптечка", "Батарея", "Бинт", "Сыворотка", "Адреналин", "Рацион", "Детали", "Образец",
             "Душа", "Молекулярный клей", "Кепка SCP-268", "Мультитул", "Полевой фонарь", "Камень", "Палка", "Каменный топор", "Древесина", "Верстак I уровня"
-        },false);
+        },false),"Сырой гриб","Жареный гриб");
 
         internal static int Slot(string id) => Array.IndexOf(Id, id);
     }

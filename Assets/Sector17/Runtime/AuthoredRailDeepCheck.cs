@@ -56,12 +56,22 @@ namespace Sector17
             Debug.Log($"Rail084 physical deep station site={site} layout={world.WorldLayoutVersion} flights={slabs.Length}/{flights} turningSlabs={landings.Length}/{flights+1} slopeRays={slopeRays}/{13*flights} landingRays={turnRays}/{flights+1} actualRenderedTreads={steps}/{13*flights} meshVertices={verts.Count} maxRayError={maxHeightError:F4} maxTreadCornerError={maxTreadError:F4} maxStairGrade={maxGrade:F3} cabDrop={cabDrop:F3} street={world.MetroStreetApproach(site)} platform={world.MetroPlatformSpawn(site)}");
             return slabs.Length==flights&&landings.Length==flights+1&&slopeRays==13*flights&&turnRays==flights+1&&steps==13*flights&&maxGrade<.60f&&cabDrop>24f;
         }
-        bool Rail084DeepOptics(string label,bool covered)
+        bool Rail084DeepOptics(string label,bool covered,Vector2? exteriorBaseline=null)
         {
             UpdateAmbience();var w=s17Lighting.CurrentCoveredMetroWeight;var sun=s17Lighting.CurrentSunRenderDimmer;var moon=s17Lighting.CurrentMoonRenderDimmer;
-            float expected=covered?1f:0f;
-            Debug.Log($"Rail084 deep optics {label} feet={PlayerPosition} eye={eye.transform.position} covered={w:F3} sunDimmer={sun:F3} moonDimmer={moon:F3} clock={clock:F3} weather={weatherOverride:F3}");
-            return Mathf.Abs(w-expected)<.001f&&Mathf.Abs(sun-(1f-expected))<.001f&&Mathf.Abs(moon-(1f-expected))<.001f;
+            float ridge=s17Lighting.CurrentRidgeVisibility;
+            Debug.Log($"Rail084 deep optics {label} feet={PlayerPosition} eye={eye.transform.position} covered={w:F3} sunDimmer={sun:F3} moonDimmer={moon:F3} ridge={ridge:F3} clock={clock:F3} weather={weatherOverride:F3}");
+            if(covered)return Mathf.Abs(w-1f)<.001f&&Mathf.Abs(sun)<.001f&&Mathf.Abs(moon)<.001f;
+            // Exterior sun is spatially shadowed at each receiver, never globally dimmed by the ridge; lunar
+            // disc provides no world light. Verify exact pre-entry restoration as well.
+            bool physical=Mathf.Abs(w)<.001f&&ridge>=0f&&ridge<=1f&&Mathf.Abs(sun-1f)<.001f&&Mathf.Abs(moon)<.001f;
+            return physical&&(!exteriorBaseline.HasValue||(new Vector2(sun,moon)-exteriorBaseline.Value).sqrMagnitude<.000001f);
+        }
+        bool Rail084NoonOpticsControl(string label,bool covered)
+        {
+            float prior=clock;
+            try{clock=ShiftLength*.5f;return Rail084DeepOptics(label,covered,covered?(Vector2?)null:new Vector2(1f,0f));}
+            finally{clock=prior;UpdateAmbience();}
         }
         IEnumerator Rail084DeepStationProof(int site,Vector3 oldUpper,Vector3 oldLower,Vector3 oldStreet)
         {
@@ -74,7 +84,10 @@ namespace Sector17
                 Vector3.Distance(lift.LowerStop,oldLower-Vector3.up*24f)<.003f&&world.MetroStreetApproach(site)==oldStreet;
             Check(structure&&datum,"Rail084 V11 actual 27 stair flights, 28 turn slabs, 351 rendered treads and physical support; unchanged street plus 24m deeper cab");
             if(!structure||!datum)yield break;
-            Check(Rail084DeepOptics("street-before",false),"Rail084 physical street receiver normal sun/moon dimmers before descent");
+            bool originalExterior=Rail084DeepOptics("street-before",false);
+            Vector2 exteriorBaseline=new Vector2(s17Lighting.CurrentSunRenderDimmer,s17Lighting.CurrentMoonRenderDimmer);
+            Check(originalExterior,"Rail084 physical street receiver follows real solar world dimmer is restored and no lunar world light before descent");
+            Check(Rail084NoonOpticsControl("noon-street-before",false),"Rail084 high-noon actual street receives both unsealed celestial dimmers");
             var route=world.MetroStairRoute(site);var platform=world.MetroPlatformSpawn(site);var street=world.MetroStreetApproach(site);
             float beforeWalk=PlayerPosition.y;
             bool down=MetroWalkStairs(site,true)&&Same()&&Rail084MetroPlatformSupported(site,PlayerPosition)&&PlayerPosition.y<-40&&world.InMetroBore(PlayerPosition);
@@ -90,11 +103,12 @@ namespace Sector17
             Debug.Log($"Rail084 real below -40 guard before={low} after={PlayerPosition} health={oldHealth:F2}->{health:F2} sameWorld={Same()}");
             Check(survival,"Rail084 ordinary player movement below -40m retains same live world and controller, no exterior rescue warp");
             Check(Rail084DeepOptics("deep-platform",true),"Rail084 actual supported underground receiver suppresses rendered sun and moon without changing clock/weather");
+            Check(Rail084NoonOpticsControl("noon-deep-platform",true),"Rail084 high-noon actual deep platform still seals both celestial dimmers");
             bool up=MetroWalkStairs(site,false)&&Same()&&Vector3.Distance(PlayerPosition,street)<.8f;
             Debug.Log($"Rail084 genuine stair ascent site={site} feet={PlayerPosition} street={street} actualRise={PlayerPosition.y-low.y:F3}");
             Check(up,"Rail084 real controller climbs all 27 flights back to identical surface entrance");
             if(!up)yield break;
-            Check(Rail084DeepOptics("street-after-stairs",false),"Rail084 restored exterior celestial render dimmers after real stair ascent");
+            Check(Rail084DeepOptics("street-after-stairs",false,exteriorBaseline),"Rail084 restored same pre-entry exterior celestial dimmers and real ridge after stair ascent");
             // Existing real shaft geometry, F button and production automatic
             // collision/door/continuous cabin movement; never parent or warp pawn.
             int upperJoin=0;
@@ -118,7 +132,8 @@ namespace Sector17
             Check(returnRide&&Mathf.Abs(actualRise-expectedDrop)<.6f,"Rail084 real F lift returns same continuously carried player to original upper hall");
             bool streetAgain=returnRide&&MetroWalkGoal(world.MetroStairLanding(site,true));
             for(int j=upperJoin;j>=0&&streetAgain;j--)streetAgain=MetroWalkGoal(route[j]);
-            Check(streetAgain&&Same()&&Vector3.Distance(PlayerPosition,street)<.8f&&Rail084DeepOptics("street-after-lift",false),"Rail084 real lift exit returns to identical entrance with restored exterior optical state");
+            Check(streetAgain&&Same()&&Vector3.Distance(PlayerPosition,street)<.8f&&Rail084DeepOptics("street-after-lift",false,exteriorBaseline),"Rail084 real lift exit returns to identical entrance with restored exterior optical state");
+            if(streetAgain)Check(Rail084NoonOpticsControl("noon-street-after",false),"Rail084 high-noon exterior unseal restored after actual lift exit");
         }
     }
 }

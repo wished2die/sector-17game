@@ -92,6 +92,9 @@ namespace Sector17
 
         bool TryRegisterWreck(int route,int index,Vector2 p,Vector2 direction,uint patina,ExpeditionSave save)
         {
+            // New V12 sidings use roadsides too. Do not materialize a wreck or
+            // its repair footprint across the separate moving-workcart path.
+            if(RailRoadsideReserved(p,5.1f))return false;
             Sketch.Sample(p,out float water,out float road,out float rail);
             // Camps are planned before vehicles. Keep wrecks and their repair
             // space off the reserved apron, including the approaches to gates.

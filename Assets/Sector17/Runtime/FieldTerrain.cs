@@ -31,10 +31,17 @@ namespace Sector17
                 (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(180,360,h)));
         }
 
+        // Newly authored V12 footprints do not belong to meadow ground. Both
+        // pigments and actual plant placement consult their live reserved geometry.
+        internal bool MeadowFixedFootprint(Vector2 p,float margin=0)
+        {
+            return WorldLayoutVersion>=12 && (FieldReserved(p,margin)||RailRoadsideReserved(p,margin));
+        }
+
         // Non-pigment structural exclusions shared by the renderer and regression probe.
         bool MeadowStructuresReserved(Vector2 p)
         {
-            return FactionGroundReserved(p.x,p.y,1.3f) || (IsSketch && (TerrainVersion<2 ?
+            return MeadowFixedFootprint(p,1.3f) || FactionGroundReserved(p.x,p.y,1.3f) || (IsSketch && (TerrainVersion<2 ?
                 ExcludeSketch(p.x,p.y,1.3f) :
                 SketchOccupied(p) || (TerrainVersion>=3 && SketchUrbanObstacle(p,1.3f)) ||
                 RadtownReserved(p,1.3f) || RoadWreckReserved(p,1.3f) ||
@@ -123,12 +130,26 @@ namespace Sector17
                 if (x==Grid || z==Grid) continue;
                 float px=v.x+.75f, pz=v.z+.75f;
                 Vector4 biome=Weights(px,pz);
-                float rise=Mathf.Abs(v.y-groundSamples[k+1].y)+Mathf.Abs(v.y-groundSamples[k+n].y);
-                float patch=Noise(origin.x+px,origin.z+pz,.081f,127);
-                float bare=Mathf.Max(bareGround[k],Mathf.Max(bareGround[k+1],bareGround[k+n]));
-                float rock=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,1.42f,rise+.33f*biome.z))*(1-bare);
-                float grass=Mathf.Clamp01(.42f+biome.w*.43f+biome.x*.16f-biome.z*.37f+(patch-.5f)*1.5f)*(1-bare)*(1-rock);
-                float fresh=FreshAt(px,pz)*(1-bare);
+                // Average opposing edge gradients in metres per metre. Rotating a
+                // hillside must not turn a grass edge into a diagonal rock band.
+                float east=groundSamples[k+1].y,north=groundSamples[k+n].y,corner=groundSamples[k+n+1].y;
+                float dx=(east-v.y+corner-north)/3f,dz=(north-v.y+corner-east)/3f;
+                float grade=Mathf.Sqrt(dx*dx+dz*dz);
+                float patch=.68f*Noise(origin.x+px,origin.z+pz,.036f,127)+.32f*Noise(origin.x+px,origin.z+pz,.081f,127);
+                // The road/track/bank mask is a feathered signed distance, not
+                // a coverage average. Keep any fully protected corner bare (also
+                // fixes rotation dependence), and guard the true centre at edges.
+                float bare=Mathf.Max(Mathf.Max(bareGround[k],bareGround[k+1]),Mathf.Max(bareGround[k+n],bareGround[k+n+1]));
+                var center=new Vector2(origin.x+px,origin.z+pz);
+                if(bare>0 && bare<1){
+                    Sketch.Sample(center,out float water,out float road,out float rail);
+                    bare=Mathf.Max(bare,Mathf.InverseLerp(-2.2f,0,Mathf.Max(water,Mathf.Max(road,rail+1))));
+                }
+                if(MeadowFixedFootprint(center))bare=1;
+                float cliff=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.14f,.91f,grade+.15f*biome.z+.19f*(patch-.5f)));
+                float rock=cliff*(1-bare);
+                float grass=Mathf.Clamp01(.42f+biome.w*.43f+biome.x*.16f-biome.z*.37f+(patch-.5f)*1.28f)*(1-bare)*(1-rock);
+                float fresh=Mathf.Clamp01(FreshAt(px,pz))*(1-bare)*(1-cliff);
                 paint[z,x,0]=grass*(1-fresh);
                 paint[z,x,1]=(1-grass-rock)*(1-fresh);
                 paint[z,x,2]=rock;

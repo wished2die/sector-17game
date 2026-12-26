@@ -85,11 +85,11 @@ namespace Sector17
             return false;
         }
 
-        bool DepotClearPoint(Vector2 q)
+        bool DepotClearPoint(Vector2 q,float roadsideMargin=4f)
         {
             if(!WorldBounds.Contains(q,2))return false;
             Sketch.Sample(q,out float water,out float road,out float rail);
-            return water<=-8&&road<=-6&&rail<=-8&&!SketchOccupied(q)&&!SketchUrbanObstacle(q,5)&&
+            return water<=-8&&road<=-6&&rail<=-8&&!RailRoadsideReserved(q,roadsideMargin)&&!SketchOccupied(q)&&!SketchUrbanObstacle(q,5)&&
                 !RoadWreckReserved(q,4)&&(!MetroAvailable||!MetroEntranceReserved(q,5))&&!DepotEarlierReserved(q,4);
         }
 
@@ -100,9 +100,11 @@ namespace Sector17
                 return new DepotCellSurvey{Rejection=2};
             var p=DepotCenter(cell);
             float high=float.NegativeInfinity,low=float.PositiveInfinity;
+            // Cover the half-diagonal of the ten-metre coarse survey lattice. Fine slab/ramp and paths retain their four-metre margin.
+            const float coarseRailMargin=7.2f;
             bool Add(Vector2 q)
             {
-                if(!DepotClearPoint(q))return false;
+                if(!DepotClearPoint(q,coarseRailMargin))return false;
                 float h=UnshapedFactionHeight(q.x,q.y);
                 if(float.IsNaN(h)||float.IsInfinity(h))return false;
                 high=Mathf.Max(high,h);low=Mathf.Min(low,h);return true;
@@ -112,7 +114,7 @@ namespace Sector17
             for(int x=-20;x<=20;x+=10)
             {
                 if(x!=0||z!=0){
-                    if(!DepotClearPoint(p+new Vector2(x,z))||
+                    if(!DepotClearPoint(p+new Vector2(x,z),coarseRailMargin)||
                         !Add(p+new Vector2(Mathf.Clamp(x,-DepotSlabHalfX,DepotSlabHalfX),
                             Mathf.Clamp(z,-DepotSlabHalfZ,DepotSlabHalfZ))))return new DepotCellSurvey{Rejection=3};
                 }

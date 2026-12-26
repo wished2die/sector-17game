@@ -232,6 +232,7 @@ namespace Sector17
             var terrain = IndustrialArt.Group(holder, "Рельеф", Vector3.zero);
             groundSamples=new Vector3[(Grid+1)*(Grid+1)];
             meadowWeights=new Vector4[81];
+            PrepareFieldPlot(coordinate);
             SampleBiomes(origin);
             var mesh = Terrain(origin, new Random(unchecked((int)WorldLayout.Hash(seed,coordinate.x,coordinate.y,51))));
             // Older saves consumed two tint samples per 3 m terrain square before placing trees.
@@ -287,6 +288,7 @@ namespace Sector17
             if(IsSketch)BuildReclamationParcel(holder,coordinate,origin);
             if(MetroAvailable)BuildMetroEntrances(holder,coordinate,origin);
             if(TerrainVersion>=4)BuildWildernessRuin(holder,coordinate,origin);
+            if(WorldLayoutVersion>=12)PopulateFieldPlot(holder,coordinate,origin);
             if(TerrainVersion>=2)
             {
                 AddSketchCanopy(holder,origin,coordinate,home || kind!=SiteKind.None);

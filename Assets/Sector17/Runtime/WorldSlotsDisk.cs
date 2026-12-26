@@ -144,23 +144,41 @@ namespace Sector17
             finally{RemoveStage(staging,SlotsRoot,prefix);}
         }
 
+        // A slot's write authority is its canonical identity file, not repeated
+        // deserialization of an unrelated megabyte-scale checkpoint.
+        static bool SlotIdentityMatches(int id,string key)
+        {
+            string folder=SlotPath(id);
+            if(!Directory.Exists(SlotsRoot)||Reparse(SlotsRoot)||!Directory.Exists(folder)||Reparse(folder))return false;
+            string identity=Path.Combine(folder,IdentityName);
+            return File.Exists(identity)&&!Reparse(identity)&&
+                string.Equals(File.ReadAllText(identity).Trim(),key,StringComparison.Ordinal);
+        }
+
         internal static bool WriteSlot(int id,string key,ExpeditionSave state)
         {
-            if(!ValidSlot(id) || state==null || string.IsNullOrEmpty(key))return false;
-            var slot=ReadSlot(id);
-            if(slot.Key!=key || slot.State?.seed!=state.seed)return false;
+            if(!ValidSlot(id)||state==null||!Guid.TryParseExact(key,"N",out _)||!EnsureSlots())return false;
             string file=Path.Combine(SlotPath(id),CheckpointName);
-            string staging=file+".tmp-"+Guid.NewGuid().ToString("N");
+            string staging=file+".tmp-"+Guid.NewGuid().ToString("N"),back=file+".bak";
             try {
-                if(Reparse(SlotsRoot))return false;
+                if(!SlotIdentityMatches(id,key)||
+                    File.Exists(file)&&Reparse(file)||File.Exists(back)&&Reparse(back))return false;
                 File.WriteAllText(staging,JsonUtility.ToJson(state,true));
-                if(ReadSlotFolder(id).Key!=key)return false;
-                if(File.Exists(file)){
-                    if(Reparse(file))return false;
-                    // If the previous primary was corrupt, don't replace the last good backup with it.
-                    string back=file+".bak";
-                    if(File.Exists(back) && Reparse(back))return false;
-                    File.Replace(staging,file,TryRead(file,state.seed)!=null?back:null);
+                if(TryRead(staging,state.seed)==null||!SlotIdentityMatches(id,key))return false;
+
+                // Validate the existing primary exactly once at the commit boundary.
+                // A valid but differently-seeded primary is NOT a reason to use its
+                // backup. If primary is damaged/missing, require a valid same-seed backup.
+                bool primaryExists=File.Exists(file);
+                if(primaryExists&&Reparse(file)||File.Exists(back)&&Reparse(back))return false;
+                var primary=primaryExists?TryRead(file,null):null;
+                if(primary!=null?primary.seed!=state.seed:TryRead(back,state.seed)==null)return false;
+
+                if(!SlotIdentityMatches(id,key)||File.Exists(file)!=primaryExists||
+                    primaryExists&&Reparse(file)||File.Exists(back)&&Reparse(back))return false;
+                if(primaryExists){
+                    // Never replace a last known good backup with a corrupt primary.
+                    File.Replace(staging,file,primary!=null?back:null);
                 }
                 else File.Move(staging,file);
                 return true;

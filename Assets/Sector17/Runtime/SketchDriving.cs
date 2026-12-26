@@ -82,7 +82,7 @@ namespace Sector17
                     int oct=j%10;
                     float angle=oct*Mathf.PI/5, radius=27+(j/10)*16;
                     var p=center+new Vector2(Mathf.Sin(angle),-Mathf.Cos(angle))*radius;
-                    if(Sketch.Water(p)>-4.5f||Sketch.Rail(p)>-3.5f||SketchOccupied(p))continue;
+                    if(Sketch.Water(p)>-4.5f||Sketch.Rail(p)>-3.5f||RailRoadsideReserved(p,2.4f)||SketchOccupied(p))continue;
                     if(Sketch.WorldLayoutVersion>=1 && (SketchUrbanObstacle(p,.75f)||Sketch.Road(p)>-1f))continue;
                     float rough=Mathf.Abs(Ground(p.x+1.4f,p.y+2)-Ground(p.x-1.4f,p.y-2));
                     if(rough>1.3f)continue;

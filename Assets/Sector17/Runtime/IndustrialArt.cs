@@ -168,7 +168,9 @@ namespace Sector17
             node.localRotation = Quaternion.Euler(0, yaw, 0);
             var mesh = node.gameObject.AddComponent<TextMesh>();
             mesh.font = Font;
-            mesh.GetComponent<MeshRenderer>().sharedMaterial = lettering;
+            var renderer=mesh.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial=lettering;
+            renderer.forceRenderingOff=true; // World labels are silent; interaction targets retain their own labels.
             mesh.text = label;
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;
@@ -298,7 +300,7 @@ namespace Sector17
         internal static int ResolvedWidth(int source,int selected)=>selected<=0?source:Mathf.Min(source,Mathf.Clamp(selected,300,MaxWidth));
         internal int Pixels=StandardWidth;
         internal float Blink,Stress,Vhs;
-        internal bool Helmet,PackFocus,NightVision;
+        internal bool Helmet,PackFocus,NightVision,HudHidden;
         bool edgeAA=true;
         internal bool EdgeAA {get=>edgeAA;set{edgeAA=value;ApplyAA();}}
         UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData hd;
@@ -340,7 +342,7 @@ namespace Sector17
             if(shader && shader.isSupported)material=new Material(shader){hideFlags=HideFlags.HideAndDontSave};
         }
         void OnGUI(){
-            if(Event.current.type!=EventType.Repaint || !monitor || monitor.Vhs<=0 || !material)return;
+            if(Event.current.type!=EventType.Repaint || !monitor || monitor.HudHidden || monitor.Vhs<=0 || !material)return;
             GUI.depth=-10000;
             var matrix=GUI.matrix;
             GUI.matrix=Matrix4x4.identity;

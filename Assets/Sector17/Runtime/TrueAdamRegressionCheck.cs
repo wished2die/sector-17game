@@ -91,9 +91,9 @@ namespace Sector17
                         var looks=SurvivorLooks088.Ready;
                         Check(looks.Matches(dWorld,adam,skin,hair),LookProof+"actual accepted host/local world visual");
                         var fp=dWorld.GetComponent<ExpeditionFirstPersonParts>();
-                        Check(fp&&fp.Ready&&fp.Arms&&fp.Legs&&Array.IndexOf(fp.Arms.sharedMaterials,looks.BodyMaterial(skin))>=0&&
+                        Check(fp&&fp.SingleVisualSkeleton&&Array.IndexOf(fp.Arms.sharedMaterials,looks.BodyMaterial(skin))>=0&&
                             Array.IndexOf(fp.Legs.sharedMaterials,looks.BodyMaterial(skin))>=0,
-                            LookProof+"actual first-person local mirrored arms/legs share selected skin material");
+                            LookProof+"first-person arms and R5 knee-clean legs share selected skin material");
                         Open(Panel.Inventory);MakePackPreview(key);
                         Check(previewBody&&looks.Matches(previewBody.gameObject,adam,skin,hair),LookProof+"actual inventory rotating portrait retains look");
                         Open(null);

@@ -119,6 +119,7 @@ namespace Sector17
         const int PerHand=6;
         readonly Renderer[] owner=new Renderer[2*PerHand];
         readonly Vector3[] local=new Vector3[2*PerHand];
+        readonly Vector3[] surfaceLocal=new Vector3[2*PerHand],normalLocal=new Vector3[2*PerHand];
 
         internal GripSurface(Renderer[] surfaces,Transform wrist,Transform[] tips,Transform support,Transform[] other)
         {
@@ -165,6 +166,8 @@ namespace Sector17
                         owner[i]=r;
                         float pad=i%PerHand==5?.002f:i%PerHand==4?.010f:.008f;
                         local[i]=inverse.MultiplyPoint3x4(closest+n*pad);
+                        surfaceLocal[i]=inverse.MultiplyPoint3x4(closest);
+                        normalLocal[i]=matrix.transpose.MultiplyVector(n).normalized;
                     }
                 }
             }
@@ -186,13 +189,26 @@ namespace Sector17
             return a+(ab*vb+ac*vc)/(va+vb+vc);
         }
         internal Vector3 Goal(bool left,int digit,Vector3 authored,float scale){
+            TryGoal(left,digit,authored,scale,-1,out var point,out _);
+            return point;
+        }
+        internal bool TryGoal(bool left,int digit,Vector3 authored,float scale,float padRadius,out Vector3 point,out Vector3 surfaceTarget){
+            point=surfaceTarget=authored;
             int i=(left?PerHand:0)+digit;
             var r=owner[i];
-            if(!r||!r.enabled||r.forceRenderingOff||!r.gameObject.activeInHierarchy)return authored;
-            var delta=r.transform.TransformPoint(local[i])-authored;
+            if(!r||!r.enabled||r.forceRenderingOff||!r.gameObject.activeInHierarchy)return false;
+            var target=r.transform.TransformPoint(local[i]);
+            if(padRadius>0){
+                var normal=r.worldToLocalMatrix.transpose.MultiplyVector(normalLocal[i]).normalized;
+                target=r.transform.TransformPoint(surfaceLocal[i])+normal*padRadius;
+            }
+            surfaceTarget=target;
+            var delta=target-authored;
             float gap=delta.magnitude/Mathf.Max(.001f,scale);
             // Do not drag a released hand back, or snap to a moving accessory.
-            return authored+delta*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.016f,.034f,gap)));
+            float weight=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.016f,.034f,gap));
+            point=authored+delta*weight;
+            return weight>.5f;
         }
     }
 
@@ -201,6 +217,34 @@ namespace Sector17
     [DefaultExecutionOrder(110)]
     internal sealed class ExpeditionArmRetarget : MonoBehaviour
     {
+        // Numeric pad centers/radii authored by native Blender MCP on the unchanged
+        // imported glove geometry. Ratios normalize for the actual retargeted phalanx.
+        [System.Serializable] sealed class ContactCalibration
+        {
+            public int schema;
+            public string rigSourceSha256;
+            public float[] leftCenterRatio,rightCenterRatio,leftRadiusRatio,rightRadiusRatio;
+            static ContactCalibration loaded;
+            static bool attempted;
+            static bool Valid(float[] values,float minimum,float maximum){
+                if(values==null||values.Length!=5)return false;
+                foreach(float v in values)if(float.IsNaN(v)||float.IsInfinity(v)||v<minimum||v>maximum)return false;
+                return true;
+            }
+            internal static ContactCalibration Load(){
+                if(attempted)return loaded;
+                attempted=true;
+                var text=Resources.Load<TextAsset>("Sector17/Player/FpHandContactCalibration");
+                if(!text)return null;
+                try{
+                    var c=JsonUtility.FromJson<ContactCalibration>(text.text);
+                    if(c!=null&&c.schema==1&&c.rigSourceSha256=="42bff2ecb014fc050c679062bf6c098d3cc08496b0dcc6f5fdb0db1fe0d9b3fb"&&
+                       Valid(c.leftCenterRatio,.25f,2.8f)&&Valid(c.rightCenterRatio,.25f,2.8f)&&
+                       Valid(c.leftRadiusRatio,.07f,.85f)&&Valid(c.rightRadiusRatio,.07f,.85f))loaded=c;
+                }catch(System.Exception ex){Debug.LogWarning("Sector17: invalid Blender contact calibration: "+ex.Message);}
+                return loaded;
+            }
+        }
         sealed class Hand
         {
             static readonly int[] Prefix={3,6,9,12,0}; // HumanBodyBones: thumb, index, middle, ring, little.
@@ -214,12 +258,21 @@ namespace Sector17
             readonly Vector3[,] localAxis=new Vector3[5,3];
             readonly Quaternion palmOffset,upperOffset,lowerOffset;
             readonly Quaternion[,] fingerRest=new Quaternion[5,3];
+            readonly float[] padCenterRatio,padRadiusRatio;
             readonly Renderer[] original;
+            Transform[] presentationBones;
+            Vector3[] relaxedPositions,relaxedScales;
+            Quaternion[] relaxedRotations;
             internal bool Valid{get;}
 
             internal Hand(Animator anim,ExpeditionFirstPersonParts parts,bool left,Transform elbow,Transform wrist,Transform[] bases,Transform[] mids,Transform[] tips,Transform[] ends,Renderer[] legacy,Transform camera)
             {
                 original=legacy;targetElbow=elbow;targetPalm=wrist;eye=camera;side=left?-1:1;
+                var calibration=ContactCalibration.Load();
+                if(calibration!=null){
+                    padCenterRatio=left?calibration.leftCenterRatio:calibration.rightCenterRatio;
+                    padRadiusRatio=left?calibration.leftRadiusRatio:calibration.rightRadiusRatio;
+                }
                 localReach=parts&&parts.Ready;
                 // Failure must not put procedural IK on the external world avatar.
                 if(!localReach)return;
@@ -257,7 +310,33 @@ namespace Sector17
                 }
                 var facing=Frame(palm.position,finger[1,0].position,finger[3,0].position-finger[0,0].position);
                 palmOffset=Quaternion.Inverse(facing)*palm.rotation;
+                var ordered=new System.Collections.Generic.List<Transform>(19);
+                if(clavicle)ordered.Add(clavicle);
+                ordered.Add(upper);ordered.Add(lower);ordered.Add(palm);
+                for(int d=0;d<5;d++)for(int j=0;j<3;j++)ordered.Add(finger[d,j]);
+                presentationBones=ordered.ToArray();
+                relaxedPositions=new Vector3[ordered.Count];
+                relaxedScales=new Vector3[ordered.Count];
+                relaxedRotations=new Quaternion[ordered.Count];
                 Valid=true;
+            }
+            // Capture the Animator's mirrored pose before targeting the view
+            // carrier. Blending local transforms preserves the bone hierarchy.
+            internal void CaptureRelaxed(){
+                for(int i=0;i<presentationBones.Length;i++){
+                    var b=presentationBones[i];
+                    relaxedPositions[i]=b.localPosition;
+                    relaxedRotations[i]=b.localRotation;
+                    relaxedScales[i]=b.localScale;
+                }
+            }
+            internal void BlendRelaxed(float gripWeight){
+                for(int i=0;i<presentationBones.Length;i++){
+                    var b=presentationBones[i];
+                    b.SetLocalPositionAndRotation(Vector3.Lerp(relaxedPositions[i],b.localPosition,gripWeight),
+                        Quaternion.Slerp(relaxedRotations[i],b.localRotation,gripWeight));
+                    b.localScale=Vector3.Lerp(relaxedScales[i],b.localScale,gripWeight);
+                }
             }
             static Quaternion Frame(Vector3 wrist,Vector3 mid,Vector3 across)
             {
@@ -273,6 +352,9 @@ namespace Sector17
                     bone.rotation=Quaternion.FromToRotation(axis,dest)*bone.rotation;
             }
             internal float WristError=>Valid?Vector3.Distance(palm.position,targetPalm.position):float.PositiveInfinity;
+            internal int MeasuredPadContacts{get;private set;}
+            internal float PadContactError{get;private set;}
+            internal void ResetPadEvidence(){MeasuredPadContacts=0;PadContactError=0;}
             internal float StretchError=>Valid?Mathf.Max(Mathf.Abs(Vector3.Distance(upper.position,lower.position)-upperLength),
                 Mathf.Abs(Vector3.Distance(lower.position,palm.position)-lowerLength)):float.PositiveInfinity;
             internal void Legacy(bool show){foreach(var r in original)if(r)r.forceRenderingOff=!show;}
@@ -318,6 +400,7 @@ namespace Sector17
             }
             internal void Pose(GripSurface contact)
             {
+                ResetPadEvidence();
                 if(!Valid||!eye)return;
                 // The shared skin keeps the inactive arm in the source clip.
                 if(!targetPalm.gameObject.activeInHierarchy)return;
@@ -380,8 +463,19 @@ namespace Sector17
                 // animated thumb opposition and curl instead of translating joints.
                 for(int d=0;d<5;d++){
                     var tip=finger[d,2];
-                    var to=contact.Goal(side<0,d,goal[d,3].position,scale);
-                    float padLength=Vector3.Distance(goal[d,2].position,goal[d,3].position);
+                    var authored=goal[d,3].position;
+                    var to=contact.Goal(side<0,d,authored,scale);
+                    float padLength=Vector3.Distance(goal[d,2].position,authored);
+                    // Use the real imported digit's pad geometry when a real item
+                    // surface is sampled. A missing/released contact keeps the old
+                    // target contract instead of forcing an unsupported grasp.
+                    bool measuredContact=false;Vector3 measuredTarget=default;
+                    if(padCenterRatio!=null){
+                        float phalanx=Vector3.Distance(finger[d,1].position,tip.position);
+                        if(phalanx>.0001f&&contact.TryGoal(side<0,d,authored,scale,phalanx*padRadiusRatio[d],out var measured,out measuredTarget)){
+                            to=measured;padLength=phalanx*padCenterRatio[d];measuredContact=true;
+                        }
+                    }
                     for(int pass=0;pass<2;pass++)for(int j=2;j>=0;j--){
                         var joint=finger[d,j];
                         var end=tip.position+tip.TransformDirection(localAxis[d,2])*padLength;
@@ -389,6 +483,11 @@ namespace Sector17
                         if((to-joint.position).sqrMagnitude<1e-10f)continue;
                         var turn=Quaternion.FromToRotation(end-joint.position,to-joint.position);
                         joint.rotation=Quaternion.RotateTowards(Quaternion.identity,turn,j==0?4:9)*joint.rotation;
+                    }
+                    if(measuredContact){
+                        MeasuredPadContacts++;
+                        var end=tip.position+tip.TransformDirection(localAxis[d,2])*padLength;
+                        PadContactError=Mathf.Max(PadContactError,Vector3.Distance(end,measuredTarget));
                     }
                 }
             }
@@ -398,11 +497,26 @@ namespace Sector17
         internal float RightGripError=>right==null?float.PositiveInfinity:right.WristError;
         internal float LeftGripError=>left==null?float.PositiveInfinity:left.WristError;
         internal float ArmStretchError=>!ActiveHands?float.PositiveInfinity:Mathf.Max(right.StretchError,left.StretchError);
+        internal int RightPadContacts=>right==null?0:right.MeasuredPadContacts;
+        internal int LeftPadContacts=>left==null?0:left.MeasuredPadContacts;
+        internal float RightPadContactError=>right==null?float.PositiveInfinity:right.PadContactError;
+        internal float LeftPadContactError=>left==null?float.PositiveInfinity:left.PadContactError;
         Animator anim;Hand right,left;
         GripSurface grip;
         float freeGuard;
-        internal void SetGrip(GripSurface surface,float guardWeight){
+        float presentationWeight;
+        int presentationFrame=-1;
+        internal bool NaturalEmptyPose=>presentationWeight<=.001f;
+        internal void SetGrip(GripSurface surface,float guardWeight,bool emptyOnFoot,bool restingEmpty){
             grip=surface;freeGuard=guardWeight;
+            // Equip/hold is a locked target immediately. Only empty hands blend
+            // out to their authored pose, so an item can never lag behind its grip.
+            if(!emptyOnFoot){presentationWeight=1;presentationFrame=Time.frameCount;return;}
+            if(presentationFrame==Time.frameCount)return;
+            presentationFrame=Time.frameCount;
+            float target=restingEmpty?0:1;
+            presentationWeight=Mathf.MoveTowards(presentationWeight,target,
+                (restingEmpty?8f:18f)*Mathf.Min(.05f,Time.deltaTime));
         }
         ExpeditionFirstPersonParts firstPerson;
         CharacterController controller; Transform view;
@@ -531,6 +645,11 @@ namespace Sector17
             // Seated first-person also mirrors the original driver's own animated hand IK.
             if(firstPerson)firstPerson.SyncPose();
             if(view&&view.gameObject.activeInHierarchy&&ActiveHands){
+                // Local skeleton already follows the actual idle/walk/run clip.
+                // Do not pin empty, non-interacting hands to a permanent camera guard.
+                if(NaturalEmptyPose){right.ResetPadEvidence();left.ResetPadEvidence();return;}
+                bool blend=presentationWeight<.999f;
+                if(blend){right.CaptureRelaxed();left.CaptureRelaxed();}
                 var carrier=view.parent;
                 right.PrepareShoulder(freeGuard);left.PrepareShoulder(freeGuard);
                 if(carrier){
@@ -557,6 +676,7 @@ namespace Sector17
                         right.Pose(grip);left.Pose(grip);
                     }
                 }
+                if(blend){right.BlendRelaxed(presentationWeight);left.BlendRelaxed(presentationWeight);}
             }
         }
         void LateUpdate(){RefreshPose();}

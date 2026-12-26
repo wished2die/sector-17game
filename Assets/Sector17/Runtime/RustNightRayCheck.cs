@@ -258,8 +258,8 @@ namespace Sector17
                     Mathf.Abs(f.range-12)<.02f,RustProof+"test brazier uses production punctual lighting: "+f.intensity+" lm, "+f.range+"m");
                 if(!requireDxr){Debug.Log(RustProof+"DX11 requested and rendered fallback; evidence="+folder);yield break;}
                 var moon=Array.Find(s17Lighting.GetComponentsInChildren<HDAdditionalLightData>(true),l=>l.name.IndexOf("moon",StringComparison.OrdinalIgnoreCase)>=0);
-                Check(moon && moon.GetComponent<Light>().enabled && moon.useRayTracedShadows && moon.filterTracedShadow &&
-                    rustQaFire.useRayTracedShadows&&rustQaFire.filterTracedShadow,RustProof+"both moon and brazier request real filtered traced shadows");
+                Check(moon && SkyOnlyMoon(moon.GetComponent<Light>())&&!moon.useRayTracedShadows &&
+                    rustQaFire.useRayTracedShadows&&rustQaFire.filterTracedShadow,RustProof+"only the real brazier, not the visible moon, requests traced shadows");
                 // GPU command markers, not counts inferred from a shader/capability checkbox.
                 passProbe=new RustRayPassProbe();
                 for(int i=0;i<20;i++){yield return Frames(1);passProbe.Sample();}
@@ -298,14 +298,8 @@ namespace Sector17
                 int changedAo=RustChangedPixels(aoA,aoOff,aoB,true);
                 Check(changedAo>=30,RustProof+"measured actual RTAO contact darkening against matched controls: "+changedAo+" stable brighter pixels when disabled");
 
-                // Native lunar directional shadows have their own A/B control, not a proxy
-                // for the brazier and not an inference from the HDRP capability setting.
-                var moonLight=moon.GetComponent<Light>();var moonShadows=moonLight.shadows;
-                var moonA=aoB;moonLight.shadows=LightShadows.None;
-                yield return Frames(12);var moonOff=Read("moon-shadow-disabled-control");
-                moonLight.shadows=moonShadows;yield return Frames(16);var moonB=Read("moon-shadow-restored");
-                int changedMoon=RustChangedPixels(moonA,moonOff,moonB,true);
-                Check(changedMoon>=40,RustProof+"measured actual lunar directional shadows: "+changedMoon+" stable brighter pixels when disabled");
+                Check(SkyOnlyMoon(moon.GetComponent<Light>())&&!moon.useRayTracedShadows,
+                    RustProof+"the non-illuminating celestial disc remains independent of native local shadows");
                 // Change only the brazier shadow caster setting, not light power/color or geometry.
                 // The guard blocks the punctual light onto the adjacent rough receiver.
                 var warmA=Read(null);var oldShadows=f.shadows;f.shadows=LightShadows.None;

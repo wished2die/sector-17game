@@ -49,7 +49,9 @@ namespace Sector17
         internal GameObject Fire;
         Interaction prompt;
         bool hot;
-
+        internal static readonly System.Collections.Generic.HashSet<FieldStove> Active=new();
+        void OnEnable()=>Active.Add(this);
+        void OnDisable()=>Active.Remove(this);
         void Awake()=>prompt=GetComponent<Interaction>();
 
         void Update()
@@ -60,7 +62,9 @@ namespace Sector17
             if(hot!=burning){hot=burning;Fire.SetActive(hot);}
             if(Device.campfire){
                 prompt.Label=!burning?"Костёр · камень в руке, зажмите ЛКМ или ПКМ":
-                    cooking?"Костёр · мясо готовится":Device.cookReadyAt>0?"Костёр · забрать мясо":"Костёр · жарить мясо; бег + взаимодействие: потушить";
+                    cooking?(Device.cookingMushroom?"Костёр · грибы готовятся":"Костёр · мясо готовится"):
+                    Device.cookReadyAt>0?(Device.cookingMushroom?"Костёр · забрать грибы":"Костёр · забрать мясо"):
+                    "Костёр · готовить мясо или грибы из руки; бег + взаимодействие: потушить";
                 return;
             }
             string label=cooking?"Печка · мясо готовится":Device.cookReadyAt>0?"Печка · забрать мясо":"Печка · мясо и 2 древесины";
@@ -134,24 +138,33 @@ namespace Sector17
             if(stove.cookReadyAt>now)
             {
                 int sec=Mathf.CeilToInt((float)TimeSpan.FromTicks(stove.cookReadyAt-now).TotalSeconds);
-                Notice("Мясо готовится · "+sec+" с");
+                Notice((stove.cookingMushroom?"Грибы готовятся · ":"Мясо готовится · ")+sec+" с");
                 return;
             }
             if(stove.cookReadyAt>0)
             {
-                if(Receive(stove.campfire?"roast":"cooked_meat")>0){stove.cookReadyAt=0;SaveHearthState(stove);}
+                string result=stove.cookingMushroom?"cooked_mushroom":stove.campfire?"roast":"cooked_meat";
+                if(Receive(result)>0){stove.cookReadyAt=0;stove.cookingMushroom=false;SaveHearthState(stove);}
                 return;
             }
-            if(state.pack[Supplies.RawMeat]<1 || !stove.campfire && state.pack[Supplies.Wood]<2)
+            // A selected raw mushroom chooses the safe cooked recipe. Without a
+            // mushroom in hand, preserve existing F-to-cook-meat; if only mushrooms
+            // are available, F also works. The field stove remains the meat recipe.
+            bool mushroom=stove.campfire && (HeldSupply==Supplies.Mushroom ||
+                (state.pack[Supplies.RawMeat]<1&&state.pack[Supplies.Mushroom]>0));
+            int ingredient=mushroom?Supplies.Mushroom:Supplies.RawMeat;
+            if(state.pack[ingredient]<1 || !stove.campfire && state.pack[Supplies.Wood]<2)
             {
-                Notice(stove.campfire?"Нужно сырое мясо":"Нужны сырое мясо и две единицы древесины");return;
+                Notice(stove.campfire?"Нужно сырое мясо или сырой гриб":"Нужны сырое мясо и две единицы древесины");return;
             }
-            state.pack[Supplies.RawMeat]--;
+            state.pack[ingredient]--;
             if(!stove.campfire)state.pack[Supplies.Wood]-=2;
+            stove.cookingMushroom=mushroom;
             stove.cookReadyAt=now+TimeSpan.FromSeconds(stove.campfire?9:18).Ticks;
+            SaveHearthState(stove);
             SyncPackSlots();RefreshHeldItem();
             Sound("sizzle",.34f);
-            Notice(stove.campfire?"На углях · 9 секунд":"Печка растоплена · 18 секунд");
+            Notice(stove.campfire?(mushroom?"Грибы на углях · 9 секунд":"На углях · 9 секунд"):"Печка растоплена · 18 секунд");
         }
     }
 
@@ -216,6 +229,7 @@ namespace Sector17
 
         internal static void Item(IndustrialArt art,Transform t,int id)
         {
+            if(Supplies.IsMushroom(id)){Fix15MushroomAssets.BuildItem(t,id);return;}
             if(NoiseProps.Kind(id)!=0){NoiseProps.Build(art,t,NoiseProps.Kind(id));return;}
             if(id==Supplies.Campfire){FireRing(art,t,false);return;}
             if(id==Supplies.Stove){Stove(art,t,false);return;}

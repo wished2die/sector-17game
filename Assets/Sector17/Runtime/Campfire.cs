@@ -106,7 +106,7 @@ namespace Sector17
         bool ExtinguishHearth(FieldDevice d)
         {
             if(d==null||!d.campfire||!d.lit)return false;
-            if(d.cookReadyAt!=0){Notice("Сначала завершите готовку и заберите мясо");return false;}
+            if(d.cookReadyAt!=0){Notice("Сначала завершите готовку и заберите еду");return false;}
             d.lit=false;SaveHearthState(d);Spatial("sizzle",d.position,.33f,5);Notice("Костёр потушен");return true;
         }
         internal bool NearFlame(Vector3 p,float radius,out Vector3 fire)
@@ -127,9 +127,42 @@ namespace Sector17
             if(nearest==null)return false;
             fire=nearest.position;return true;
         }
+        float campfireContactClock;
+        bool inCampfireFlame;
+        readonly RaycastHit[] fireContactHits=new RaycastHit[16];
+        void TickCampfireContact(float dt)
+        {
+            inCampfireFlame=false;
+            if(creativeMode||Indoor||driving||passengerRiding||metroRiding||noclipActive||health<=0||!controller||!controller.enabled)
+            {campfireContactClock=0;return;}
+            var center=controller.transform.TransformPoint(controller.center);
+            float radius=controller.radius*Mathf.Max(Mathf.Abs(controller.transform.lossyScale.x),Mathf.Abs(controller.transform.lossyScale.z));
+            float half=Mathf.Max(radius,controller.height*Mathf.Abs(controller.transform.lossyScale.y)*.5f);
+            foreach(var stove in FieldStove.Active){
+                if(!stove||stove.Device==null||!stove.Device.campfire||!stove.Device.lit||!stove.Fire||!stove.Fire.activeInHierarchy)continue;
+                var point=stove.Device.position;
+                if(!SurvivalRulesFix15.FlameContact(center.x-point.x,center.z-point.z,center.y-half,center.y+half,radius,point.y))continue;
+                // Do not turn warmth near the fire or behind an adjacent wall into damage.
+                var flame=point+Vector3.up*.42f;var toward=center-flame;
+                bool blocked=false;
+                int count=Physics.RaycastNonAlloc(flame,toward.normalized,fireContactHits,toward.magnitude,1<<8,QueryTriggerInteraction.Ignore);
+                if(count==fireContactHits.Length)continue;
+                for(int i=0;i<count;i++){
+                    var hit=fireContactHits[i].collider;
+                    if(hit && hit!=controller && !hit.transform.IsChildOf(stove.transform.parent)){blocked=true;break;}
+                }
+                if(!blocked){inCampfireFlame=true;break;}
+            }
+            if(!inCampfireFlame){campfireContactClock=0;return;}
+            campfireContactClock+=dt;
+            if(campfireContactClock>=SurvivalRulesFix15.FireTickSeconds){
+                campfireContactClock-=SurvivalRulesFix15.FireTickSeconds;
+                Damage(SurvivalRulesFix15.FireTickDamage,-1);
+            }
+        }
         void RestAtFire(float dt)
         {
-            if(Indoor || driving || noclipActive || !NearFlame(PlayerPosition,4,out var p) ||
+            if(inCampfireFlame || Indoor || driving || noclipActive || !NearFlame(PlayerPosition,4,out var p) ||
                 Physics.Linecast(p+Vector3.up*.56f,PlayerPosition+Vector3.up*.8f,1<<8,QueryTriggerInteraction.Ignore))return;
             if(health>0 && cardiacAt<0 && infection<=0 && Time.time>=recoveryAt)
                 health=Mathf.Min(MaxHealth,health+1.5f*dt);
@@ -162,7 +195,7 @@ namespace Sector17
             ContactDust(p,true);
             fire.Device.lit=roll<.38f;
             if(fire.Device.lit){SaveHearthState(fire.Device);Spatial("sizzle",p,.7f,9);}
-            Notice(fire.Device.lit?$"Костёр горит · [{GameKeys.Label(KeyCode.F)}] жарить мясо":"Искры · продолжайте чиркать");
+            Notice(fire.Device.lit?$"Костёр горит · [{GameKeys.Label(KeyCode.F)}] готовить":"Искры · продолжайте чиркать");
         }
     }
 }

@@ -31,7 +31,8 @@ namespace Sector17
             plan=new List<CanopyTree>(30);
             if(ResearchParcel(coordinate))return canopyPlans[coordinate]=plan;
             var origin=new Vector2(coordinate.x*Size,coordinate.y*Size);
-            const int rows=8, hardTrees=47;
+            const int rows=8;
+            int accepted=0;
             float spacing=Size/(float)rows;
             for(int j=0;j<rows;j++)for(int i=0;i<rows;i++){
                 int k=i+j*rows,ix=coordinate.x*rows+i,iz=coordinate.y*rows+j;
@@ -48,10 +49,12 @@ namespace Sector17
                 // Slope only reduces spread. Reject empty cells before four height
                 // evaluations, preserving the original occupied cells and tree IDs.
                 float chance=Roll(2367);
-                if(plan.Count>=hardTrees || chance>spread || ResearchApproach(coordinate,x,z) || ExcludeSketch(px,pz,2.85f))continue;
+                if(WorldLayoutVersion>=12)spread=WoodlandCover(p,spread,grove,b.x,fringe);
+                if((WorldLayoutVersion>=12?accepted>=56:plan.Count>=47) || chance>spread || ResearchApproach(coordinate,x,z) || ExcludeSketch(px,pz,2.85f))continue;
                 if(site && (Mathf.Abs(x-24)<13 && Mathf.Abs(z-24)<12))continue;
                 float grade=Mathf.Max(Mathf.Abs(Height(px+1.5f,pz)-Height(px-1.5f,pz)),Mathf.Abs(Height(px,pz+1.5f)-Height(px,pz-1.5f)))/3f;
                 if(chance>spread*(1-Mathf.SmoothStep(0,.92f,(grade-.38f)/.72f)))continue;
+                accepted++;
                 int variant;bool fir=Roll(2370)<Mathf.Clamp01(.16f+1.07f*b.x+.32f*forest-.38f*b.y);
                 if(fir)variant=Mathf.Min(3,(int)(Roll(2371)*4));
                 else variant=4+Mathf.Min(4,(int)(Roll(2371)*5));
@@ -66,6 +69,17 @@ namespace Sector17
             return canopyPlans[coordinate]=plan;
         }
 
+        // Use the same shoulder and clearing field in the near and vista plans.
+        // Road() is signed distance to the edge. ExcludeSketch still owns the verge.
+        float WoodlandCover(Vector2 p,float baseline,float grove,float woods,float fringe)
+        {
+            float edge=-Sketch.Road(p);
+            float shoulder=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(9,43,edge));
+            float stand=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.64f,Mathf.Max(grove,woods)));
+            float clearing=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.18f,.48f,fringe));
+            return Mathf.Clamp01(baseline+clearing*(.21f*stand+.25f*shoulder*(.35f+.65f*stand)));
+        }
+
         // Keep the 8x8 legacy tree pass and all harvest IDs intact. Only newly generated
         // mainland worlds get a second, interleaved stand of younger trees. The plan is
         // shared by physical trunks and far silhouettes; it never consults Unity.Random.
@@ -73,7 +87,7 @@ namespace Sector17
         {
             if (WorldLayoutVersion < 3 || site || cell == Vector2Int.zero || Sites.Parcel(cell) >= 0 || researchCells.Contains(cell)) return false;
             var center = new Vector2((cell.x + .5f) * Size, (cell.y + .5f) * Size);
-            if (Sketch.Forest(center) < .12f && Sketch.BiomeWeights(center).x < .36f) return false;
+            if (WorldLayoutVersion<12 && Sketch.Forest(center) < .12f && Sketch.BiomeWeights(center).x < .36f) return false;
             // Do not fill a farmyard or camp even when its distant canopy is planned
             // before the near-field landmark exists.
             return !TryWildernessRuin(cell, out _);
@@ -103,6 +117,7 @@ namespace Sector17
                 float forest = Sketch.Forest(p);
                 var b = Sketch.BiomeWeights(p);
                 float stand = MainlandStand(forest, b.x, Noise(p.x, p.y, .025f, 924));
+                if(WorldLayoutVersion>=12)stand=WoodlandCover(p,stand,forest,b.x,Noise(p.x,p.y,.018f,322));
                 if (Roll(66344) >= .97f * stand || ResearchApproach(cell,p.x-origin.x,p.y-origin.y) || ExcludeSketch(p.x, p.y, 3.6f)) continue;
                 float grade = Mathf.Max(Mathf.Abs(Height(p.x + 1.5f, p.y) - Height(p.x - 1.5f, p.y)),
                                         Mathf.Abs(Height(p.x, p.y + 1.5f) - Height(p.x, p.y - 1.5f))) / 3f;
@@ -135,7 +150,11 @@ namespace Sector17
                 uint bits=WorldLayout.Hash(seed,coordinate.x,coordinate.y,3410+i);float x=2+(bits&1023)/1023f*44,z=2+((bits>>10)&1023)/1023f*44;
                 float px=origin.x+x,pz=origin.z+z;var q=new Vector2(px,pz);float m=Sketch.Mountain(q);
                 if(m<.35f||(m<.66f&&i>1)||ResearchApproach(coordinate,x,z)||ExcludeSketch(px,pz,4.2f))continue;
-                bool clear=true;foreach(var o in forageObstacles)if((o-new Vector2(x,z)).sqrMagnitude<5.4f){clear=false;break;}if(!clear)continue;
+                if(WorldLayoutVersion>=12){
+                    float seam=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.33f,.71f,Noise(px,pz,.016f,9243)));
+                    if(i>=3 || (WorldLayout.Hash(seed,coordinate.x,coordinate.y,8754+i)&1023)/1024f>.20f+.70f*seam)continue;
+                }
+                bool clear=true;foreach(var o in forageObstacles)if((o-new Vector2(x,z)).sqrMagnitude<(WorldLayoutVersion>=12?13f:5.4f)){clear=false;break;}if(!clear)continue;
                 float s=.65f+((bits>>20)&255)/255f*1.32f;
                 var rock=art.Facet(holder,"Глыба нагорья",new Vector3(x,Ground(px,pz)+.17f*s,z),new Vector3(1.56f,.91f,1.05f)*s,
                     art.Paint(i%2==0?"#716B62":"#8B8479",.68f,0,Stock.Masonry),true);

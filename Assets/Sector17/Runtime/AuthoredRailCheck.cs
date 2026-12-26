@@ -227,6 +227,24 @@ namespace Sector17
             if(!exited&&passengerRiding)ResetPassenger(true);
             result(exited,side);
         }
+        void CheckNativeMetroBody(string tag)
+        {
+            var body=metroCoach?metroCoach.GetComponentInChildren<MeshCollider>(true):null;
+            bool readable=body&&body.sharedMesh&&body.sharedMesh.isReadable;
+            Physics.SyncTransforms();
+            // Collider.Raycast asks PhysX for the actual cooked coach shell; a non-null
+            // mesh reference alone does not establish that runtime cooking succeeded.
+            bool solid=false;
+            if(readable){
+                var b=body.bounds;
+                if(b.size.sqrMagnitude>.001f){
+                    var above=b.center+Vector3.up*(b.extents.y+1f);
+                    solid=body.Raycast(new Ray(above,Vector3.down),out _,b.size.y+2f)||
+                        body.Raycast(new Ray(b.center,Vector3.down),out _,b.size.y+2f);
+                }
+            }
+            Check(readable&&solid,tag+" real coach body readable and cooked collision ray; mesh="+(body&&body.sharedMesh?body.sharedMesh.name:"missing"));
+        }
         IEnumerator AuthoredMetroProof(bool visual=false)
         {
             if(!MetroAuthoredRouteFits()){Check(false,"Rail084 whole actual metro route clearance rejected authored coach; no claimed metro upgrade");yield break;}
@@ -237,6 +255,7 @@ namespace Sector17
             Check(Rail084MetroPlatformSupported(start,PlayerPosition),"Rail084 departure supported by real named station platform collider and standing capsule");
             bool selected=MetroRealPress(ActionKind.MetroSchedule,start)&&panel==Panel.Metro&&SelectMetroDestination(target);
             Check(selected&&activeMetroArt&&activeMetroArt.Valid,"Rail084 actual metro kiosk creates authored coach");
+            if(selected)CheckNativeMetroBody("Rail084 authored metro");
             if(!selected||!activeMetroArt)yield break;
             yield return new WaitForSecondsRealtime(3.65f);
             var coach=metroCoach;
@@ -257,6 +276,89 @@ namespace Sector17
                 "Rail084 authored metro physical arrival and platform exit");
             Check(!MetroTripActive&&Rail084MetroPlatformSupported(target,PlayerPosition),"Rail084 arrival actual exit onto matching named station platform collider");
         }
+        IEnumerator RailContactFix15Proof()
+        {
+            var rail=world.RailTraffic;
+            if(rail==null||!rail.AuthoredStock){Check(false,"FIX15 actual authored stock unavailable");yield break;}
+            int train=-1;float phase=0;Vector3 feet=default;
+            for(float t=0;t<rail.CycleSeconds&&train<0;t+=.7f){
+                float speed=rail.SpeedAt(t),arc=rail.ChainageAt(t);
+                if(speed<10||speed>21)continue;
+                var point=rail.PositionAt(arc+31f);
+                world.Sketch.Sample(new Vector2(point.x,point.z),out float water,out float road,out _);
+                if(water>-15||road>-8||!WorldBounds.Contains(point,15f))continue;
+                for(int i=0;i<SketchRailTraffic.TrainCount;i++){
+                    if(Rail084Gap(rail,i,arc,true)<rail.SoftLeadGap+65f)continue;
+                    train=i;phase=t;feet=point+Vector3.up*.03f;break;
+                }
+            }
+            if(train<0){Check(false,"FIX15 isolated clear dry running section unavailable");yield break;}
+            creativeMode=false;health=100;world.LoadAround(feet,true);
+            Teleport(feet,0);rail.SetTrainPhaseForCheck(train,phase);Physics.SyncTransforms();
+            damageGrace=railImpactUntil=0;
+            float initialHealth=health,first=rail.Distance(train);int serial=railImpactSerial;
+            var at=PlayerPosition;
+            for(int i=0;i<Mathf.CeilToInt(5.5f/Time.fixedDeltaTime)&&railImpactSerial==serial;i++)
+                yield return new WaitForFixedUpdate();
+            float advance=Mathf.Repeat(rail.Distance(train)-first,rail.RouteLength);
+            bool hit=railImpactSerial!=serial&&health<initialHealth;
+            Debug.Log($"FIX15 rail actual contact train={train} advance={advance:F3} moved={(PlayerPosition-at).magnitude:F3} health={initialHealth:F2}->{health:F2}");
+            Check(advance>12f,"FIX15 train advances despite player standing in the swept rail path");
+            Check(hit,"FIX15 actual moving carriage-to-player capsule contact and damage, not a proximity trigger");
+            if(SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null)
+                yield return CaptureFrame("FIX15-moving-rail-contact");
+        }
+
+        IEnumerator RailRoadsideFix15Proof()
+        {
+            var routes=world.RoadsideRailPaths;
+            Check(world.WorldLayoutVersion>=12&&routes.Count>0&&routes.Count<=3,
+                "FIX15 actual new world roadside routes, not a fake overlay or untested fallback");
+            if(routes.Count==0)yield break;
+            bool safe=true;
+            foreach(var route in routes){
+                safe &= route.Length>=95f&&route.Length<=210f;
+                for(float s=0;s<=route.Length;s+=1.25f){
+                    var at=route.Point(s);var p=new Vector2(at.x,at.z);
+                    world.Sketch.Sample(p,out float water,out float road,out float rail);
+                    safe &= WorldBounds.Contains(p,15)&&water<-8f&&road<-4.3f&&rail<-8.8f&&world.RailRoadsideReserved(p);
+                    safe &= Mathf.Abs(at.y-(world.DriveGround(p.x,p.y)+.24f))<.13f;
+                }
+            }
+            Check(safe,"FIX15 all actual auxiliary route samples supported and isolated from road lanes, water and main ring");
+            var nearCells=new System.Collections.Generic.HashSet<Vector2Int>();
+            foreach(var route in routes)for(float distance=0;distance<=route.Length+12f;distance+=12f){
+                var cell=world.Coordinate(route.Point(Mathf.Min(distance,route.Length)));
+                for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)nearCells.Add(cell+new Vector2Int(x,z));
+            }
+            int ruinCount=0,ruinConflicts=0;
+            foreach(var cell in nearCells)if(world.TryWildernessRuin(cell,out var site)){
+                ruinCount++;if(world.RailRoadsideReserved(site.Center,site.Radius+5f))ruinConflicts++;
+            }
+            Check(nearCells.Count>0 && ruinConflicts==0,"FIX15 nearby rural ruins respect auxiliary track reservation; cells="+nearCells.Count+", sites="+ruinCount+", conflicts="+ruinConflicts);
+            var wrecks=world.RoadWreckSites;
+            Check(wrecks.Count>0 && wrecks.All(w=>!world.RailRoadsideReserved(new Vector2(w.Position.x,w.Position.z),5.1f)),
+                "FIX15 roadside wreck survey stays outside actual auxiliary track reservations; sites="+wrecks.Count);
+            var first=routes[0];var centre=first.Point(first.Length*.5f);
+            var side=Vector3.Cross(Vector3.up,first.Point(first.Length)-first.Point(0)).normalized;
+            var feet=centre+side*7f;feet.y=world.DriveGround(feet.x,feet.z)+.08f;
+            world.LoadAround(feet,true);Teleport(feet,0);Physics.SyncTransforms();
+            var cart=UnityEngine.Object.FindObjectsByType<RailRoadsideShuttle>(FindObjectsSortMode.None)
+                .OrderBy(x=>(x.transform.position-centre).sqrMagnitude).FirstOrDefault();
+            bool stock=cart&&cart.GetComponent<Rigidbody>()&&cart.GetComponent<BoxCollider>()&&
+                cart.GetComponentInChildren<AuthoredRailVisual>(true);
+            Vector3 initial=cart?cart.transform.position:Vector3.zero;
+            yield return new WaitForSecondsRealtime(1.3f);
+            bool moved=stock&&Vector3.Distance(initial,cart.transform.position)>.12f;
+            Check(stock&&moved,"FIX15 real imported workcart moves on its separate surveyed siding");
+            if(SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null&&cart){
+                var q=cart.transform.position-eye.transform.position;
+                yaw=Mathf.Atan2(q.x,q.z)*Mathf.Rad2Deg;
+                pawn.rotation=Quaternion.Euler(0,yaw,0);
+                yield return CaptureFrame("FIX15-roadside-rail");
+            }
+        }
+
         IEnumerator VerifyAuthoredRail()
         {
             if(!SaveDisk.TestMode||started||lan!=null){Check(false,"Rail084 isolated QA only");yield break;}
@@ -268,6 +370,17 @@ namespace Sector17
             SaveDisk.SlotTestDirectory=Path.Combine(Application.temporaryCachePath,"PlayerCheck","Rail084-"+Guid.NewGuid().ToString("N"));
             try{
                 verifySketchWorld=true;verifyTerrainVersion=4;verifyShopVersion=verifyBridgeStyleVersion=1;verifyUrbanStyleVersion=4;verifyNoStarterBase=true;verifyWorldLayoutVersion=10;
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-rail-contact-only")>=0){
+                    verifyWorldLayoutVersion=11;
+                    if(!OpenWildFixture(1,781433)){Check(false,"FIX15 isolated moving rail fixture unavailable");yield break;}
+                    Check(world.RoadsideRailPaths.Count==0,"FIX15 V11 world keeps old live ring only");
+                    yield return RailContactFix15Proof();yield break;
+                }
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sector17-roadside-rail-only")>=0){
+                    verifyWorldLayoutVersion=12;
+                    if(!OpenWildFixture(1,781433)){Check(false,"FIX15 isolated V12 roadside fixture unavailable");yield break;}
+                    yield return RailRoadsideFix15Proof();yield break;
+                }
                 if(survey){yield return Rail084Survey();yield break;}
                 if(!OpenWildFixture(2,781433)){Check(false,"Rail084 prior V10 actual slot");yield break;}
                 var oldLine=world.Sketch.Boundary[0].ToArray();var oldMetro=world.Metro.Nodes.ToArray();

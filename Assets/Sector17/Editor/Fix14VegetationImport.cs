@@ -48,6 +48,8 @@ namespace Sector17
             m.materialImportMode=ModelImporterMaterialImportMode.ImportStandard;
             m.materialLocation=ModelImporterMaterialLocation.InPrefab;
         }
+        internal static bool BarkRepeat(V14Job j)=>j!=null&&!j.hasCutout&&
+            (j.path.IndexOf("BarkTile",StringComparison.OrdinalIgnoreCase)>=0||j.path.IndexOf("Birch_Bark_Fix15",StringComparison.OrdinalIgnoreCase)>=0);
         internal static void Apply(TextureImporter t,V14Job j) {
             t.textureType=j.role=="normal"?TextureImporterType.NormalMap:TextureImporterType.Default;
             t.sRGBTexture=j.role=="albedo";t.mipmapEnabled=true;t.alphaSource=TextureImporterAlphaSource.FromInput;
@@ -55,7 +57,8 @@ namespace Sector17
             if(j.hasCutout)t.alphaTestReferenceValue=j.cutoff;
             t.textureCompression=TextureImporterCompression.Compressed;t.maxTextureSize=4096;
             t.filterMode=FilterMode.Trilinear;t.anisoLevel=4;
-            if(j.hasCutout||j.path.IndexOf("Atlas",StringComparison.OrdinalIgnoreCase)>=0||j.path.Contains("BaseColor"))t.wrapMode=TextureWrapMode.Clamp;
+            if(BarkRepeat(j))t.wrapMode=TextureWrapMode.Repeat;
+            else if(j.hasCutout||j.path.IndexOf("Atlas",StringComparison.OrdinalIgnoreCase)>=0||j.path.Contains("BaseColor"))t.wrapMode=TextureWrapMode.Clamp;
         }
     }
 
@@ -79,6 +82,13 @@ namespace Sector17
             m.SetTexture("_BaseColorMap",Tex(spec.albedo));
             m.SetTexture("_NormalMap",Tex(spec.normal));m.SetFloat("_NormalScale",1f);
             m.SetTexture("_MaskMap",Tex(spec.mask));
+            if(spec.name.IndexOf("Bark",StringComparison.OrdinalIgnoreCase)>=0){
+                foreach(string map in new[]{"_BaseColorMap","_NormalMap","_MaskMap"}){
+                    var tile=m.GetTexture(map);
+                    if(tile)Need(tile.wrapModeU==TextureWrapMode.Repeat&&tile.wrapModeV==TextureWrapMode.Repeat,"bark tile must Repeat: "+unique+"/"+map);
+                    m.SetTextureScale(map,Vector2.one);m.SetTextureOffset(map,Vector2.zero);
+                }
+            }
             m.SetFloat("_Metallic",spec.metallic);m.SetFloat("_Smoothness",1f-spec.roughness);
             m.SetFloat("_SmoothnessRemapMin",0f);m.SetFloat("_SmoothnessRemapMax",1f);
             m.SetFloat("_AORemapMin",0f);m.SetFloat("_AORemapMax",1f);
@@ -96,7 +106,7 @@ namespace Sector17
         // Run in separate Editor batch before the shared candidate build; no Player build here.
         [MenuItem("Sector 17/Import FIX14 authored vegetation")]
         public static void Prepare() {
-            var plan=Fix14ImportSettings.Plan();Need(plan!=null&&plan.jobs.Length==98&&plan.families.Length==12,"bad manifest");
+            var plan=Fix14ImportSettings.Plan();Need(plan!=null&&plan.jobs.Length==102&&plan.families.Length==12,"bad manifest");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             foreach(var j in plan.jobs) {
                 if(j.role=="model"){
@@ -105,9 +115,11 @@ namespace Sector17
                         Fix14ImportSettings.Apply(mi);mi.SaveAndReimport();}
                 }else{
                     var ti=AssetImporter.GetAtPath(j.path) as TextureImporter;Need(ti,"missing texture importer "+j.path);
-                    if(ti.textureType!=(j.role=="normal"?TextureImporterType.NormalMap:TextureImporterType.Default)||ti.sRGBTexture!=(j.role=="albedo")||!ti.mipmapEnabled||ti.alphaIsTransparency!=j.hasCutout||ti.mipMapsPreserveCoverage!=j.hasCutout||j.hasCutout&&Mathf.Abs(ti.alphaTestReferenceValue-j.cutoff)>.001f){
+                    if(ti.textureType!=(j.role=="normal"?TextureImporterType.NormalMap:TextureImporterType.Default)||ti.sRGBTexture!=(j.role=="albedo")||!ti.mipmapEnabled||ti.alphaIsTransparency!=j.hasCutout||ti.mipMapsPreserveCoverage!=j.hasCutout||j.hasCutout&&Mathf.Abs(ti.alphaTestReferenceValue-j.cutoff)>.001f||Fix14ImportSettings.BarkRepeat(j)&&(ti.wrapModeU!=TextureWrapMode.Repeat||ti.wrapModeV!=TextureWrapMode.Repeat)){
                         Fix14ImportSettings.Apply(ti,j);ti.SaveAndReimport();}
-                    Need(Tex(j.path).mipmapCount>1,"no mipmaps "+j.path);
+                    var texture=Tex(j.path);Need(texture.mipmapCount>1,"no mipmaps "+j.path);
+                    if(Fix14ImportSettings.BarkRepeat(j))
+                        Need(texture.wrapModeU==TextureWrapMode.Repeat&&texture.wrapModeV==TextureWrapMode.Repeat,"incorrect Repeat import "+j.path);
                 }
             }
             DirectoryAsset(Output);
@@ -190,7 +202,7 @@ namespace Sector17
             if(existing){existing.records=staged.records;EditorUtility.SetDirty(existing);Object.DestroyImmediate(staged);}
             else AssetDatabase.CreateAsset(staged,CatalogPath);
             AssetDatabase.SaveAssets();
-            Debug.Log("FIX14_VEGETATION_IMPORT_OK 98 Blender files, 72 renderers, 38 levels, 12 records. Explicit HDRP maps, no generated meshes.");
+            Debug.Log("FIX15_BARK_IMPORT_OK 102 Blender files, 72 renderers, 38 levels, 12 records. Six conifer UV fixes; three Birch wood splits; explicit Repeat bark, no generated meshes.");
         }
         static int Depth(Transform t){int n=0;while(t.parent){n++;t=t.parent;}return n;}
     }

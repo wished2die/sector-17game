@@ -52,7 +52,7 @@ namespace Sector17
                     bool matched=TimeAt(t)&&result.Contains(t)&&lastCommand=="time "+t&&consoleInput=="";
                     timesGood &= matched;shiftGood &= state.shifts==6&&lastNight==Night;
                     if(t=="12:00")dayLit=sun.enabled&&sun.intensity>10000&&moon&&!moon.enabled;
-                    if(t=="19:55")nightLit=sun.intensity<.001f&&moon&&moon.enabled&&moon.intensity>0f;
+                    if(t=="19:55")nightLit=sun.intensity<.001f&&SkyOnlyMoon(moon);
                     Debug.Log(TimeProof+"Enter time "+t+" -> HUD "+ClockLabel()+", clock="+clock+", result="+result);
                 }
                 Check(timesGood,TimeProof+"all five edge/reference times set exact HUD values using the real Enter handler");

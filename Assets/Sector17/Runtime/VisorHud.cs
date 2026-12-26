@@ -96,36 +96,11 @@ namespace Sector17
 
         void Navigation(float top)
         {
-            if (!Indoor)
-            {
-                Vector3 point = NavigationPoint;
-                Vector3 direction = point - PlayerPosition;
-                direction.y = 0;
-                float degrees = Mathf.DeltaAngle(yaw, Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg);
-                string arrow = Mathf.Abs(degrees) < 23 ? "▲" : degrees < 0 ? "◀" : "▶";
-                string track = NavigationText;
-                ReadoutStrip(640,top,arrow + "   " + track + "   " + Mathf.RoundToInt(direction.magnitude) + " м",Signal);
-            }
-            else if (relayDown || blackout > 0)
+            if(!Indoor)return; // world tracking remains available in the map
+            if (relayDown || blackout > 0)
                 ReadoutStrip(640,top,"СБОЙ ПИТАНИЯ",Signal);
             else if (location == Location.Vault && (interior.Alarm || interior.DoorSeconds > 0))
                 ReadoutStrip(640,top,interior.Alarm ? "ТРЕВОГА" : "Шлюз открыт   " + Mathf.CeilToInt(interior.DoorSeconds) + " с",Signal);
-        }
-
-        // Preserve the safe right margin even with long Russian bindings.
-        void FieldHint(float right,float y,string message)
-        {
-            var content=new GUIContent(message);
-            int size=visorHint.fontSize;
-            float width=visorHint.CalcSize(content).x+4;
-            while(width>334 && visorHint.fontSize>10)
-            {
-                visorHint.fontSize--;
-                width=visorHint.CalcSize(content).x+4;
-            }
-            width=Mathf.Max(280,width);
-            Label(right-16-width,y,width,24,message,visorHint,Readout);
-            visorHint.fontSize=size;
         }
 
         void FieldReadouts(float left, float right, float bottom)
@@ -162,7 +137,7 @@ namespace Sector17
             if(!driving && !passengerRiding && carried==Supplies.Flashlight)
             {
             Color charge = battery < 15 ? Critical : flashOn ? Signal : Muted;
-            Label(x,bottom-103,118,24,$"[{GameKeys.Label(KeyCode.E)}] Фонарь",visorText,charge);
+            Label(x,bottom-103,118,24,"Фонарь",visorText,charge);
             for (int i=0;i<10;i++)
             {
                 float segment = Mathf.Clamp01(battery*.1f-i);
@@ -176,13 +151,11 @@ namespace Sector17
             {
                 Label(x,bottom-103,272,24,Supplies.Name[weapon.Item],visorText,Parchment);
                 Label(x,bottom-78,272,24,RangedHudText(weapon),visorText,LoadedRanged(weapon.Item)>0?Signal:Critical);
-                string trigger=weapon.Mode==RangedMode.Charge?"[ЛКМ] Натянуть":"[ЛКМ] Огонь";
-                FieldHint(right,bottom-53,trigger+$"  [ПКМ] Прицел  [{GameKeys.Label(KeyCode.R)}] Зарядить");
             }
             else
             {
-                if(!driving && !passengerRiding) Label(x,bottom-78,280,24,carried<0 ? "[ЛКМ] Удар кулаком" : (UsableInPack(carried) ? $"[{GameKeys.Label(KeyCode.X)}] " : "")+Supplies.Name[carried]+(CanStackOnGround(carried)?" ×"+state.pack[carried]:""),visorText,Parchment);
-                FieldHint(right,bottom-53,$"[{GameKeys.Label(KeyCode.K)}] Планшет  [{GameKeys.Label(KeyCode.J)}] Навыки  [{GameKeys.Label(KeyCode.Tab)}] Рюкзак");
+                if(!driving && !passengerRiding && carried>=0)
+                    Label(x,bottom-78,280,24,Supplies.Name[carried]+(CanStackOnGround(carried)?" ×"+state.pack[carried]:""),visorText,Parchment);
             }
         }
 
@@ -216,11 +189,9 @@ namespace Sector17
             FieldReadouts(left,1280-left,720-top);
             if(!CompactHudEnabled)DrawGameplayHotbar(720-top);
             Draw714Hud(left,top);Draw1499Hud(left,top);
-            if (creativeMode) ReadoutStrip(640,top+63,"КРЕАТИВ",Moss);
-            if(driving){ReadoutStrip(640,top+(creativeMode?91:63),CompactHudEnabled?RustHudDriveLegend():DrivingReadout(),Signal);DrawFieldRadio();}
-            if(passengerRiding) ReadoutStrip(640,top+(creativeMode?91:63),PassengerReadout(),Signal);
+            if(driving){ReadoutStrip(640,top+63,CompactHudEnabled?RustHudDriveLegend():DrivingReadout(),Signal);DrawFieldRadio();}
+            if(passengerRiding) ReadoutStrip(640,top+63,PassengerReadout(),Signal);
             if(metroRiding) ReadoutStrip(640,top+63,"МЕТРО · "+MetroTitle(metroDestination)+" · "+Mathf.Max(0,Mathf.CeilToInt(metroDuration-metroElapsed))+" с",Signal);
-            if(noclipActive) ReadoutStrip(640,top+(creativeMode?91:63),$"NOCLIP · [{GameKeys.Label(KeyCode.Space)}] ВВЕРХ  [{GameKeys.Label(KeyCode.LeftControl)}] ВНИЗ  [{GameKeys.Label(KeyCode.LeftShift)}] УСКОРЕНИЕ",Signal);
 
             bool pickup=target&&target.Kind==ActionKind.DroppedItem;
             bool showTarget=target&&(!pickup||focusedDrop==target);
@@ -229,9 +200,11 @@ namespace Sector17
                 Color reticle=showTarget?(pickup&&!pickupFits?new Color(1f,.63f,.28f):Signal):new Color(.72f,.81f,.71f,.68f);
                 if(CompactHudEnabled && eye)RustHudAimPoint(reticle);else DrawSight(reticle,0);
             }
-            string status = RoleStatus();
-            Label(1009-left,top+5,270,24,status,visorText,Color.black);
-            Label(1008-left,top+4,270,24,status,visorText,Signal);
+            string status = ActiveRoleHudStatus();
+            if(!string.IsNullOrEmpty(status)){
+                Label(1009-left,top+5,270,24,status,visorText,Color.black);
+                Label(1008-left,top+4,270,24,status,visorText,Signal);
+            }
             if (invisible > 0 || protection > 0 || nightVision > 0 || adrenaline>0 || Sleep966Fatigue>.02f)
                 Label(1008-left,top+28,255,140,ActiveEffects(),small,Moss);
             if(CompactHudEnabled && rustHud && !showTarget)rustHud.PromptLine("");

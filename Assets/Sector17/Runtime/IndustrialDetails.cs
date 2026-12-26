@@ -123,10 +123,12 @@ namespace Sector17
         // The equipment socket and the item studio share this forward-facing (+Z) shell.
         internal GameObject FlashlightBody(Transform parent)
         {
-            var leather=Paint("#28262A",.45f,.13f,Stock.Rubber);
-            var brass=Paint("#BF7834",.52f,.30f);
-            var enamel=Paint("#ECC126",.38f,.34f,Stock.Enamel);
-            var rim=Paint("#747168",.61f,.22f);
+            // Paint's third argument is emission, not metallic. Off-state housing
+            // is ordinary reflective material; the attached spot provides the beam.
+            var leather=Paint("#28262A",.45f,0f,Stock.Rubber);
+            var brass=Paint("#BF7834",.52f,0f);
+            var enamel=Paint("#ECC126",.38f,0f,Stock.Enamel);
+            var rim=Paint("#747168",.61f,0f);
             var lens=Paint("#BEC9B8",.16f,0,Stock.Enamel);
             var indicator=Paint("#678B75",.30f);
 

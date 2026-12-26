@@ -903,7 +903,14 @@
                   "uv0": true,
                   "uv1": false,
                   "normals": true,
-                  "triangles": 9732
+                  "triangles": 7848
+                },
+                {
+                  "name": "MAT_Birch_Bark_Fix15",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 1884
                 }
               ],
               "triangles": 9732
@@ -947,6 +954,18 @@
               "materialAssetName": "MAT_Birch_Atlas_V2",
               "roughness": 1,
               "metallic": 0
+            },
+            {
+              "name": "MAT_Birch_Bark_Fix15",
+              "materialAssetName": "MAT_Birch_Bark_Fix15",
+              "alphaMode": "OPAQUE",
+              "cutoff": null,
+              "twoSided": false,
+              "roughness": 0.79,
+              "metallic": 0,
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_albedo.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_normal.png",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_mask.png"
             }
           ],
           "max": [
@@ -979,7 +998,14 @@
                   "uv0": true,
                   "uv1": false,
                   "normals": true,
-                  "triangles": 6210
+                  "triangles": 5148
+                },
+                {
+                  "name": "MAT_Birch_Bark_Fix15",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 1062
                 }
               ],
               "triangles": 6210
@@ -1010,6 +1036,18 @@
               "materialAssetName": "MAT_Birch_Atlas_V2",
               "roughness": 1,
               "metallic": 0
+            },
+            {
+              "name": "MAT_Birch_Bark_Fix15",
+              "materialAssetName": "MAT_Birch_Bark_Fix15",
+              "alphaMode": "OPAQUE",
+              "cutoff": null,
+              "twoSided": false,
+              "roughness": 0.79,
+              "metallic": 0,
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_albedo.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_normal.png",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_mask.png"
             }
           ],
           "max": [
@@ -1042,7 +1080,14 @@
                   "uv0": true,
                   "uv1": false,
                   "normals": true,
-                  "triangles": 2510
+                  "triangles": 1440
+                },
+                {
+                  "name": "MAT_Birch_Bark_Fix15",
+                  "uv0": true,
+                  "uv1": false,
+                  "normals": true,
+                  "triangles": 1070
                 }
               ],
               "triangles": 2510
@@ -1085,6 +1130,18 @@
               "materialAssetName": "MAT_Birch_Cutout",
               "roughness": 0.699999988079071,
               "metallic": 0
+            },
+            {
+              "name": "MAT_Birch_Bark_Fix15",
+              "materialAssetName": "MAT_Birch_Bark_Fix15",
+              "alphaMode": "OPAQUE",
+              "cutoff": null,
+              "twoSided": false,
+              "roughness": 0.79,
+              "metallic": 0,
+              "albedo": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_albedo.png",
+              "normal": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_normal.png",
+              "mask": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_mask.png"
             }
           ],
           "max": [
@@ -3169,6 +3226,30 @@
     {
       "role": "model",
       "path": "Assets/Sector17/Art/FIX14Vegetation/Blackberry/Models/SM_Blackberry_Harvestable_LODGroup.fbx",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_albedo.png",
+      "role": "albedo",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_roughness.png",
+      "role": "roughness",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_normal.png",
+      "role": "normal",
+      "hasCutout": false,
+      "cutoff": 0.0
+    },
+    {
+      "path": "Assets/Sector17/Art/FIX14Vegetation/Birch/Textures/Birch_Bark_Fix15_mask.png",
+      "role": "mask",
       "hasCutout": false,
       "cutoff": 0.0
     }
