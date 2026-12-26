@@ -180,6 +180,10 @@ namespace Sector17
             return TryRead(path, seed) ?? TryRead(path + ".bak", seed);
         }
 
+        // A missing root field leaves the original value untouched in FromJsonOverwrite.
+        [Serializable]
+        sealed class SeedProbe { public int seed = 1; }
+
         static ExpeditionSave TryRead(string path, int? seed)
         {
             if (!File.Exists(path)) return null;
@@ -188,11 +192,20 @@ namespace Sector17
                 // JsonUtility applies field initializers even to an empty object. Require
                 // explicit persisted checkpoint fields before accepting it as a valid save.
                 var value = new ExpeditionSave{version=0,pack=null,ranks=null,clearance=null,locker=null,known=null,found=null,doses=null};
-                JsonUtility.FromJsonOverwrite(File.ReadAllText(path),value);
+                string json = File.ReadAllText(path);
+                JsonUtility.FromJsonOverwrite(json,value);
                 if (value == null || (seed.HasValue && value.seed != seed.Value) || value.version != 1 || value.pack == null || value.pack.Length < Supplies.LegacyCount ||
                     value.ranks == null || value.ranks.Length != 3 || value.clearance == null || value.clearance.Length != 4 ||
                     value.locker == null || value.locker.Length != 5 || value.known == null || value.found == null ||
                     value.doses == null) return null;
+                // Zero is a valid seed. Only this ambiguous case needs a second read
+                // of the same JSON with a different default, before considering the backup.
+                if (value.seed == 0)
+                {
+                    var probe = new SeedProbe();
+                    JsonUtility.FromJsonOverwrite(json, probe);
+                    if (probe.seed != 0) return null;
+                }
                 // Keep recoverable progress even if a damaged placement or saved
                 // spawn coordinate cannot be used by the world.
                 NormalizeSavedSurface(value);

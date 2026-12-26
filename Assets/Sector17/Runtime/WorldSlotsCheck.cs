@@ -82,6 +82,23 @@ namespace Sector17
                 Check(!SaveDisk.WriteSlot(3,three.Key,SlotFixtureSave(sameSeed+1,99))&&
                     File.ReadAllText(back)==backupBytes&&File.ReadAllText(goodPrimary)==primaryBytes,
                     tag+"a valid current primary with a different seed cannot be overwritten");
+                File.WriteAllText(goodPrimary,JsonUtility.ToJson(SlotFixtureSave(0,37)));
+                var zero=SaveDisk.ReadSlot(3);
+                Check(zero.State?.seed==0&&zero.State.pack[Supplies.Wood]==37,
+                    tag+"explicit seed zero opens its own checkpoint");
+                // A missing root seed must not turn a damaged world into seed zero.
+                string missingSeed=primaryBytes.Replace("\"seed\"","\"lostSeed\"");
+                File.WriteAllText(goodPrimary,missingSeed);
+                var recovered=SaveDisk.ReadSlot(3);
+                Check(missingSeed!=primaryBytes&&recovered.State?.seed==sameSeed&&
+                    recovered.State.pack[Supplies.Wood]==73&&File.ReadAllText(back)==backupBytes,
+                    tag+"missing seed falls back to original world, actual="+recovered.State?.seed);
+                Check(!SaveDisk.WriteSlot(3,three.Key,SlotFixtureSave(0,99))&&
+                    File.ReadAllText(goodPrimary)==missingSeed&&File.ReadAllText(back)==backupBytes,
+                    tag+"missing seed cannot authorize replacing the original world with seed zero");
+                Check(SaveDisk.WriteSlot(3,three.Key,SlotFixtureSave(sameSeed,73))&&
+                    File.ReadAllText(back)==backupBytes&&SaveDisk.ReadSlot(3).State?.seed==sameSeed,
+                    tag+"missing seed allows recovery without rotating a corrupt primary into backup");
                 File.WriteAllText(goodPrimary,"{}"); // only the isolated temporary QA slot
                 Check(SaveDisk.ReadSlot(3).State?.pack[Supplies.Wood]==73,
                     tag+"corrupt primary still loads the proven backup");

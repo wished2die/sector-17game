@@ -24,6 +24,7 @@ namespace Sector17
             Material matte=null;
             RenderTexture target=null;
             Texture2D image=null;
+            Action restoreSurvey=null;
             try
             {
                 verifySketchWorld=true;verifyTerrainVersion=4;verifyShopVersion=verifyBridgeStyleVersion=1;
@@ -66,33 +67,71 @@ namespace Sector17
                 const int size=640;
                 const float halfView=22f, postHeight=3f;
                 rig=new GameObject("QA solar shadow survey");
-                Vector3 center=world.Base+Vector3.up*300;
+                // Actual low-altitude receiver: the old 300 m airborne camera sampled
+                // atmospheric haze outside the player's surface-lighting regime. Keep
+                // the test objects isolated on a QA layer, so world scenery cannot occlude them.
+                Vector3 center=world.Base+Vector3.up*3f;
                 var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);
                 floor.transform.SetParent(rig.transform);floor.transform.position=center-Vector3.up*.1f;
                 floor.transform.localScale=new Vector3(80,.2f,80);
+                floor.layer=27;
                 var post=GameObject.CreatePrimitive(PrimitiveType.Cube);
                 post.transform.SetParent(rig.transform);post.transform.position=center+Vector3.up*(postHeight*.5f);
                 post.transform.localScale=new Vector3(.65f,postHeight,.65f);
+                post.layer=27;
                 var shader=Shader.Find("HDRP/Lit");
                 if(!shader||!shader.isSupported){Check(false,SolarProof+"HDRP/Lit unavailable");yield break;}
                 matte=new Material(shader);matte.SetColor("_BaseColor",new Color(.5f,.5f,.5f));matte.SetFloat("_Smoothness",.05f);
                 floor.GetComponent<MeshRenderer>().sharedMaterial=matte;var caster=post.GetComponent<MeshRenderer>();caster.sharedMaterial=matte;
-                var survey=new GameObject("QA orthographic sunlight measurement");survey.transform.SetParent(rig.transform);
-                var cam=survey.AddComponent<Camera>();cam.enabled=false;
-                cam.orthographic=true;cam.orthographicSize=halfView;cam.aspect=1;
-                cam.nearClipPlane=.5f;cam.farClipPlane=95;cam.allowHDR=true;cam.cullingMask=1;
+                // Culling the camera is not enough: HDRP still submits off-screen
+                // terrain shadows. Isolate shadow *casters*, preserving the actual sun
+                // illumination and the receiver's normal world light layer.
+                const uint qaCaster=1u<<5;
+                floor.GetComponent<MeshRenderer>().renderingLayerMask|=qaCaster;caster.renderingLayerMask|=qaCaster;
+                var originalLightLayers=lightData.lightlayersMask;
+                int originalShadowLayers=sun.renderingLayerMask;bool originalLinked=lightData.linkShadowLayers;
+                lightData.SetLightLayer(originalLightLayers,(UnityEngine.Rendering.HighDefinition.RenderingLayerMask)qaCaster);
+                // Use the enabled player camera (and its resolved volume stack), then
+                // restore every setting before recording normal gameplay frames.
+                var cam=eye;var hd=SectorCapture.Data(cam);
+                Vector3 originalPos=cam.transform.position;Quaternion originalRot=cam.transform.rotation;
+                int originalMask=cam.cullingMask;bool originalOrtho=cam.orthographic,originalController=controller.enabled;
+                float originalSize=cam.orthographicSize,originalAspect=cam.aspect,originalNear=cam.nearClipPlane,originalFar=cam.farClipPlane;
+                var originalAA=hd.antialiasing;bool originalCustom=hd.customRenderingSettings,originalDither=hd.dithering;
+                var originalFrameSettings=hd.renderingPathCustomFrameSettings;
+                var originalFrameMask=hd.renderingPathCustomFrameSettingsOverrideMask;
+                restoreSurvey=()=>{
+                    cam.transform.SetPositionAndRotation(originalPos,originalRot);cam.cullingMask=originalMask;
+                    cam.orthographic=originalOrtho;cam.orthographicSize=originalSize;cam.aspect=originalAspect;
+                    cam.nearClipPlane=originalNear;cam.farClipPlane=originalFar;controller.enabled=originalController;
+                    hd.antialiasing=originalAA;hd.customRenderingSettings=originalCustom;hd.dithering=originalDither;
+                    hd.renderingPathCustomFrameSettings=originalFrameSettings;hd.renderingPathCustomFrameSettingsOverrideMask=originalFrameMask;
+                    lightData.linkShadowLayers=false;lightData.lightlayersMask=originalLightLayers;sun.renderingLayerMask=originalShadowLayers;lightData.linkShadowLayers=originalLinked;
+                };
+                controller.enabled=false;cam.orthographic=true;cam.orthographicSize=halfView;cam.aspect=1;
+                cam.nearClipPlane=.5f;cam.cullingMask=1<<27;
                 cam.transform.SetPositionAndRotation(center+Vector3.up*32f,Quaternion.LookRotation(Vector3.down,Vector3.forward));
-                var hd=SectorCapture.Data(cam);hd.volumeLayerMask=eye.GetComponent<HDAdditionalCameraData>().volumeLayerMask;
-                hd.volumeAnchorOverride=eye.transform;hd.allowDynamicResolution=false;
                 hd.antialiasing=HDAdditionalCameraData.AntialiasingMode.None;hd.dithering=false;
-                // Keep directional shadow maps and exposure intact; disable only effects that can
-                // change between captures independently of the test caster.
+                // Compare the native directional cascade directly on either graphics API.
+                // DXR and screen-space shadows can still include other world casters;
+                // normal camera and ridge proofs retain their production settings.
                 hd.customRenderingSettings=true;
                 foreach(var field in new[]{FrameSettingsField.SSGI,FrameSettingsField.SSAO,
                     FrameSettingsField.Volumetrics,FrameSettingsField.CustomPass,FrameSettingsField.MotionBlur})
                 {
                     hd.renderingPathCustomFrameSettings.SetEnabled(field,false);
                     hd.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)field]=true;
+                }
+                // The DX12 path can submit ray-traced casters outside the survey layer.
+                // DX11 already uses native maps; retain its normal non-RT settings.
+                if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Direct3D12)
+                {
+                    foreach(var field in new[]{FrameSettingsField.AtmosphericScattering,FrameSettingsField.SSR,
+                        FrameSettingsField.RayTracing,FrameSettingsField.ScreenSpaceShadows})
+                    {
+                        hd.renderingPathCustomFrameSettings.SetEnabled(field,false);
+                        hd.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)field]=true;
+                    }
                 }
                 target=RenderTexture.GetTemporary(size,size,24,RenderTextureFormat.ARGB32);
                 image=new Texture2D(size,size,TextureFormat.RGB24,false);
@@ -119,10 +158,10 @@ namespace Sector17
                     Vector2 dir=horizontal.normalized;
                     if(ray.y>=-.025f || predicted>=halfView-1f){Check(false,SolarProof+labels[k]+" sun is below or too close to the horizon for the surveyed pad, pitch="+Mathf.Asin(-ray.y)*Mathf.Rad2Deg);continue;}
                     caster.shadowCastingMode=ShadowCastingMode.On;
-                    for(int i=0;i<5;i++){yield return null;SectorCapture.Render(cam,target);}
+                    for(int i=0;i<30;i++){yield return null;Sample(times[k]);SectorCapture.Render(cam,target);}
                     var withShadow=ReadFrame("solar-shadow-"+labels[k]+".png");
                     caster.shadowCastingMode=ShadowCastingMode.Off;
-                    for(int i=0;i<5;i++){yield return null;SectorCapture.Render(cam,target);}
+                    for(int i=0;i<30;i++){yield return null;Sample(times[k]);SectorCapture.Render(cam,target);}
                     var withoutShadow=ReadFrame(null);
                     float weight=0;Vector2 moment=Vector2.zero;int count=0;float furthest=0;
                     for(int y=0;y<size;y++)for(int x=0;x<size;x++)
@@ -147,6 +186,7 @@ namespace Sector17
                 // Also retain the ordinary external player's fixed viewpoint, without the test
                 // fixtures, at the same three clock readings. These are illustrative only; the
                 // image assertions above isolate the shadows from exposure and sky changes.
+                restoreSurvey?.Invoke();restoreSurvey=null;
                 rig.SetActive(false);
                 Teleport(world.Base,0);pitch=2;eye.transform.localRotation=Quaternion.Euler(2f,0f,0f);
                 for(int k=0;k<times.Length;k++)
@@ -161,6 +201,7 @@ namespace Sector17
             }
             finally
             {
+                restoreSurvey?.Invoke();
                 if(rig)Destroy(rig);if(matte)Destroy(matte);if(image)Destroy(image);if(target)RenderTexture.ReleaseTemporary(target);
                 if(started)BackToTitle();landscapeRun=oldRun;SaveDisk.SlotTestDirectory=oldSlot;
             }
