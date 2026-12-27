@@ -265,14 +265,19 @@ namespace Sector17
                 bool socialPanic=false, predator=false;
                 foreach(var other in landAnimals){
                     if(other==n||other.Health<=0)continue;
-                    float near=(other.Root.position-pos).sqrMagnitude;
-                    if(other.Group==n.Group&&other.Mood==WildlifeMood.Flee&&near<9*9&&
-                       n.Mood!=WildlifeMood.Flee&&(other.Threat-pos).sqrMagnitude<(alarm+5)*(alarm+5)){
+                    // Relationships suffice to reject unrelated animals before crossing into Unity's Transform API.
+                    // Preserve list order and the social-panic update before evaluating a predator.
+                    bool social=other.Group==n.Group&&other.Mood==WildlifeMood.Flee&&n.Mood!=WildlifeMood.Flee;
+                    float predatorRangeSq=n.Species!=WildlifeSpecies.Wolf&&n.Species!=WildlifeSpecies.Boar&&other.Species==WildlifeSpecies.Wolf?16*16:
+                        n.Species==WildlifeSpecies.Chicken&&other.Species==WildlifeSpecies.Fox?10*10:0;
+                    if(!social&&predatorRangeSq==0)continue;
+                    var otherPos=other.Root.position;
+                    float near=(otherPos-pos).sqrMagnitude;
+                    if(social&&near<9*9&&(other.Threat-pos).sqrMagnitude<(alarm+5)*(alarm+5)){
                         danger=other.Threat;dist=(danger-pos).sqrMagnitude;socialPanic=true;
                     }
-                    if(((n.Species!=WildlifeSpecies.Wolf&&n.Species!=WildlifeSpecies.Boar&&other.Species==WildlifeSpecies.Wolf&&near<16*16)||
-                        (n.Species==WildlifeSpecies.Chicken&&other.Species==WildlifeSpecies.Fox&&near<10*10))&&near<dist){
-                        danger=other.Root.position;dist=near;predator=true;alarm=Mathf.Max(alarm,other.Species==WildlifeSpecies.Fox?10:16);
+                    if(near<predatorRangeSq&&near<dist){
+                        danger=otherPos;dist=near;predator=true;alarm=Mathf.Max(alarm,other.Species==WildlifeSpecies.Fox?10:16);
                     }
                 }
                 if(game!=null && game.NearFlame(pos,10,out var blaze)){

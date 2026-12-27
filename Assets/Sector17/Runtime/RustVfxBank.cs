@@ -70,8 +70,21 @@ namespace Sector17
     public static class RustVfxLighting
     {
         static readonly int Daylight=Shader.PropertyToID("_S17VfxDaylight");
+        static float previousDaylight=float.NaN;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset()=>SetDaylight(1);
-        public static void SetDaylight(float daylight)=>Shader.SetGlobalFloat(Daylight,Mathf.Clamp01(daylight));
+        static void Reset()
+        {
+            // Always publish the initial value, including domain-reload-disabled play sessions.
+            previousDaylight=float.NaN;
+            SetDaylight(1);
+        }
+        public static void SetDaylight(float daylight)
+        {
+            daylight=Mathf.Clamp01(daylight);
+            // The one writer of this shader global. No tolerance/quantization or clock delay.
+            if(previousDaylight==daylight)return;
+            Shader.SetGlobalFloat(Daylight,daylight);
+            previousDaylight=daylight;
+        }
     }
 }

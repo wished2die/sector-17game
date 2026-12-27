@@ -9,7 +9,10 @@ namespace Sector17
         Material districtView;
         Mesh[] districtMeshes;
         GameObject[] distantCities;
+        static readonly int DistrictRowsId=Shader.PropertyToID("_Rows"), DistrictOriginId=Shader.PropertyToID("_Origin");
         readonly float[] loadedRows=new float[5];
+        Vector4 loadedOrigin;
+        bool districtUniformsReady;
         readonly Bounds[] districtBounds=new Bounds[4];
 
         // Reject entire district meshes before baking. Bounds include all lots and approach streets.
@@ -64,17 +67,27 @@ namespace Sector17
             urbanFarCell=cell;urbanFarLoaded=chunks.Count;
             if(districtView==null){
                 districtView=new Material(Resources.Load<Shader>("Sector17/DistrictVista"));
+                districtUniformsReady=false;
                 districtView.SetTexture("_Earth",art.Soil.GetTexture("_StockMap"));
                 distantCities=new GameObject[4];districtMeshes=new Mesh[4];
                 MeasureDistricts(plan);
             }
+            bool rowsChanged=!districtUniformsReady;
             for(int z=0;z<5;z++){
                 int row=0;
                 for(int x=0;x<5;x++)if(chunks.ContainsKey(cell+new Vector2Int(x-2,z-2)))row|=1<<x;
+                rowsChanged|=loadedRows[z]!=row;
                 loadedRows[z]=row;
             }
-            districtView.SetFloatArray("_Rows",loadedRows);
-            districtView.SetVector("_Origin",new Vector4(cell.x-2,cell.y-2,Size,StructureRange));
+            // Only our private runtime material uses these uniforms. Exact component
+            // equality (not Vector4's approximate operator) avoids dropping any changes.
+            if(rowsChanged)districtView.SetFloatArray(DistrictRowsId,loadedRows);
+            var origin=new Vector4(cell.x-2,cell.y-2,Size,StructureRange);
+            if(!districtUniformsReady||!origin.Equals(loadedOrigin)){
+                districtView.SetVector(DistrictOriginId,origin);
+                loadedOrigin=origin;
+            }
+            districtUniformsReady=true;
             UrbanFarCount=0;
             bool built=false;
             for(int i=1;i<=3;i++){

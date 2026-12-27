@@ -24,6 +24,7 @@ namespace Sector17
     {
         const int HorizonPass=1, CityPass=2, CoverPass=4, CanopyPass=8;
         int visualPasses,passCursor,missingSectors;
+        SectorRingCompletion completedSectorRing;
         Vector2 flatAim=Vector2.up;
         Vector3 streamFeet;
         readonly StreamingView view = new();
@@ -109,7 +110,10 @@ namespace Sector17
 
         bool NextStreamSector(out Vector2Int selected)
         {
-            selected=default;float best=float.PositiveInfinity;int pending=0;
+            selected=default;
+            // A completed ring at the same center cannot gain missing cells without retirement.
+            if(completedSectorRing.IsComplete(current.x,current.y)){missingSectors=0;return false;}
+            float best=float.PositiveInfinity;int pending=0;
             const int r=ViewSectorPolicy.OuterRings;
             for(int dz=-r;dz<=r;dz++)for(int dx=-r;dx<=r;dx++)
             {
@@ -127,6 +131,7 @@ namespace Sector17
                 best=score;selected=cell;
             }
             missingSectors=pending;
+            if(pending==0)completedSectorRing.MarkComplete(current.x,current.y);
             return pending>0;
         }
 
@@ -185,6 +190,7 @@ namespace Sector17
             if(!chunks.TryGetValue(key,out var chunk))return;
             ReleaseFocusTile(key);
             chunks.Remove(key);
+            completedSectorRing.Invalidate();
             groundRingComplete=false;
             fieldPlots.Remove(key);
             canopyPlans.Remove(key);

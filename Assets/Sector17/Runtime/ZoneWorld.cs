@@ -84,6 +84,7 @@ namespace Sector17
             DisposeVistaCanopy();
             DisposeFocusVisuals();
             visualPasses=missingSectors=0;
+            completedSectorRing.Invalidate();
         }
 
         internal void Register(FieldDevice device)
@@ -224,6 +225,7 @@ namespace Sector17
             if(districtMeshes!=null)foreach(var mesh in districtMeshes)if(mesh!=null)Object.Destroy(mesh);
             foreach(var chunk in chunks.Values)ReleaseChunk(chunk);
             chunks.Clear();
+            completedSectorRing.Invalidate();
             while(retired.Count>0)ReleaseChunk(retired.Dequeue());
             foreach(var guard in guards.Values)if(guard)Object.Destroy(guard.sharedMesh);
             guards.Clear();
