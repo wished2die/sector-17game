@@ -23,6 +23,12 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-cover-cpu-only")>=0){
+                yield return VerifyCoverCpuOnly();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("COVER_CPU_COMPLETE errors="+checkErrors+" visualChecks=SKIPPED_NULL_DEVICE");
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-fix15-survival")>=0){
                 yield return VerifyFix15Survival();Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("FIX15_SURVIVAL_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;

@@ -10,7 +10,8 @@ namespace Sector17
         // batch mode and an actual Null graphics device must ALL be present. No fake thumbnail.
         internal static bool HeadlessContinuousLanVisuals => SaveDisk.TestMode &&
             Application.isBatchMode && SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null &&
-            (System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-continuous-lan-qa")>=0||
+            (System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-cover-cpu-only")>=0||
+             System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-continuous-lan-qa")>=0||
              System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-world-cities-lan-qa")>=0||
              System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-reclamation-lan-qa")>=0||
              System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-expanded-scp-lan-qa")>=0||

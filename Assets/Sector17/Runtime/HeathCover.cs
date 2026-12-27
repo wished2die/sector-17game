@@ -104,6 +104,10 @@ namespace Sector17
             }
         }
 
+        internal int CoverProofPairs {get; private set;}
+        internal int CoverProofPlants {get; private set;}
+        internal int CoverProofEmptyWithPlants {get; private set;}
+        internal int CoverProofOrdinaryWithPlants {get; private set;}
         readonly List<SketchStop> coverStations=new List<SketchStop>(8);
         static readonly Unity.Profiling.ProfilerMarker CoverSeedMarker=new("Sector17.Cover.SeedAndMasks");
         static readonly Unity.Profiling.ProfilerMarker CoverUploadMarker=new("Sector17.Cover.MeshUpload");
@@ -191,6 +195,8 @@ namespace Sector17
                 float value=(bits&0x00ffffffu)/16777216f*(meadow+forest+sedge+moss);
                 return value<meadow?0:value<meadow+forest?1:value<meadow+forest+sedge?2:3;
             }
+            void GeneratePlacement()
+            {
             const int count=38;
             using(CoverSeedMarker.Auto())
             {
@@ -293,6 +299,41 @@ namespace Sector17
                 else batch.Clump(p,.48f+.46f*batch.N(),Color.Lerp(i%3==0?Thicket.Straw:Thicket.Grass,MeadowLeaf,FreshAt(x,z)),true,
                     authoredGrass?i%4:-1,.7f,WorldLayout.Hash(seed,s,i,92871),grassAllowed);
             }
+            }
+            }
+            // QA only; both modes use the identical live tile and actual source generator.
+            // Authored grass bypasses legacy focus callbacks. No mesh/registry upload occurs
+            // until the second pass; discard only local field survey/detail and thicket scratch.
+            bool paired=verify&&eligible&&authoredGrass;
+            bool requestedFast=applyFast;
+            if(paired)applyFast=!requestedFast;
+            GeneratePlacement();
+            if(paired)
+            {
+                var before=batch.AuthoredGrass.ToArray();
+                var hashBefore=CoverPlanningOracle.GrassHash(batch.AuthoredGrass);
+                marker=false;
+                fieldScan=new FieldSurveyPatch(WorldLayout.Hash(seed,tile.x,tile.y,74017));
+                details=surface?new FieldDetails():null;
+                batch.Reset(WorldLayout.Hash(seed,tile.x,tile.y,50713),groundSamples);
+                applyFast=requestedFast;
+                GeneratePlacement();
+                if(before.Length!=batch.AuthoredGrass.Count)
+                    throw new System.InvalidOperationException("Cover paired grass count mismatch "+tile);
+                bool Same(float a,float b)=>System.BitConverter.SingleToInt32Bits(a)==System.BitConverter.SingleToInt32Bits(b);
+                for(int n=0;n<before.Length;n++)
+                {
+                    var a=before[n];var b=batch.AuthoredGrass[n];
+                    if(a.Species!=b.Species||a.Key!=b.Key||a.FarTree!=b.FarTree||
+                       !Same(a.Root.x,b.Root.x)||!Same(a.Root.y,b.Root.y)||!Same(a.Root.z,b.Root.z)||
+                       !Same(a.Scale,b.Scale)||!Same(a.Yaw,b.Yaw))
+                        throw new System.InvalidOperationException("Cover paired grass placement mismatch "+tile+" index="+n);
+                }
+                var hashAfter=CoverPlanningOracle.GrassHash(batch.AuthoredGrass);
+                if(hashBefore!=hashAfter)throw new System.InvalidOperationException("Cover paired grass hash mismatch "+tile);
+                CoverProofPairs++;CoverProofPlants+=before.Length;
+                if(before.Length>0){if(empty)CoverProofEmptyWithPlants++;else CoverProofOrdinaryWithPlants++;}
+                Debug.Log($"COVER_PAIR_PASS seed={seed} tile={tile.x},{tile.y} plants={before.Length} hash={hashAfter:X16} empty={empty} exactOldNew=True");
             }
             if(verify)Debug.Log($"COVER_ORACLE seed={seed} layout={WorldLayoutVersion} tile={tile.x},{tile.y} fast={applyFast} empty={empty} sampleChecks={sampleQueries} occupiedChecks={stationQueries} plants={batch.AuthoredGrass.Count} grassHash={CoverPlanningOracle.GrassHash(batch.AuthoredGrass):X16}");
             Mesh detail;
