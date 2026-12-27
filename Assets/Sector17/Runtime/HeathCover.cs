@@ -140,10 +140,12 @@ namespace Sector17
                 foreach(var st in metroSurface.Values){var d=st.GroundPoint-tileCenter;
                     if(Mathf.Abs(d.x)<Size*.5f+16 && Mathf.Abs(d.y)<Size*.5f+16){nearMetro=true;break;}}
             }
-            // The candidate is fail-closed until independently verified on the live engine.
+            // Only the exact modern mainland layout and authored catalog have source + live CPU parity.
+            // Older, future, island and unrecognized layouts deliberately keep the original sampling.
+            bool supported=authoredGrass && IsSketch && WorldLayoutVersion==12 && Sketch.Island!=null && Sketch.Island.Mainland;
             bool verify=CoverVerify && SaveDisk.TestMode;
-            bool applyFast=CoverCandidate && SaveDisk.TestMode;
-            bool eligible=IsSketch && WorldLayoutVersion>=12 && (verify||applyFast);
+            bool applyFast=supported && (!SaveDisk.TestMode || CoverCandidate);
+            bool eligible=supported && (verify||applyFast);
             var lo=new Vector2(origin.x,origin.z);var hi=lo+Vector2.one*Size;
             bool empty=eligible && Sketch.EmptyCoverTransport(lo,hi);
             coverStations.Clear();
@@ -166,7 +168,7 @@ namespace Sector17
             }
             bool CoverOccupied(Vector2 q)
             {
-                if(!eligible||q.x<lo.x||q.x>hi.x||q.y<lo.y||q.y>hi.y)return SketchOccupied(q);
+                if(!eligible || !(q.x>=lo.x&&q.x<=hi.x&&q.y>=lo.y&&q.y<=hi.y))return SketchOccupied(q);
                 if(verify)
                 {
                     stationQueries++;
