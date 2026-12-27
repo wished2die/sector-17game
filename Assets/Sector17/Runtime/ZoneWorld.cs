@@ -336,17 +336,26 @@ namespace Sector17
                 ActionKind.Camera,key,"","",device.department).Hold=2.8f;
         }
 
+        // Main-thread staging only: Mesh.Set* copies the data; no Chunk owns these buffers.
+        // Keep per-tile samples, field plots and RNG streams independent as before.
+        readonly List<Vector3> terrainVertices=new(Grid*Grid*6);
+        readonly List<int> terrainIndices=new(Grid*Grid*6);
+        readonly List<Color> terrainColors=new(Grid*Grid*6);
+        Color[] terrainCornerColors;
+        Vector2[] terrainCornerCover;
+        List<Vector2> terrainHabitat;
         Mesh Terrain(Vector3 origin, Random random)
         {
-            var vertices = new List<Vector3>(Grid * Grid * 6);
-            var indices = new List<int>(Grid * Grid * 6);
-            var colors = new List<Color>(Grid * Grid * 6);
+            var vertices=terrainVertices; vertices.Clear();
+            var indices=terrainIndices; indices.Clear();
+            var colors=terrainColors; colors.Clear();
             float step = Size / (float)Grid;
             var samples=groundSamples;
             sampleOrigin=origin;
-            var detailedColors=TerrainVersion>=2?new Color[samples.Length]:null;
-            var cover=detailedColors!=null?new Vector2[samples.Length]:null;
-            var habitat=cover!=null?new List<Vector2>(Grid*Grid*6):null;
+            var detailedColors=TerrainVersion>=2?(terrainCornerColors??=new Color[samples.Length]):null;
+            var cover=detailedColors!=null?(terrainCornerCover??=new Vector2[samples.Length]):null;
+            var habitat=cover!=null?(terrainHabitat??=new List<Vector2>(Grid*Grid*6)):null;
+            habitat?.Clear();
             for(int j=0;j<=Grid;j++)for(int i=0;i<=Grid;i++){
                 int k=j*(Grid+1)+i;
                 var vertex=Vertex(i*step,j*step,origin);samples[k]=vertex;

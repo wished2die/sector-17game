@@ -484,7 +484,9 @@ namespace Sector17
             // This also restores the exact authored dimmers on every ordinary evaluation.
             float skyTransmission=1f-CurrentCoveredMetroWeight;
             bool ordinaryExterior=field&&!indoor&&CurrentRailWeight<=0&&CurrentCargoExposureWeight<=0&&vaultExposureWeight<=0;
-            CurrentRidgeVisibility=ordinaryExterior?RidgeVisibility(-ray):1f;
+            // The sampled horizon is only a QA witness; native cascades below provide
+            // actual shadows. Avoid terrain-height walks in the shipping frame loop.
+            CurrentRidgeVisibility=SaveDisk.TestMode&&ordinaryExterior?RidgeVisibility(-ray):1f;
             SetDistantSolarShadows(ordinaryExterior,solarHeight,far);
             // Global sun intensity follows only the established covered-metro seal.
             // Outside it, each receiver gets actual directional shadow-map occlusion.

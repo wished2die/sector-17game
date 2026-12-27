@@ -175,7 +175,8 @@ namespace Sector17
                 RustButton(new Rect(450,526,345,45),"Detail","Дальность прорисовки",()=>worldDetailSettings=true);
                 var names=QualitySettings.names;
                 if(names.Length>0)RustButton(new Rect(806,526,345,45),"Quality","Качество: "+names[Mathf.Clamp(QualitySettings.GetQualityLevel(),0,names.Length-1)],()=>{var next=(QualitySettings.GetQualityLevel()+1)%names.Length;QualitySettings.SetQualityLevel(next,true);PlayerPrefs.SetString("s17.ui.quality",names[next]);rustRebuild=true;});
-                RustWord("Graphics.API",new Rect(451,590,700,36),"Устройство: "+SystemInfo.graphicsDeviceType+"   /   "+SystemInfo.graphicsDeviceName,14,RustAsh);
+                RustWord("Graphics.FrameGeneration",new Rect(451,574,700,25),"NVIDIA DLSS Frame Generation: недоступна в этой сборке",14,RustAsh);
+                RustWord("Graphics.API",new Rect(451,600,700,26),"Устройство: "+SystemInfo.graphicsDeviceType+"   /   "+SystemInfo.graphicsDeviceName,14,RustAsh);
             }
             else if(rustTab==1)
             {

@@ -139,6 +139,9 @@ namespace Sector17
                 Sketch.Sample(q,out float water,out float road,out float track);
                 return water<=-.22f&&road<=-.48f&&track<=-2f&&!MeadowFixedFootprint(q,.25f)&&(!home||!(dx<1.6f&&z<17f));
             }
+            // The predicate captures this tile's site/origin. Convert it once instead of allocating
+            // an identical delegate at each accepted clump; no RNG or placement changes.
+            System.Func<float,float,bool> grassAllowed=authoredGrass?AllowsAuthoredGrass:null;
             int AuthoredGrassType(Vector4 w,uint bits){
                 float meadow=.45f+.7f*w.w,forest=.15f+.8f*w.x;
                 float sedge=.18f+.65f*w.y+.25f*w.z,moss=.10f+.37f*w.x+.27f*w.y;
@@ -224,7 +227,7 @@ namespace Sector17
                 if(focusAnchor&&!authoredGrass)OfferFocusSource(tile,foot,leaf);
                 uint grassHash=WorldLayout.Hash(seed,Mathf.FloorToInt(px*2f),Mathf.FloorToInt(pz*2f),92761);
                 batch.Clump(foot,size*(1+.28f*w.y-.18f*w.z),leaf,verge,
-                    authoredGrass?AuthoredGrassType(w,grassHash):-1,grassDensity,grassHash,AllowsAuthoredGrass);
+                    authoredGrass?AuthoredGrassType(w,grassHash):-1,grassDensity,grassHash,grassAllowed);
                 if(roll>.836f && vigor>.34f)
                     batch.Blooms(foot,size,Noise(px,pz,.075f,734),w.y>.54f);
             }
@@ -243,7 +246,7 @@ namespace Sector17
                 else if(i%7==0)batch.Blooms(p,.85f,.63f,false);
                 else if(i%13==0 && Mathf.Abs(x-24)>3.25f)batch.Shrub(p,.68f,.18f,.61f);
                 else batch.Clump(p,.48f+.46f*batch.N(),Color.Lerp(i%3==0?Thicket.Straw:Thicket.Grass,MeadowLeaf,FreshAt(x,z)),true,
-                    authoredGrass?i%4:-1,.7f,WorldLayout.Hash(seed,s,i,92871),AllowsAuthoredGrass);
+                    authoredGrass?i%4:-1,.7f,WorldLayout.Hash(seed,s,i,92871),grassAllowed);
             }
             var detail=batch.Upload();
             var plants=IndustrialArt.Group(holder,"Ярус трав и подлеска",Vector3.zero).gameObject;
@@ -276,9 +279,15 @@ namespace Sector17
             internal readonly List<Fix14VegetationDraw.Plant> AuthoredGrass = new List<Fix14VegetationDraw.Plant>(4096);
             static Color Rgb(int rgb)=>new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
             uint state;
+            Fix14VegetationLibrary grassLibrary;
+            readonly int[] grassRecordIds=new int[Fix14VegetationLibrary.Grass.Length];
             internal void Reset(uint seed,Vector3[] samples)
             {
                 state=seed|1;heights=samples;Woodland.Clear();AuthoredGrass.Clear();
+                // One synchronous tile build reads one catalog. Keep lookup order and -1 fallbacks.
+                grassLibrary=Fix14VegetationLibrary.Ready;
+                if(grassLibrary)for(int i=0;i<grassRecordIds.Length;i++)
+                    grassRecordIds[i]=grassLibrary.Id(Fix14VegetationLibrary.Grass[i]);
                 vertices=ix=0;
             }
             void Reserve(int v,int n)
@@ -358,10 +367,10 @@ namespace Sector17
                 int start=(int)(N()*128)*FansPerPatch,tufts=edge?3:6;
                 float height=.11f+h*.35f;
                 if(authored>=0){
-                    var lib=Fix14VegetationLibrary.Ready;
+                    var lib=grassLibrary;
                     if(lib){
                         string species=Fix14VegetationLibrary.Grass[authored];
-                        int id=lib.Id(species);
+                        int id=grassRecordIds[authored];
                         if(id>=0){
                             float modelHeight=Mathf.Max(.08f,lib.records[id].levels[0].height);
                             // The old random stream already consumed exactly the one N() above. New choices use only stable hash bits.

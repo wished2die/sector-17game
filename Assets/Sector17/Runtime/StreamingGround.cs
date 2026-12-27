@@ -10,6 +10,11 @@ namespace Sector17
         readonly Dictionary<Vector2Int, MeshCollider> guards = new(12);
         readonly List<Vector2Int> staleGuards = new(12);
         static readonly int[] guardIndices = GroundIndices();
+        // Mesh setters copy their inputs. Reuse staging arrays, never a live collider mesh.
+        readonly Vector3[] guardVertices = new Vector3[(Grid + 1) * (Grid + 1)];
+        Color32[] guardTint;
+        bool groundRingComplete;
+        Vector2Int completedGroundCenter;
         static int[] GroundIndices()
         {
             var indices = new int[Grid * Grid * 6];
@@ -33,8 +38,9 @@ namespace Sector17
         void MakeGuard(Vector2Int key)
         {
             if (HasGround(key) || !AllowsExteriorCell(key)) return;
+            LastStreamActivity|=32;
             var origin = new Vector3(key.x * Size, 0, key.y * Size);
-            var vertices = new Vector3[(Grid + 1) * (Grid + 1)];
+            var vertices = guardVertices;
             if (!fieldPlots.ContainsKey(key)) PrepareFieldPlot(key);
             const float stride = (float)Size / Grid;
             for (int z = 0; z <= Grid; z++)
@@ -44,7 +50,7 @@ namespace Sector17
             if (MetroWalkable)
             {
                 // Metro clipping interpolates vertex tints on cut edges.
-                mesh.colors32 = new Color32[vertices.Length];
+                mesh.colors32 = guardTint ??= new Color32[vertices.Length];
                 CutMetroMouths(mesh, origin);
             }
             AttachGuard(key, origin, mesh);
@@ -63,6 +69,7 @@ namespace Sector17
         {
             if (!guards.TryGetValue(key, out var collider)) return;
             guards.Remove(key);
+            groundRingComplete=false;
             fieldPlots.Remove(key);
             collider.enabled = false;
             Object.Destroy(collider.sharedMesh);
@@ -71,6 +78,9 @@ namespace Sector17
 
         void ServiceGround(bool warp)
         {
+            // Guard/chunk removals invalidate this flag, including faction remaps and rejected landings.
+            // Movement within a fully covered cell cannot change membership of its safety ring.
+            if (groundRingComplete && completedGroundCenter == current) return;
             staleGuards.Clear();
             foreach (var key in guards.Keys)
                 if (ViewSectorPolicy.Ring(current, key) > 1) staleGuards.Add(key);
@@ -88,7 +98,8 @@ namespace Sector17
                 float d = GroundDistanceSquared(key);
                 if (d < best) { best = d; next = key; }
             }
-            if (best < float.PositiveInfinity) MakeGuard(next);
+            if (best < float.PositiveInfinity) { MakeGuard(next); groundRingComplete=false; }
+            else { completedGroundCenter=current; groundRingComplete=true; }
         }
 
         float GroundDistanceSquared(Vector2Int key)

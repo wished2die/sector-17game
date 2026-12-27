@@ -18,23 +18,27 @@ namespace Sector17
         struct Instance {
             internal int Id;
             internal Plant Plant;
+            internal Vector3 WorldFoot;
         }
         sealed class Page {
             internal Transform Owner;
             internal Instance[] Plants;
             internal Matrix4x4 Basis;
             internal Bounds Bounds;
+            internal bool HasFarTrees;
             internal void Refresh(){
                 Basis=Owner.localToWorldMatrix;bool first=true;
-                foreach(var e in Plants){
-                    var point=Basis.MultiplyPoint3x4(e.Plant.Root);
+                for(int i=0;i<Plants.Length;i++){
+                    var e=Plants[i];var point=Basis.MultiplyPoint3x4(e.Plant.Root);
+                    Plants[i].WorldFoot=point;
+                    HasFarTrees|=e.Plant.FarTree;
                     var b=new Bounds(point,Vector3.one*(e.Plant.FarTree?28f:1.55f)*Mathf.Max(1f,e.Plant.Scale));
                     if(first){first=false;Bounds=b;}else Bounds.Encapsulate(b);
                 }
             }
         }
         struct Candidate {
-            internal float D2;internal int Group;internal Matrix4x4 Pose;internal bool Far;
+            internal float D2;internal int Group,Index;internal Page Page;internal bool Far;
         }
         sealed class Order : IComparer<Candidate> {
             public int Compare(Candidate a,Candidate b)=>a.D2.CompareTo(b.D2);
@@ -43,6 +47,7 @@ namespace Sector17
         // A shared cap for all four grasses, not a per-species multiplication.
         static readonly int[] GrassBudget={320,900,2000};
         readonly int[] used=new int[3];
+        int[] grassSpeciesBits;
         readonly List<Page> pages=new List<Page>(32);
         readonly List<Candidate> visible=new List<Candidate>(4096);
         readonly Plane[] planes=new Plane[6];
@@ -60,6 +65,11 @@ namespace Sector17
         internal void Init(Func<Camera> camera,Func<string,bool> harvested){
             CameraForWorld=camera;Harvested=harvested;library=Fix14VegetationLibrary.Ready;
             if(!library)return;
+            grassSpeciesBits=new int[library.records.Length];
+            for(int i=0;i<grassSpeciesBits.Length;i++){
+                int bit=Array.IndexOf(Fix14VegetationLibrary.Grass,library.records[i].species);
+                grassSpeciesBits[i]=bit<0?0:1<<bit;
+            }
             groups=new List<Matrix4x4>[library.records.Length*Levels];
             for(int i=0;i<groups.Length;i++)groups[i]=new List<Matrix4x4>(Capacity);
         }
@@ -106,45 +116,59 @@ namespace Sector17
             if(!grassVisible&&!treesVisible)return;
             GeometryUtility.CalculateFrustumPlanes(cam,planes);visible.Clear();Array.Clear(used,0,used.Length);
             foreach(var group in groups)group.Clear();
-            float fov=cam.orthographic?1f:Mathf.Max(.08f,Mathf.Tan(cam.fieldOfView*Mathf.Deg2Rad*.5f));
+            bool orthographic=cam.orthographic;
+            float orthoSpan=orthographic?Mathf.Max(.1f,2*cam.orthographicSize):0f;
+            float windTime=Time.time*.93f;
+            float fov=orthographic?1f:Mathf.Max(.08f,Mathf.Tan(cam.fieldOfView*Mathf.Deg2Rad*.5f));
             float bias=Mathf.Clamp(Mathf.Sqrt(Mathf.Max(.1f,UnderstoryDraw.EffectiveCameraBias(cam))),.75f,1.35f);
             Vector3 eye=cam.transform.position;
             for(int n=pages.Count-1;n>=0;n--){
                 var pg=pages[n];if(!pg.Owner){pages.RemoveAt(n);continue;}
                 if(!pg.Owner.gameObject.activeInHierarchy)continue;
                 if(pg.Basis!=pg.Owner.localToWorldMatrix)pg.Refresh();
+                // Page bounds contain every root. A distant page cannot contain a grass
+                // candidate; trees retain their original unbounded distance policy.
+                bool grassInRange=grassVisible&&pg.Bounds.SqrDistance(eye)<=3601f;
+                if(!grassInRange&&(!treesVisible||!pg.HasFarTrees))continue;
                 var pageTest=pg.Bounds;
                 pageTest.Expand(8f);
                 if(!GeometryUtility.TestPlanesAABB(planes,pageTest))continue;
-                foreach(var entry in pg.Plants){
+                for(int i=0;i<pg.Plants.Length;i++){
+                    ref var entry=ref pg.Plants[i];
                     var p=entry.Plant;var rec=library.records[entry.Id];
-                    if(p.FarTree?!treesVisible:!grassVisible)continue;
+                    if(p.FarTree?!treesVisible:!grassInRange)continue;
                     if(p.FarTree&&!string.IsNullOrEmpty(p.Key)&&Harvested!=null&&Harvested(p.Key))continue;
-                    Vector3 foot=pg.Basis.MultiplyPoint3x4(p.Root);float d2=(foot-eye).sqrMagnitude;
+                    Vector3 foot=entry.WorldFoot;float d2=(foot-eye).sqrMagnitude;
                     if(!p.FarTree&&d2>3600f)continue; // Same range gate, before per-plant frustum work.
                     // Plant bounds conservatively include wind sway. Existing physics/streaming is never disabled.
                     var test=new Bounds(foot+Vector3.up*(rec.levels[0].height*p.Scale*.5f),Vector3.one*(p.FarTree?22f:1.25f)*p.Scale);
                     if(!GeometryUtility.TestPlanesAABB(planes,test))continue;
                     int level=rec.levels.Length-1;
                     if(!p.FarTree){
-                        float screen=rec.levels[0].height*p.Scale*bias/(cam.orthographic?Mathf.Max(.1f,2*cam.orthographicSize):Mathf.Max(.12f,2*fov*Mathf.Sqrt(d2)));
+                        float screen=rec.levels[0].height*p.Scale*bias/(orthographic?orthoSpan:Mathf.Max(.12f,2*fov*Mathf.Sqrt(d2)));
                         level=-1;for(int l=0;l<rec.levels.Length;l++)if(screen>=rec.levels[l].threshold){level=l;break;}
                         if(level<0)continue;
                     }
-                    var basePose=pg.Basis*Matrix4x4.TRS(p.Root+Vector3.up*(-rec.levels[level].groundY*p.Scale),Quaternion.Euler(0,p.Yaw,0),Vector3.one*p.Scale);
-                    if(!p.FarTree){
-                        // Height-linear shear around anchored feet, no simulation or collider side effects.
-                        float sway=.013f*Mathf.Sin(Time.time*.93f+p.Root.x*.62f+p.Root.z*.41f);
-                        basePose.m01+=basePose.m11*sway;basePose.m21+=basePose.m11*sway*.55f;
-                    }
-                    visible.Add(new Candidate{D2=d2,Group=entry.Id*Levels+level,Pose=basePose,Far=p.FarTree});
+                    visible.Add(new Candidate{D2=d2,Group=entry.Id*Levels+level,Page=pg,Index=i,Far=p.FarTree});
                 }
             }
             visible.Sort(order);
             foreach(var item in visible){
-                if(!item.Far){int tier=item.Group%Levels;if(tier>=3||used[tier]>=GrassBudget[tier])continue;used[tier]++;GrassDrawn++;var n=GrassLods;n[tier]++;GrassLods=n;int bit=Array.IndexOf(Fix14VegetationLibrary.Grass,library.records[item.Group/Levels].species);if(bit>=0)GrassSpeciesMask|=1<<bit;}
-                else TreeDrawn++;
-                groups[item.Group].Add(item.Pose);
+                int tier=item.Group%Levels,id=item.Group/Levels;
+                if(!item.Far){
+                    if(tier>=3||used[tier]>=GrassBudget[tier])continue;
+                    used[tier]++;GrassDrawn++;var n=GrassLods;n[tier]++;GrassLods=n;
+                    GrassSpeciesMask|=grassSpeciesBits[id];
+                }else TreeDrawn++;
+                // Compute identical poses only for survivors of the original sorted budget.
+                var p=item.Page.Plants[item.Index].Plant;
+                var level=library.records[id].levels[tier];
+                var pose=item.Page.Basis*Matrix4x4.TRS(p.Root+Vector3.up*(-level.groundY*p.Scale),Quaternion.Euler(0,p.Yaw,0),Vector3.one*p.Scale);
+                if(!item.Far){
+                    float sway=.013f*Mathf.Sin(windTime+p.Root.x*.62f+p.Root.z*.41f);
+                    pose.m01+=pose.m11*sway;pose.m21+=pose.m11*sway*.55f;
+                }
+                groups[item.Group].Add(pose);
             }
             for(int k=0;k<groups.Length;k++){
                 var poses=groups[k];if(poses.Count==0)continue;

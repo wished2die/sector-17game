@@ -9,21 +9,76 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
+        // Diagnostics only. The measured loop allocates no rows or strings and never writes to disk.
+        struct TurnSample
+        {
+            double frameMs,gpuMs,cpuMainActiveMs,cpuRenderMs;
+            ulong timingStamp;
+            float streamMs;
+            long allocated;
+            int chunks, collections, activity;
+            internal void Start(ZoneWorld world,long before)
+            {
+                streamMs=world.StreamWorkMs;
+                chunks=world.StreamChunkCount;
+                allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+                activity=world.LastStreamActivity;
+            }
+            internal void Finish(double elapsed,FrameTiming timing)
+            {
+                frameMs=elapsed;gpuMs=timing.gpuFrameTime;
+                timingStamp=timing.frameStartTimestamp;
+                cpuMainActiveMs=Math.Max(0,timing.cpuMainThreadFrameTime-timing.cpuMainThreadPresentWaitTime);
+                cpuRenderMs=timing.cpuRenderThreadFrameTime;
+                collections=GC.CollectionCount(0);
+            }
+            internal static void Write(string stage,TurnSample[] samples)
+            {
+                string log=Application.consoleLogPath;
+                if(string.IsNullOrEmpty(log))return;
+                using var output=new StreamWriter(log+"."+stage+".csv",false);
+                output.WriteLine("frame,elapsedMs,streamMs,streamAllocBytes,chunks,gc,activity,gpuMs,frameStartTimestamp,cpuMainActiveMs,cpuRenderMs");
+                for(int i=0;i<samples.Length;i++)
+                {
+                    var s=samples[i];
+                    output.WriteLine(FormattableString.Invariant(
+                        $"{i},{s.frameMs:F4},{s.streamMs:F4},{s.allocated},{s.chunks},{s.collections},{s.activity},{s.gpuMs:F4},{s.timingStamp},{s.cpuMainActiveMs:F4},{s.cpuRenderMs:F4}"));
+                }
+            }
+        }
+
         bool landscapeRun;
-        // Repeatable, uncapped standalone camera path. Never opens a player's save.
+        // Repeatable standalone camera path. Never opens a player's save.
         IEnumerator MeasureLandscape()
         {
             landscapeRun=verifying=verifySketchWorld=SaveDisk.TestMode=true;
-            bool latestRoute=Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-landscape-current")>=0;
+            var args=Environment.GetCommandLineArgs();
+            bool latestRoute=Array.IndexOf(args, "-sector17-landscape-current")>=0;
+            bool legacyQuarter=Array.IndexOf(args, "-sector17-quarter-gpu")>=0;
+            int testFps=legacyQuarter?5:-1;
+            const string limitArg="-sector17-test-fps=";
+            foreach(string arg in args)if(arg.StartsWith(limitArg,StringComparison.Ordinal))
+            {
+                if(!int.TryParse(arg.Substring(limitArg.Length),out testFps)||testFps<1||testFps>240)
+                {
+                    Debug.LogError("Invalid -sector17-test-fps: expected 1..240; benchmark cancelled.");
+                    Application.Quit(2);yield break;
+                }
+            }
+            bool traceTurns=Array.IndexOf(args,"-sector17-turn-detail")>=0 || testFps>0;
+            if(legacyQuarter)Debug.LogWarning("Legacy quarter-GPU timing simulation replaced with fixed benchmark FPS; this is not a hardware GPU limit.");
+            ulong previousTimingStamp=0;
+            var timing=traceTurns?new FrameTiming[1]:null;
+            var samples=traceTurns?new TurnSample[600]:null;
             bool warmVista=Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-vista-warm")>=0;
             verifyTerrainVersion=latestRoute?4:3;
             verifyShopVersion=verifyBridgeStyleVersion=verifyUrbanStyleVersion=verifyWorldLayoutVersion=1;
             if(latestRoute){verifyWorldLayoutVersion=SketchRegion.CurrentLayout;verifyUrbanStyleVersion=3;}
             Application.runInBackground=true;
             QualitySettings.vSyncCount=0;
-            Application.targetFrameRate=-1;
+            Application.targetFrameRate=testFps;
             AudioListener.volume=0;
-            monitor.Pixels=640;
+            if(testFps<0)monitor.Pixels=640; // Preserve legacy benchmark mode; paced A/B uses actual graphics settings.
             yield return null;
             var timer=System.Diagnostics.Stopwatch.StartNew();
             Begin(731923,AntiMemory,newWorld:true,respawn:true);
@@ -33,11 +88,14 @@ namespace Sector17
             armSpace.gameObject.SetActive(false);
             // A minimized swapchain can skip drawing entirely. Always render the same
             // camera, post-processing and DXR path, independent of desktop visibility.
-            var target=RenderTexture.GetTemporary(Screen.width,Screen.height,24,RenderTextureFormat.Default);
+            bool uhd=traceTurns && Array.IndexOf(Environment.GetCommandLineArgs(), "-sector17-turn-4k")>=0;
+            var target=RenderTexture.GetTemporary(uhd?3840:Screen.width,uhd?2160:Screen.height,24,RenderTextureFormat.Default);
+            if(traceTurns)Debug.Log($"TURN_DETAIL target={target.width}x{target.height} testFps={testFps} timing={FrameTimingManager.IsFeatureEnabled()} pixels={monitor.Pixels} rays={monitor.UseRays} quality={QualitySettings.GetQualityLevel()} seed=731923");
             eye.enabled=false;
             eye.targetTexture=target;
             var image=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
-            string directory=Path.Combine(Application.temporaryCachePath,"PlayerCheck");
+            string directory=testFps>0 && !string.IsNullOrEmpty(Application.consoleLogPath)
+                ?Application.consoleLogPath+".captures":Path.Combine(Application.temporaryCachePath,"PlayerCheck");
             Directory.CreateDirectory(directory);
             void ReadView(string name)
             {
@@ -47,7 +105,7 @@ namespace Sector17
                 RenderTexture.active=previous;
                 File.WriteAllBytes(Path.Combine(directory,name+".png"),image.EncodeToPNG());
             }
-            void DrawView(){world.SubmitFocusForManualCamera();eye.Render();}
+            void DrawView(){world.SubmitUnderstoryForCapture(eye);world.SubmitFocusForManualCamera();eye.Render();}
             void Shot(string name){DrawView();ReadView(name);}
             var sketch=world.Sketch;
             Vector2 Patch(int biome,Vector2 origin)
@@ -106,6 +164,7 @@ namespace Sector17
                 double prev=0;
                 for(int i=0;i<times.Length;i++)
                 {
+                    long bytes=traceTurns?GC.GetAllocatedBytesForCurrentThread():0;
                     float f=i/(float)times.Length;
                     var point=place+new Vector2(1.7f*Mathf.Sin(f*6.28f),stage==2?0:f*8);
                     if(latestRoute)point=place+new Vector2(26f*Mathf.Sin(f*5.7f),f*200f);
@@ -113,10 +172,19 @@ namespace Sector17
                     pawn.rotation=Quaternion.Euler(0,360*f+(latestRoute && (i/75)%2==1?180f:0f),0);
                     if(i%8==0)world.LoadAround(pawn.position,false);
                     else world.TickStreamVisualFrame(pawn.position);
+                    if(traceTurns){samples[i].Start(world,bytes);FrameTimingManager.CaptureFrameTimings();}
                     DrawView();
                     yield return endFrame;
+                    // Engine timings arrive asynchronously. Missing/duplicate timestamps are not measurements.
+                    FrameTiming sample=default;
+                    if(traceTurns && FrameTimingManager.GetLatestTimings(1,timing)>0 &&
+                       timing[0].frameStartTimestamp>previousTimingStamp)
+                    {
+                        sample=timing[0];previousTimingStamp=sample.frameStartTimestamp;
+                    }
                     double now=timer.Elapsed.TotalMilliseconds;
                     times[i]=now-prev;prev=now;
+                    if(traceTurns)samples[i].Finish(times[i],sample);
                     if(tris.Valid && tris.Count>0 && tris.LastValue>0){triSum+=tris.LastValue;renderSamples++;}
                     if(batches.Valid && batches.Count>0 && batches.LastValue>0){batchSum+=batches.LastValue;batchSamples++;}
                     baseSum+=world.FocusNearBaseline;extraSum+=world.FocusNearExtras;
@@ -126,6 +194,7 @@ namespace Sector17
                     maxChunks=Mathf.Max(maxChunks,world.StreamChunkCount);
                     SampleVista();
                 }
+                if(traceTurns)TurnSample.Write(names[stage],samples);
                 Array.Sort(times);
                 if(stage==0)
                 {

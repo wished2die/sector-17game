@@ -15,10 +15,12 @@ namespace Sector17
         const string LanChatField="sector17-field-chat";
         struct FieldLine
         {
-            internal string At,Label,Body;internal int Sender;internal float Received;internal bool Local;
+            internal string At,Label,Body,Header,Preview;internal int Sender;internal float Received;internal bool Local;
         }
         static readonly Color[] LanInks={new Color(.98f,.77f,.41f),new Color(.56f,.90f,.78f),new Color(.56f,.80f,.99f),new Color(.94f,.67f,.83f),new Color(.76f,.81f,.99f)};
         readonly List<FieldLine> lanLines=new List<FieldLine>(LanChatHistory);
+        readonly float[] lanRowHeights=new float[LanChatHistory];
+        readonly GUIContent lanMeasureContent=new GUIContent();
         string lanAddress="",lanPortInput="27817",lanLocalAddresses="",lanUiError="",lanDraft="";
         Panel lanBack=Panel.Main;
         bool lanChatOpen,lanHadSession,lanAutoScroll,lanOpeningKey,lanOtherTextFocus;
@@ -156,7 +158,9 @@ namespace Sector17
             if(!local)Remember939Signal(senderId,bodyText);
             string who=LanPlain(label,32);if(who.Length==0)who="Участник";
             if(lanLines.Count==LanChatHistory)lanLines.RemoveAt(0);
-            lanLines.Add(new FieldLine{Sender=senderId,Label=who,Body=bodyText,Local=local,At=DateTime.Now.ToString("HH:mm"),Received=Time.unscaledTime});
+            string at=DateTime.Now.ToString("HH:mm");
+            lanLines.Add(new FieldLine{Sender=senderId,Label=who,Body=bodyText,Local=local,At=at,
+                Header=at+"   "+who,Preview=who+": "+bodyText,Received=Time.unscaledTime});
             lanAutoScroll=true;
         }
 
@@ -212,7 +216,7 @@ namespace Sector17
 
         void DrawLanChat()
         {
-            if(!started)return;
+            if(!started || (!lanChatOpen && Event.current.type!=EventType.Repaint))return;
             if(lanMessageStyle==null){lanMessageStyle=new GUIStyle(small){wordWrap=true,richText=false,clipping=TextClipping.Clip};lanTagStyle=new GUIStyle(small){richText=false};}
             var e=Event.current;
             if(lanChatOpen && e.type==EventType.KeyDown){
@@ -230,7 +234,7 @@ namespace Sector17
                 string channel=!LanActive?"ЛОКАЛЬНО":(OnlineActive?"ОНЛАЙН ":"LAN ")+LanRoster.Count+"/5";
                 Label(x+9,baseY-h+3,w-16,23,channel+$"   [{GameKeys.Label(KeyCode.T)}] ЧАТ   "+VoiceHudLabel,lanTagStyle,LanVoiceTransmitting?Signal:Ink);
                 for(int i=first;i<lanLines.Count;i++){
-                    var row=lanLines[i];Label(x+9,baseY-h+26+(i-first)*26,w-16,24,row.Label+": "+row.Body,lanTagStyle,Ink);
+                    var row=lanLines[i];Label(x+9,baseY-h+26+(i-first)*26,w-16,24,row.Preview,lanTagStyle,Ink);
                 }
                 return;
             }
@@ -239,13 +243,20 @@ namespace Sector17
             Fill(new Rect(x,top,3,hOpen),RustAccent);
             Label(x+11,top+7,w-22,25,LanActive?"СВЯЗЬ ОТРЯДА   /   "+LanRoster.Count+" ИГРОКОВ":"ЛОКАЛЬНЫЕ ЗАПИСИ   /   ВИДНЫ ТОЛЬКО ВАМ",lanTagStyle,Moss);
             const float contentW=w-44, viewportH=152;
-            float total=4;foreach(var row in lanLines)total+=23+Mathf.Max(21,lanMessageStyle.CalcHeight(new GUIContent(row.Body),contentW))+4;
+            // Measure once per message per GUI pass: the scroll extent and row placement must agree.
+            float total=4;
+            for(int i=0;i<lanLines.Count;i++){
+                lanMeasureContent.text=lanLines[i].Body;
+                float lh=Mathf.Max(21,lanMessageStyle.CalcHeight(lanMeasureContent,contentW));
+                lanRowHeights[i]=lh; total+=23+lh+4;
+            }
             if(lanAutoScroll){lanScroll.y=Mathf.Max(0,total-viewportH);lanAutoScroll=false;}
             lanScroll=GUI.BeginScrollView(new Rect(x+10,top+38,w-20,viewportH),lanScroll,new Rect(0,0,contentW,Mathf.Max(viewportH,total)),false,false);
             float y=2;
-            foreach(var row in lanLines){
-                Label(1,y,contentW,22,row.At+"   "+row.Label,lanTagStyle,LanInks[(row.Sender&int.MaxValue)%LanInks.Length]);y+=23;
-                float lh=Mathf.Max(21,lanMessageStyle.CalcHeight(new GUIContent(row.Body),contentW));
+            for(int i=0;i<lanLines.Count;i++){
+                var row=lanLines[i];
+                Label(1,y,contentW,22,row.Header,lanTagStyle,LanInks[(row.Sender&int.MaxValue)%LanInks.Length]);y+=23;
+                float lh=lanRowHeights[i];
                 Label(1,y,contentW,lh,row.Body,lanMessageStyle,Ink);y+=lh+4;
             }
             GUI.EndScrollView();

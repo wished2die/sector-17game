@@ -47,6 +47,8 @@ namespace Sector17
         internal int StreamPendingCount => missingSectors+((visualPasses&1)!=0?1:0)+((visualPasses&2)!=0?1:0)+((visualPasses&4)!=0?1:0)+((visualPasses&8)!=0?1:0);
         /// <summary>Measured last tick and soft optional-work budget, in milliseconds (not frame time).</summary>
         internal float StreamWorkMs {get; private set;}
+        // Frame diagnostics: 1 horizon, 2 city, 4 cover, 8 canopy, 16 sector, 32 support, 64 release.
+        internal int LastStreamActivity {get; private set;}
         internal float StreamBudgetMs {get; private set;}=2f;
         internal int StreamBudgetOverruns {get; private set;}
         internal float StreamPeakMs {get; private set;}
@@ -69,7 +71,7 @@ namespace Sector17
 
         void SampleStreamingView(Vector3 player)
         {
-            if(streamFrame!=Time.frameCount){streamFrame=Time.frameCount;spentBeforeTick=0;}
+            if(streamFrame!=Time.frameCount){streamFrame=Time.frameCount;spentBeforeTick=0;LastStreamActivity=0;}
             streamFeet=player;
             var camera=game.StreamCamera;
             // A teleport probe can precede movement of the pawn. Translate the frustum
@@ -127,6 +129,7 @@ namespace Sector17
         {
             if(!AllowsExteriorCell(key)||chunks.ContainsKey(key))return;
             DropGuard(key);
+            LastStreamActivity|=16;
             using(BuildMarker.Auto())Build(key);
             streamBounds[key]=StreamCellBounds(chunks[key]);
             if(missingSectors>0)missingSectors--;
@@ -147,6 +150,7 @@ namespace Sector17
                 if(GroundDistanceSquared(pair.Key)<=4 && StreamCellBounds(pair.Value).SqrDistance(streamFeet)<=9)continue;
                 unload.Add(pair.Key);
             }
+            if(unload.Count!=0)LastStreamActivity|=64;
             foreach(var key in unload)ReleaseSectorVisuals(key);
             DrainRetired();
         }
@@ -174,6 +178,7 @@ namespace Sector17
             if(!chunks.TryGetValue(key,out var chunk))return;
             ReleaseFocusTile(key);
             chunks.Remove(key);
+            groundRingComplete=false;
             fieldPlots.Remove(key);
             canopyPlans.Remove(key);
             chunk.Root.gameObject.SetActive(false);
@@ -206,6 +211,7 @@ namespace Sector17
                 if((visualPasses&bit)==0)continue;
                 // Distant silhouettes can lag a fraction of a second; avoid rebuilding them every service tick.
                 if(bit==CanopyPass && Time.realtimeSinceStartup<nextCanopyPass)continue;
+                LastStreamActivity|=bit;
                 visualPasses&=~bit;
                 if(bit==HorizonPass)UpdateDistantRelief(current);
                 else if(bit==CityPass)UpdateFarUrban(current);
@@ -271,11 +277,21 @@ namespace Sector17
                 else
                 {
                     ServiceGround(false);
-                    if(buildFrame!=Time.frameCount && (service || (!chunks.ContainsKey(current) && VisibleCell(current,StreamOuterRadius))) &&
-                        NextStreamSector(out var key) && (key==current || Elapsed(start)<StreamBudgetMs))
+                    if(buildFrame!=Time.frameCount)
                     {
-                        buildFrame=Time.frameCount;
-                        BuildStreamSector(key);
+                        // The occupied visible cell has absolute priority. Don't scan 169 candidates just
+                        // to reject all optional work on a frame already spent on ground/retirement.
+                        if(!chunks.ContainsKey(current) && VisibleCell(current,StreamOuterRadius))
+                        {
+                            buildFrame=Time.frameCount;
+                            BuildStreamSector(current);
+                        }
+                        else if(service && Elapsed(start)<StreamBudgetMs && NextStreamSector(out var key) &&
+                                Elapsed(start)<StreamBudgetMs)
+                        {
+                            buildFrame=Time.frameCount;
+                            BuildStreamSector(key);
+                        }
                     }
                 }
                 if(before!=current)SetGrassVisibility();

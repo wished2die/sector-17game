@@ -51,13 +51,29 @@ namespace Sector17
                 Fill(new Rect(glass.xMax - 1,glass.y + 1,1,14),new Color(1,.93f,.74f,.74f));
         }
 
+        struct GaugeReading
+        {
+            int value, cap;
+            string text;
+            internal string Format(int current,int maximum)
+            {
+                if(text==null || current!=value || maximum!=cap)
+                {
+                    value=current; cap=maximum; text=current+"/"+maximum;
+                }
+                return text;
+            }
+        }
+        readonly GaugeReading[] gaugeReadings = new GaugeReading[3];
+        readonly GUIContent visorMeasureContent = new GUIContent();
+
         void GaugeText(float x, float y, int row, string caption, float current, float maximum)
         {
             float top = y + 17 + row * 27;
             float w = 192 - row * 25;
             int cap = Mathf.CeilToInt(maximum);
             int value = Mathf.Clamp(Mathf.CeilToInt(current),0,cap);
-            string reading = value + "/" + cap;
+            string reading = gaugeReadings[row].Format(value,cap);
             Label(x + 112,top + 1,w,24,caption,gaugeTitle,Color.black);
             Label(x + 112,top + 1,w,24,reading,gaugeValue,Color.black);
             Label(x + 111,top,w,24,caption,gaugeTitle,Parchment);
@@ -83,7 +99,8 @@ namespace Sector17
 
         void ReadoutStrip(float centerX,float y,string message,Color color)
         {
-            float w = Mathf.Max(248,visorAlert.CalcSize(new GUIContent(message)).x + 80);
+            visorMeasureContent.text=message;
+            float w = Mathf.Max(248,visorAlert.CalcSize(visorMeasureContent).x + 80);
             if(CompactHudEnabled)
             {
                 w=Mathf.Min(w,1214);

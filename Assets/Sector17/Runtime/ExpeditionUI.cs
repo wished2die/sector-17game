@@ -778,11 +778,18 @@ namespace Sector17
             }
         }
 
+        int cachedClockMinute = -1;
+        string cachedClockText;
+
         string ClockLabel()
         {
             // Keep an exact requested HH:MM from falling one minute short through float rounding.
             int total=Mathf.Clamp(Mathf.FloorToInt(clock / ShiftLength * 1440f+.0002f),0,1439);
-            return (total/60).ToString("00") + ":" + (total%60).ToString("00");
+            if(total!=cachedClockMinute){
+                cachedClockText=(total/60).ToString("00") + ":" + (total%60).ToString("00");
+                cachedClockMinute=total;
+            }
+            return cachedClockText;
         }
 
         static void Meter(float x, float y, float w, float h, float value, Color fill)
