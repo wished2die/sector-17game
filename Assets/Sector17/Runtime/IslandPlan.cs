@@ -25,6 +25,11 @@ namespace Sector17
                 Axis=axis;this.length=length;Width=width;
                 Center=at+axis*(length*.42f);bound=length+260;
             }
+            // True only when the exact original Shore predicate returns -999 everywhere.
+            // One metre of extra separation makes the broad phase conservative at float seams.
+            internal bool ExcludesCoverRect(Vector2 lo,Vector2 hi)=>
+                hi.x<Center.x-bound-1f || lo.x>Center.x+bound+1f ||
+                hi.y<Center.y-bound-1f || lo.y>Center.y+bound+1f;
             internal float Shore(Vector2 p){
                 var d=p-Center;
                 if(Mathf.Abs(d.x)>bound || Mathf.Abs(d.y)>bound)return -999;

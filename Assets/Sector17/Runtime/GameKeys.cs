@@ -63,7 +63,14 @@ namespace Sector17
         internal static void Reset(){keys=Defaults();PlayerPrefs.DeleteKey(Pref);PlayerPrefs.Save();}
         internal static KeyCode Physical(KeyCode id)=>index.TryGetValue(Canonical(id),out int i)?Current[i]:id;
         internal static string Label(KeyCode id)=>Show(Physical(id));
-        static string Show(KeyCode k)=>k==KeyCode.LeftShift?"Shift":k==KeyCode.LeftControl?"Ctrl":k==KeyCode.Space?"Пробел":k==KeyCode.UpArrow?"↑":k==KeyCode.DownArrow?"↓":k==KeyCode.LeftArrow?"←":k==KeyCode.RightArrow?"→":k.ToString();
+        // Cache by physical key, not action: rebinding always resolves Physical(id) first.
+        static readonly Dictionary<KeyCode,string> labels=new Dictionary<KeyCode,string>(64);
+        static string Show(KeyCode k)
+        {
+            if(!labels.TryGetValue(k,out string value)){value=FormatLabel(k);labels.Add(k,value);}
+            return value;
+        }
+        static string FormatLabel(KeyCode k)=>k==KeyCode.LeftShift?"Shift":k==KeyCode.LeftControl?"Ctrl":k==KeyCode.Space?"Пробел":k==KeyCode.UpArrow?"↑":k==KeyCode.DownArrow?"↓":k==KeyCode.LeftArrow?"←":k==KeyCode.RightArrow?"→":k.ToString();
         static KeyCode Alt(KeyCode k)=>k==KeyCode.LeftShift?KeyCode.RightShift:k==KeyCode.LeftControl?KeyCode.RightControl:KeyCode.None;
         internal static bool Held(KeyCode id){var k=Physical(id);var a=Alt(k);return Input.GetKey(k)||(a!=KeyCode.None&&Input.GetKey(a));}
         internal static bool Down(KeyCode id){var k=Physical(id);var a=Alt(k);return Input.GetKeyDown(k)||(a!=KeyCode.None&&Input.GetKeyDown(a));}

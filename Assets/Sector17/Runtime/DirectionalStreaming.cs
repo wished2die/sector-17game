@@ -114,10 +114,15 @@ namespace Sector17
             for(int dz=-r;dz<=r;dz++)for(int dx=-r;dx<=r;dx++)
             {
                 var cell=current+new Vector2Int(dx,dz);
-                if(chunks.ContainsKey(cell)||!VisibleCell(cell,StreamOuterRadius))continue;
+                if(chunks.ContainsKey(cell)||!AllowsExteriorCell(cell))continue;
                 pending++;
                 float score=GroundDistanceSquared(cell)+(1f-StreamDirectionScore(cell))*Size*Size*.25f;
-                if(cell==current)score=-1;
+                // Preserve the complete previously authored 6-ring neighbourhood.
+                // View direction changes priority only, never contribution lifetime.
+                int ring=ViewSectorPolicy.Ring(cell,current);
+                if(ring>1&&!VisibleCell(cell,StreamOuterRadius))score+=Size*Size*100f;
+                if(ring<=1)score-=Size*Size*200f;
+                if(cell==current)score=float.MinValue;
                 if(score>=best)continue;
                 best=score;selected=cell;
             }
@@ -144,7 +149,9 @@ namespace Sector17
             unload.Clear();
             foreach(var pair in chunks)
             {
-                if(VisibleCell(pair.Key,StreamOuterRadius)||game.HoldsResearchRoom(pair.Value.Root))continue;
+                if(root.gameObject.activeSelf && AllowsExteriorCell(pair.Key) &&
+                    ViewSectorPolicy.Ring(current,pair.Key)<=ViewSectorPolicy.OuterRings)continue;
+                if(game.HoldsResearchRoom(pair.Value.Root))continue;
                 // Keep a currently occupied seam (door, bridge, hazard or vehicle)
                 // until the capsule has cleared it. Never request an unseen neighbour.
                 if(GroundDistanceSquared(pair.Key)<=4 && StreamCellBounds(pair.Value).SqrDistance(streamFeet)<=9)continue;
@@ -269,7 +276,12 @@ namespace Sector17
                 {
                     // Only the destination itself needs immediate interactions. The
                     // neighbouring spawn probes use colliders without rendering assets.
-                    if(VisibleCell(current,StreamOuterRadius))BuildStreamSector(current);
+                    // Full close-neighbour meshes were synchronous in 0.091. They provide
+                    // immediate collision and occlusion on the first turn after spawn.
+                    for(int ring=0;ring<=1;ring++)for(int dz=-ring;dz<=ring;dz++)for(int dx=-ring;dx<=ring;dx++){
+                        if(Mathf.Max(Mathf.Abs(dx),Mathf.Abs(dz))!=ring)continue;
+                        BuildStreamSector(current+new Vector2Int(dx,dz));
+                    }
                     ServiceGround(true);
                     UpdateDistantRelief(current);
                     visualPasses&=~HorizonPass;
@@ -281,7 +293,7 @@ namespace Sector17
                     {
                         // The occupied visible cell has absolute priority. Don't scan 169 candidates just
                         // to reject all optional work on a frame already spent on ground/retirement.
-                        if(!chunks.ContainsKey(current) && VisibleCell(current,StreamOuterRadius))
+                        if(!chunks.ContainsKey(current) && AllowsExteriorCell(current))
                         {
                             buildFrame=Time.frameCount;
                             BuildStreamSector(current);

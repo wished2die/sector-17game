@@ -43,7 +43,9 @@ namespace Sector17
             float range=StructureRange;
             for(int i=1;i<=3;i++)
             {
-                bool wanted=view.Includes(districtBounds[i],range);
+                var cell=Sites.Points[i].Cell;
+                float dx=(cell.x-current.x)*Size,dz=(cell.y-current.y)*Size;
+                bool wanted=root.gameObject.activeSelf && dx*dx+dz*dz<(range+360f)*(range+360f);
                 if(wanted== (distantCities[i]!=null))continue;
                 visualPasses|=CityPass;
                 urbanFarLoaded=-1;
@@ -76,7 +78,8 @@ namespace Sector17
             UrbanFarCount=0;
             bool built=false;
             for(int i=1;i<=3;i++){
-                bool inView=view.Includes(districtBounds[i],StructureRange);
+                var districtCell=Sites.Points[i].Cell;var districtPoint=new Vector2((districtCell.x+.5f)*Size,(districtCell.y+.5f)*Size);
+                bool inView=Vector2.Distance(center,districtPoint)<StructureRange+360f;
                 if(inView && distantCities[i]==null){
                     if(built)continue;
                     built=true;
@@ -91,7 +94,7 @@ namespace Sector17
                 }
             }
             float range=StructureRange;
-            foreach(var b in plan.Buildings)if(view.Includes(LotBounds(b),range) && !chunks.ContainsKey(b.Parcel))UrbanFarCount++;
+            foreach(var b in plan.Buildings)if((b.Center-center).sqrMagnitude<range*range && !chunks.ContainsKey(b.Parcel))UrbanFarCount++;
         }
 
         sealed class DistrictGeometry

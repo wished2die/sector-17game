@@ -21,6 +21,13 @@ namespace Sector17
             GeometryUtility.CalculateFrustumPlanes(projection * Matrix4x4.Translate(-offset), planes);
         }
 
+        // Asset residency must not be evaluated with direct-camera frustum planes.
+        // Keeping within authored logical range preserves all directions of this neighbourhood.
+        internal bool InRange(Bounds bounds,float range)
+        {
+            return valid && range>0 && bounds.SqrDistance(eye)<=range*range;
+        }
+
         internal bool Includes(Bounds bounds, float range)
         {
             float limit = Mathf.Min(range, far);

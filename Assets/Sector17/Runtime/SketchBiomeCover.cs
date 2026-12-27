@@ -168,8 +168,7 @@ namespace Sector17
         {
             expiredCanopy.Clear();
             foreach(var pair in distantCanopy)
-                if(CanopyRing(cell,pair.Key)>radius || chunks.ContainsKey(pair.Key) ||
-                   !VisibleCell(pair.Key,radius*Size))expiredCanopy.Add(pair.Key);
+                if(CanopyRing(cell,pair.Key)>radius || chunks.ContainsKey(pair.Key) || !root.gameObject.activeSelf)expiredCanopy.Add(pair.Key);
             foreach(var key in expiredCanopy)RemoveDistantCanopy(key);
         }
 
@@ -182,7 +181,7 @@ namespace Sector17
             {
                 if(Mathf.Max(Mathf.Abs(x),Mathf.Abs(z))!=ring)continue;
                 var key=cell+new Vector2Int(x,z);
-                if(chunks.ContainsKey(key)||distantCanopy.ContainsKey(key)||!VisibleCell(key,radius*Size))continue;
+                if(chunks.ContainsKey(key)||distantCanopy.ContainsKey(key)||!AllowsExteriorCell(key))continue;
                 var plan=CanopyPlan(key,key==Vector2Int.zero||SketchSite(key.x,key.y)!=SiteKind.None);
                 if(plan.Count==0){distantCanopy.Add(key,null);return;}
                 DetailMesh silhouettes=null;

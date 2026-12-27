@@ -91,11 +91,11 @@ namespace Sector17
             int removals = ChangesPerFrame;
             foreach (var cell in cells.Values)
             {
-                bool visible = view.Includes(cell.Bounds, 420);
+                bool visible = view.InRange(cell.Bounds, 420);
                 foreach (var item in cell.Items)
                 {
                     item.Wanted = visible && item.Anchor && item.Anchor.isActiveAndEnabled &&
-                                  view.Includes(item.Bounds, 420);
+                                  view.InRange(item.Bounds, 420);
                     if (item.Wanted) item.Group.Wanted++;
                     else if (item.Instance)
                     {
@@ -131,6 +131,7 @@ namespace Sector17
                 {
                     if (!item.Wanted || !item.Group.Model || (item.Instance && item.Instance.activeSelf)) continue;
                     float d = item.Bounds.SqrDistance(eye.transform.position);
+                    if(!view.Includes(item.Bounds,420))d+=4f*420f*420f;
                     if (d >= distance) continue;
                     best = item;
                     distance = d;

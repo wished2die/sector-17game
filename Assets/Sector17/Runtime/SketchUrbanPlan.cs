@@ -439,8 +439,7 @@ namespace Sector17
 
         void UpdateFarUrban(Vector2Int cell)
         {
-            if(cell==urbanFarCell && chunks.Count==urbanFarLoaded &&
-                (distantCities!=null || Vector3.Dot(StreamDirection,urbanAim)>.998f))return;
+            if(cell==urbanFarCell && chunks.Count==urbanFarLoaded)return;
             urbanAim=StreamDirection;
             var center=new Vector2((cell.x+.5f)*Size,(cell.y+.5f)*Size);
             var plan=UrbanPlan;
@@ -453,7 +452,7 @@ namespace Sector17
             var visible=skylineLots;visible.Clear();
             float distance=StructureRange;
             foreach(var b in plan.Buildings){
-                if(b.Kind==UrbanBuildingKind.Rubble || chunks.ContainsKey(b.Parcel) || !view.Includes(LotBounds(b),distance))continue;
+                if(b.Kind==UrbanBuildingKind.Rubble || chunks.ContainsKey(b.Parcel) || (b.Center-center).sqrMagnitude>distance*distance)continue;
                 visible.Add(b);
             }
             if(urbanFarMesh!=null){UnityEngine.Object.Destroy(urbanFarMesh);urbanFarMesh=null;}

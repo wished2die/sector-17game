@@ -174,10 +174,6 @@ namespace Sector17
                 rank=float.PositiveInfinity;
                 var tile=Tile(key);
                 if(!world.chunks.TryGetValue(tile,out var chunk))return 0;
-                var ground=chunk.Mesh.bounds;
-                var box=new Bounds(new Vector3((key.x+.5f)*Side,ground.center.y,(key.y+.5f)*Side),
-                    new Vector3(Side+1,ground.size.y+2,Side+1));
-                if(!world.view.Includes(box,48))return 0;
                 float dx=(key.x+.5f)*Side-pos.x,dz=(key.y+.5f)*Side-pos.z;
                 float r2=dx*dx+dz*dz;
                 float r=Mathf.Sqrt(r2),dot=r>.001f?(dx*f.x+dz*f.z)/r:1;

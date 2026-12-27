@@ -456,11 +456,9 @@ namespace Sector17
             {
                 var cell = pair.Key;
                 int ring = ViewSectorPolicy.Ring(cell, center);
-                var box = RoomBounds(cell);
-                if (ring <= radius && (cell == center || box.SqrDistance(player) <= 1 ||
-                    tileView.Includes(box, radius * Tile))) continue;
-                // Occupied containment rooms carry live enemy state and pathfinding.
-                if (ring <= 2 && kind == Location.Wing && pair.Value.GetComponentInChildren<Creature>()) continue;
+                // Retain original room geometry and actual lights through any camera rotation.
+                // A back wall can still occlude GI / shadows; its collider alone is not sufficient.
+                if (ring <= 2) continue;
                 discard.Add(cell);
             }
             foreach (var key in discard) RemoveTile(tiles, key);
@@ -474,6 +472,17 @@ namespace Sector17
                 if (ViewSectorPolicy.Ring(cell, center) > 1) discard.Add(cell);
             foreach (var key in discard) RemoveTile(floorGuards, key);
 
+            // The original immediate room entry populated nine complete neighbouring tiles.
+            if(immediate){
+                for(int ring=0;ring<=1;ring++)for(int x=-ring;x<=ring;x++)for(int z=-ring;z<=ring;z++){
+                    if(Mathf.Max(Mathf.Abs(x),Mathf.Abs(z))!=ring)continue;
+                    var cell=center+new Vector2Int(x,z);
+                    if(tiles.ContainsKey(cell)||(kind==Location.Wing&&CampusTile(cell)))continue;
+                    RemoveTile(floorGuards,cell);
+                    BuildTile(cell);
+                }
+                lastTileFrame=Time.frameCount;
+            }
             float nearest = float.PositiveInfinity;
             Vector2Int next = default;
             for (int x = -radius; x <= radius; x++)
@@ -482,8 +491,9 @@ namespace Sector17
                 var cell = center + new Vector2Int(x,z);
                 if (tiles.ContainsKey(cell) || (kind==Location.Wing && CampusTile(cell))) continue;
                 var box = RoomBounds(cell);
-                if (cell != center && (immediate || !tileView.Includes(box, radius * Tile))) continue;
+                if(immediate)continue;
                 float distance = cell == center ? -1 : box.SqrDistance(player);
+                if(cell!=center && !tileView.Includes(box,radius*Tile))distance+=Tile*Tile*20f;
                 if (distance < nearest) { nearest = distance; next = cell; }
             }
             if (nearest < float.PositiveInfinity && (lastTileFrame != Time.frameCount || next == center))

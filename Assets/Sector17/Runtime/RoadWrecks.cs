@@ -134,11 +134,10 @@ namespace Sector17
             foreach(var site in roadWrecks){
                 Vector3 p=site.Record!=null && GoodWreckPose(site.Record)?site.Record.position:site.Position;
                 float dx=p.x-observer.x,dz=p.z-observer.z,d=dx*dx+dz*dz;
-                bool visible=view.Includes(new Bounds(p+Vector3.up,new Vector3(6,4,6)),142);
-                if(d>164*164||(!visible && d>8*8)){
+                if(d>164*164){
                     if(site.Marker!=null){site.Marker.gameObject.SetActive(false);Object.Destroy(site.Marker.gameObject);site.Marker=null;}
                     if(site.Car!=null){cars.Remove(site.Car);site.Car.gameObject.SetActive(false);Object.Destroy(site.Car.gameObject);site.Car=null;}
-                }else if((visible||d<=8*8) && site.Marker==null && site.Car==null){
+                }else if(d<=142*142 && site.Marker==null && site.Car==null){
                     if(site.Record!=null){
                         float yaw=GoodWreckPose(site.Record)?site.Record.yaw:site.Yaw;
                         // Reuse measured ground normal in its original bay; moved vehicles resume their saved heading.

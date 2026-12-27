@@ -15,7 +15,12 @@ Finish the prior view-sector streaming work (`1ad29b8`), without reducing author
 
 ## Remaining visual validation
 
-The prior view-only eviction can remove real off-screen shadow/reflection/RT contributors and temporarily reveal unbuilt sectors after a rapid turn. The safe quality-first mode must retain visually influential geometry, using view direction for priority rather than blindly removing every unseen caster. This is explicitly tracked separately from the successful compile; a same-scene visual/dynamic test is needed before promoting Latest.
+The prior view-only eviction can remove real off-screen shadow/reflection/RT contributors and temporarily reveal unbuilt sectors after a rapid turn. The second QA candidate now retains the original full 6-ring neighbourhood outside direct view, using view direction for priority and regular HDRP culling for direct rendering. Fully warmed rotations preserve the resident geometry; terrain, scenery, interior, visible shadows and secondary RT contributors are retained rather than replaced by lower-quality proxies. A 12,000-rotation synthetic geometry check passed, but a same-scene visual/dynamic test is still needed before promoting Latest. Strict removal of all behind-camera geometry is incompatible with guaranteed shadow/reflection quality.
+
+## Second CPU pass
+
+- TMP gauges now skip 39,996 unchanged SetText calls in a 10,000-frame four-gauge synthetic test; all 40,000 cache/reset transitions and 1,006 key labels matched. This is not a measured game FPS improvement.
+- GroundCover planning fast path is test-only and fails closed unless explicitly selected in an isolated test. Actual Unity `-batchmode -nographics` oracle: modern layout 12 seeds 731923, 0, and -1842311, 2,175,680 exact Sample float-bit checks and 12,517,360 station radius comparisons passed. Historical layouts 2/11 certify zero tiles. Full runtime authored grass hashes must still agree before enabling in production. The second full Windows player build succeeded (zero build errors). The attempted CPU-only standalone stream check stopped before world startup because inventory portrait capture requires an active HDRP graphics device (NullGfx); it yielded no grass/hash proof. No real GPU game was launched.
 
 ## DLSS
 

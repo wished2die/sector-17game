@@ -67,18 +67,12 @@ namespace Sector17
                 foreach (var tree in chunk.Crowns)
                 {
                     if (!tree.Trunk || tree.Trunk.Felled) continue;
-                    if (!view.Includes(tree.Bounds, StreamOuterRadius))
-                    {
-                        if (!tree.Model) continue;
-                        if (tree.Model.activeSelf) tree.Model.SetActive(false);
-                        if (removedCrowns >= CrownBatch) continue;
-                        Object.Destroy(tree.Model);
-                        tree.Model = null;
-                        removedCrowns++;
-                        continue;
-                    }
+                    // Full-quality crown remains in the same resident chunk; Unity's
+                    // camera culling is not shadow/RT contributor lifetime.
                     if (capacity == 0 || (tree.Model && tree.Model.activeSelf)) continue;
                     tree.Distance = tree.Bounds.SqrDistance(StreamPosition);
+                    if(!view.Includes(tree.Bounds,StreamOuterRadius))
+                        tree.Distance+=4f*StreamOuterRadius*StreamOuterRadius;
                     int index = count;
                     while (index > 0 && pendingCrowns[index - 1].Distance > tree.Distance)
                     {

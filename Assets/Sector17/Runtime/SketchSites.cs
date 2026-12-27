@@ -207,10 +207,19 @@ namespace Sector17
         SketchSitePlan sitePlan;
         internal SketchSitePlan Sites=>sitePlan??(sitePlan=SketchSitePlan.For(Sketch));
         internal SiteKind SketchSite(int x,int z)=>researchCells.Contains(new Vector2Int(x,z))?SiteKind.Laboratory:Sites.Site(x,z);
-        internal bool SketchOccupied(Vector2 v){
+        internal bool SketchOccupied(Vector2 v)=>SketchOccupied(v,null);
+        // Keep the remaining occupancy and all exact surviving station checks unchanged.
+        bool SketchOccupied(Vector2 v,List<SketchStop> coverStations){
             if(WorldLayoutVersion>=4 && PrototypeParcelReserved(v))return true;
             var cell=new Vector2Int(Mathf.FloorToInt(v.x/48),Mathf.FloorToInt(v.y/48));
-            foreach(var st in Sites.Stops)if(StationGroundReserved(st,v))return true;
+            if(coverStations==null)
+            {
+                foreach(var st in Sites.Stops)if(StationGroundReserved(st,v))return true;
+            }
+            else
+            {
+                foreach(var st in coverStations)if(StationGroundReserved(st,v))return true;
+            }
             int parcel=Sites.Parcel(cell);
             if(parcel<0)return researchCells.Contains(cell);
             if(TerrainVersion>=3 && SketchSites.IsCity(Sites.Points[parcel].Place)){

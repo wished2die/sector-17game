@@ -40,7 +40,7 @@ namespace Sector17
             {
                 if(Mathf.Max(Mathf.Abs(i),Mathf.Abs(j))!=ring)continue;
                 var key=current+new Vector2Int(i,j);
-                if(!chunks.TryGetValue(key,out var tile) || tile.Cover!=null || !VisibleCell(key,StreamOuterRadius))continue;
+                if(!chunks.TryGetValue(key,out var tile) || tile.Cover!=null)continue;
                 sampleOrigin=new Vector3(key.x*Size,0,key.y*Size);
                 samplingTile=true;
                 groundSamples=tile.Samples;
@@ -104,6 +104,13 @@ namespace Sector17
             }
         }
 
+        readonly List<SketchStop> coverStations=new List<SketchStop>(8);
+        static readonly Unity.Profiling.ProfilerMarker CoverSeedMarker=new("Sector17.Cover.SeedAndMasks");
+        static readonly Unity.Profiling.ProfilerMarker CoverUploadMarker=new("Sector17.Cover.MeshUpload");
+        static readonly Unity.Profiling.ProfilerMarker CoverRegisterMarker=new("Sector17.Cover.Register");
+        static readonly Unity.Profiling.ProfilerMarker CoverCombineMarker=new("Sector17.Cover.CombineSurvey");
+        static readonly bool CoverCandidate=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-cover-fast")>=0;
+        static readonly bool CoverVerify=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sector17-cover-verify")>=0;
         Mesh GroundCover(Vector3 origin,Transform holder,Vector2Int tile,bool site,List<Vector2> pickups)
         {
             // One mesh and one material per tile. No GameObject, collider, shadow map or DXR
@@ -129,6 +136,42 @@ namespace Sector17
                 foreach(var st in metroSurface.Values){var d=st.GroundPoint-tileCenter;
                     if(Mathf.Abs(d.x)<Size*.5f+16 && Mathf.Abs(d.y)<Size*.5f+16){nearMetro=true;break;}}
             }
+            // The candidate is fail-closed until independently verified on the live engine.
+            bool verify=CoverVerify && SaveDisk.TestMode;
+            bool applyFast=CoverCandidate && SaveDisk.TestMode;
+            bool eligible=IsSketch && WorldLayoutVersion>=12 && (verify||applyFast);
+            var lo=new Vector2(origin.x,origin.z);var hi=lo+Vector2.one*Size;
+            bool empty=eligible && Sketch.EmptyCoverTransport(lo,hi);
+            coverStations.Clear();
+            if(eligible)foreach(var st in Sites.Stops)
+                if(CoverPlanningOracle.IntersectsStationRect(st,lo,hi))coverStations.Add(st);
+            int sampleQueries=0,stationQueries=0;
+            void CoverSample(Vector2 q,out float water,out float road,out float track)
+            {
+                bool sentinel=empty&&q.x>=lo.x&&q.x<=hi.x&&q.y>=lo.y&&q.y<=hi.y;
+                if(!sentinel){Sketch.Sample(q,out water,out road,out track);return;}
+                if(verify)
+                {
+                    sampleQueries++;
+                    Sketch.Sample(q,out water,out road,out track);
+                    if(water!=-999f||road!=-999f||track!=-999f)
+                        throw new System.InvalidOperationException("Cover transport certificate mismatch "+tile+" "+q);
+                    if(!applyFast)return;
+                }
+                water=road=track=-999f;
+            }
+            bool CoverOccupied(Vector2 q)
+            {
+                if(!eligible||q.x<lo.x||q.x>hi.x||q.y<lo.y||q.y>hi.y)return SketchOccupied(q);
+                if(verify)
+                {
+                    stationQueries++;
+                    bool original=SketchOccupied(q),candidate=SketchOccupied(q,coverStations);
+                    if(original!=candidate)throw new System.InvalidOperationException("Cover occupancy certificate mismatch "+tile+" "+q);
+                    return applyFast?candidate:original;
+                }
+                return SketchOccupied(q,coverStations);
+            }
             bool marker=false;
             bool AllowsAuthoredGrass(float x,float z){
                 if(x<.16f||z<.16f||x>Size-.16f||z>Size-.16f)return false;
@@ -136,7 +179,7 @@ namespace Sector17
                 if(site&&((dx<11&&dz<9.5f)||(dx<3.4f&&z<24)))return false;
                 if(!IsSketch)return true;
                 var q=new Vector2(origin.x+x,origin.z+z);
-                Sketch.Sample(q,out float water,out float road,out float track);
+                CoverSample(q,out float water,out float road,out float track);
                 return water<=-.22f&&road<=-.48f&&track<=-2f&&!MeadowFixedFootprint(q,.25f)&&(!home||!(dx<1.6f&&z<17f));
             }
             // The predicate captures this tile's site/origin. Convert it once instead of allocating
@@ -149,6 +192,8 @@ namespace Sector17
                 return value<meadow?0:value<meadow+forest?1:value<meadow+forest+sedge?2:3;
             }
             const int count=38;
+            using(CoverSeedMarker.Auto())
+            {
             for(int j=0;j<count;j++)for(int i=0;i<count;i++)
             {
                 float x=(i+.07f+.86f*batch.N())*Size/count,z=(j+.07f+.86f*batch.N())*Size/count;
@@ -171,8 +216,8 @@ namespace Sector17
                 {
                     var q=new Vector2(px,pz);
                     if(nearMetro && MetroEntranceReserved(q,.60f))continue;
-                    Sketch.Sample(q,out float water,out float road,out float track);
-                    if(water>-.22f || road>-.48f || track>-2 || (!home && SketchOccupied(q)) ||
+                    CoverSample(q,out float water,out float road,out float track);
+                    if(water>-.22f || road>-.48f || track>-2 || (!home && CoverOccupied(q)) ||
                         (TerrainVersion>=3 && SketchUrbanObstacle(q,.46f)) || MeadowFixedFootprint(q,.25f) || RadtownReserved(q,.25f) || LoadedWildernessReserved(q,-.75f)) continue;
                     verge=road>-1.9f || track>-3.3f || water>-1.1f;
                     shoreWet=Mathf.InverseLerp(-5f,-.2f,water);
@@ -248,7 +293,10 @@ namespace Sector17
                 else batch.Clump(p,.48f+.46f*batch.N(),Color.Lerp(i%3==0?Thicket.Straw:Thicket.Grass,MeadowLeaf,FreshAt(x,z)),true,
                     authoredGrass?i%4:-1,.7f,WorldLayout.Hash(seed,s,i,92871),grassAllowed);
             }
-            var detail=batch.Upload();
+            }
+            if(verify)Debug.Log($"COVER_ORACLE seed={seed} layout={WorldLayoutVersion} tile={tile.x},{tile.y} fast={applyFast} empty={empty} sampleChecks={sampleQueries} occupiedChecks={stationQueries} plants={batch.AuthoredGrass.Count} grassHash={CoverPlanningOracle.GrassHash(batch.AuthoredGrass):X16}");
+            Mesh detail;
+            using(CoverUploadMarker.Auto())detail=batch.Upload();
             var plants=IndustrialArt.Group(holder,"Ярус трав и подлеска",Vector3.zero).gameObject;
             plants.layer=UnderstoryLayer;
             plants.AddComponent<MeshFilter>().sharedMesh=detail;
@@ -257,9 +305,12 @@ namespace Sector17
             renderer.receiveShadows=true;
             renderer.shadowCastingMode=CanopyRing(current,tile)<=1?ShadowCastingMode.On:ShadowCastingMode.Off;
             renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
-            BakeUnderstory(plants.transform,batch.Woodland);
-            BakeFix14Vegetation(plants.transform,batch.AuthoredGrass);
-            fieldScan.Bake(plants.transform);
+            using(CoverRegisterMarker.Auto())
+            {
+                BakeUnderstory(plants.transform,batch.Woodland);
+                BakeFix14Vegetation(plants.transform,batch.AuthoredGrass);
+            }
+            using(CoverCombineMarker.Auto())fieldScan.Bake(plants.transform);
             if(surface)details.Apply(surface.terrainData);
             return detail;
         }

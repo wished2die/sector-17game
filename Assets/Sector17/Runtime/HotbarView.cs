@@ -110,6 +110,14 @@ namespace Sector17
             Fill(new Rect(r.x,r.yMax-3,r.width,3),rim);
         }
 
+        readonly GUIContent hotbarMeasure=new GUIContent();
+        static readonly string[] hotbarSlotLabels=BuildHotbarSlotLabels();
+        static string[] BuildHotbarSlotLabels()
+        {
+            var values=new string[BeltCount];
+            for(int i=0;i<values.Length;i++)values[i]=(i+1).ToString();
+            return values;
+        }
         void DrawGameplayHotbar(float bottom)
         {
             if(!started || panel.HasValue || state==null)return;
@@ -128,11 +136,12 @@ namespace Sector17
                     DrawIcon(packIcons[id],r.center+new Vector2(0,-1),stack?38:48,Color.white);
                     if(stack)PackText(new Rect(r.x+1,r.yMax-17,r.width-5,14),"×"+state.pack[id],packAmount);
                 }
-                PackText(new Rect(r.x+4,r.y+2,14,13),(i+1).ToString(),packTiny,active?UiWhite:PackHotbarMuted);
+                PackText(new Rect(r.x+4,r.y+2,14,13),hotbarSlotLabels[i],packTiny,active?UiWhite:PackHotbarMuted);
             }
             int carried=HeldSupply;
             string name=carried==Supplies.Workbench ? (Indoor ? "Верстак I · выйдите в Зону" : "ЛКМ / Q · поставить    ПКМ · повернуть") : carried<0 ? "Кулаки" : Supplies.Name[carried];
-            float tw=packName.CalcSize(new GUIContent(name)).x;
+            hotbarMeasure.text=name;
+            float tw=packName.CalcSize(hotbarMeasure).x;
             Fill(new Rect(640-tw*.5f-9,y-27,tw+18,24),new Color(.06f,.065f,.052f,.62f));
             PackText(new Rect(640-tw*.5f,y-27,tw+3,24),name,packName);
         }

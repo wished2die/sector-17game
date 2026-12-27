@@ -197,6 +197,23 @@ namespace Sector17
                 }
             }
         }
+        // Fail closed on old islands/coasts, any indexed bucket, or any standing-water band.
+        // On success the exact original Sample initializes all three outputs to -999 and
+        // cannot update them for any point inside this inclusive rectangle.
+        internal bool EmptyCoverTransport(Vector2 lo,Vector2 hi)
+        {
+            if(WorldLayoutVersion<12||Island==null||!Island.Mainland ||
+               lo.x>hi.x||lo.y>hi.y)return false;
+            float dx=(Mathf.Clamp(Lake.x,lo.x,hi.x)-Lake.x)/LakeRadii.x;
+            float dz=(Mathf.Clamp(Lake.y,lo.y,hi.y)-Lake.y)/LakeRadii.y;
+            if(!(1-dx*dx-dz*dz< -6.01f))return false;
+            foreach(var outlet in Island.Outlets)if(!outlet.ExcludesCoverRect(lo,hi))return false;
+            var a=Cell(lo);var b=Cell(hi);
+            for(int z=a.y;z<=b.y;z++)for(int x=a.x;x<=b.x;x++)
+                if(buckets.ContainsKey(new Vector2Int(x,z)))return false;
+            return true;
+        }
+
         public void Sample(Vector2 p,out float water,out float road,out float rail)=>
             Sample(p,Island!=null?Island.StandingWater(p):-999,out water,out road,out rail);
         internal void Sample(Vector2 p,float standingWater,out float water,out float road,out float rail)

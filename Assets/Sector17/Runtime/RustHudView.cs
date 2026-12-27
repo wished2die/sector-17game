@@ -28,6 +28,21 @@ namespace Sector17
         readonly RustHudDial[] dial=new RustHudDial[3];
         readonly TMP_Text[] vitalText=new TMP_Text[4],slotQty=new TMP_Text[6],slotFallback=new TMP_Text[6],skillTitle=new TMP_Text[3],skillInfo=new TMP_Text[3];
         readonly RawImage[] slotIcon=new RawImage[6];
+        // TMP's numeric SetText overload marks layout and vertices dirty on every call.
+        // Compare the exact input value, without slowing the animated bar or pose updates.
+        struct NumericLabel
+        {
+            bool valid;
+            float last;
+            internal bool Changed(float value)
+            {
+                if(valid && value==last)return false;
+                last=value;valid=true;return true;
+            }
+            internal void Forget()=>valid=false;
+        }
+        readonly NumericLabel[] vitalNumbers=new NumericLabel[4],slotNumbers=new NumericLabel[6];
+        NumericLabel speedNumber,gearNumber,rpmNumber;
         static RectTransform BoxRect(string name,Transform parent,Vector2 anchor,float x,float y,float w,float h)
         {
             var r=(RectTransform)new GameObject(name,typeof(RectTransform)).transform;r.SetParent(parent,false);
@@ -143,13 +158,15 @@ namespace Sector17
         internal void Vital(int i,float current,float max)
         {
             targetVital[i]=Mathf.Clamp01(max>0?current/max:0);
-            vitalText[i].SetText("{0}",Mathf.Clamp(Mathf.Ceil(current),0,max));
+            float value=Mathf.Clamp(Mathf.Ceil(current),0,max);
+            if(vitalNumbers[i].Changed(value))vitalText[i].SetText("{0}",value);
         }
         internal void Slot(int i,bool active,Texture image,string title,int quantity)
         {
             slotFills[i].color=active?new Color32(102,61,44,240):Graphite;On(slotState[i].gameObject,active);
             slotIcon[i].texture=image;slotIcon[i].enabled=image;Set(slotFallback[i],image?"":title);
-            if(quantity>1)slotQty[i].SetText("×{0}",quantity);else Set(slotQty[i],"");
+            if(quantity>1){if(slotNumbers[i].Changed(quantity))slotQty[i].SetText("×{0}",quantity);}
+            else {slotNumbers[i].Forget();Set(slotQty[i],"");}
         }
         internal void Held(string value)=>Set(beltName,value);
         internal void Skill(int i,string title,string info,bool ready,float countdown)
@@ -159,11 +176,17 @@ namespace Sector17
         internal void Drive(bool occupied,float speedKmh,global::RustCarController car)
         {
             On(vehicle.gameObject,occupied);if(!occupied)return;
-            speed.SetText("{0}",Mathf.Abs(Mathf.Round(speedKmh)));
+            float speedValue=Mathf.Abs(Mathf.Round(speedKmh));
+            if(speedNumber.Changed(speedValue))speed.SetText("{0}",speedValue);
             bool detailed=car;On(gear.gameObject,detailed);On(rpm.gameObject,detailed);On(rpmTrack,detailed);
             On(gearCaption,detailed);On(rpmFill.gameObject,detailed);
-            if(detailed){if(car.Gear<0)Set(gear,"R");else gear.SetText("{0}",car.Gear);
-                rpm.SetText("{0}  ОБ/МИН",Mathf.Round(car.Rpm));rpmFill.rectTransform.sizeDelta=new(180*Mathf.Clamp01(car.Rpm/6300f),5);}
+            if(detailed){
+                if(car.Gear<0){gearNumber.Forget();Set(gear,"R");}
+                else if(gearNumber.Changed(car.Gear))gear.SetText("{0}",car.Gear);
+                float rpmValue=Mathf.Round(car.Rpm);
+                if(rpmNumber.Changed(rpmValue))rpm.SetText("{0}  ОБ/МИН",rpmValue);
+                rpmFill.rectTransform.sizeDelta=new(180*Mathf.Clamp01(car.Rpm/6300f),5);
+            }
             Set(lights,detailed&&car.HeadlightsOn?"ФАРЫ":"");lights.color=Ink;
             Set(brake,detailed&&car.HandbrakeOn?"РУЧНИК":"");brake.color=Rust;
         }

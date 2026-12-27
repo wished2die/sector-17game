@@ -25,25 +25,24 @@ namespace Sector17
                         if(anchor.GetComponentInChildren<MeshRenderer>())count++;
                     return count;
                 }
-                for(int f=0;f<120&&Active()==0;f++)yield return null;
-                for(int f=0;f<50;f++)yield return null;
+                int expected=Array.FindAll(anchors,a=>a.isActiveAndEnabled &&
+                    a.WorldBounds().SqrDistance(eye.transform.position)<=420f*420f).Length;
+                for(int f=0;f<360&&Active()!=expected;f++)yield return null;
                 int visible=Active();
-                Check(anchors.Length>=150 && visible>0 && visible<anchors.Length,
-                    $"View streaming: additive title renders {visible}/{anchors.Length} placements");
+                Check(anchors.Length>=150 && expected>0 && visible==expected,
+                    $"View streaming: full-quality residency {visible}/{expected} within authored range");
                 var planes=GeometryUtility.CalculateFrustumPlanes(eye);
-                Check(Array.TrueForAll(anchors,a=>!a.GetComponentInChildren<MeshRenderer>() ||
-                    GeometryUtility.TestPlanesAABB(planes,a.WorldBounds())),
-                    "View streaming: each active placement intersects the camera, including boundary cells");
+                Check(Array.Exists(anchors,a=>a.GetComponentInChildren<MeshRenderer>() &&
+                    !GeometryUtility.TestPlanesAABB(planes,a.WorldBounds())),
+                    "View streaming: offscreen range contributors remain resident for shadows/reflections");
                 var first=Array.Find(anchors,a=>a.GetComponentInChildren<LODGroup>());
                 var mesh=first?first.GetComponentInChildren<MeshFilter>().sharedMesh:null;
                 Check(mesh,"View streaming: real authored LOD tree loaded");
                 var rotation=eye.transform.rotation;
                 eye.transform.rotation=Quaternion.Euler(0,180,0)*rotation;
-                for(int f=0;f<60;f++)yield return null;
-                planes=GeometryUtility.CalculateFrustumPlanes(eye);
-                Check(Array.TrueForAll(anchors,a=>!a.GetComponentInChildren<MeshRenderer>() ||
-                    GeometryUtility.TestPlanesAABB(planes,a.WorldBounds())),
-                    "View streaming: turn retires individual range trees outside the new view");
+                yield return null;
+                Check(Active()==expected && mesh && first && first.GetComponentInChildren<MeshFilter>().sharedMesh==mesh,
+                    "View streaming: first reversed frame retains identical authored range geometry");
                 eye.transform.rotation=rotation;
                 var pos=eye.transform.position;
                 eye.transform.position=pos-eye.transform.forward*1000;
@@ -51,7 +50,7 @@ namespace Sector17
                 Check(Active()==0 && !mesh && Array.TrueForAll(anchors,a=>a.GetComponentInChildren<Collider>()),
                     "View streaming: unseen range models and exclusive mesh released with all colliders intact");
                 eye.transform.position=pos;
-                for(int f=0;f<180&&Active()!=visible;f++)yield return null;
+                for(int f=0;f<360&&Active()!=visible;f++)yield return null;
                 Check(Active()==visible && first && first.GetComponentInChildren<MeshFilter>().sharedMesh,
                     "View streaming: asynchronous range reload after full eviction");
             }
@@ -114,7 +113,7 @@ namespace Sector17
                     yield return null;
                 }
                 Check(limited&&world.StreamHasChunk(front)&&!world.StreamHasChunk(rear)&&!world.StreamHasChunk(at+Vector2Int.up*8),
-                      label+"only visible cells enter the build queue, at most one per frame");
+                      label+"visible cells receive priority, at most one build per frame");
                 var oldTerrain=Array.Find(generated.GetComponentsInChildren<Terrain>(),t=>
                     world.Coordinate(t.transform.position+Vector3.one)==front);
                 var oldData=oldTerrain?oldTerrain.terrainData:null;
@@ -123,18 +122,28 @@ namespace Sector17
                 Face(180);yield return null;world.TickStreamVisualFrame(home);float rearDiff=world.StreamDirectionScore(front)-world.StreamDirectionScore(rear);
                 Check(Vector3.Dot(world.StreamDirection,Vector3.back)>.9f && forwardDiff*rearDiff<0,label+"real camera reversal swaps priority at equal distance");
                 Physics.SyncTransforms();
-                Check(!world.StreamHasChunk(front)&&CompleteRing(at,1)&&ColliderAt(at+Vector2Int.up)&&quest && quest.isActiveAndEnabled,
-                    label+"turn removes the forward sector and preserves ground and the same interaction");
-                for(int i=0;i<60&&(!world.StreamHasChunk(rear)||oldData);i++){
+                Check(world.StreamHasChunk(front)&&oldTerrain&&oldTerrain.terrainData==oldData&&CompleteRing(at,1)&&ColliderAt(at+Vector2Int.up)&&quest && quest.isActiveAndEnabled,
+                    label+"turn retains the forward native sector, ground and the same interaction");
+                for(int i=0;i<180&&!world.StreamHasChunk(rear);i++){
                     yield return null;
                     world.LoadAround(home,false);
                 }
-                Check(world.StreamHasChunk(rear)&&!world.StreamHasChunk(front)&&!oldData&&!oldTerrain,
-                      label+"native payload released and opposite sector built");
+                var rearTerrain=Array.Find(generated.GetComponentsInChildren<Terrain>(),t=>
+                    world.Coordinate(t.transform.position+Vector3.one)==rear);
+                var rearData=rearTerrain?rearTerrain.terrainData:null;
+                Check(world.StreamHasChunk(rear)&&world.StreamHasChunk(front)&&oldData&&oldTerrain&&rearData,
+                      label+"both directions retain original native terrain");
+                // Warmed opposed views must already be resident on the first frame after each turn.
+                for(int turn=0;turn<4;turn++){
+                    Face(turn%2==0?0:180);yield return null; world.TickStreamVisualFrame(home);
+                    Check(world.StreamHasChunk(front)&&world.StreamHasChunk(rear)&&oldTerrain&&rearTerrain&&
+                        oldTerrain.terrainData==oldData&&rearTerrain.terrainData==rearData,
+                        label+"warm reversal #"+turn+" preserves exact native meshes and terrain handles");
+                }
                 float clip=eye.farClipPlane;
                 eye.farClipPlane=18;
                 world.TickStreamVisualFrame(home);
-                Check(!world.StreamHasChunk(rear)&&ColliderAt(at),label+"far clip retires distant visuals, retains floor");
+                Check(world.StreamHasChunk(rear)&&rearData&&ColliderAt(at),label+"camera far clip does not destroy offscreen contributors");
                 eye.farClipPlane=clip;
                 Face(0);yield return null;world.TickStreamVisualFrame(home);
                 Vector2Int page=default; uint hash=0;int anchors=0,peakPool=0;bool ready=false,balanced=true;
@@ -294,13 +303,14 @@ namespace Sector17
                 }
                 var ahead=Adjacent(1);
                 var behind=Adjacent(-1);
-                bool Guard(Transform tile)=>tile && tile.GetComponent<BoxCollider>() && !tile.GetComponentInChildren<Renderer>();
-                Check(world.StreamChunkCount<beforeRoom && ahead && ahead.GetComponentInChildren<Renderer>() && Guard(behind),
-                    label+"enter maze releases outdoor sectors and keeps a collision-only floor behind");
+                Check(world.StreamChunkCount<beforeRoom && ahead && behind &&
+                    ahead.GetComponentInChildren<Renderer>() && behind.GetComponentInChildren<Renderer>(),
+                    label+"maze entry releases outdoor sectors and prewarms full geometry both directions");
                 Face(180);
-                for(int i=0;i<10;i++){yield return null;interior.Tick(PlayerPosition,false,true);}
-                Check(!ahead && Guard(Adjacent(1)) && Adjacent(-1) && Adjacent(-1).GetComponentInChildren<Renderer>(),
-                    label+"room turn destroys former visual tile and swaps floor guards");
+                yield return null;interior.Tick(PlayerPosition,false,true);
+                Check(ahead && behind && Adjacent(1)==ahead && Adjacent(-1)==behind &&
+                    ahead.GetComponentInChildren<Renderer>() && behind.GetComponentInChildren<Renderer>(),
+                    label+"first reversed room frame retains original walls, meshes and lights");
                 Leave();
                 world.LoadAround(PlayerPosition,false);Physics.SyncTransforms();
                 Check(!Indoor && ColliderAt(at),label+"exit restores exterior ground at the doorway");

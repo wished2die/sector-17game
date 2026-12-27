@@ -15,6 +15,7 @@ namespace Sector17
         const int VistaPageSize=VistaCanopyMaxPageSize;
         const int VistaCells=VistaPageSize/Size;
         const int VistaMaxPlan=1369;
+        const float VistaRetain=6f;
         static readonly ProfilerMarker VistaCanopyMarker=new ProfilerMarker("Sector17.Stream.FarCanopy");
         VistaCanopyField farVista;
 
@@ -121,6 +122,7 @@ namespace Sector17
                 internal int mask,quality,cursor,trees,wanted;
                 internal uint fingerprint;
                 internal bool used,ready;
+                internal float expires;
             }
             struct Candidate:IComparable<Candidate>
             {
@@ -180,8 +182,13 @@ namespace Sector17
             }
             int FreeSlot()
             {
-                for(int i=0;i<slots.Length;i++)if(!slots[i].used)return i;
-                return -1;
+                int victim=-1;float oldest=float.PositiveInfinity;
+                for(int i=0;i<slots.Length;i++){
+                    var p=slots[i];if(!p.used)return i;
+                    if(i!=build&&p.wanted!=planSerial&&p.expires<oldest){oldest=p.expires;victim=i;}
+                }
+                if(victim>=0)Drop(victim);
+                return victim;
             }
 
             bool Visible(Vector2Int key)
@@ -230,7 +237,11 @@ namespace Sector17
                     var key=center+new Vector2Int(x,z);
                     Vector2 delta=Center(key)-eye;
                     float distance=delta.magnitude;
-                    if(!Visible(key))continue;
+                    // Match the old broad near shoulder; farther silhouettes retain
+                    // legacy view priority and a six-second rear cache. Native mesh frustum culling still applies.
+                    if(distance>Range+VistaPageSize*.71f)continue;
+                    float cone=Mathf.Max(-.12f,Mathf.Cos(Mathf.Clamp(world.StreamHalfAngle+12f,46f,83f)*Mathf.Deg2Rad)-.23f);
+                    if(distance>=800f && !Visible(key) && (distance>.001f?Vector2.Dot(delta,previousAim)/distance:1f)<cone)continue;
                     float dot=distance>.001f?Vector2.Dot(delta,previousAim)/distance:1;
                     int mask=Mask(key,world.current,cutoff);
                     if(mask==0)continue;
@@ -241,11 +252,11 @@ namespace Sector17
                         if(old.quality==1&&distance<1250)quality=1;
                         else if(old.quality==0&&distance>850)quality=0;
                     }
-                    float rank=distance+(1-dot)*Range*.20f;
+                    float rank=distance+(1-dot)*Range*.20f+(Visible(key)?0:Range*.20f);
                     if(desiredCount<desired.Length)desired[desiredCount++]=new Candidate{key=key,mask=mask,quality=quality,rank=rank};
                 }
                 Array.Sort(desired,0,desiredCount);
-                desiredCount=Mathf.Min(desiredCount,VistaCanopyCapacity);
+                desiredCount=Mathf.Min(desiredCount,VistaCanopyCapacity-12);
                 for(int n=0;n<desiredCount;n++)
                 {
                     var c=desired[n];
@@ -254,28 +265,28 @@ namespace Sector17
                     // tree on top of a newly nearby exact/harvestable canopy.
                     var p=slots[i];
                     if(p.mask!=c.mask||p.quality!=c.quality){Drop(i);continue;}
-                    p.wanted=planSerial;
+                    p.wanted=planSerial;p.expires=now+VistaRetain;
                 }
                 for(int i=0;i<slots.Length;i++)
                 {
                     var p=slots[i];
                     if(!p.used||p.wanted==planSerial)continue;
-                    Drop(i);
+                    if(p.expires<=now||Mask(p.key,world.current,cutoff)!=p.mask)Drop(i);
                 }
                 Count();
             }
 
-            bool StartNext()
+            bool StartNext(float now)
             {
                 while(nextDesired<desiredCount)
                 {
                     var c=desired[nextDesired++];
-                    if(index.ContainsKey(c.key)||!Visible(c.key))continue;
+                    if(index.ContainsKey(c.key))continue;
                     int i=FreeSlot();if(i<0)return false;
                     var p=slots[i];p.used=true;p.ready=false;p.key=c.key;p.mask=c.mask;p.quality=c.quality;
                     p.terrainAnchor=world.vistaCell;
                     p.trees=p.cursor=0;p.fingerprint=2166136261u;
-                    p.wanted=planSerial;
+                    p.wanted=planSerial;p.expires=now+VistaRetain;
                     index.Add(p.key,i);build=i;batch.Clear();
                     return true;
                 }
@@ -351,10 +362,6 @@ namespace Sector17
             {
                 position=world.StreamPosition;float now=Time.unscaledTime;
                 if(havePlan&&(Mathf.Abs(previousCell.x-world.current.x)>8||Mathf.Abs(previousCell.y-world.current.y)>8))ClearForWarp();
-                bool changed=false;
-                for(int i=0;i<slots.Length;i++)
-                    if(slots[i].used&&!Visible(slots[i].key)){Drop(i);changed=true;}
-                if(changed)Count();
                 if(releaseFrame!=Time.frameCount){releaseFrame=Time.frameCount;ReleasePages(8);}
                 if(immediate||remainingMs<.12f)return;
                 long end=Stopwatch.GetTimestamp()+(long)(Mathf.Min(1.25f,remainingMs)*Stopwatch.Frequency*.001);
@@ -362,7 +369,7 @@ namespace Sector17
                 // One reusable mesh assembler; process bounded samples in small groups
                 // and complete at most one native upload per tick.
                 if(Stopwatch.GetTimestamp()>=end)return;
-                if(build<0&&!StartNext())return;
+                if(build<0&&!StartNext(now))return;
                 var p=slots[build];int side=SampleSide(p);
                 while(p.cursor<side*side&&Stopwatch.GetTimestamp()<end)
                 {
