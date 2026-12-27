@@ -28,6 +28,13 @@ The prior view-only eviction can remove real off-screen shadow/reflection/RT con
 - Two isolated real-player NullGfx runs, production fast path enabled and original path forced, each exited 0 with 9 real same-state tile pairs and 37,561 plants (4 certified empty, 5 ordinary tiles). All ordered placement hashes matched exactly across paths/runs. `COVER_CPU_COMPLETE errors=0 visualChecks=SKIPPED_NULL_DEVICE` in both logs. No GPU or visual checks were performed in those runs.
 - Logs: `rural-cover-cpu-paired.log` and `rural-cover-cpu-original.log` in the candidate directory. The earlier 27-pair partial run overlaps this coverage and is not added as a distinct total.
 
+## Packaged QA player
+
+- Repackage succeeded, exit 0. Installer fixture: all 173 installed files match game and ZIP SHA-256, upgrade retained previous installation and unrecognized target was refused. DX12 launcher fixture passed missing-player handling, GUI startup, different cwd, DX12 flag, 8 exact argv cases, child exit and renderer conflict. No game smoke launch was requested for these CPU checks.
+- `Sector17-Windows-x64.zip` (1,140,874,958 bytes), SHA256 `EA62E681CD44444E16523501A713566F2AB1636023927C95113CB4628DE8D573`.
+- `Sector17-Setup.exe` (1,140,897,792 bytes), SHA256 `C36837DFF80E9BAFB5E03023436E7AD98F1F7CFD0B54F6D929E56C35F9D87128`.
+- Both in `Build/QA-0101-fastcover-20261228-022135`; `Build/Latest` remains unchanged. GPU baseline continued spiking to 43% while the player was not running, so the required GPU budget still precludes a real game launch.
+
 ## DLSS
 
 Unity's installed HDRP feature is DLSS Super Resolution, not Frame Generation. The graphics menu reports the real unavailable status rather than exposing a fake toggle. True FG requires a compatible, licensed native presentation backend and valid depth, motion, UI/hudless inputs, support/state reporting and DX12 testing. See [NVIDIA Streamline guide](https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideDLSS_G.md) and [NVIDIA DLSS](https://developer.nvidia.com/rtx/dlss). No unverified/injected runtime was installed.
