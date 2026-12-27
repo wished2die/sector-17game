@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13860b8421d97cc4a8b98c62e80e1b2d, type: 3}
+  m_Name: dead_tree_trunk
+  m_EditorClassIdentifier: 
+  parts:
+  - mesh: {fileID: 6393020443756346163, guid: b7364ac1d12994e4194850502d664274, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 7e3efa5007931564cb3ace02a28dcf66, type: 2}
+    position: {x: 0.00038063526, y: -0.00051154196, z: 0.00029592717}
+    scale: {x: 1, y: 0.9999999, z: 0.9999999}
+    rotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071067}
+    transition: 0
+  hasLods: 0
+  exclusive: []

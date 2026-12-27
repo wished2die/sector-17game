@@ -20,7 +20,6 @@ namespace Sector17
         readonly Transform root;
         readonly int seed;
         Vector2Int current;
-        float nextFarDetailBuild;
         readonly float offsetX, offsetZ;
         const int Size = WorldLayout.ChunkSize;
         const int Grid = 32;
@@ -28,8 +27,8 @@ namespace Sector17
 
         sealed class Chunk
         {
-            internal float StreamUntil;
             internal Transform Root;
+            internal List<Crown> Crowns;
             internal UnityEngine.Terrain Surface;
             internal Vector3[] Samples;
             internal float[] Rim;
@@ -73,7 +72,19 @@ namespace Sector17
             if(IsSketch){PrepareRailGradeV11();InitializeSketchTrains();}
         }
 
-        internal void Show(bool value) { root.gameObject.SetActive(value); }
+        internal void Show(bool value)
+        {
+            root.gameObject.SetActive(value);
+            if(value)return;
+            // Keep the doorway for the return trip, but release the surrounding landscape.
+            view.Capture(null);
+            RetireStreamSectors();
+            RetireDistantCanopy(current,TreeRange);
+            RetireDistricts();
+            DisposeVistaCanopy();
+            DisposeFocusVisuals();
+            visualPasses=missingSectors=0;
+        }
 
         internal void Register(FieldDevice device)
         {
@@ -189,7 +200,7 @@ namespace Sector17
             return result;
         }
 
-        /// <summary>Stream a procedural world around a gameplay position, independently of camera culling.</summary>
+        /// <summary>Stream visible terrain, keeping independent ground for movement and landing probes.</summary>
         internal void LoadAround(Vector3 position, bool immediate) => TickSectorStream(position,immediate);
 
         internal void Dispose()
@@ -211,15 +222,11 @@ namespace Sector17
             if(urbanFarMesh!=null)Object.Destroy(urbanFarMesh);
             if(districtView!=null)Object.Destroy(districtView);
             if(districtMeshes!=null)foreach(var mesh in districtMeshes)if(mesh!=null)Object.Destroy(mesh);
-            foreach (var chunk in chunks.Values)
-            {
-                Object.Destroy(chunk.Mesh);
-                if(chunk.Surface) Object.Destroy(chunk.Surface.terrainData);
-                if(chunk.Cover!=null)Object.Destroy(chunk.Cover);
-                if(chunk.Water!=null)Object.Destroy(chunk.Water);if(chunk.Track!=null)Object.Destroy(chunk.Track);
-                if(chunk.UrbanPavement!=null)Object.Destroy(chunk.UrbanPavement);
-                if(chunk.RegionalPavement!=null)Object.Destroy(chunk.RegionalPavement);
-            }
+            foreach(var chunk in chunks.Values)ReleaseChunk(chunk);
+            chunks.Clear();
+            while(retired.Count>0)ReleaseChunk(retired.Dequeue());
+            foreach(var guard in guards.Values)if(guard)Object.Destroy(guard.sharedMesh);
+            guards.Clear();
         }
 
         void Build(Vector2Int coordinate)
@@ -244,7 +251,6 @@ namespace Sector17
             terrain.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
             terrain.gameObject.AddComponent<BenchGround>();
             bool hasSite=(HasStarterBase&&coordinate==Vector2Int.zero) || kind!=SiteKind.None;
-            // The outer ring remains gameplay-ready. Fine vegetation streams one ring closer.
             chunks.Add(coordinate,new Chunk{Root=holder,Surface=surface,Mesh=mesh,Samples=groundSamples,Rim=KeepRim(groundSamples),Blend=meadowWeights,Meadow=freshMeadow,Site=hasSite});
             if(TerrainVersion>=3){chunks[coordinate].RegionalPavement=BuildRegionalPavement(holder,coordinate,origin);
                 chunks[coordinate].UrbanPavement=BuildUrbanStreet(holder,coordinate,origin);}

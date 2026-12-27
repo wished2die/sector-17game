@@ -40,7 +40,7 @@ namespace Sector17
             {
                 if(Mathf.Max(Mathf.Abs(i),Mathf.Abs(j))!=ring)continue;
                 var key=current+new Vector2Int(i,j);
-                if(!chunks.TryGetValue(key,out var tile) || tile.Cover!=null)continue;
+                if(!chunks.TryGetValue(key,out var tile) || tile.Cover!=null || !VisibleCell(key,StreamOuterRadius))continue;
                 sampleOrigin=new Vector3(key.x*Size,0,key.y*Size);
                 samplingTile=true;
                 groundSamples=tile.Samples;
@@ -116,9 +116,9 @@ namespace Sector17
             var fieldScan=new FieldSurveyPatch(WorldLayout.Hash(seed,tile.x,tile.y,74017));
             var surface=chunks[tile].Surface;
             var details=surface?new FieldDetails():null;
-            if(surface)BeginFocusSource(tile);
             batch.Reset(WorldLayout.Hash(seed,tile.x,tile.y,50713),groundSamples);
             bool authoredGrass=Fix14VegetationLibrary.Ready!=null;
+            if(surface&&!authoredGrass)BeginFocusSource(tile);
             bool home=tile==Vector2Int.zero;
             bool lab=site&&ResearchParcel(tile),entrance=ResearchParcel(tile+Vector2Int.up);
             // Reserve just the station pavilion; distant tiles do not pay a per-blade metro lookup.

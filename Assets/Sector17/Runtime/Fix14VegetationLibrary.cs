@@ -64,10 +64,14 @@ namespace Sector17
         internal static string ShrubName(int oldSpecies) => oldSpecies==2?"Blackberry":oldSpecies==3?"Raspberry":oldSpecies==6?"Fern":null;
         internal static readonly string[] Grass={"MeadowFine_A","ForestRibbon_B","GoldenSedge_C","CarpetMoss_D"};
         internal static bool AttachTree(GameObject trunk,int variant,float legacyHeight)
+            => AttachTree(trunk,variant,legacyHeight,out _);
+
+        internal static bool AttachTree(GameObject trunk,int variant,float legacyHeight,out GameObject visual)
         {
+            visual=null;
             var lib=Ready;string species=TreeName(variant);if(!lib||species==null)return false;
             int id=lib.Id(species);if(id<0)return false;
-            var r=lib.records[id];var visual=Instantiate(r.prefab,trunk.transform,false);
+            var r=lib.records[id];visual=Instantiate(r.prefab,trunk.transform,false);
             visual.name="FIX14 "+species;
             var group=visual.GetComponent<LODGroup>();
             if(group){

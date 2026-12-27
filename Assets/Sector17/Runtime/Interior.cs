@@ -416,36 +416,85 @@ namespace Sector17
             }
         }
 
+        readonly StreamingView tileView = new();
+        readonly Dictionary<Vector2Int, Transform> floorGuards = new();
+        int lastTileFrame = -1;
+
+        Bounds RoomBounds(Vector2Int cell) => new Bounds(
+            root.position + new Vector3(cell.x * Tile, 2.25f, cell.y * Tile), new Vector3(Tile, 5.5f, Tile));
+
+        // Rear floors and partition walls still stop the player walking through the
+        // back of the maze. They have no light, mesh, interaction or AI payload.
+        void FloorGuard(Vector2Int cell)
+        {
+            if (floorGuards.ContainsKey(cell) || tiles.ContainsKey(cell) || (kind==Location.Wing && CampusTile(cell))) return;
+            var floor = IndustrialArt.Group(root, "Опора зала " + cell, new Vector3(cell.x * Tile, 0, cell.y * Tile));
+            floorGuards.Add(cell, floor);
+            var box = floor.gameObject.AddComponent<BoxCollider>();
+            box.center = Vector3.down * .15f;
+            box.size = new Vector3(Tile, .3f, Tile);
+            if (kind == Location.Store) return;
+            Boundary(floor, null, cell, cell + Vector2Int.right, false);
+            Boundary(floor, null, cell, cell + Vector2Int.up, true);
+        }
+
+        static void RemoveTile(Dictionary<Vector2Int, Transform> map, Vector2Int key)
+        {
+            if (!map.TryGetValue(key, out var tile)) return;
+            map.Remove(key);
+            tile.gameObject.SetActive(false);
+            Object.Destroy(tile.gameObject);
+        }
+
         void Stream(Vector3 player, bool immediate)
         {
-            Vector3 local = player - root.position;
-            var center = TileAt(local);
-            int budget = immediate ? 9 : 1;
-            int maxRadius = kind == Location.Store && !immediate ? 2 : 1;
-            for (int radius = 0; radius <= maxRadius && budget > 0; radius++)
-            for (int x = -radius; x <= radius && budget > 0; x++)
-            for (int z = -radius; z <= radius && budget > 0; z++)
-            {
-                var cell = center + new Vector2Int(x, z);
-                if(kind==Location.Wing && CampusTile(cell))continue;
-                if (tiles.TryGetValue(cell, out var tile) && tile != null) continue;
-                BuildTile(cell);
-                budget--;
-            }
+            var center = TileAt(player - root.position);
+            tileView.Capture(game.StreamCamera, player - game.PlayerPosition);
+            int radius = kind == Location.Store ? 2 : 1;
             discard.Clear();
-            foreach (var cell in tiles.Keys)
-                if (Mathf.Abs(cell.x - center.x) > 2 || Mathf.Abs(cell.y - center.y) > 2) discard.Add(cell);
-            foreach (var cell in discard)
+            foreach (var pair in tiles)
             {
-                tiles[cell].gameObject.SetActive(false);
-                Object.Destroy(tiles[cell].gameObject);
-                tiles.Remove(cell);
+                var cell = pair.Key;
+                int ring = ViewSectorPolicy.Ring(cell, center);
+                var box = RoomBounds(cell);
+                if (ring <= radius && (cell == center || box.SqrDistance(player) <= 1 ||
+                    tileView.Includes(box, radius * Tile))) continue;
+                // Occupied containment rooms carry live enemy state and pathfinding.
+                if (ring <= 2 && kind == Location.Wing && pair.Value.GetComponentInChildren<Creature>()) continue;
+                discard.Add(cell);
             }
+            foreach (var key in discard) RemoveTile(tiles, key);
             if (discard.Count > 0 || lights.Count > 55)
             {
                 lights.RemoveAll(light => light == null || !light.gameObject.activeInHierarchy);
                 strips.RemoveAll(strip => strip == null || !strip.gameObject.activeInHierarchy);
             }
+            discard.Clear();
+            foreach (var cell in floorGuards.Keys)
+                if (ViewSectorPolicy.Ring(cell, center) > 1) discard.Add(cell);
+            foreach (var key in discard) RemoveTile(floorGuards, key);
+
+            float nearest = float.PositiveInfinity;
+            Vector2Int next = default;
+            for (int x = -radius; x <= radius; x++)
+            for (int z = -radius; z <= radius; z++)
+            {
+                var cell = center + new Vector2Int(x,z);
+                if (tiles.ContainsKey(cell) || (kind==Location.Wing && CampusTile(cell))) continue;
+                var box = RoomBounds(cell);
+                if (cell != center && (immediate || !tileView.Includes(box, radius * Tile))) continue;
+                float distance = cell == center ? -1 : box.SqrDistance(player);
+                if (distance < nearest) { nearest = distance; next = cell; }
+            }
+            if (nearest < float.PositiveInfinity && (lastTileFrame != Time.frameCount || next == center))
+            {
+                RemoveTile(floorGuards, next);
+                BuildTile(next);
+                lastTileFrame = Time.frameCount;
+            }
+            for (int x = -1; x <= 1; x++)
+            for (int z = -1; z <= 1; z++)
+                FloorGuard(center + new Vector2Int(x,z));
         }
 
         static Vector2Int TileAt(Vector3 pos) => new Vector2Int(Mathf.FloorToInt(pos.x / Tile + .5f), Mathf.FloorToInt(pos.z / Tile + .5f));
@@ -616,6 +665,16 @@ namespace Sector17
 
         void Boundary(Transform block, Material wall, Vector2Int from, Vector2Int to, bool alongX)
         {
+            void Segment(string label, Vector3 position, Vector3 size)
+            {
+                if (wall) art.Box(block, label, position, size, wall, true);
+                else
+                {
+                    var collider = block.gameObject.AddComponent<BoxCollider>();
+                    collider.center = position;
+                    collider.size = size;
+                }
+            }
             bool passage = WorldLayout.Passage(interiorSeed, from.x, from.y, to.x, to.y);
             if(kind==Location.Wing && from==new Vector2Int(0,-1) && to==Vector2Int.zero)passage=true;
             float edge = Tile * .5f - .15f;
@@ -623,7 +682,7 @@ namespace Sector17
             {
                 Vector3 pos = alongX ? new Vector3(0, 1.77f, edge) : new Vector3(edge, 1.77f, 0);
                 Vector3 scale = alongX ? new Vector3(Tile, 3.54f, .29f) : new Vector3(.29f, 3.54f, Tile);
-                art.Box(block, "Глухой торец ячейки", pos, scale, wall, true);
+                Segment("Глухой торец ячейки", pos, scale);
                 return;
             }
             float width = Tile * .5f - 1.1f;
@@ -632,7 +691,7 @@ namespace Sector17
                 float span = sign * (width * .5f + 1.1f);
                 Vector3 pos = alongX ? new Vector3(span, 1.77f, edge) : new Vector3(edge, 1.77f, span);
                 Vector3 size = alongX ? new Vector3(width, 3.54f, .29f) : new Vector3(.29f, 3.54f, width);
-                art.Box(block, "Проход ячейки", pos, size, wall, true);
+                Segment("Проход ячейки", pos, size);
             }
         }
 

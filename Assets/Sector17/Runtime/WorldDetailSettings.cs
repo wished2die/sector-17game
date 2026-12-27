@@ -12,7 +12,7 @@ namespace Sector17
 
         internal void RefreshWorldDetail()
         {
-            canopyOrigin=urbanFarCell=new Vector2Int(int.MinValue,int.MinValue);
+            urbanFarCell=new Vector2Int(int.MinValue,int.MinValue);
             SetGrassVisibility();
         }
     }

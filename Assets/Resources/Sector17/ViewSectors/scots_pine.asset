@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13860b8421d97cc4a8b98c62e80e1b2d, type: 3}
+  m_Name: scots_pine
+  m_EditorClassIdentifier: 
+  parts:
+  - mesh: {fileID: 548395456875906447, guid: 1238f32ebacf82a4dbfe803755578a6c, type: 3}
+    materials:
+    - {fileID: 2100000, guid: d131245e81a879b418f4fa33fb3c0816, type: 2}
+    - {fileID: 2100000, guid: 3a7779b3e35160f4da0d1a73939d570a, type: 2}
+    - {fileID: 2100000, guid: cd895f5fa02a61e4c8af333bbbd3a152, type: 2}
+    - {fileID: 2100000, guid: d09b325c027872e44a702cdf72ce817d, type: 2}
+    position: {x: 0, y: 0.00000077566693, z: 0}
+    scale: {x: 0.81334573, y: 0.8133456, z: 0.8133456}
+    rotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071067}
+    transition: 0.32
+  - mesh: {fileID: -899241785137468223, guid: 6099aff67557ab342b9ffd3592ceabf8, type: 3}
+    materials:
+    - {fileID: 2100000, guid: d131245e81a879b418f4fa33fb3c0816, type: 2}
+    - {fileID: 2100000, guid: 3a7779b3e35160f4da0d1a73939d570a, type: 2}
+    - {fileID: 2100000, guid: cd895f5fa02a61e4c8af333bbbd3a152, type: 2}
+    - {fileID: 2100000, guid: d09b325c027872e44a702cdf72ce817d, type: 2}
+    position: {x: 0, y: 0.00000077566693, z: 0}
+    scale: {x: 0.81334573, y: 0.8133456, z: 0.8133456}
+    rotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071067}
+    transition: 0.11
+  - mesh: {fileID: 2554694010668023799, guid: 7e5e6c59b5cdb04468945dc29e7b789c, type: 3}
+    materials:
+    - {fileID: 2100000, guid: d131245e81a879b418f4fa33fb3c0816, type: 2}
+    - {fileID: 2100000, guid: cd895f5fa02a61e4c8af333bbbd3a152, type: 2}
+    - {fileID: 2100000, guid: d09b325c027872e44a702cdf72ce817d, type: 2}
+    position: {x: 0, y: 0.00000077566693, z: 0}
+    scale: {x: 0.81334573, y: 0.8133456, z: 0.8133456}
+    rotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071067}
+    transition: 0.011
+  hasLods: 1
+  exclusive:
+  - {fileID: 548395456875906447, guid: 1238f32ebacf82a4dbfe803755578a6c, type: 3}
+  - {fileID: -899241785137468223, guid: 6099aff67557ab342b9ffd3592ceabf8, type: 3}
+  - {fileID: 2554694010668023799, guid: 7e5e6c59b5cdb04468945dc29e7b789c, type: 3}
+  - {fileID: 2100000, guid: d131245e81a879b418f4fa33fb3c0816, type: 2}
+  - {fileID: 2100000, guid: 3a7779b3e35160f4da0d1a73939d570a, type: 2}
+  - {fileID: 2100000, guid: cd895f5fa02a61e4c8af333bbbd3a152, type: 2}
+  - {fileID: 2100000, guid: d09b325c027872e44a702cdf72ce817d, type: 2}
+  - {fileID: 2800000, guid: 1f03fba22c2a80744862e054d5f638ec, type: 3}
+  - {fileID: 2800000, guid: 6e638b31cadb09f468f6d854b18336f4, type: 3}
+  - {fileID: 2800000, guid: 0b7777deaa217a042a1bedffe46750db, type: 3}
+  - {fileID: 2800000, guid: 8f1c43d79905e2a4e928039f5ffcf837, type: 3}

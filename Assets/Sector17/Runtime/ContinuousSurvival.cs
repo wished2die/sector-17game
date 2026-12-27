@@ -69,6 +69,19 @@ namespace Sector17
                     foreach(var b in state.factionWar.bases)
                         if(b!=null&&(FactionFloor(b.position)-p).sqrMagnitude<22*22){threatened=true;break;}
                 if(threatened)continue;
+                // A collision-only guard cannot rule out a tree, door or hazard.
+                // Materialize the candidate itself and repeat the capsule checks before committing.
+                if(!world.StreamHasChunk(world.Coordinate(p)))
+                {
+                    world.PrepareLanding(p);
+                    Physics.SyncTransforms();
+                    if(Physics.CheckCapsule(p+Vector3.up*rad,p+Vector3.up*(1.76f-rad),rad,NoclipGroundMask,QueryTriggerInteraction.Ignore)||
+                       Physics.CheckCapsule(p+Vector3.up*rad,p+Vector3.up*(1.76f-rad),rad,1<<HazardLayer,QueryTriggerInteraction.Collide))
+                    {
+                        world.ReleaseSectorVisuals(world.Coordinate(p));
+                        continue;
+                    }
+                }
                 landing=p;return true;
             }
             return false;
@@ -148,7 +161,9 @@ namespace Sector17
             wardUntil=markUntil=scanUntil=dashClock=rollClock=hitFlash=blinkClock=0;
             Array.Clear(trauma,0,trauma.Length);marked=null;Running=false;
             health=MaxHealth;stamina=MaxStamina;energy=MaxEnergy;battery=100;
-            Teleport(at,UnityEngine.Random.Range(0f,360f));damageGrace=Time.time+5f;
+            Teleport(at,UnityEngine.Random.Range(0f,360f));
+            world.LoadAround(at,true);
+            damageGrace=Time.time+5f;
             // Metro boarding disabled the legacy on-foot arm space. A death reset
             // releases coach/audio, not its arm visibility; restore the actual foot rig.
             if(viewArms)viewArms.gameObject.SetActive(true);

@@ -38,6 +38,7 @@ namespace Sector17
         /// <summary>Allocation-free steady-state telemetry and idle maintenance, not a per-tile global GC.</summary>
         void StreamMaintenanceTick(float dt)
         {
+            if(Indoor || Frozen || metroRiding)world?.DrainRetired();
             if(streamDebug && world!=null && !Indoor && !panel.HasValue && dt>0 && dt<8){
                 streamFrameMs+=dt*1000;streamFramePeak=Mathf.Max(streamFramePeak,dt*1000);streamFrameSamples++;
                 streamLoadPeak=Mathf.Max(streamLoadPeak,world.StreamWorkMs);
@@ -103,10 +104,12 @@ namespace Sector17
                     now<streamReleaseNotBefore?"пауза "+Mathf.CeilToInt((float)(streamReleaseNotBefore-now))+" с":"готова";
                 float frame=streamFrameSamples>0?streamFrameMs/streamFrameSamples:0;
                 streamReadout.text=$"СТРИМИНГ   •   ячейка {WorldLayout.ChunkSize} м\n"+
-                    $"Загружено {world.StreamChunkCount}   В кадре¹ {seen}   Кэш {world.StreamCacheCount}   Очередь {world.StreamPendingCount}\n"+
+                    $"Загружено {world.StreamChunkCount}   В кадре¹ {seen}   Опора {world.GroundOnlyCount}   Выгрузка {world.StreamRetiringCount}   Очередь {world.StreamPendingCount}\n"+
                     $"Конус ±{world.StreamHalfAngle:0}°   Радиус {world.StreamOuterRadius:0} м   Буфер {world.StreamSafetyRadius:0} м\n"+
                     $"Кадр ср./пик {frame:0.0}/{streamFramePeak:0.0} мс   Стрим {streamLoadPeak:0.0}/{world.StreamBudgetMs:0.0} мс   >бюдж. {world.StreamBudgetOverruns}\n"+
-                    $"Детали² {world.FocusRenderedInstances}/{world.FocusDrawnInstances}   Пул {world.FocusPoolUsed}/{world.FocusPoolCapacity}   LOD0 +{world.FocusNearExtras}/{world.FocusNearBaseline}\n"+
+                    (world.FocusArtReady
+                        ? $"Детали² {world.FocusRenderedInstances}/{world.FocusDrawnInstances}   Пул {world.FocusPoolUsed}/{world.FocusPoolCapacity}\n"
+                        : $"Трава {world.Fix14GrassRendered}   LOD {world.Fix14GrassLods}   Дальние деревья {world.Fix14FarTreesRendered}\n")+
                     $"Память Unity {memory}   Очистка: {maintenance}\n¹ Пересечение границ с камерой   ² Дополнительные экземпляры";
                 streamFrameMs=streamFramePeak=streamLoadPeak=0;streamFrameSamples=0;
             }
@@ -145,7 +148,8 @@ namespace Sector17
         static Bounds StreamCellBounds(Chunk c)
         {
             var b=c.Mesh.bounds; b.center+=c.Root.position;
-            b.Encapsulate(b.max+Vector3.up*20);
+            b.Encapsulate(b.max+Vector3.up*36);
+            b.Encapsulate(b.min-Vector3.up*12);
             return b;
         }
 

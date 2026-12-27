@@ -85,6 +85,7 @@ namespace Sector17
         {
             canopyPlans.Remove(c);
             if(distantCanopy.ContainsKey(c))RemoveDistantCanopy(c);
+            streamBounds.Remove(c);
             RetireStreamCell(c);
         }
 

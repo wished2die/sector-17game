@@ -19,7 +19,8 @@ namespace Sector17
             MeshFilter near=null,mid=null;
             foreach(var tree in generated.GetComponentsInChildren<FellableTree>())
             {
-                if(tree.GetComponent<LODGroup>()==null) continue;
+                var procedural=tree.transform.Find("Canopy");
+                if(!tree.GetComponent<LODGroup>() && !(procedural && procedural.GetComponent<LODGroup>())) continue;
                 foreach(var filter in tree.GetComponentsInChildren<MeshFilter>())
                 {
                     var mesh=filter.sharedMesh;
@@ -150,6 +151,20 @@ namespace Sector17
             }
         }
 
+        // Allow the real queue to populate the field of view before inspecting its LODs.
+        IEnumerator WarmForestView(Vector3 feet)
+        {
+            Teleport(feet,32);
+            world.LoadAround(feet,true);
+            for(int i=0;i<96;i++)
+            {
+                yield return null;
+                if(i%4==0)world.LoadAround(feet,false);
+                else world.TickStreamVisualFrame(feet);
+            }
+            Physics.SyncTransforms();
+        }
+
         /// <summary>Isolated standalone targeted path; uses identical biome seed and world generation as the full suite.</summary>
         IEnumerator VerifyWoodlandWindOnly()
         {
@@ -167,9 +182,29 @@ namespace Sector17
                 if(fitness>best){best=fitness;forest=p;}
             }
             var treeView=new Vector3(forest.x,world.Height(forest.x,forest.y)+.22f,forest.y);
-            world.LoadAround(treeView,true);Physics.SyncTransforms();
-            yield return null;
-            VerifyWoodlandWindGeometryAndGpu();
+            bool previousRun=landscapeRun;
+            landscapeRun=true;
+            try
+            {
+                yield return WarmForestView(treeView);
+                VerifyWoodlandWindGeometryAndGpu();
+                var sample=Array.Find(generated.GetComponentsInChildren<FellableTree>(),t=>
+                    t.Key!=null && t.Key.Contains("/canopy-v2/") && world.Coordinate(t.transform.position)==world.Coordinate(treeView)
+                    && Vector3.Dot(t.transform.position-eye.transform.position,eye.transform.forward)>9 && t.GetComponentInChildren<LODGroup>());
+                if(!sample){Check(false,"woodland: no visible streamed tree in the occupied cell");yield break;}
+                var old=sample.GetComponentInChildren<LODGroup>();
+                var collider=sample.Bark;
+                pawn.rotation=Quaternion.Euler(0,212,0);
+                for(int i=0;i<32;i++){world.TickStreamVisualFrame(treeView);yield return null;}
+                Check(!old && sample && sample.Bark==collider && collider.enabled && collider.gameObject.activeInHierarchy,
+                    "woodland: reversal releases an individual crown while keeping harvest and collision in the occupied sector");
+                pawn.rotation=Quaternion.Euler(0,32,0);
+                for(int i=0;i<64 && sample && !sample.GetComponentInChildren<LODGroup>();i++)
+                {world.TickStreamVisualFrame(treeView);yield return null;}
+                Check(sample && sample.Bark==collider && sample.GetComponentInChildren<LODGroup>(),
+                    "woodland: looking back restores the crown on the same trunk");
+            }
+            finally{landscapeRun=previousRun;}
         }
     }
 }

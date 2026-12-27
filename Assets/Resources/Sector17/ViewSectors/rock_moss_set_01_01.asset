@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13860b8421d97cc4a8b98c62e80e1b2d, type: 3}
+  m_Name: rock_moss_set_01_01
+  m_EditorClassIdentifier: 
+  parts:
+  - mesh: {fileID: 8327687243163286240, guid: 35b36c761e6dd154db91a96034f6a94b, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 7e01096d63c9ccf499bda2378aef1188, type: 2}
+    position: {x: -0.0003671913, y: 0.00146572, z: -0.00043642244}
+    scale: {x: 0.5058254, y: 0.5058253, z: 0.5058253}
+    rotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071067}
+    transition: 0
+  hasLods: 0
+  exclusive: []

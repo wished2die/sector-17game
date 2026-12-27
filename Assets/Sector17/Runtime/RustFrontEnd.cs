@@ -101,7 +101,7 @@ namespace Sector17
             Camera authoredCamera=null;
             foreach(var root in s.GetRootGameObjects())
             {
-                foreach(var run in root.GetComponentsInChildren<RustEnvironmentRange>(true))run.enabled=false;
+                foreach(var run in root.GetComponentsInChildren<RustEnvironmentRange>(true)){run.enabled=false;run.BindStream(eye);}
                 foreach(var cam in root.GetComponentsInChildren<Camera>(true)){if(!authoredCamera)authoredCamera=cam;cam.enabled=false;}
                 foreach(var listener in root.GetComponentsInChildren<AudioListener>(true))listener.enabled=false;
                 foreach(var v in root.GetComponentsInChildren<Volume>(true))v.enabled=false;

@@ -64,7 +64,6 @@ namespace Sector17
             const int Side=12,PerChunk=Size/Side,Cells=Side*Side,TileCells=Size*Size;
             const int SourceSide=17,SourceSlots=SourceSide*SourceSide;
             const int Groups=8;
-            const float RetainSeconds=3.0f;
             // Group 0/1: green/dry base fan; 2: stone; 3/4: green/dry extra fans;
             // 5: twig; 6: fallen leaf; 7: seed head. Each matrix array has a fixed layout.
             static readonly int[] Offsets={0,Cells,2*Cells,3*Cells,7*Cells,11*Cells,12*Cells,13*Cells};
@@ -101,7 +100,7 @@ namespace Sector17
                 internal Vector2Int key,tile;
                 internal uint fingerprint;
                 internal int source,pageX,pageZ,midCursor,highCursor,midAnchors,highAnchors,lod;
-                internal float expires,rank,lowY,highY;
+                internal float rank,lowY,highY;
                 internal bool resident;
                 internal Terrain terrain;
                 internal Bounds bounds;
@@ -170,10 +169,15 @@ namespace Sector17
                 Array.Clear(p.counts,0,Groups);
             }
 
-            // Distance is to the page centre, with a circular inner buffer. The broad shoulder
-            // and retained payload absorb turns; true six-plane frustum culling occurs at draw.
-            static int Classify(Vector2Int key,Vector3 pos,Vector3 f,int old,out float rank)
+            int Classify(Vector2Int key,Vector3 pos,Vector3 f,int old,out float rank)
             {
+                rank=float.PositiveInfinity;
+                var tile=Tile(key);
+                if(!world.chunks.TryGetValue(tile,out var chunk))return 0;
+                var ground=chunk.Mesh.bounds;
+                var box=new Bounds(new Vector3((key.x+.5f)*Side,ground.center.y,(key.y+.5f)*Side),
+                    new Vector3(Side+1,ground.size.y+2,Side+1));
+                if(!world.view.Includes(box,48))return 0;
                 float dx=(key.x+.5f)*Side-pos.x,dz=(key.y+.5f)*Side-pos.z;
                 float r2=dx*dx+dz*dz;
                 float r=Mathf.Sqrt(r2),dot=r>.001f?(dx*f.x+dz*f.z)/r:1;
@@ -197,7 +201,6 @@ namespace Sector17
                         motionVectorMode=MotionVectorGenerationMode.ForceNoMotion};
                     Ready=true;
                 }
-                float now=Time.unscaledTime;
                 var flat=new Vector3(forward.x,0,forward.z);
                 flat=flat.sqrMagnitude>.0001f?flat.normalized:Vector3.forward;
                 long start=Stopwatch.GetTimestamp();
@@ -205,8 +208,7 @@ namespace Sector17
                 for(int i=0;i<pages.Length;i++){
                     var p=pages[i];if(!p.resident)continue;
                     p.lod=Classify(p.key,pos,flat,p.lod,out p.rank);
-                    if(p.lod>0)p.expires=now+RetainSeconds;
-                    else if(immediate||now>=p.expires)Retire(p);
+                    if(p.lod==0)Retire(p);
                 }
                 // Identify at most one missing page per service tick. Empty or not-yet-dressed
                 // tiles remain represented by the existing terrain/understory and horizon.
@@ -229,10 +231,9 @@ namespace Sector17
                         Page free=null;
                         for(int i=0;i<pages.Length;i++){var p=pages[i];
                             if(!p.resident){free=p;break;}
-                            if(p.lod==0&&(free==null||p.expires<free.expires))free=p;
                         }
                         if(free!=null){
-                            Assign(free,best,bestTile,bestSlot,source);free.lod=bestLod;free.rank=bestRank;free.expires=now+RetainSeconds;
+                            Assign(free,best,bestTile,bestSlot,source);free.lod=bestLod;free.rank=bestRank;
                         }
                     }
                 }

@@ -64,7 +64,7 @@ namespace Sector17
                 if(fitness>best){best=fitness;forest=p;}
             }
             var treeView=new Vector3(forest.x,world.Height(forest.x,forest.y)+.22f,forest.y);
-            world.LoadAround(treeView,true);Physics.SyncTransforms();
+            yield return WarmForestView(treeView);
             int CountCanopy(Vector3 area)
             {
                 int n=0;
@@ -87,9 +87,9 @@ namespace Sector17
                 least=b.x;quiet=p;
             }
             var plainView=new Vector3(quiet.x,world.Height(quiet.x,quiet.y),quiet.y);
-            world.LoadAround(plainView,true);Physics.SyncTransforms();
+            yield return WarmForestView(plainView);
             int openGround=CountCanopy(plainView);
-            world.LoadAround(treeView,true);Physics.SyncTransforms();
+            yield return WarmForestView(treeView);
             Debug.Log($"Sector 17 canopy telemetry: blend={sketch.BiomeWeights(forest).x:F2}; solid trees in 39m radius={canopy}; open lowland={openGround}; understory={undergrowth}");
             Check(canopy>=24 && canopy>=openGround+7 && undergrowth,
                 "terrain V2: dense forest has more real fellable trunks than open country plus layered understory geometry");
@@ -106,7 +106,10 @@ namespace Sector17
             float edge=Mathf.Round(forest.x/48)*48;
             float cellZ=Mathf.Floor(forest.y/48)*48;
             var seam=new Vector3(edge,treeView.y,cellZ+24);
-            world.LoadAround(seam,true);Physics.SyncTransforms();
+            Teleport(seam,0);
+            world.LoadAround(seam,true);
+            for(int i=0;i<6;i++){yield return null;world.LoadAround(seam,false);}
+            Physics.SyncTransforms();
             var meshColliders=generated.GetComponentsInChildren<MeshCollider>();
             Mesh TerrainAt(float x)=>Array.Find(meshColliders,m=>m.GetComponent<BenchGround>()!=null &&
                 Mathf.Abs(m.transform.position.x-x)<.05f && Mathf.Abs(m.transform.position.z-cellZ)<.05f)?.sharedMesh;

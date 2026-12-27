@@ -108,6 +108,7 @@ namespace Sector17.EditorTools
                 EditorSceneManager.MarkSceneDirty(c.Scene);
                 if(!EditorSceneManager.SaveScene(c.Scene,ScenePath))throw new IOException("Could not save generated RustEnvironmentQA.unity.");
                 AssetDatabase.SaveAssets();AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                ViewSectorBake.Convert(c.Scene);
                 RegisterScene();
                 var sceneView=SceneView.lastActiveSceneView;
                 if(sceneView){sceneView.orthographic=false;sceneView.sceneLighting=true;sceneView.sceneViewState.showFog=true;
@@ -116,7 +117,7 @@ namespace Sector17.EditorTools
                 Selection.activeGameObject=support;
                 keep=true;
                 Debug.Log($"RUST_ENVIRONMENT_BUILD: scene={ScenePath}, TerrainData={Generated}/Terrain/RustTerrain300.asset, "+
-                    $"trees={forest.GetComponentsInChildren<LODGroup>().Length}, roadside colliders={roadside.GetComponentsInChildren<MeshCollider>().Length}, "+
+                    $"trees={forest.GetComponentsInChildren<ViewSectorAnchor>().Length}, roadside colliders={roadside.GetComponentsInChildren<MeshCollider>().Length}, "+
                     $"puddles={c.Puddles.Count}, camp distance={Vector2.Distance(c.Camp,c.Car):F2}m, seed={Seed}");
             }
             finally

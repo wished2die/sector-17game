@@ -434,13 +434,14 @@ namespace Sector17
         Vector2Int urbanFarCell=new Vector2Int(int.MinValue,int.MinValue);
         int urbanFarLoaded=-1;
         readonly List<UrbanLot> skylineLots=new List<UrbanLot>(384);
-        bool urbanNearView;
+        Vector3 urbanAim;
         internal int UrbanFarCount { get; private set; }
 
         void UpdateFarUrban(Vector2Int cell)
         {
-            // Rebuild on chunk-grid changes, not player motion or every frame.
-            if(cell==urbanFarCell && chunks.Count==urbanFarLoaded)return;
+            if(cell==urbanFarCell && chunks.Count==urbanFarLoaded &&
+                (distantCities!=null || Vector3.Dot(StreamDirection,urbanAim)>.998f))return;
+            urbanAim=StreamDirection;
             var center=new Vector2((cell.x+.5f)*Size,(cell.y+.5f)*Size);
             var plan=UrbanPlan;
             if(plan==null)return;
@@ -448,16 +449,11 @@ namespace Sector17
                 UpdateDistrictView(plan,cell,center);
                 return;
             }
-            // A distant district can keep the same skyline for several tiles.
-            // Re-evaluate immediately when the detailed city enters streaming range.
-            if(!urbanNearView && urbanFarMesh!=null && Mathf.Abs(cell.x-urbanFarCell.x)<5 &&
-               Mathf.Abs(cell.y-urbanFarCell.y)<5)return;
             urbanFarCell=cell;urbanFarLoaded=chunks.Count;UrbanFarCount=0;
-            var visible=skylineLots;visible.Clear();urbanNearView=false;
+            var visible=skylineLots;visible.Clear();
             float distance=StructureRange;
             foreach(var b in plan.Buildings){
-                if((b.Center-center).sqrMagnitude<620*620)urbanNearView=true;
-                if(b.Kind==UrbanBuildingKind.Rubble || chunks.ContainsKey(b.Parcel) || (b.Center-center).sqrMagnitude>distance*distance)continue;
+                if(b.Kind==UrbanBuildingKind.Rubble || chunks.ContainsKey(b.Parcel) || !view.Includes(LotBounds(b),distance))continue;
                 visible.Add(b);
             }
             if(urbanFarMesh!=null){UnityEngine.Object.Destroy(urbanFarMesh);urbanFarMesh=null;}

@@ -10,6 +10,50 @@ namespace Sector17
         Mesh[] districtMeshes;
         GameObject[] distantCities;
         readonly float[] loadedRows=new float[5];
+        readonly Bounds[] districtBounds=new Bounds[4];
+
+        // Reject entire district meshes before baking. Bounds include all lots and approach streets.
+        void MeasureDistricts(SketchUrbanPlan plan)
+        {
+            for(int i=1;i<=3;i++)
+            {
+                var cell=Sites.Points[i].Cell;
+                districtBounds[i]=new Bounds(new Vector3((cell.x+.5f)*Size,60,(cell.y+.5f)*Size),
+                    new Vector3(Size,200,Size));
+            }
+            foreach(var b in plan.Buildings)if(b.City>=1&&b.City<=3)
+                districtBounds[b.City].Encapsulate(LotBounds(b));
+            foreach(var s in plan.Streets)if(s.City>=1&&s.City<=3)
+            {
+                districtBounds[s.City].Encapsulate(new Vector3(s.A.x,s.LevelA,s.A.y));
+                districtBounds[s.City].Encapsulate(new Vector3(s.B.x,s.LevelB,s.B.y));
+            }
+            for(int i=1;i<=3;i++)districtBounds[i].Expand(36);
+        }
+
+        static Bounds LotBounds(UrbanLot b)
+        {
+            float width=b.Size.magnitude+4, height=b.Floors*4.4f+8;
+            return new Bounds(new Vector3(b.Center.x,b.Base+height*.5f-2,b.Center.y),new Vector3(width,height,width));
+        }
+
+        void RetireDistricts()
+        {
+            if(distantCities==null)return;
+            float range=StructureRange;
+            for(int i=1;i<=3;i++)
+            {
+                bool wanted=view.Includes(districtBounds[i],range);
+                if(wanted== (distantCities[i]!=null))continue;
+                visualPasses|=CityPass;
+                urbanFarLoaded=-1;
+                if(wanted)continue;
+                distantCities[i].SetActive(false);
+                Object.Destroy(distantCities[i]);
+                Object.Destroy(districtMeshes[i]);
+                distantCities[i]=null;districtMeshes[i]=null;
+            }
+        }
 
         // Fixed geometry, one draw per visible district. Only the 5x5 loaded-tile mask
         // changes as the player walks. Facades are masked by lot, streets by pixel.
@@ -20,6 +64,7 @@ namespace Sector17
                 districtView=new Material(Resources.Load<Shader>("Sector17/DistrictVista"));
                 districtView.SetTexture("_Earth",art.Soil.GetTexture("_StockMap"));
                 distantCities=new GameObject[4];districtMeshes=new Mesh[4];
+                MeasureDistricts(plan);
             }
             for(int z=0;z<5;z++){
                 int row=0;
@@ -29,10 +74,12 @@ namespace Sector17
             districtView.SetFloatArray("_Rows",loadedRows);
             districtView.SetVector("_Origin",new Vector4(cell.x-2,cell.y-2,Size,StructureRange));
             UrbanFarCount=0;
+            bool built=false;
             for(int i=1;i<=3;i++){
-                var c=Sites.Points[i].Cell;var p=new Vector2((c.x+.5f)*Size,(c.y+.5f)*Size);
-                bool inView=Vector2.Distance(center,p)<StructureRange+360;
+                bool inView=view.Includes(districtBounds[i],StructureRange);
                 if(inView && distantCities[i]==null){
+                    if(built)continue;
+                    built=true;
                     var obj=distantCities[i]=IndustrialArt.Group(root,"Панорама · "+Sites.Points[i].Name,Vector3.zero).gameObject;
                     var mesh=districtMeshes[i]=new DistrictGeometry().Bake(plan,i);
                     foreach(var plaza in plan.Squares)
@@ -42,10 +89,9 @@ namespace Sector17
                     renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
                     renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
                 }
-                if(distantCities[i]!=null)distantCities[i].SetActive(inView);
             }
             float range=StructureRange;
-            foreach(var b in plan.Buildings)if((b.Center-center).sqrMagnitude<range*range && !chunks.ContainsKey(b.Parcel))UrbanFarCount++;
+            foreach(var b in plan.Buildings)if(view.Includes(LotBounds(b),range) && !chunks.ContainsKey(b.Parcel))UrbanFarCount++;
         }
 
         sealed class DistrictGeometry

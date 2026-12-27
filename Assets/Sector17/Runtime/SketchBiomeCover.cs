@@ -22,7 +22,6 @@ namespace Sector17
         readonly Dictionary<Vector2Int,List<CanopyTree>> canopyPlans=new();
         readonly Dictionary<Vector2Int,MeshFilter> distantCanopy=new();
         readonly List<Vector2Int> expiredCanopy=new();
-        Vector2Int canopyOrigin=new(int.MinValue,int.MinValue);
 
         List<CanopyTree> CanopyPlan(Vector2Int coordinate,bool site)
         {
@@ -139,10 +138,10 @@ namespace Sector17
                 var p=entry.Position;
                 forageObstacles.Add(new Vector2(p.x-origin.x,p.y-origin.z));
                 if(game.Harvested(entry.Key))continue;
-                var tree=art.Woodland(holder,new Vector3(p.x-origin.x,Ground(p.x,p.y)-.055f,p.y-origin.z),
-                    entry.Size,entry.Yaw,entry.Variant,true);
-                tree.GetComponent<FellableTree>().Key=entry.Key;
-                art.CanopyDistance(tree,entry.Variant);
+                var tree=art.CanopyTrunk(holder,new Vector3(p.x-origin.x,Ground(p.x,p.y)-.055f,p.y-origin.z),
+                    entry.Size,entry.Yaw,entry.Variant,entry.Key,out var bounds);
+                var crowns=chunks[coordinate].Crowns??=new List<Crown>();
+                crowns.Add(new Crown{Trunk=tree,Variant=entry.Variant,Bounds=bounds});
             }
             // Large slope rocks are rare, deterministic obstacles; never in a travel corridor.
             if(site&&ResearchParcel(coordinate))return;
@@ -165,32 +164,25 @@ namespace Sector17
             }
         }
 
+        void RetireDistantCanopy(Vector2Int cell,int radius)
+        {
+            expiredCanopy.Clear();
+            foreach(var pair in distantCanopy)
+                if(CanopyRing(cell,pair.Key)>radius || chunks.ContainsKey(pair.Key) ||
+                   !VisibleCell(pair.Key,radius*Size))expiredCanopy.Add(pair.Key);
+            foreach(var key in expiredCanopy)RemoveDistantCanopy(key);
+        }
+
         void StreamDistantCanopy(Vector2Int cell,int radius)
         {
             if(TerrainVersion<2)return;
-            if(canopyOrigin!=cell)
-            {
-                canopyOrigin=cell;
-                expiredCanopy.Clear();
-                foreach(var pair in distantCanopy)
-                {
-                    if(CanopyRing(cell,pair.Key)>radius+1){expiredCanopy.Add(pair.Key);continue;}
-                    if(pair.Value)pair.Value.gameObject.SetActive(!chunks.ContainsKey(pair.Key)&&CanopyRing(cell,pair.Key)<=radius);
-                }
-                foreach(var key in expiredCanopy)RemoveDistantCanopy(key);
-            }
             for(int ring=1;ring<=radius;ring++)
             for(int z=-ring;z<=ring;z++)
             for(int x=-ring;x<=ring;x++)
             {
                 if(Mathf.Max(Mathf.Abs(x),Mathf.Abs(z))!=ring)continue;
                 var key=cell+new Vector2Int(x,z);
-                if(chunks.ContainsKey(key))continue;
-                if(distantCanopy.TryGetValue(key,out var existing))
-                {
-                    if(existing && !existing.gameObject.activeSelf)existing.gameObject.SetActive(true);
-                    continue;
-                }
+                if(chunks.ContainsKey(key)||distantCanopy.ContainsKey(key)||!VisibleCell(key,radius*Size))continue;
                 var plan=CanopyPlan(key,key==Vector2Int.zero||SketchSite(key.x,key.y)!=SiteKind.None);
                 if(plan.Count==0){distantCanopy.Add(key,null);return;}
                 DetailMesh silhouettes=null;
@@ -236,6 +228,7 @@ namespace Sector17
                 Object.Destroy(filter.gameObject);
             }
             distantCanopy.Remove(key);
+            if(!chunks.ContainsKey(key))canopyPlans.Remove(key);
         }
     }
 

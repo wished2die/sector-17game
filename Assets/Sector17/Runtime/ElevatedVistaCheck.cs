@@ -266,9 +266,17 @@ namespace Sector17
                 Teleport(city,0);world.LoadAround(city,true);
                 controller.enabled=false;
                 yield return Pump(()=>world.VistaCanopyPages>0,8);
+                var below=world.Coordinate(city);
+                Physics.SyncTransforms();
                 Check(world.WorldLayoutVersion==4 && !WorldBounds.Contains(city) &&
-                    FlatPoint(PlayerPosition)==FlatPoint(city) && world.StreamHasChunk(world.Coordinate(city)) &&
-                    world.VistaCanopyPages>0,VistaProof+"older V4 outside the crop still streams a real world and panoramic foliage");
+                    FlatPoint(PlayerPosition)==FlatPoint(city) && BoundsGround(below) &&
+                    !world.StreamHasChunk(below) && world.VistaCanopyPages>0,
+                    VistaProof+"V4 outside crop: horizontal camera keeps distant trees and collision only directly below");
+                pitch=85;eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
+                world.LoadAround(city,true);
+                Physics.SyncTransforms();
+                Check(world.StreamHasChunk(below) && BoundsGround(below),
+                    VistaProof+"looking down from 180 m materializes the same V4 city and retains collision");
             }
             finally
             {

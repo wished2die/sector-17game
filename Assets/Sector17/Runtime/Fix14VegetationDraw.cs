@@ -124,9 +124,6 @@ namespace Sector17
                     if(!p.FarTree&&d2>3600f)continue; // Same range gate, before per-plant frustum work.
                     // Plant bounds conservatively include wind sway. Existing physics/streaming is never disabled.
                     var test=new Bounds(foot+Vector3.up*(rec.levels[0].height*p.Scale*.5f),Vector3.one*(p.FarTree?22f:1.25f)*p.Scale);
-                    // Leave nearby casters just outside the picture eligible for the
-                    // shadow pass. Keep the existing per-tier budgets and camera.
-                    if(!p.FarTree)test.Expand(d2<144f?5f:1.2f);
                     if(!GeometryUtility.TestPlanesAABB(planes,test))continue;
                     int level=rec.levels.Length-1;
                     if(!p.FarTree){

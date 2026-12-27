@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Collections.Generic;
 using Unity.Profiling;
 using UnityEngine;
 
@@ -8,32 +9,28 @@ namespace Sector17
     {
         /// <summary>The gameplay eye, not a minimap, CCTV or inventory camera.</summary>
         internal Camera StreamCamera => eye;
+        internal bool HoldsResearchRoom(Transform sector) => openedBlock && openedBlock.transform.IsChildOf(sector);
     }
 
     /// <summary>Allocation-free priority policy for procedural sectors. A cell is 48 m wide.</summary>
     internal static class ViewSectorPolicy
     {
-        internal const int SafetyRings=2, OuterRings=6, CacheRings=7;
-        internal const float RearCacheSeconds=2.5f;
-        internal const int MaxExtraCells=24;
+        internal const int OuterRings=6;
+        internal const int CacheRings=OuterRings; // coverage limit used by distant LOD and world checks
         internal static int Ring(Vector2Int a,Vector2Int b) => Mathf.Max(Mathf.Abs(a.x-b.x),Mathf.Abs(a.y-b.y));
-
-        /// <summary>Smaller scores move first. Near gameplay is unconditional and cannot be starved by the camera.</summary>
-        internal static float Priority(int ring,float distanceInCells,float aimDot,float coneDot)
-        {
-            if(ring<=SafetyRings) return ring*10f+distanceInCells;
-            return 100f+distanceInCells+(aimDot<coneDot?15f:0f)+(1f-aimDot)*2.5f;
-        }
     }
 
     internal sealed partial class ZoneWorld
     {
         const int HorizonPass=1, CityPass=2, CoverPass=4, CanopyPass=8;
         int visualPasses,passCursor,missingSectors;
-        Vector2 flatAim=Vector2.up,leadAim=Vector2.up;
-        int headingFrame=-1;
-        float turnLead;
-        float halfCos=.5f,nextCanopyPass;
+        Vector2 flatAim=Vector2.up;
+        Vector3 streamFeet;
+        readonly StreamingView view = new();
+        readonly Dictionary<Vector2Int,Bounds> streamBounds = new(256);
+        readonly Queue<Chunk> retired = new(64);
+        float nextCanopyPass;
+        int buildFrame=-1,releaseFrame=-1;
         static readonly ProfilerMarker StreamMarker=new ProfilerMarker("Sector17.Stream.Tick");
         static readonly ProfilerMarker BuildMarker=new ProfilerMarker("Sector17.Stream.BuildSector");
         static readonly ProfilerMarker VisualMarker=new ProfilerMarker("Sector17.Stream.VisualPass");
@@ -43,10 +40,10 @@ namespace Sector17
         internal Vector3 StreamPosition {get; private set;}
         internal Vector3 StreamDirection {get; private set;}=Vector3.forward;
         internal float StreamHalfAngle {get; private set;}=60;
-        internal float StreamSafetyRadius => ViewSectorPolicy.SafetyRings*Size;
+        internal float StreamSafetyRadius => Size;
         internal float StreamOuterRadius => ViewSectorPolicy.OuterRings*Size;
         internal int StreamChunkCount => chunks.Count;
-        internal int StreamCacheCount {get; private set;}
+        internal int StreamRetiringCount => retired.Count;
         internal int StreamPendingCount => missingSectors+((visualPasses&1)!=0?1:0)+((visualPasses&2)!=0?1:0)+((visualPasses&4)!=0?1:0)+((visualPasses&8)!=0?1:0);
         /// <summary>Measured last tick and soft optional-work budget, in milliseconds (not frame time).</summary>
         internal float StreamWorkMs {get; private set;}
@@ -72,107 +69,127 @@ namespace Sector17
 
         void SampleStreamingView(Vector3 player)
         {
-            // LoadAround may prewarm a teleport destination BEFORE the player camera moves there.
-            // Keep sector distances anchored to the requested point, but take heading/FOV from the real eye.
             if(streamFrame!=Time.frameCount){streamFrame=Time.frameCount;spentBeforeTick=0;}
-            StreamPosition=player;
+            streamFeet=player;
             var camera=game.StreamCamera;
+            // A teleport probe can precede movement of the pawn. Translate the frustum
+            // with the requested anchor, retaining the actual camera's height and pitch.
+            Vector3 offset=player-game.PlayerPosition;
+            view.Capture(camera,offset);
+            StreamPosition=camera?camera.transform.position+offset:player;
             if(camera)
             {
                 StreamDirection=camera.transform.forward;
                 var azimuth=new Vector2(StreamDirection.x,StreamDirection.z);
-                if(azimuth.sqrMagnitude>.015f){
-                    var next=azimuth.normalized;
-                    if(headingFrame!=Time.frameCount){
-                        float step=Vector2.SignedAngle(flatAim,next);
-                        float elapsed=Mathf.Max(.005f,Time.unscaledDeltaTime);
-                        // A snap turn or teleport invalidates the velocity estimate.
-                        float target=headingFrame+1==Time.frameCount&&Mathf.Abs(step)<35f?
-                            Mathf.Clamp(.16f*step/elapsed,-26f,26f):0;
-                        turnLead=target==0?0:Mathf.Lerp(turnLead,target,1-Mathf.Exp(-elapsed*16));
-                        headingFrame=Time.frameCount;
-                    }
-                    flatAim=next;
-                    float a=turnLead*Mathf.Deg2Rad;
-                    leadAim=next*Mathf.Cos(a)+new Vector2(-next.y,next.x)*Mathf.Sin(a);
-                }
-                float hfov=Mathf.Atan(Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f)*Mathf.Max(.1f,camera.aspect))*Mathf.Rad2Deg;
-                StreamHalfAngle=Mathf.Clamp(hfov+12f,46f,83f);
-                halfCos=Mathf.Cos(StreamHalfAngle*Mathf.Deg2Rad);
+                if(azimuth.sqrMagnitude>.0001f)flatAim=azimuth.normalized;
+                StreamHalfAngle=Mathf.Atan(Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f)*camera.aspect)*Mathf.Rad2Deg;
             }
             float dt=Time.unscaledDeltaTime;
             StreamBudgetMs=dt>.028f?.8f:dt>.020f?1.3f:2f;
         }
         float Elapsed(long start) => spentBeforeTick+(float)((Stopwatch.GetTimestamp()-start)*TickMs);
 
-        /// <summary>Select one best missing procedural sector, without sorting, delegates or a mutable heap.</summary>
-        bool NextStreamSector(float now,out Vector2Int selected,out int selectedRing)
+        bool VisibleCell(Vector2Int cell,float range)
         {
-            selected=default;selectedRing=0;float best=float.PositiveInfinity;int pending=0;
+            if(!AllowsExteriorCell(cell))return false;
+            if(!streamBounds.TryGetValue(cell,out var bounds))
+            {
+                // A conservative first test costs no terrain generation. Cache the
+                // height estimate, then use measured relief after first construction.
+                float x=(cell.x+.5f)*Size,z=(cell.y+.5f)*Size;
+                bounds=new Bounds(new Vector3(x,240,z),new Vector3(Size,1024,Size));
+                if(!view.Includes(bounds,range))return false;
+                bounds=new Bounds(new Vector3(x,Height(x,z)+12,z),new Vector3(Size,96,Size));
+                streamBounds[cell]=bounds;
+            }
+            return view.Includes(bounds,range);
+        }
+
+        bool NextStreamSector(out Vector2Int selected)
+        {
+            selected=default;float best=float.PositiveInfinity;int pending=0;
             const int r=ViewSectorPolicy.OuterRings;
             for(int dz=-r;dz<=r;dz++)for(int dx=-r;dx<=r;dx++)
             {
-                var cell=new Vector2Int(current.x+dx,current.y+dz);
-                if(!AllowsExteriorCell(cell)||chunks.ContainsKey(cell))continue;
+                var cell=current+new Vector2Int(dx,dz);
+                if(chunks.ContainsKey(cell)||!VisibleCell(cell,StreamOuterRadius))continue;
                 pending++;
-                int ring=Mathf.Max(Mathf.Abs(dx),Mathf.Abs(dz));
-                if(ring>ViewSectorPolicy.SafetyRings && now<nextFarDetailBuild)continue;
-                float x=(cell.x+.5f)-StreamPosition.x/Size,z=(cell.y+.5f)-StreamPosition.z/Size;
-                float dist=Mathf.Sqrt(x*x+z*z),dot=dist>.001f?(x*flatAim.x+z*flatAim.y)/dist:1f;
-                float score=ViewSectorPolicy.Priority(ring,dist,dot,halfCos);
-                if(ring>ViewSectorPolicy.SafetyRings && dot<halfCos && dist>.001f){
-                    float predicted=(x*leadAim.x+z*leadAim.y)/dist;
-                    if(predicted>=halfCos)score-=9f; // after visible, before rear cache
-                }
+                float score=GroundDistanceSquared(cell)+(1f-StreamDirectionScore(cell))*Size*Size*.25f;
+                if(cell==current)score=-1;
                 if(score>=best)continue;
-                best=score;selected=cell;selectedRing=ring;
+                best=score;selected=cell;
             }
             missingSectors=pending;
-            return best<float.PositiveInfinity;
+            return pending>0;
         }
 
         void BuildStreamSector(Vector2Int key)
         {
-            if(!AllowsExteriorCell(key))return;
+            if(!AllowsExteriorCell(key)||chunks.ContainsKey(key))return;
+            DropGuard(key);
             using(BuildMarker.Auto())Build(key);
-            if(distantCanopy.TryGetValue(key,out var proxy) && proxy)proxy.gameObject.SetActive(false);
+            streamBounds[key]=StreamCellBounds(chunks[key]);
             if(missingSectors>0)missingSectors--;
+            urbanFarLoaded=-1;
+            visualPasses|=HorizonPass|CoverPass;
         }
 
-        /// <summary>Only distance retires mixed gameplay sectors. Looking away never removes a live actor or collider.</summary>
-        void RetireStreamSectors(bool immediate,float now)
+        // Remove ownership and disable obsolete objects immediately. Destruction of
+        // their potentially large native hierarchies is spread over subsequent frames.
+        void RetireStreamSectors()
         {
-            unload.Clear();int cached=0;
+            unload.Clear();
             foreach(var pair in chunks)
             {
-                int ring=ViewSectorPolicy.Ring(current,pair.Key);
-                var tile=pair.Value;
-                if(!AllowsExteriorCell(pair.Key)){unload.Add(pair.Key);continue;}
-                if(ring<=ViewSectorPolicy.OuterRings){tile.StreamUntil=0;continue;}
-                if(!immediate && ring<=ViewSectorPolicy.CacheRings && cached<ViewSectorPolicy.MaxExtraCells)
-                {
-                    if(tile.StreamUntil<=0)tile.StreamUntil=now+ViewSectorPolicy.RearCacheSeconds;
-                    if(now<tile.StreamUntil){cached++;continue;}
-                }
+                if(VisibleCell(pair.Key,StreamOuterRadius)||game.HoldsResearchRoom(pair.Value.Root))continue;
+                // Keep a currently occupied seam (door, bridge, hazard or vehicle)
+                // until the capsule has cleared it. Never request an unseen neighbour.
+                if(GroundDistanceSquared(pair.Key)<=4 && StreamCellBounds(pair.Value).SqrDistance(streamFeet)<=9)continue;
                 unload.Add(pair.Key);
             }
-            StreamCacheCount=cached;
-            int n=immediate?unload.Count:Mathf.Min(2,unload.Count);
-            for(int i=0;i<n;i++)RetireStreamCell(unload[i]);
+            foreach(var key in unload)ReleaseSectorVisuals(key);
+            DrainRetired();
         }
 
-        /// <summary>Release all visuals and runtime-generated terrain data, including network camp invalidation.</summary>
+        internal void ReleaseSectorVisuals(Vector2Int key)
+        {
+            if(!chunks.TryGetValue(key,out var tile))return;
+            RetireStreamCell(key);
+            if(ViewSectorPolicy.Ring(current,key)>1)return;
+            // Transfer just the collision mesh. Do not resample 1089 heights on a turn.
+            AttachGuard(key,tile.Root.position,tile.Mesh);
+            tile.Mesh=null;
+        }
+
+        internal void DrainRetired()
+        {
+            if(releaseFrame==Time.frameCount)return;
+            releaseFrame=Time.frameCount;
+            for(int n=0;n<3 && retired.Count>0;n++)ReleaseChunk(retired.Dequeue());
+        }
+
         void RetireStreamCell(Vector2Int key)
         {
+            DropGuard(key);
             if(!chunks.TryGetValue(key,out var chunk))return;
             ReleaseFocusTile(key);
             chunks.Remove(key);
             fieldPlots.Remove(key);
-            chunk.Root.gameObject.SetActive(false);Object.Destroy(chunk.Root.gameObject);
-            Object.Destroy(chunk.Mesh);
-            if(chunk.Surface) Object.Destroy(chunk.Surface.terrainData);
+            canopyPlans.Remove(key);
+            chunk.Root.gameObject.SetActive(false);
+            retired.Enqueue(chunk);
+            urbanFarLoaded=-1;
+            visualPasses|=HorizonPass;
+        }
+
+        static void ReleaseChunk(Chunk chunk)
+        {
+            if(chunk.Root)Object.Destroy(chunk.Root.gameObject);
+            if(chunk.Mesh)Object.Destroy(chunk.Mesh);
+            if(chunk.Surface)Object.Destroy(chunk.Surface.terrainData);
             if(chunk.Cover)Object.Destroy(chunk.Cover);
-            if(chunk.Water)Object.Destroy(chunk.Water);if(chunk.Track)Object.Destroy(chunk.Track);
+            if(chunk.Water)Object.Destroy(chunk.Water);
+            if(chunk.Track)Object.Destroy(chunk.Track);
             if(chunk.UrbanPavement)Object.Destroy(chunk.UrbanPavement);
             if(chunk.RegionalPavement)Object.Destroy(chunk.RegionalPavement);
         }
@@ -204,7 +221,7 @@ namespace Sector17
 
         void FinishVisualTick(long start,bool immediate)
         {
-            if(!immediate)DrainVisualPass(start);
+            if(!immediate && buildFrame!=Time.frameCount)DrainVisualPass(start);
             TickFocusVisuals(StreamPosition,StreamDirection,immediate?0:Mathf.Max(0,StreamBudgetMs-Elapsed(start)),immediate);
             // A small one-time route budget prevents the long forest queue starving the panorama mask.
             if(!immediate && !VistaRoutesReady && Elapsed(start)<StreamBudgetMs-.08f)TickVistaRoutes(Mathf.Min(.50f,StreamBudgetMs-Elapsed(start)));
@@ -219,59 +236,50 @@ namespace Sector17
             }
         }
 
-        /// <summary>Cheap camera update between the lower-frequency gameplay streaming ticks.</summary>
-        internal void TickStreamVisualFrame(Vector3 position)
+        internal void TickStreamVisualFrame(Vector3 position) => TickSectorStream(position,false,false);
+
+        void TickSectorStream(Vector3 position,bool immediate,bool service=true)
         {
             if(!AllowsExteriorPoint(position))return;
             using(StreamMarker.Auto())
             {
                 long start=Stopwatch.GetTimestamp();
                 SampleStreamingView(position);
-                FinishVisualTick(start,false);
-            }
-        }
-
-        /// <summary>Build the physical safety neighbourhood immediately on teleport; ordinary travel is staggered.</summary>
-        void TickSectorStream(Vector3 position,bool immediate)
-        {
-            // A rejected warp must not evict the real collision neighbourhood.
-            if(!AllowsExteriorPoint(position))return;
-            using(StreamMarker.Auto())
-            {
-                long start=Stopwatch.GetTimestamp();float now=Time.realtimeSinceStartup;
-                SampleStreamingView(position);var before=current;
+                var before=current;
                 current=Coordinate(WorldBounds.Enabled(WorldLayoutVersion)?WorldBounds.Clamp(position,.01f):position);
-                if(MetroWalkable)RefreshMetroTube(position);
-                RefreshVehicles(position);
+                if(before!=current && streamBounds.Count>500)streamBounds.Clear();
+                if(service)
+                {
+                    if(MetroWalkable)RefreshMetroTube(position);
+                    RefreshVehicles(position);
+                    visualPasses|=HorizonPass|CoverPass;
+                    if(TerrainVersion>=3)visualPasses|=CityPass;
+                    if(TerrainVersion>=2)visualPasses|=CanopyPass;
+                }
+                RetireStreamSectors();
+                RetireDistantCanopy(current,TreeRange);
+                RetireDistricts();
                 if(immediate)
                 {
-                    // Preserve historical centre-first, centre then ring-1 order used by saves/tests.
-                    for(int ring=0;ring<=1;ring++)for(int z=-ring;z<=ring;z++)for(int x=-ring;x<=ring;x++)
-                    {
-                        if(Mathf.Max(Mathf.Abs(x),Mathf.Abs(z))!=ring)continue;
-                        var k=current+new Vector2Int(x,z);if(!chunks.ContainsKey(k))BuildStreamSector(k);
-                    }
-                    RetireStreamSectors(true,now);
-                    DressNearby(true);if(before!=current)SetGrassVisibility();
-                    UpdateDistantRelief(current);if(TerrainVersion>=3)UpdateFarUrban(current);
-                    visualPasses=0;
+                    // Only the destination itself needs immediate interactions. The
+                    // neighbouring spawn probes use colliders without rendering assets.
+                    if(VisibleCell(current,StreamOuterRadius))BuildStreamSector(current);
+                    ServiceGround(true);
+                    UpdateDistantRelief(current);
+                    visualPasses&=~HorizonPass;
                 }
                 else
                 {
-                    RetireStreamSectors(false,now);
-                    // Do not defer safety ring behind decoration or GPU load.
-                    if(NextStreamSector(now,out var k,out int ring) &&
-                       (ring<=ViewSectorPolicy.SafetyRings || Elapsed(start)<StreamBudgetMs))
+                    ServiceGround(false);
+                    if(buildFrame!=Time.frameCount && (service || (!chunks.ContainsKey(current) && VisibleCell(current,StreamOuterRadius))) &&
+                        NextStreamSector(out var key) && (key==current || Elapsed(start)<StreamBudgetMs))
                     {
-                        BuildStreamSector(k);
-                        if(ring>ViewSectorPolicy.SafetyRings)
-                            nextFarDetailBuild=Time.realtimeSinceStartup+(StreamDirectionScore(k)>=halfCos?.40f:.75f);
+                        buildFrame=Time.frameCount;
+                        BuildStreamSector(key);
                     }
-                    if(before!=current)SetGrassVisibility();
-                    visualPasses|=HorizonPass|CoverPass;
-                    if(TerrainVersion>=3)visualPasses|=CityPass;
-                    if(chunks.Count>12 && TerrainVersion>=2)visualPasses|=CanopyPass;
                 }
+                if(before!=current)SetGrassVisibility();
+                StreamCrowns(start);
                 FinishVisualTick(start,immediate);
             }
         }

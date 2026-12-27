@@ -206,7 +206,8 @@ namespace Sector17
                 bool before = verifying; ExpeditionSave fresh;
                 try { verifying = false; fresh = FreshWorldState(BoundsReferenceSeed, AntiMemory); }
                 finally { verifying = before; }
-                Check(fresh.worldLayoutVersion == 5, BoundsProof + "the real fresh-world defaults select V5");
+                Check(fresh.worldLayoutVersion == SketchRegion.CurrentLayout && WorldBounds.Enabled(fresh.worldLayoutVersion),
+                    BoundsProof + "fresh worlds use the current bounded layout V" + fresh.worldLayoutVersion);
                 verifySketchWorld = true; verifyTerrainVersion = fresh.terrainVersion;
                 verifyShopVersion = fresh.shopVersion; verifyBridgeStyleVersion = fresh.bridgeStyleVersion;
                 verifyUrbanStyleVersion = fresh.urbanStyleVersion; verifyWorldLayoutVersion = 4;
@@ -225,7 +226,8 @@ namespace Sector17
                         BoundsProof + "legacy save still loads, streams and checkpoints land outside the V5 rectangle");
                     landscapeRun = false;
                 }
-                verifyWorldLayoutVersion = fresh.worldLayoutVersion;
+                // Keep the V5 compatibility fixture independent from the current new-game default.
+                verifyWorldLayoutVersion = WorldBounds.Layout;
                 if (!OpenWildFixture(1, BoundsReferenceSeed)) { Check(false, BoundsProof + "cannot open real V5 world"); yield break; }
                 landscapeRun = true;
                 Check(world.WorldLayoutVersion == 5 && world.ResearchSites.All(WorldBounds.ContainsCell),

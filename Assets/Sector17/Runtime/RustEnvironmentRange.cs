@@ -90,11 +90,17 @@ namespace Sector17
             return Quaternion.LookRotation(f.sqrMagnitude > .0001f ? f.normalized : Vector3.forward, Vector3.up);
         }
 
+        internal void BindStream(Camera camera)
+        {
+            gameObject.AddComponent<RangeViewStream>().Bind(camera, forest, props);
+        }
+
         void Start()
         {
             if (!terrain || !pickup || !gameCamera || !sun || !campfire || !camp || !forest || !props)
             { state = MarkerState.Faulted; Debug.LogError("RUST_ENVIRONMENT: missing generated scene references."); return; }
 
+            BindStream(gameCamera);
             if (editorPreviewLighting) editorPreviewLighting.SetActive(false);
             if(navMesh)navInstance=NavMesh.AddNavMeshData(navMesh);
             // The authored edit-mode volume is removed; the actual gameplay lighting component drives Play.
@@ -242,7 +248,9 @@ namespace Sector17
             Check(pbr && terrain.materialTemplate && terrain.materialTemplate.shader.name.Contains("TerrainLit"), "all real terrain PBR layers and native HDRP TerrainLit");
             int trees = forest.GetComponentsInChildren<LODGroup>().Length;
             int capsules = forest.GetComponentsInChildren<CapsuleCollider>().Length;
-            Check(trees >= 150 && capsules >= 150, "actual forest: "+trees+" LOD groups, "+capsules+" trunk colliders");
+            int anchors = forest.GetComponentsInChildren<ViewSectorAnchor>().Length;
+            Check(anchors == capsules && capsules >= 150 && trees > 0 && trees < anchors,
+                $"streamed forest: {trees} visible LOD groups, {capsules} physical trunks");
             int meshes = props.GetComponentsInChildren<MeshCollider>().Length;
             Check(meshes >= 20, "real roadside rocks/logs with mesh colliders: "+meshes);
             Vector3 d = camp.position-carStart; d.y=0f;
