@@ -23,3 +23,9 @@ Repackage exit 0. Installer fixture: 173/173 installed files match game and ZIP 
 - `Sector17-Windows-x64.zip`, 1,140,875,463 bytes, SHA256 `AE78CCF21BB49F2AFAE2B8B8235C6C4004FBE99A9C3D23CE9EF149431DD89E92`.
 - `Sector17-Setup.exe`, 1,140,898,304 bytes, SHA256 `EBF2896375D3142E7EC60DA53F4B991F0E7EFEC128305FC1789C6D395CBF3458`.
 - Both in `Build/QA-0102-equivalent-20261228-023346`. `Build/Latest` remains 0.091. The 8/8 CPU-only benchmark harness tests also pass.
+
+## Sampled GPU attempt, 28 December 04:30 MSK
+
+A quieter idle window (external samples 1–10%, monitor preflight 10 samples max 9%) permitted one controlled DX11 baseline launch: `Build/TurnPerf/77c435f-paced-baseline-20261228/Player/Sector17.exe`, 1920x1080, requested test pacing 5 FPS, device-wide utilization sampled every ~200 ms. The guard stopped only this baseline process at its first over-budget reading, 36%, at elapsed 10,453 ms (43 player samples, about 8.4 s after launch). Exit 1; no remaining Unity/player process, no stale lock, no completed `summary.json`. The log stopped during startup, before a completed route or camera timing. `Build/TurnPerf/duty-kApqBo/` contains the evidence (`duty.csv` SHA256 `0A0081392637C8B50F7C0F63C224D8860B7C9B61CDA0C027D1A90E68896FC250`).
+
+Even an idle GPU and first-party benchmark FPS pacing do not guarantee the requested 30% ceiling during startup. The sampled guard reacted correctly but cannot prevent a spike, nor allocate a hard per-process GPU fraction. Candidate 0.102 was **not launched**; no A/B, GPU timing, FPS, or visual parity claim. Do not retry the same test under a strict hardware ceiling. A weaker physical GPU or an explicitly approved controlled test environment/changed constraint is required. `Build/Latest` and main remain untouched.
