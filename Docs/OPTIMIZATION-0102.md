@@ -53,3 +53,5 @@ Production repackage exit 0. Installer: 173/173 installed files match game and Z
 
 - Production `Sector17-Windows-x64.zip`, 1,140,875,495 bytes, SHA256 `67E055DEFC4E0D6D25CDAE24851F279C2C500ABC71C8DD2CD5D7D39C7CC87C21`.
 - Production `Sector17-Setup.exe`, 1,140,898,304 bytes, SHA256 `28EE8C0C8E73AEADBB9CDB396C3664614286DF95AB2B6099C139A10B97303A55`.
+
+GitHub's single-file upload of the 1.14 GB installer returned HTTP 408. The production package has not been altered. The installer embeds the original ZIP as a contiguous exact byte slice (offset 5,060; trailer 17,749 bytes); the uploaded three ZIP parts plus the saved 22,809-byte installer bootstrap therefore represent both original files without duplicating 1.14 GB of data. `Tools/Join-Sector17-0.102.ps1` verifies each input and separately verifies both full artifact SHA-256 hashes. Actual local reconstruction reproduced both production files byte-for-byte before upload. This is a distribution-only change, not a new game build or tag.
