@@ -29,3 +29,27 @@ Repackage exit 0. Installer fixture: 173/173 installed files match game and ZIP 
 A quieter idle window (external samples 1–10%, monitor preflight 10 samples max 9%) permitted one controlled DX11 baseline launch: `Build/TurnPerf/77c435f-paced-baseline-20261228/Player/Sector17.exe`, 1920x1080, requested test pacing 5 FPS, device-wide utilization sampled every ~200 ms. The guard stopped only this baseline process at its first over-budget reading, 36%, at elapsed 10,453 ms (43 player samples, about 8.4 s after launch). Exit 1; no remaining Unity/player process, no stale lock, no completed `summary.json`. The log stopped during startup, before a completed route or camera timing. `Build/TurnPerf/duty-kApqBo/` contains the evidence (`duty.csv` SHA256 `0A0081392637C8B50F7C0F63C224D8860B7C9B61CDA0C027D1A90E68896FC250`).
 
 Even an idle GPU and first-party benchmark FPS pacing do not guarantee the requested 30% ceiling during startup. The sampled guard reacted correctly but cannot prevent a spike, nor allocate a hard per-process GPU fraction. Candidate 0.102 was **not launched**; no A/B, GPU timing, FPS, or visual parity claim. Do not retry the same test under a strict hardware ceiling. A weaker physical GPU or an explicitly approved controlled test environment/changed constraint is required. `Build/Latest` and main remain untouched.
+
+## Real hardware A/B, 28 December 10:45–10:52 MSK (approved without strict 30%)
+
+The user explicitly lifted the strict 30% limit for testing. A sequential DX11 test used RTX 4090, same 1920x1080 native target, Very High (quality=4), pixels=0, DXR=False, seed=731923, 120 FPS test ceiling, and the same 4 x 600-frame camera path. The earlier isolated QA quality=3 trial is excluded. Production 0.102 was built with normal `Sector17` company identity, version 0.102, zero errors, source DLL hash matching the QA candidate. The one-player temperature guard was 82 C; recorded peak 54 C baseline, 56 C candidate. Neither player crashed. Trace report contains no Unity GPU-time measurements (DX11 counter unavailable), so FPS and p95/p99 below are actual wall-frame route values, not GPU-only timings nor a weak-PC estimate.
+
+| Route | 0.091 FPS | 0.102 FPS | Wall p95 ms (old -> new) | Wall p99 ms (old -> new) | Main CPU p95 ms (old -> new) |
+|---|---:|---:|---:|---:|---:|
+| Meadow | 64.3 | 82.2 | 25.26 -> 21.16 | 29.64 -> 24.61 | 25.19 -> 21.19 |
+| Forest | 54.7 | 71.2 | 28.32 -> 23.85 | 31.23 -> 26.08 | 28.12 -> 23.88 |
+| Post | 76.1 | 90.0 | 22.36 -> 19.47 | 24.27 -> 21.99 | 22.28 -> 19.47 |
+| Lookout | 108.5 | 106.7 | 16.63 -> 16.25 | 17.96 -> 17.91 | 17.10 -> 16.85 |
+
+Initial load (same route, ms): meadow 293 -> 117; forest 326 -> 123; post 256 -> 104; lookout 238 -> 83. The initial benchmark's 16 same-frame service calls no longer bypass the per-frame streamer budget, so this is not a claim that every texture/sector reaches completion instantly. Resident chunk peaks increase from 59–63 to 82–84; placement and authored geometry are retained. The immediate meadow image has different early-load patches/trees at the fixed 42-frame capture. The forest, post, lookout and after-warm sun captures retain comparable or greater geometry, textures, and visible lighting; temporal wind/clouds and streaming readiness prevent pixel-for-pixel equivalence. No quality preset, resolution, RT, LOD, authored density, shader or distance reduction was made to obtain the performance result.
+
+Real player checks: 34/34 directional streaming DX11, 34/34 DX12 (including native terrain/mesh identity on reversals and range model residency 424/424), 78/78 fauna DX11, 20/20 night lighting DX11 (including 23:59/00:00/00:01, no white flash), 15/15 native DX12/RT (including wet-surface GPU differential), total 181/181 targeted valid checks. Separate compact HUD screenshot fixture is inconclusive in the hidden run: the original 0.091 and 0.102 produced the same four failure lines and NullReferenceException; both rendered black screenshots in the hidden window. This is not counted as a pass or as a demonstrated new regression. Source-extracted HUD state/label tests remain in the 0.101 report. No claim of completed full-suite or multiplayer QA.
+
+Local evidence: `Build/TurnPerf/approved-AB-20261228-104614/{baseline-091,candidate-0102-production,stream-regression,stream-dx12-regression,fauna-regression,night-light-regression,dx12-native-regression}`. The earlier quality=3 QA and hidden HUD fixture logs are kept separately in that directory. Production player build stamp `20261228074903`, GUID `15c0c685e29245a998377163d798ad45`, assembly SHA256 `9BB98C45AB0FBFD47D4C665C5B870467CA1DB1DBE18074FB812C8FB6FDD4423A`.
+
+## Production package verification
+
+Production repackage exit 0. Installer: 173/173 installed files match game and ZIP SHA-256, preserves previous install on upgrade, refuses an unknown target. DX12 launcher fixture passed eight argument cases and all startup/error guards. Both real DX12 targeted checks also passed.
+
+- Production `Sector17-Windows-x64.zip`, 1,140,875,495 bytes, SHA256 `67E055DEFC4E0D6D25CDAE24851F279C2C500ABC71C8DD2CD5D7D39C7CC87C21`.
+- Production `Sector17-Setup.exe`, 1,140,898,304 bytes, SHA256 `28EE8C0C8E73AEADBB9CDB396C3664614286DF95AB2B6099C139A10B97303A55`.
