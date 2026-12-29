@@ -24,6 +24,20 @@ namespace Sector17
                 if(!OpenWildFixture(1,seed)){Check(false,TimeProof+"failed to open disposable V5 world");yield break;}
                 landscapeRun=true;Open(Panel.Console);
                 state.shifts=6;
+                // Exercise the actual authority/relay entry point without waiting forty minutes.
+                // Dawn/dusk fractions remain legacy-authored to preserve the art and event schedule.
+                float fixtureClock=clock;bool fixtureNight=lastNight,fixtureRelay=relayDown;
+                clock=WorldDayClock.Dawn;lastNight=relayDown=Night;
+                AdvanceShiftClock(1199.99f);
+                Check(!Night&&!lastNight&&state.shifts==6,TimeProof+"day lasts the full twenty active real minutes");
+                AdvanceShiftClock(.02f);
+                Check(Night&&lastNight&&relayDown&&state.shifts==6,TimeProof+"night begins at twenty minutes without an early calendar increment");
+                AdvanceShiftClock(1199.98f);
+                Check(Night&&state.shifts==7,TimeProof+"night lasts twenty minutes, counting exactly one real midnight");
+                AdvanceShiftClock(.02f);
+                Check(!Night&&!lastNight&&!relayDown&&Mathf.Abs(clock-WorldDayClock.Dawn)<.01f&&state.shifts==7,
+                    TimeProof+"a full forty-minute cycle returns to dawn and restores the relay");
+                clock=fixtureClock;state.shifts=6;lastNight=fixtureNight;relayDown=fixtureRelay;UpdateAmbience();
                 string Enter(string cmd)
                 {
                     consoleInput=cmd;SubmitConsoleCommand();
@@ -60,12 +74,12 @@ namespace Sector17
                 Check(dayLit&&nightLit,TimeProof+"noon and night lighting switch immediately while console stays open");
                 Enter("time 23:59");
                 bool correctlyNight=Night&&relayDown&&lastNight;
-                AdvanceShiftClock(ShiftLength/1440f+.001f);UpdateAmbience();
+                AdvanceShiftClock(2.4f);UpdateAmbience();
                 Check(correctlyNight&&Night&&lastNight&&relayDown&&state.shifts==7&&TimeAt("00:00"),
                     TimeProof+"natural midnight advances one shift without restoring the relay or replaying dusk");
                 Enter("time 03:49");
                 clock=ShiftLength*RustMorningLight.SunriseFraction-.01f;
-                AdvanceShiftClock(.02f);UpdateAmbience();
+                AdvanceShiftClock(.12f);UpdateAmbience();
                 Check(!Night&&!lastNight&&!relayDown&&state.shifts==7,TimeProof+"dawn restores the normal daytime phase and relay without advancing a second shift");
                 state.shifts=6;
                 Enter("time 23:59");Enter("time 00:00");Enter("time 00:01");
@@ -86,11 +100,11 @@ namespace Sector17
                 bool preset=Enter("time morning").Contains("07:14")&&TimeAt("07:14")&&Enter("time noon").Contains("12:00")&&TimeAt("12:00")&&Enter("time night").Contains("00:00")&&TimeAt("00:00");
                 Check(preset&&Enter("\u0432\u0440\u0435\u043c\u044f").Contains("00:00")&&state.shifts==6,TimeProof+"morning/noon/night shortcuts and Russian time query work");
                 Check(Enter("help").IndexOf("time",StringComparison.OrdinalIgnoreCase)>=0,TimeProof+"help exposes the user-facing command");
-                Enter("time 19:55");
+                Enter("time 19:55");float checkpointClock=clock;
                 bool saved=WriteCurrentCheckpoint();
                 bool reopened=saved&&SelectFixtureWorld(1);
-                Check(reopened&&state.shifts==6&&state.seed==seed&&world.WorldLayoutVersion==5,
-                      TimeProof+"normal checkpoint/reopen unaffected, shift count and seed preserved (clock remains session-only)");
+                Check(reopened&&state.shifts==6&&state.seed==seed&&world.WorldLayoutVersion==5&&Mathf.Abs(clock-checkpointClock)<.01f,
+                      TimeProof+"normal checkpoint/reopen preserves legacy clock coordinates, shift count and seed");
                 if(!reopened)yield break;
 
                 // Real loopback peer receives the authoritatively changed host's clock.

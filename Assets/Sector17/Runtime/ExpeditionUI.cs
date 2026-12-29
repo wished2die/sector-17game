@@ -82,6 +82,8 @@ namespace Sector17
             if(choice.HasValue && lanChatOpen)CloseLanEditor();
             if(choice!=panel&&(choice==Panel.Console||panel==Panel.Console))ResetConsoleCompletion();
             if (panel == Panel.Dossier && !choice.HasValue) ArrivalNotice();
+            if(choice==Panel.Dossier&&panel!=choice)BeginNightmareReveal();
+            if(panel==Panel.Dossier&&choice!=Panel.Dossier)EndNightmareReveal();
             if (choice.HasValue) { ResetSprintCamera(); ResetStrike(); ClearTreeMark(); HideWorkbenchPreview(); }
             bool wasInventory = panel == Panel.Inventory;
             if(choice!=Panel.Inventory){activeHouseCrate=null;dropKeyHeld=false;}

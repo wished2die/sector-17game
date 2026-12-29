@@ -62,6 +62,14 @@ namespace Sector17
             nightGI.enable.value&&nightGI.tracing.value==RayCastingMode.RayTracing&&
             nightReflection.enabled.value&&nightReflection.tracing.value==RayCastingMode.RayTracing;
         HDAdditionalLightData hdSun,hdMoon;
+        ShatteredMoonSkyPass shatteredMoon;
+        CustomPassVolume shatteredMoonVolume;
+        NightCloudRadiancePass nightCloudRadiance;
+        internal NightCloudRadiancePass NightCloudRadiance=>nightCloudRadiance;
+        SectorStarSkyPass sectorStars;
+        internal SectorStarSkyPass SectorStars=>sectorStars;
+        internal ShatteredMoonSkyPass ShatteredMoon=>shatteredMoon;
+        internal bool HasShatteredMoon=>shatteredMoon!=null&&shatteredMoon.Ready;
         GlobalIllumination nightGI;
         ScreenSpaceReflection nightReflection;
         Bloom nightBloom;
@@ -77,6 +85,12 @@ namespace Sector17
         Cubemap nightBackdrop;
         HDRISky darkOvercastSky;
         bool nightSkyFallback, wasOrdinaryDarkNight;
+        float nightCloudProbeReadyAt;
+        Color originalCloudScatteringTint;
+        internal float CurrentNightCloudWeight {get;private set;}
+        internal float CurrentCloudAmbientProbeDimmer=>clouds!=null?clouds.ambientLightProbeDimmer.value:float.NaN;
+        internal Color CurrentCloudScatteringTint=>clouds!=null?clouds.scatteringTint.value:Color.black;
+        internal bool QaDisableNightCloudEnhancement {get;set;}
         SectorGame owner;
         ZoneWorld sampledLandscape,terrainShadowLandscape;
         HDShadowSettings distantSolarShadows;
@@ -231,12 +245,37 @@ namespace Sector17
             moon.lightUnit=LightUnit.Lux;moon.useColorTemperature=false;moon.color=MoonColor;
             moon.intensity=0f;moon.shadows=LightShadows.None;moon.enabled=false;
             hdMoon.interactsWithSky=true;hdMoon.celestialBodyShadingSource=HDAdditionalLightData.CelestialBodyShadingSource.Manual;
-            hdMoon.angularDiameter=2f;hdMoon.diameterOverride=.58f;
+            hdMoon.angularDiameter=2f;hdMoon.diameterOverride=1.16f;
             hdMoon.distance=384400000f;hdMoon.surfaceTint=MoonDiscTint;
             hdMoon.moonPhase=.5f;hdMoon.earthshine=0f;hdMoon.flareMultiplier=0f;
             hdMoon.affectDiffuse=false;hdMoon.affectSpecular=false;
             hdMoon.SetLightDimmer(0f,0f);hdMoon.SetShadowDimmer(0f,0f);
             UpdateTracedShadows(hdMoon,false);
+            // Add the huge fixed eastern satellite in addition to the original
+            // zero-lux, naturally orbiting HDRP celestial disc.
+            if(SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Null){
+                var skyHost=new GameObject("Sector 17 | fractured lunar satellite");
+                skyHost.transform.SetParent(transform,false);
+                shatteredMoonVolume=skyHost.AddComponent<CustomPassVolume>();
+                shatteredMoonVolume.isGlobal=true;
+                // Both passes run behind HDRP fog, native clouds and transparents.
+                shatteredMoonVolume.injectionPoint=CustomPassInjectionPoint.AfterOpaqueAndSky;
+                shatteredMoon=new ShatteredMoonSkyPass{name="V7 fractured 3D moon",targetColorBuffer=CustomPass.TargetBuffer.Camera,targetDepthBuffer=CustomPass.TargetBuffer.Camera};
+                sectorStars=SectorStarSkyPass.Create(camera);
+                shatteredMoonVolume.customPasses.Add(sectorStars);
+                shatteredMoonVolume.customPasses.Add(shatteredMoon);
+                shatteredMoon.Prepare(camera); // the ordinary moon still participates in HDRP sky
+                // Native volumetric clouds combine during RenderTransparency, after
+                // BeforePreRefraction. A local surface-only correction at
+                // BeforeTransparent softens their exaggerated dark/rust imprint on
+                // the anomaly, while all real fog/clouds outside it are untouched.
+                var recoverHost=new GameObject("Sector 17 | native cloud nocturnal scattering");
+                recoverHost.transform.SetParent(transform,false);
+                var recoveryVolume=recoverHost.AddComponent<CustomPassVolume>();
+                recoveryVolume.isGlobal=true;recoveryVolume.injectionPoint=CustomPassInjectionPoint.BeforeTransparent;
+                nightCloudRadiance=new NightCloudRadiancePass{Eye=camera,name="Native cloud optical-depth nocturnal scattering",targetColorBuffer=CustomPass.TargetBuffer.Camera,targetDepthBuffer=CustomPass.TargetBuffer.Camera};
+                recoveryVolume.customPasses.Add(nightCloudRadiance);
+            }
             outdoorSunDimmer=hdSun.lightDimmer;outdoorSunVolumetric=hdSun.volumetricDimmer;
             // Low diffuse-only ceiling/wall bounce for procedural, unbaked powered interiors.
             // No cast shadows, specular hot spot, fog illumination or second solar disc.
@@ -322,6 +361,7 @@ namespace Sector17
             clouds.cloudSimpleMode.Override(VolumetricClouds.CloudSimpleMode.Performance);
             clouds.cloudPreset=VolumetricClouds.CloudPresets.Cloudy;
             clouds.cloudPreset=VolumetricClouds.CloudPresets.Custom;
+            originalCloudScatteringTint=clouds.scatteringTint.value;
             clouds.shadows.Override(true);clouds.shadowDistance.Override(1800f);clouds.shadowOpacity.Override(.42f);
             fog=p.Add<Fog>(); fog.enabled.Override(true); fog.enableVolumetricFog.Override(true);
             fog.baseHeight.Override(-8f);fog.maximumHeight.Override(175f);fog.depthExtent.Override(250f);
@@ -405,7 +445,7 @@ namespace Sector17
         {
             sampledLandscape=null;
             previousTime=-1f;wasOrdinaryDarkNight=false;
-            skyReadyAt=seekDuskSkyUntil=0;
+            skyReadyAt=seekDuskSkyUntil=nightCloudProbeReadyAt=0;
             clouds.cloudOffset.Override(new Vector2((seed&255)*.031f, ((seed>>8)&255)*.027f));
             clouds.shapeOffset.Override(new Vector3((seed&255)*.13f,0,((seed>>8)&255)*.11f));
         }
@@ -483,6 +523,15 @@ namespace Sector17
             // world camera's rendered celestial contribution follows the physical seal.
             // This also restores the exact authored dimmers on every ordinary evaluation.
             float skyTransmission=1f-CurrentCoveredMetroWeight;
+            if(shatteredMoon!=null){
+                sectorStars?.Evaluate(field&&!sealedSky,darkness,cloudClear,skyTransmission);
+                shatteredMoon.Evaluate(field&&!sealedSky,t,darkness,cloudClear,skyTransmission);
+                // The ordinary 1.16-degree HDRP moon and its authored natural orbit
+                // remain exactly as 0.102. The separate eastern mesh adds no lux.
+                // Prepare retries only after HDRP tears down its resource generation.
+                if(shatteredMoonVolume&&shatteredMoonVolume.isActiveAndEnabled)
+                    shatteredMoon.Prepare(shatteredMoon.Eye);
+            }
             bool ordinaryExterior=field&&!indoor&&CurrentRailWeight<=0&&CurrentCargoExposureWeight<=0&&vaultExposureWeight<=0;
             // The sampled horizon is only a QA witness; native cascades below provide
             // actual shadows. Avoid terrain-height walks in the shipping frame loop.
@@ -532,6 +581,10 @@ namespace Sector17
                  (solarHeight<=0f&&darkness>.5f&&Time.unscaledTime<seekDuskSkyUntil));
             bool nightSkyChanged=nightSkyFallback!=useNightSkyFallback;
             nightSkyFallback=useNightSkyFallback;
+            // Do not sample stale noon sky radiance when the protected fallback changes
+            // to physical sky, nor on clock seeks, world/rail transitions or RT resets.
+            if(nightSkyChanged||skyCut||undergroundSkyChanged||inField!=field)
+                nightCloudProbeReadyAt=Time.unscaledTime+NightCloudReadability.SettleSeconds;
             sky.atmosphericScattering.Override(!nightSkyFallback);
             env.skyType.Override(field&&!sealedSky?
                 SkySettings.GetUniqueID(nightSkyFallback?typeof(HDRISky):typeof(PhysicallyBasedSky)):
@@ -601,7 +654,8 @@ namespace Sector17
                 moon.enabled=moonDisplay>.0001f;
                 // Convert the former emission-mode disc's luminance to the zero-lux
                 // Lambertian manual moon (full face, no flare). Only the sky consumes this tint.
-                float solidAngle=2f*Mathf.PI*(1f-Mathf.Cos(hdMoon.diameterOverride*.5f*Mathf.Deg2Rad));
+                // Preserve 0.106 surface radiance per pixel while enlarging only the disk.
+                float solidAngle=2f*Mathf.PI*(1f-Mathf.Cos(.58f*.5f*Mathf.Deg2Rad));
                 float discScale=moonDisplay*Mathf.PI/(Mathf.Max(.000001f,solidAngle)*ManualMoonSunLux);
                 hdMoon.surfaceTint=(MoonDiscTint.linear*MoonColor.linear*discScale).gamma;
                 // Weak diffuse sky fill is shared by the landscape, sleeves and held props.
@@ -688,7 +742,17 @@ namespace Sector17
             ambient.indirectDiffuseLightingMultiplier.Override(field?Mathf.Lerp(highSunAmbient,RustMorningLight.Ambient,morning)*diffuseGain*vaultOpticalGain*metroDiffuseGate:.96f);
             ambient.reflectionLightingMultiplier.Override(field?specularGain*vaultOpticalGain:1f);
             ambient.reflectionProbeIntensityMultiplier.Override(field?indirectSafe*vaultOpticalGain*metroProbeGate:1f);
-            clouds.ambientLightProbeDimmer.Override(field?indirectSafe:1f);
+            float oldCloudProbe=field?indirectSafe:1f;
+            bool enhanceNightClouds=field&&!indoor&&!sealedSky&&fullVaultShadow<=0f&&!(SaveDisk.TestMode&&QaDisableNightCloudEnhancement);
+            CurrentNightCloudWeight=NightCloudReadability.Weight(enhanceNightClouds,clouds.enable.value&&!nightSkyFallback,darkness,
+                Time.unscaledTime-Mathf.Max(nightCloudProbeReadyAt,skyReadyAt));
+            // Restore the exact previous gain and tint at every day, interior, sky
+            // transition or dense-overcast fallback. No new cloud layers, fog or lights.
+            clouds.ambientLightProbeDimmer.Override(NightCloudReadability.Ambient(oldCloudProbe,CurrentNightCloudWeight,cloudClear));
+            if(nightCloudRadiance!=null)nightCloudRadiance.Weight=CurrentNightCloudWeight;
+            var coolCloudTint=new Color(NightCloudReadability.TintRed,NightCloudReadability.TintGreen,0f,originalCloudScatteringTint.a);
+            clouds.scatteringTint.Override(CurrentNightCloudWeight>0f?
+                Color.Lerp(originalCloudScatteringTint,coolCloudTint,CurrentNightCloudWeight):originalCloudScatteringTint);
             // Sky-coloured fog also samples a filtered environment. Preserve local scattering,
             // not the old sunlit cubemap's orange glow on a distant hillside.
             fog.tint.Override(field?Color.Lerp(fieldFogTint,MoonColor,darkness)*indirectSafe*vaultOpticalGain:Color.white);
@@ -751,6 +815,12 @@ namespace Sector17
 
         void OnDestroy()
         {
+            sectorStars?.Shutdown();
+            sectorStars=null;
+            nightCloudRadiance?.Shutdown();
+            nightCloudRadiance=null;
+            shatteredMoon?.Shutdown();
+            shatteredMoon=null;
             terrainShadowLandscape?.SetDistantReliefSolarShadows(false);
             terrainShadowLandscape=null;
             if(nightBackdrop)Destroy(nightBackdrop);

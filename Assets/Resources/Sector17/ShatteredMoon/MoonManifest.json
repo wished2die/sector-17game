@@ -1,0 +1,844 @@
+{
+  "source_blend": "ShatteredMoon_V7_SlowPulse_DeepFractures.blend",
+  "source_sha256": "afc2414d052d823e3dcef4a53438af3128673580a7c0e5b1112c4b685bc94ee0",
+  "source_maps": "NASA SVS/Ernie Wright CGI Moon Kit; NASA LRO LROC WAC + LOLA. https://svs.gsfc.nasa.gov/4720",
+  "geometry_sha256": "d13d32fec271489f4b4bb5f5c0dab8f5529a4425f6ec1bdfb8751d563a77c9b7",
+  "version": 1,
+  "rock_vertices": 238527,
+  "lunar_surface_tris": 23501,
+  "fracture_rubble_tris": 75355,
+  "energy_vertices": 56540,
+  "energy_tris": 108210,
+  "geometry_bytes": 13736244,
+  "rock_objects": [
+    {
+      "name": "SM_ShatteredMoon_LeftMain",
+      "triangles": 34412,
+      "source_faces": 65372
+    },
+    {
+      "name": "SM_ShatteredMoon_RightUpper",
+      "triangles": 25454,
+      "source_faces": 47612
+    },
+    {
+      "name": "SM_ShatteredMoon_RightLower",
+      "triangles": 27902,
+      "source_faces": 52461
+    },
+    {
+      "name": "SM_OrbitalShard_01",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_02",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_03",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_04",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_05",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_06",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_07",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_08",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_09",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_10",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_11",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_12",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_13",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_14",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_15",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_16",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_17",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_18",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_19",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_20",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_21",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_22",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_23",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_24",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_25",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_26",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_27",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_28",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_29",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_30",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_31",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_32",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_33",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_34",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_35",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_36",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_37",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_38",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_39",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_40",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_41",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_42",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_43",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_44",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_45",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_46",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_47",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_48",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_49",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_50",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_51",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_52",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_53",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_54",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_55",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_56",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_57",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_58",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_59",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_60",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_61",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_62",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_63",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_64",
+      "triangles": 208,
+      "source_faces": 320
+    },
+    {
+      "name": "SM_OrbitalShard_65",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_66",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_67",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_68",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_69",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_70",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_71",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_72",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_73",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_74",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_75",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_76",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_77",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_78",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_79",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_80",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_OrbitalShard_81",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_00",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_01",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_02",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_03",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_04",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_05",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_06",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_07",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_08",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_09",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_10",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_11",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_12",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_13",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Vertical_14",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Horizontal_00",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Horizontal_01",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Horizontal_02",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Horizontal_03",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Horizontal_04",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Horizontal_05",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Horizontal_06",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Horizontal_07",
+      "triangles": 80,
+      "source_faces": 80
+    },
+    {
+      "name": "SM_InnerCleavage_Horizontal_08",
+      "triangles": 80,
+      "source_faces": 80
+    }
+  ],
+  "energy_objects_by_role": {
+    "2": 10,
+    "3": 135,
+    "4": 187,
+    "0": 21,
+    "1": 60,
+    "7": 20,
+    "6": 30,
+    "8": 41,
+    "5": 6
+  },
+  "sampled_frames": [
+    1,
+    61,
+    121,
+    181,
+    241
+  ],
+  "cycle_seconds": 10,
+  "draws": 4,
+  "normal_resolution": [
+    2048,
+    1024
+  ],
+  "albedo_resolution": [
+    4096,
+    2048
+  ],
+  "actual_3d": true,
+  "base_0103_geometry_sha256": "35aec8e0ba0165f6ed46a0eb6eea8e5a5cf1abb4a1190aeb38df6dc1e37257c2",
+  "orbital_shard_count": 81,
+  "orbit_sha256": "edd4d16d1b339d4d16344e8be7f478c7aee6abfe98c60d33aa084fc845075562",
+  "orbit_bytes": 239515,
+  "orbit_cycle_seconds": 1500,
+  "smoothed_right_fissure_groups": [
+    5,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116
+  ],
+  "right_roughness_before": 189.40193572876674,
+  "right_roughness_after": 26.93945607223595,
+  "front_arc_bundles": 14,
+  "front_arc_strands": 75,
+  "front_arc_anchor_error": 0.0,
+  "front_arc_max_motion": 0.2124401790210239,
+  "front_arc_witnesses": [
+    {
+      "group": 0,
+      "role": 5,
+      "start": [
+        -0.72,
+        2.5,
+        -3.6475136470888
+      ],
+      "end": [
+        -2.87,
+        2.45,
+        -2.163284571702363
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 1,
+      "role": 5,
+      "start": [
+        0.64,
+        2.55,
+        -3.820626377175823
+      ],
+      "end": [
+        2.75,
+        2.7,
+        -2.5975373362245353
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 2,
+      "role": 5,
+      "start": [
+        -0.78,
+        1.42,
+        -4.225794173531267
+      ],
+      "end": [
+        -3.48,
+        0.67,
+        -2.5804263329069865
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 3,
+      "role": 5,
+      "start": [
+        0.72,
+        1.05,
+        -4.465667131133659
+      ],
+      "end": [
+        3.25,
+        0.78,
+        -3.222130490092808
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 4,
+      "role": 5,
+      "start": [
+        -0.6058854460716248,
+        0.5668085217475891,
+        -4.500959873199463
+      ],
+      "end": [
+        -1.9,
+        3.54,
+        -1.7010089562041837
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 5,
+      "role": 5,
+      "start": [
+        0.73,
+        0.46,
+        -4.564555615112159
+      ],
+      "end": [
+        1.9,
+        3.28,
+        -2.67514236383353
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 6,
+      "role": 5,
+      "start": [
+        -0.62,
+        -0.48,
+        -4.55157505886782
+      ],
+      "end": [
+        -3.47,
+        -1.23,
+        -2.5284375802798618
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 7,
+      "role": 5,
+      "start": [
+        0.79,
+        -0.56,
+        -4.552350562988868
+      ],
+      "end": [
+        3.28,
+        -1.48,
+        -2.9387622870146273
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 8,
+      "role": 5,
+      "start": [
+        -0.87,
+        -1.55,
+        -4.276138307864207
+      ],
+      "end": [
+        -2.4,
+        -3.18,
+        -2.3317036684793497
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 9,
+      "role": 5,
+      "start": [
+        0.69,
+        -1.71,
+        -4.27128913359217
+      ],
+      "end": [
+        2.04,
+        -3.22,
+        -2.657935372708464
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 10,
+      "role": 5,
+      "start": [
+        -0.6536051034927368,
+        -2.7579195499420166,
+        -3.7533724308013916
+      ],
+      "end": [
+        -1.13,
+        -3.84,
+        -2.4896453314925124
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 11,
+      "role": 5,
+      "start": [
+        0.65,
+        -2.22,
+        -4.033760931537511
+      ],
+      "end": [
+        3.12,
+        -2.18,
+        -2.6723226351642415
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 12,
+      "role": 5,
+      "start": [
+        -0.83,
+        0.1,
+        -4.501817331518343
+      ],
+      "end": [
+        -2.51,
+        -2.31,
+        -3.029436528272416
+      ],
+      "motion_cycle_s": 10
+    },
+    {
+      "group": 13,
+      "role": 5,
+      "start": [
+        0.72,
+        0.1,
+        -4.597090307120507
+      ],
+      "end": [
+        2.44,
+        -2.66,
+        -2.9398514538604883
+      ],
+      "motion_cycle_s": 10
+    }
+  ],
+  "visual_0105": {
+    "distance": 15.1,
+    "angular_diameter_degrees": 34.24,
+    "orbit_slowdown": 10,
+    "night_energy_gain": 0.78,
+    "night_stone_display_gain": 3.05,
+    "fixed_altitude_degrees": 27,
+    "outer_shape_cycle_seconds": 90,
+    "lifecycle_strands": 59,
+    "continuous_outer_strands": 93,
+    "local_atmosphere_recovery_draws": 1
+  }
+}

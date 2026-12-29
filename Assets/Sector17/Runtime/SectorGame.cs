@@ -9,7 +9,7 @@ namespace Sector17
 {
     internal sealed partial class SectorGame : MonoBehaviour
     {
-        const float ShiftLength = 560;
+        const float ShiftLength = WorldDayClock.LegacyUnits;
         const int HoldLayer = 10;
         const int HazardLayer = 9;
         static readonly string[] RoleNames = { "055", "173", "096", "106", "049" };
@@ -42,7 +42,9 @@ namespace Sector17
         AudioSource sounds, roomTone;
         MonitorEffect monitor;
         Interaction target, holding, machine;
-        float interactionTime, yaw, pitch, vertical, clock, stepClock, rollClock, dashClock, hitFlash;
+        float interactionTime, yaw, pitch, vertical, stepClock, rollClock, dashClock, hitFlash;
+        readonly WorldDayClock worldDayClock = new WorldDayClock();
+        float clock { get=>worldDayClock.LegacyClock; set=>worldDayClock.Seek(value); }
         float noticeUntil, blinkClock, blinkLeft = 7, battery;
         float actualHealth,actualEnergy,actualStamina;
         // Creative is a temporary immunity overlay: display full vitals and preserve
@@ -87,7 +89,7 @@ namespace Sector17
         internal bool Hidden => invisible > 0;
         internal bool Infected => infection > 0;
         internal Creature Marked => markUntil > Time.time ? marked : null;
-        bool Night => clock >= ShiftLength * .73f || clock < ShiftLength * RustMorningLight.SunriseFraction;
+        bool Night => worldDayClock.IsNight;
         bool Frozen => panel.HasValue;
         bool Indoor => location != Location.Zone;
         float MaxHealth => 80 + Stat(0) * 8 + state.operations * 10;
@@ -265,18 +267,21 @@ namespace Sector17
             bool freezeSimulation=Frozen&&(!LanActive||panel==Panel.Lost);
             SyncMetroRecordingPause(freezeSimulation);
             float dt = Mathf.Min(.05f, Time.deltaTime);
+            // Physics intentionally caps its step; the solar clock must not lose real time on low FPS.
+            // Existing freezeSimulation still pauses solo and lets an active LAN world continue.
+            float clockDt=Time.unscaledDeltaTime*Time.timeScale;
             // Failed safe spawn leaves the pawn dead, but must not stop the living world's
             // clock, faction simulation or active lifts for every connected player.
-            if(panel==Panel.Lost&&ContinuousRespawnPending){TickDeadContinuousWorld(dt);return;}
+            if(panel==Panel.Lost&&ContinuousRespawnPending){TickDeadContinuousWorld(dt,clockDt);return;}
             if(freezeSimulation)return;
             StepEffects(dt);
             TickRosterVehicleNoise();
             StepDeepMetroLifts(dt);
             StepFactionWorld(dt);
             if(panel==Panel.Lost)return;
-            if(metroRiding){AdvanceShiftClock(dt);StepMetroRide(dt,!lanBlocks);Tick939DuringMetro(dt);UpdateAmbience();return;}
+            if(metroRiding){AdvanceShiftClock(clockDt);StepMetroRide(dt,!lanBlocks);Tick939DuringMetro(dt);UpdateAmbience();return;}
             if(!lanBlocks&&metroAt>=0)MetroPlatformTick();
-            AdvanceShiftClock(dt);
+            AdvanceShiftClock(clockDt);
 
             if(!lanBlocks){if(!passengerRiding)TickRole(dt);Movement(dt);}
             else Running=false;
@@ -598,11 +603,10 @@ namespace Sector17
         /// <summary>The solar clock wraps at midnight; no shift completion or periodic shift event.</summary>
         void AdvanceShiftClock(float dt)
         {
-            if(!lanGuestWorld)clock += dt;
-            if (clock >= ShiftLength)
+            if(!lanGuestWorld)
             {
-                clock -= ShiftLength;
-                if(!lanGuestWorld&&state.shifts<int.MaxValue)state.shifts++; // calendar for legacy saves/wire/weather
+                int crossed=worldDayClock.Advance(dt);
+                state.shifts=(int)Math.Min(int.MaxValue,(long)state.shifts+crossed); // midnight calendar, legacy saves/wire/weather
             }
             if (!Night && lastNight)
             {

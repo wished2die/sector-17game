@@ -211,3 +211,13 @@ SCP-derived text and concepts: [SCP-939](https://scp-wiki.wikidot.com/scp-939) (
 - Heavy: [Mint Soldier in Gas Mask](https://mint.gg/free-3d-models/soldier-in-gas-mask), publisher CC0 1.0; static source and original material maps, adapted to the game's fitted Humanoid skeleton.
 - MTF: [Grab3D Soldier](https://grab3d.com/models/characters/soldier/), publisher's locally archived CC0 1.0 license; AI-assisted Meshy base and textures cleaned in Blender, adapted for this game.
 - Existing Grab3D Hiker skeleton and Quaternius / KinemIQ animation sources remain credited under `Assets/Models/Player/`. Exact source checksums and attribution: `Assets/Models/Factions/ASSETS_CREDITS.txt`. [CC0 1.0 legal text](https://creativecommons.org/publicdomain/zero/1.0/legalcode).
+
+
+## Shattered Moon 0.103
+
+- Lunar color and elevation maps: NASA Scientific Visualization Studio, CGI Moon Kit (visualization Ernie Wright/USRA; lunar scientist Noah Petro/NASA GSFC); Lunar Reconnaissance Orbiter LROC WAC global color mosaic (Arizona State University) and LOLA digital elevation data. Source: https://science.nasa.gov/svs/cgi-moon-kit/ . NASA media usage guidance: https://www.nasa.gov/nasa-brand-center/images-and-media/ . Adapted for fictional Sector17 art, with no NASA logos or implication of endorsement. The 3D fractured geometry and energy animation are project-original, assistant-assisted art based on the user sketch. Source hashes and adaptation counts: Assets/Resources/Sector17/ShatteredMoon/MoonManifest.json. No new audio/music.
+
+
+## Nightmare reveal 0.108
+
+- Original project eye illustration (Assets/Resources/Sector17/NightmareEye.png): assistant-generated specifically for Sector17 from the user's visual brief, no downloaded third-party sprite. SHA-256 E61FDF4DF7C386D196A8CEDE9418DD6D3F06A576DCA61DE83317430DFB984698. The reveal layout and animation are project-original code. No new audio or music.

@@ -23,6 +23,10 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-nightmare-only")>=0){
+                yield return VerifyNightmareReveal();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("Nightmare reveal checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-cover-cpu-only")>=0){
                 yield return VerifyCoverCpuOnly();
                 Application.logMessageReceived-=CountCheckErrors;
@@ -142,6 +146,7 @@ namespace Sector17
                 Debug.Log("Rust night DX11 fallback complete. Errors: "+checkErrors);
                 Application.Quit(checkErrors==0?0:1);yield break;
             }
+            if(Array.IndexOf(args,"-sector17-shattered-moon-only")>=0){yield return VerifyShatteredMoonSky();Application.logMessageReceived-=CountCheckErrors;Debug.Log("Shattered moon checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;}
             if(Array.IndexOf(args,"-sector17-night-lighting-only")>=0){
                 yield return VerifyNightLighting();
                 Application.logMessageReceived-=CountCheckErrors;
@@ -493,7 +498,7 @@ namespace Sector17
                 state.role = id;
                 yield return CaptureFrame("dossier-" + RoleName(id));
             }
-            Check(dossierSheet != null,"dossier illustrations");
+            Check(NightmareEyeReady,"nightmare reference eye sprite");
             Begin(state.seed,state.role,respawn:true);
             Check(state.dFace==1 && state.dSkin==2 && state.dHair==3 && photoLook==LookKey(1,2,3),
                 "respawn before first checkpoint keeps the registered appearance");

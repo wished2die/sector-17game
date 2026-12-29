@@ -30,7 +30,7 @@ namespace Sector17
                 Check((PlayerPosition-priorPosition).sqrMagnitude>4f&&world.HasStarterBase==oldHasBase,"078 new spawn is different; legacy base flag retained");
                 Check(ExteriorAllows(PlayerPosition,PlayerBoundaryMargin),"078 physical spawn within playable world");
                 var instance=world;
-                clock=ShiftLength-.01f;lastNight=Night;AdvanceShiftClock(.02f);
+                clock=ShiftLength-.01f;lastNight=Night;AdvanceShiftClock(.12f);
                 Check(clock<.1f&&ReferenceEquals(instance,world)&&panel!=Panel.Debrief,"078 midnight wraps without ending expedition");
             }
             // Explicitly test the retry branch's independent clock. A dead host does not stop world time.
@@ -38,7 +38,7 @@ namespace Sector17
             {
                 float beforeDeadClock=clock;QueueSurvivalRespawn();health=0;Open(Panel.Lost);
                 TickDeadContinuousWorld(.04f);
-                Check(Mathf.Abs(clock-beforeDeadClock-.04f)<.005f&&ReferenceEquals(oldWorld,world),
+                Check(Mathf.Repeat(clock-beforeDeadClock,ShiftLength)>.006f&&Mathf.Repeat(clock-beforeDeadClock,ShiftLength)<.016f&&ReferenceEquals(oldWorld,world),
                     "078 failed safe-landing wait advances world time while pawn is dead");
                 Check(TryContinuousRespawn(),"078 dead retry can return without recreating prior world");
 

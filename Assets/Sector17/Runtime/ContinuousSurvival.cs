@@ -174,12 +174,12 @@ namespace Sector17
             else Notice("Вы возродились. Мир продолжает жить.");
             return true;
         }
-        void TickDeadContinuousWorld(float dt)
+        void TickDeadContinuousWorld(float dt,float clockDt=-1f)
         {
             if(dt<=0||world==null||state==null)return;
             // Do not advance personal damage, movement, or a suspended passenger coach while dead.
             // These are normal authority-bound world systems, with no passenger/body registered.
-            AdvanceShiftClock(dt);
+            AdvanceShiftClock(clockDt<0?dt:clockDt);
             StepFactionWorld(dt);
             world.AdvanceDeepMetroLifts(dt,null);
         }
