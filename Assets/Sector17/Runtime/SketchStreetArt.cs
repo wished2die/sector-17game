@@ -6,7 +6,7 @@ namespace Sector17
 {
     internal sealed partial class SectorGame
     {
-        internal bool UrbanLampTime => started && !Indoor && (clock>=ShiftLength*.62f || clock<ShiftLength*.13f);
+        internal bool UrbanLampTime => started && !Indoor && (!LegacyDayCycle || clock>=ShiftLength*.62f || clock<ShiftLength*.13f);
     }
 
     internal sealed partial class ZoneWorld

@@ -53,6 +53,13 @@ namespace Sector17
             PlayerSettings.defaultScreenHeight = 900;
             PlayerSettings.runInBackground = false;
             PortBuild.ValidateProductionSettings();
+            // A missing importer/source should fail the build, never ship an invisible
+            // creature or quietly substitute the old hand-built mesh.
+            var briar=AssetDatabase.LoadAssetAtPath<Briar096Data>("Assets/Resources/Sector17/Briar/Briar096.briar");
+            if(!briar || briar.lods==null || briar.lods.Length<2 || !briar.lods[0] || briar.lods[0].subMeshCount!=5 ||
+                !string.Equals(briar.sourceSha256,"CD8C7BF12808F945E864D69247BDA473A8B80443E583F41D8F61F5EB79FB32F9",StringComparison.OrdinalIgnoreCase))
+                throw new BuildFailedException("Missing/invalid source mesh for game SCP-096: CH_Briar_v2");
+            Debug.Log("BRIAR096_SOURCE "+briar.sourceSha256+" lods="+briar.lods.Length+" closeVertices="+briar.lods[0].vertexCount);
             // The player creates glass instances on demand. A serialized material
             // keeps the transparent Forward variant during HDRP shader stripping.
             const string glassPath="Assets/Resources/Sector17/ResearchGlassSurface.mat";

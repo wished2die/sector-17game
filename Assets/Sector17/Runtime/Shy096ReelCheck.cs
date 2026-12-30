@@ -36,7 +36,7 @@ namespace Sector17
                 var skin=rig.GetComponent<SkinnedMeshRenderer>();skin.forceRenderingOff=true;
                 var view=IndustrialArt.Group(rig.transform,"096 skin sample",Vector3.zero).gameObject;
                 view.AddComponent<MeshFilter>().sharedMesh=posed;
-                view.AddComponent<MeshRenderer>().sharedMaterial=skin.sharedMaterial;
+                view.AddComponent<MeshRenderer>().sharedMaterials=skin.sharedMaterials;
                 cam=IndustrialArt.Group(stage,"Observation",Vector3.zero).gameObject.AddComponent<Camera>();
                 cam.enabled=false;cam.cullingMask=1<<layer;cam.targetTexture=rt;cam.aspect=width/(float)height;
                 cam.allowHDR=false;cam.clearFlags=CameraClearFlags.SolidColor;

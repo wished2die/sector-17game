@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Sector17
 {
     // Original mesh, bind skeleton and authored poses. +Z is the face, floor is local y=0.
-    // One shared mesh/material, one skinning draw per creature; no imported figure or animator.
+    // The authored Briar skin follows these retained gameplay anchors.
     internal sealed partial class Shy096Rig : MonoBehaviour
     {
         internal enum Motion { Seated, Distress, Pursuit, Idle, Pace, Startle, Wail, Launch, Lunge, Sink, Stand }
@@ -25,12 +25,12 @@ namespace Sector17
         readonly int[] hip=new int[2], knee=new int[2], ankle=new int[2];
         readonly int[] shoulder=new int[2], elbow=new int[2], hand=new int[2];
         int pelvis,chest,neck,head,jaw;
-        static Mesh sculpture;
-        static Material complexion;
+
+
         static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
         internal static Shy096Rig Create(Transform parent)
         {
-            var r=new GameObject("SCP-096 | sculpted figure").AddComponent<Shy096Rig>();
+            var r=new GameObject("SCP-096 | CH_Briar_v2").AddComponent<Shy096Rig>();
             r.transform.SetParent(parent,false);r.transform.localScale=Vector3.one*WorldScale; r.Assemble();r.Pose(Motion.Idle,0);return r;
         }
         Transform Pivot(Transform parent,string label,Vector3 position)
@@ -62,14 +62,7 @@ namespace Sector17
                 }
                 if(i==0)LeftMiddleFingertip=Pivot(joints[curlJoint[i,1]],"Middle fingertip",FingerEnd(s,1)-FingerHinge(s,1));
             }
-            if(!sculpture){var craft=new Sculpt(this);Shape(craft);sculpture=craft.Finish();}
-            if(!complexion){
-                var sh=Resources.Load<Shader>("Sector17/Shy096Dermis")??Resources.Load<Shader>("Sector17/HandSkin")??Shader.Find("HDRP/Lit");
-                complexion=new Material(sh){name="096 / chalk skin, umber hollows, enamel"};complexion.color=Color.white;
-            }
-            var rend=gameObject.AddComponent<SkinnedMeshRenderer>();rend.sharedMesh=sculpture;rend.sharedMaterial=complexion;
-            rend.bones=joints.ToArray();rend.rootBone=joints[pelvis];rend.quality=SkinQuality.Bone2;
-            rend.localBounds=new Bounds(V(0,.1f,.24f),V(4,4.2f,4.7f));
+            InstallBriar();
         }
 
         // All targets use rig space; parents may be animated or scaled by the game. No per-frame allocations.

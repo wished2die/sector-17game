@@ -8,6 +8,42 @@ namespace Sector17
     internal sealed partial class SectorGame
     {
         const string TimeProof="Console time: ";
+        IEnumerator VerifyPermanentTwilight()
+        {
+            if(!SaveDisk.TestMode||started||LegacyDayCycle){Check(false,"Twilight: production path required");yield break;}
+            string before=SaveDisk.SlotTestDirectory;
+            SaveDisk.SlotTestDirectory=Path.Combine(Application.temporaryCachePath,"PlayerCheck","Twilight-"+Guid.NewGuid().ToString("N"));
+            try {
+                verifySketchWorld=true;verifyTerrainVersion=4;verifyShopVersion=verifyBridgeStyleVersion=1;
+                verifyUrbanStyleVersion=4;verifyWorldLayoutVersion=5;
+                if(!OpenWildFixture(1,781433)){Check(false,"Twilight: world startup");yield break;}
+                landscapeRun=true; weatherOverride=1; UpdateAmbience();
+                Check(Mathf.Abs(LightingDayFraction()-TwilightFraction)<.00001f&&!Night&&!relayDown&&UrbanLampTime&&TwilightSurfaceThreats,"Twilight: powered world, street lamps, surface threats");
+                int shifts=state.shifts;float pinnedTime=clock;Vector3 direction=sun.transform.forward;
+                foreach(float request in new[]{0f,115f,390f,559f,float.NaN}){clock=request;AdvanceShiftClock(100000f);UpdateAmbience();}
+                Check(clock==pinnedTime&&state.shifts==shifts&&sun.transform.forward==direction&&!relayDown,"Twilight: time remains fixed after seeks and 100000-second updates");
+                Check(ClockLabel()=="СУМЕРКИ"&&TimeCommand(new[]{"time","00:00"}).Contains("отключено")&&clock==pinnedTime,"Twilight: HUD and console have no time-of-day control");
+                Check(TimeCommand(new[]{"time","noon"}).Contains("отключено")&&TimeCommand(new[]{"time","night"}).Contains("отключено"),"Twilight: legacy console aliases disabled");
+                Check(Mathf.Abs(LightingDayFraction()-TwilightFraction)<.00001f&&sun.transform.forward==direction,"Twilight: fixed solar orientation");
+                var moon=Array.Find(s17Lighting.GetComponentsInChildren<Light>(true),l=>l.name.IndexOf("moonlight",StringComparison.OrdinalIgnoreCase)>=0);
+                Check(moon&&moon.enabled&&Vector3.Dot(moon.transform.forward,RustMorningLight.MoonRotation(RustMorningLight.MoonReferenceTime)*Vector3.forward)>.99999f,"Twilight: ordinary moon remains above horizon next to the fixed shattered moon");
+                Check(!lanGuestWorld&&state.shifts==shifts,"Twilight: solo shift counter is frozen");
+                weatherOverride=-1;
+                Vector3 overlook=world.Base+new Vector3(110f,0f,20f);
+                overlook.y=world.Height(overlook.x,overlook.z)+20f;
+                world.LoadAround(overlook,true);Physics.SyncTransforms();Teleport(overlook,90f);
+                pitch=-12f;eye.transform.localRotation=Quaternion.Euler(pitch,0f,0f);
+                UpdateAmbience();for(int i=0;i<120;i++)yield return null;
+                string folder=Path.Combine(Application.temporaryCachePath,"PlayerCheck","Twilight");
+                Directory.CreateDirectory(folder);
+                ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Twilight.png"));
+                for(int i=0;i<10;i++)yield return null;
+                Check(clock==pinnedTime&&!relayDown,"Twilight: rendered session remains powered and fixed");
+            } finally{
+                if(started)BackToTitle();
+                SaveDisk.SlotTestDirectory=before;
+            }
+        }
         IEnumerator VerifyTimeConsole()
         {
             if(!SaveDisk.TestMode||started){Check(false,TimeProof+"requires a disposable world");yield break;}

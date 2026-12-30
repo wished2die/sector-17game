@@ -23,6 +23,32 @@ namespace Sector17
             yield return null;
             yield return null;
             var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-sector17-briar-only")>=0){
+                yield return VerifyBriar096();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("BRIAR096_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-twilight-live-only")>=0){
+                permanentTwilightCheck=true;
+                yield return VerifyTwilightLiveRoute();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("TWILIGHT_LIVE_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-twilight-fps-only")>=0){
+                permanentTwilightCheck=true;
+                yield return VerifyTwilightFrameRate();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("TWILIGHT_PERF_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-twilight-shadows-only")>=0){
+                permanentTwilightCheck=true;
+                yield return VerifyTwilightShadows();Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("TWILIGHT_SHADOW_COMPLETE errors="+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;
+            }
+            if(Array.IndexOf(args,"-sector17-twilight-only")>=0){
+                permanentTwilightCheck=true;
+                yield return VerifyPermanentTwilight();
+                Application.logMessageReceived-=CountCheckErrors;
+                Debug.Log("TWILIGHT_COMPLETE errors="+checkErrors);
+                Application.Quit(checkErrors==0?0:1);yield break;
+            }
             if(Array.IndexOf(args,"-sector17-nightmare-only")>=0){
                 yield return VerifyNightmareReveal();Application.logMessageReceived-=CountCheckErrors;
                 Debug.Log("Nightmare reveal checks complete. Errors: "+checkErrors);Application.Quit(checkErrors==0?0:1);yield break;

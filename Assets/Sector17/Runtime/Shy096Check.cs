@@ -43,9 +43,9 @@ namespace Sector17
 
         void CheckShyGestures(Shy096Rig rig){
             var skin=rig.GetComponent<SkinnedMeshRenderer>();
-            var foot=Array.Find(skin.bones,b=>b.name=="Ankle L");
-            var finger=Array.Find(skin.bones,b=>b.name=="Phalanx 1 L");
-            var lid=Array.Find(skin.bones,b=>b.name=="Lids L");
+            var foot=rig.MotionBone("Ankle L");
+            var finger=rig.MotionBone("Phalanx 1 L");
+            var lid=rig.MotionBone("Lids L");
             ShyAssert(foot&&finger&&lid&&skin.sharedMesh.bindposes.Length==skin.bones.Length,
                 "feet, lids and phalanges are bound to the same animated skin");
             if(!foot||!finger||!lid)return;
@@ -110,24 +110,28 @@ namespace Sector17
                     dst.y>3.84f&&dst.y<4.055f&&Mathf.Abs(bounds.min.y)<.16f,
                     "four-metre nominal standing model: actual upright skin is floor-aligned, near 4 m, and scaled only once");
 
-                // Measure the actual deformed surface above its waist and over the ribs.
-                // Excluding arm/hand vertices prevents a pose change from passing as a thinner body.
-                int rib=Array.FindIndex(sk.bones,b=>b&&b.name=="Rib cage");var weights=sk.sharedMesh.boneWeights;
-                float Width(float lo,float hi){
+                // The old procedural torso had different absolute widths. Validate the new
+                // actor against its shipped 3D master instead of resizing it to an obsolete
+                // target. Measure skin only (exclude the right-arm vine, corneas and teeth).
+                var data=Resources.Load<Briar096Data>(Shy096Rig.BriarKey);
+                int rib=Array.FindIndex(sk.bones,b=>b&&b.name=="Rib cage");
+                var weights=sk.sharedMesh.boneWeights;var original=sk.sharedMesh.vertices;
+                var skinOnly=new bool[points.Length];foreach(int tri in sk.sharedMesh.GetIndices(0))skinOnly[tri]=true;
+                float Width(float lo,float hi,bool bind){
                     if(rib<0||weights.Length!=points.Length)return -1;
-                    float left=float.PositiveInfinity,right=float.NegativeInfinity;int count=0;
-                    var bone=sk.bones[rib];
-                    for(int i=0;i<points.Length;i++)if(weights[i].boneIndex0==rib&&weights[i].weight0>.75f){
-                        var q=bone.InverseTransformPoint(sk.transform.TransformPoint(points[i]));
+                    float left=float.PositiveInfinity,right=float.NegativeInfinity;int count=0;var bone=sk.bones[rib];
+                    for(int i=0;i<points.Length;i++)if(skinOnly[i]&&weights[i].boneIndex0==rib&&weights[i].weight0>.75f){
+                        var q=bind?original[i]-data.restJointPositions[rib]:bone.InverseTransformPoint(sk.transform.TransformPoint(points[i]));
                         if(q.y<lo||q.y>hi)continue;left=Mathf.Min(left,q.x);right=Mathf.Max(right,q.x);count++;
                     }
-                    return count<8?-1:(right-left)*bone.lossyScale.x;
+                    return count<8?-1:(right-left)*Shy096Rig.WorldScale;
                 }
-                float waist=Width(.094f,.165f),chest=Width(.385f,.50f);
-                Debug.Log($"096 thin / world width={dst.x:F3}, depth={dst.z:F3}, rib width={chest:F3}, waist width={waist:F3} metres");
-                ShyAssert(dst.x<1.075f&&dst.x>.50f&&dst.z<.80f&&waist>.12f&&waist<.33f&&
-                    chest>.35f&&chest<.67f&&waist<chest*.66f,
-                    "four-metre figure is thinner than uniform scaling: narrow overall silhouette, narrow ribcage and inset waist");
+                float waist=Width(.094f,.165f,false),ribWidth=Width(.385f,.50f,false);
+                float bindWaist=Width(.094f,.165f,true),bindChest=Width(.385f,.50f,true);
+                Debug.Log($"096 source/form rib={ribWidth:F3}/{bindChest:F3} waist={waist:F3}/{bindWaist:F3} standing={dst:F3}");
+                ShyAssert(waist>0&&ribWidth>0&&bindWaist<bindChest&&waist<ribWidth&&
+                    Mathf.Abs(waist-bindWaist)<.065f&&Mathf.Abs(ribWidth-bindChest)<.065f,
+                    "standing skin preserves the original CH_Briar narrow waist and rib span (without measuring attached vines)");
                 var from=who.Position+Vector3.up*(requiredHeight*.865f)+Vector3.back*2.35f;
                 bool bodyHit=RangedRay(from,Vector3.forward,3.35f,out var hit) && hit.collider==capsule;
                 // PhysX broadphase AABB can include its skin/contact margin: assert the *geometry* and also

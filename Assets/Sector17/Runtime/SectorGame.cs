@@ -10,6 +10,11 @@ namespace Sector17
     internal sealed partial class SectorGame : MonoBehaviour
     {
         const float ShiftLength = WorldDayClock.LegacyUnits;
+        // The shipping world is locked to the evening afterglow. The historical clock
+        // survives solely for isolated historical graphics/gameplay verification.
+        const float TwilightFraction=(18f*60f+10f)/1440f;
+        bool permanentTwilightCheck;
+        bool LegacyDayCycle=>verifying&&SaveDisk.TestMode&&!permanentTwilightCheck;
         const int HoldLayer = 10;
         const int HazardLayer = 9;
         static readonly string[] RoleNames = { "055", "173", "096", "106", "049" };
@@ -44,7 +49,7 @@ namespace Sector17
         Interaction target, holding, machine;
         float interactionTime, yaw, pitch, vertical, stepClock, rollClock, dashClock, hitFlash;
         readonly WorldDayClock worldDayClock = new WorldDayClock();
-        float clock { get=>worldDayClock.LegacyClock; set=>worldDayClock.Seek(value); }
+        float clock { get=>LegacyDayCycle?worldDayClock.LegacyClock:ShiftLength*TwilightFraction; set{if(LegacyDayCycle)worldDayClock.Seek(value);} }
         float noticeUntil, blinkClock, blinkLeft = 7, battery;
         float actualHealth,actualEnergy,actualStamina;
         // Creative is a temporary immunity overlay: display full vitals and preserve
@@ -89,7 +94,8 @@ namespace Sector17
         internal bool Hidden => invisible > 0;
         internal bool Infected => infection > 0;
         internal Creature Marked => markUntil > Time.time ? marked : null;
-        bool Night => worldDayClock.IsNight;
+        bool Night => LegacyDayCycle && worldDayClock.IsNight;
+        bool TwilightSurfaceThreats=>!LegacyDayCycle||Night;
         bool Frozen => panel.HasValue;
         bool Indoor => location != Location.Zone;
         float MaxHealth => 80 + Stat(0) * 8 + state.operations * 10;
@@ -603,6 +609,7 @@ namespace Sector17
         /// <summary>The solar clock wraps at midnight; no shift completion or periodic shift event.</summary>
         void AdvanceShiftClock(float dt)
         {
+            if(!LegacyDayCycle)return;
             if(!lanGuestWorld)
             {
                 int crossed=worldDayClock.Advance(dt);
@@ -630,6 +637,7 @@ namespace Sector17
         // Only a presentation clock. Host gameplay, saves and guest network snapshots remain authoritative.
         float LightingDayFraction()
         {
+            if(!LegacyDayCycle)return TwilightFraction;
             if(lan==null || !lan.Active || lan.Hosting){guestLightClockValid=false;return Mathf.Repeat(clock,ShiftLength)/ShiftLength;}
             float target=Mathf.Repeat(lan.World.Clock,ShiftLength);
             float error=Mathf.Repeat(target-guestLightClock+ShiftLength*.5f,ShiftLength)-ShiftLength*.5f;
@@ -684,7 +692,7 @@ namespace Sector17
             bool renderPowerless=float.IsNaN(depotExposure)?relayDown||blackout>0:!StorageDepotMarked("power");
             float railOptics=CameraRailOptics(eye.transform.position,out float coveredMetro);
             s17Lighting.Apply(outdoorsVisible,Indoor,location==Location.Store,renderPowerless,nightVision>0,
-                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure,b2Exposure,cargoExposure,depotExposure,railOptics,coveredMetro);
+                location==Location.Store&&Night,time,day,dusk,clear,eye.farClipPlane,weatherOverride,vaultExposure,b2Exposure,cargoExposure,depotExposure,railOptics,coveredMetro,!LegacyDayCycle);
             monitor.NightVision=nightVision>0;
             monitor.River=FieldVisible && world!=null && world.IsSketch;
             UpdateFlashlightPower();

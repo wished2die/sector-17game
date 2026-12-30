@@ -785,6 +785,7 @@ namespace Sector17
 
         string ClockLabel()
         {
+            if(!LegacyDayCycle)return "СУМЕРКИ";
             // Keep an exact requested HH:MM from falling one minute short through float rounding.
             int total=Mathf.Clamp(Mathf.FloorToInt(clock / ShiftLength * 1440f+.0002f),0,1439);
             if(total!=cachedClockMinute){

@@ -137,6 +137,7 @@ namespace Sector17
                     joints[b].localRotation=Quaternion.Euler(-hook*(f==4?.53f:.84f)-8*heave,0,0);
                 }
             }
+            PoseBriar(cover);
         }
     }
 }

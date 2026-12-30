@@ -100,7 +100,7 @@ namespace Sector17
             }
             int maxPack=metro?1:2;
             if(count>=maxPack || Time.time<packAt || noclipActive || driving || passengerRiding || metroRiding ||
-               (!metro && (!Night || world.Shelter939(player))) || roster.Count>=60)return;
+               (!metro && (!TwilightSurfaceThreats || world.Shelter939(player))) || roster.Count>=60)return;
             if(!SCPRegistryManager.TryResolve(Profiles,"939",out var selection))return;
             int made=0;
             for(int i=0;i<18 && count+made<maxPack && roster.Count<60;i++)
